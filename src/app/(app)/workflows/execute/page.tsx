@@ -43,9 +43,9 @@ export default function ExecutePage() {
   };
   
   const deviceConfig = {
-      mobile: "w-full max-w-sm h-[740px] md:h-[800px]",
-      tablet: "w-full max-w-2xl h-[800px]",
-      desktop: "w-full h-[720px]",
+      mobile: "w-full max-w-sm h-full",
+      tablet: "w-full max-w-2xl h-full",
+      desktop: "w-full h-full",
   };
 
   if (workflow === undefined) {
@@ -110,7 +110,7 @@ export default function ExecutePage() {
         </div>
       </Header>
       <main className="flex-1 bg-secondary/50 flex items-center justify-center p-4 overflow-auto">
-        <div className={cn("transition-all duration-300 ease-in-out", deviceConfig[device])}>
+        <div className={cn("transition-all duration-300 ease-in-out max-h-full", deviceConfig[device])}>
              <div className="relative border-gray-800 dark:border-gray-800 bg-gray-800 border-[14px] rounded-[2.5rem] h-full w-full shadow-2xl">
                 <div className="rounded-[2rem] overflow-hidden w-full h-full bg-background">
                     <WorkflowExecutor

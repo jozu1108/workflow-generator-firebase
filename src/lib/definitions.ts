@@ -26,20 +26,42 @@ export type WidgetType =
   | 'step-footer'
   | 'user-selector';
 
-export type Widget = {
+export interface StepWidget {
   id: string;
   type: WidgetType;
-  name: string;
-  icon: LucideIcon;
-};
+  label: string;
+  required?: boolean;
+  settings?: Record<string, any>;
+}
 
-export type WorkflowStep = {
+export interface WorkflowField {
   id: string;
-  title: string;
+  label: string;
+  type: 'text' | 'number' | 'email' | 'tel' | 'date' | 'datetime-local' | 'time' | 'textarea' | 'select' | 'checkbox';
+  required?: boolean;
+  options?: string[];
+}
+
+export interface WorkflowStep {
+  id: string;
+  name: string;
   description: string;
-  widget: WidgetType;
-  configuration: Record<string, any>;
-};
+  icon: string;
+  fullScreen: boolean;
+  widgets: StepWidget[];
+  fields?: WorkflowField[];
+  widgetType?: WidgetType;
+}
+
+export interface Workflow {
+  id: string;
+  name: string;
+  description: string;
+  icon: string;
+  category: string;
+  steps: WorkflowStep[];
+}
+
 
 export type WarehouseDoor = {
   id: string;

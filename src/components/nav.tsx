@@ -13,6 +13,7 @@ import {
   PencilRuler,
   PlayCircle,
   FolderCog,
+  Library,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -56,6 +57,18 @@ export function Nav() {
             <Link href="/capture">
               <Camera />
               <span>AI Capture</span>
+            </Link>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+        <SidebarMenuItem>
+          <SidebarMenuButton
+            asChild
+            isActive={pathname === '/widgets'}
+            tooltip="Widgets"
+          >
+            <Link href="/widgets">
+              <Library />
+              <span>Widgets</span>
             </Link>
           </SidebarMenuButton>
         </SidebarMenuItem>

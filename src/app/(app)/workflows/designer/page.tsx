@@ -39,7 +39,7 @@ export default function DesignerPage() {
   const [selectedWidget, setSelectedWidget] = useState<DroppedWidget | null>(null);
 
   const handleDragStart = (e: React.DragEvent<HTMLDivElement>, widget: WidgetData) => {
-    e.dataTransfer.setData("widget", JSON.stringify(widget));
+    e.dataTransfer.setData("widgetId", widget.id);
   };
 
   const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
@@ -48,12 +48,14 @@ export default function DesignerPage() {
 
   const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
-    const widgetJSON = e.dataTransfer.getData("widget");
-    if (widgetJSON) {
-      const widget = JSON.parse(widgetJSON) as WidgetData;
-      const newWidget = { ...widget, instanceId: `${widget.id}-${Date.now()}` };
-      setDroppedWidgets((prev) => [...prev, newWidget]);
-      setSelectedWidget(newWidget);
+    const widgetId = e.dataTransfer.getData("widgetId");
+    if (widgetId) {
+      const widget = widgets.find(w => w.id === widgetId);
+      if (widget) {
+        const newWidget = { ...widget, instanceId: `${widget.id}-${Date.now()}` };
+        setDroppedWidgets((prev) => [...prev, newWidget]);
+        setSelectedWidget(newWidget);
+      }
     }
   };
   

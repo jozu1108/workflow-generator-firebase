@@ -120,7 +120,7 @@ export function LocationSelector({
     const matchesSearch =
       location.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       location.code.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      location.location?.toLowerCase().includes(searchQuery.toLowerCase())
+      (location.location && location.location.toLowerCase().includes(searchQuery.toLowerCase()))
 
     // Apply location type filter from settings
     const matchesTypeFilter =
@@ -430,3 +430,5 @@ export function LocationSelector({
     </div>
   )
 }
+
+    

@@ -51,33 +51,35 @@ export function SelectorWrapper({
   const effectiveDisplayMode = isMobile ? "bottom-sheet" : displayMode
 
   const headerContent = (
-    <div className="flex items-start gap-3">
-      {icon && <div className="flex-shrink-0 mt-1">{icon}</div>}
-      <div className="flex-1">
-        <DialogTitle>{title}</DialogTitle>
-        <DialogDescription>{description}</DialogDescription>
-      </div>
-    </div>
+     <DialogHeader>
+        <div className="flex items-start gap-3">
+        {icon && <div className="flex-shrink-0 mt-1">{icon}</div>}
+        <div className="flex-1">
+            <DialogTitle>{title}</DialogTitle>
+            <DialogDescription>{description}</DialogDescription>
+        </div>
+        </div>
+    </DialogHeader>
   )
   
   const drawerHeaderContent = (
-    <div className="flex items-start gap-3">
-      {icon && <div className="flex-shrink-0 mt-1">{icon}</div>}
-      <div className="flex-1 text-left">
-        <DrawerTitle>{title}</DrawerTitle>
-        <DrawerDescription>{description}</DrawerDescription>
-      </div>
-    </div>
+    <DrawerHeader>
+        <div className="flex items-start gap-3">
+        {icon && <div className="flex-shrink-0 mt-1">{icon}</div>}
+        <div className="flex-1 text-left">
+            <DrawerTitle>{title}</DrawerTitle>
+            <DrawerDescription>{description}</DrawerDescription>
+        </div>
+        </div>
+    </DrawerHeader>
   )
 
   if (effectiveDisplayMode === "bottom-sheet") {
     return (
-      <Drawer open={open} onOpenChange={onOpenChange}>
+      <Drawer open={open} onOpenChange={onOpenChange} modal={false}>
         <DrawerContent className="max-h-[90vh]">
           <div className="p-4 flex flex-col gap-4 h-full">
-            <DrawerHeader className="p-0 text-left">
-              {drawerHeaderContent}
-            </DrawerHeader>
+            {drawerHeaderContent}
             <div className="flex-1 overflow-auto">{children}</div>
           </div>
         </DrawerContent>
@@ -109,9 +111,7 @@ export function SelectorWrapper({
           fullScreen ? "max-w-full h-full" : "max-w-2xl max-h-[85vh]"
         }`}
       >
-        <DialogHeader className="text-left">
-            {headerContent}
-        </DialogHeader>
+        {headerContent}
         <div className="flex-1 overflow-auto -mr-6 pr-6">{children}</div>
       </DialogContent>
     </Dialog>

@@ -14,7 +14,6 @@ import type {
   Driver,
 } from "@/lib/definitions"
 import { Button } from "@/components/ui/button"
-import { Progress } from "@/components/ui/progress"
 import { CameraCapture } from "@/components/widgets/camera-capture"
 import { BarcodeScanner } from "@/components/widgets/barcode-scanner"
 import { LabelOCR } from "@/components/widgets/label-ocr"
@@ -39,6 +38,8 @@ import { Notes } from "@/components/widgets/notes"
 import { PackageCounter } from "@/components/widgets/package-counter"
 // import { SwitchPanel } from "@/components/widgets/switch-panel"
 import { LocationSelector } from "@/components/widgets/LocationSelector"
+import { ProgressBar } from "../widgets/progress-bar"
+import { StepHeader, StepFooter } from "../widgets/layout-widgets"
 
 interface WorkflowExecutorProps {
   workflow: Workflow
@@ -167,27 +168,48 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel }: WorkflowExe
   const renderWidget = (widget: StepWidget, step: WorkflowStep) => {
     const shouldForceOpen = openWidgetId === widget.id
 
+    const getStepHeaderIcon = () => {
+      const customIcon = widget.settings?.icon;
+      const stepIcon = step.icon;
+
+      const iconToUse = customIcon || stepIcon;
+      if (iconToUse && iconToUse.startsWith("data:")) {
+        return <img src={iconToUse} alt="icon" className="h-6 w-6 object-contain rounded" />;
+      }
+      if (iconToUse) {
+        return <span className="text-2xl">{iconToUse}</span>;
+      }
+      return null;
+    }
+
+
     switch (widget.type) {
       case "step-header":
-        return null
+        return <StepHeader 
+          title={widget.settings?.title || step.name || "Step Title"} 
+          description={widget.settings?.description || step.description || "Step description"} 
+          icon={getStepHeaderIcon()} 
+        />
 
       case "progress-bar":
         return (
-          <div className="space-y-3">
-            <div className="flex items-center justify-between text-sm">
-              <span className="font-medium">
-                Step {currentStepIndex + 1} of {workflow.steps.length}
-              </span>
-              {widget.settings?.showPercentage && (
-                <span className="text-muted-foreground">{Math.round(progress)}%</span>
-              )}
-            </div>
-            <Progress value={progress} className="h-2" />
-          </div>
+          <ProgressBar 
+              currentStep={currentStepIndex + 1} 
+              totalSteps={workflow.steps.length}
+              stepName={step.name}
+          />
         )
 
       case "step-footer":
-        return null
+        return (
+            <StepFooter
+                onNext={handleNext}
+                onBack={handlePrevious}
+                isFirstStep={isFirstStep}
+                isLastStep={isLastStep}
+                isNextDisabled={!canProceed()}
+            />
+        )
 
       case "camera":
         return (
@@ -520,8 +542,10 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel }: WorkflowExe
     )
   }
 
+  const hasStepFooter = currentStep.widgets?.some(w => w.type === 'step-footer');
+
   return (
-    <div className="h-screen flex flex-col bg-background max-w-md mx-auto overflow-hidden">
+    <div className="h-full flex flex-col bg-background max-w-md mx-auto overflow-hidden">
       {!currentStep.fullScreen && (
         <div className="sticky top-0 z-10 bg-background/95 backdrop-blur-sm border-b">
           <div className="px-3 py-3 flex items-center justify-between gap-2">
@@ -579,33 +603,35 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel }: WorkflowExe
         </div>
       )}
 
-      <div className="sticky bottom-0 bg-background border-t p-3 z-20 shadow-lg">
-        <div className="flex items-center gap-3">
-          <Button
-            variant="outline"
-            onClick={handlePrevious}
-            disabled={isFirstStep}
-            className="flex-1 h-10 bg-transparent"
-            size="sm"
-          >
-            <ChevronLeft className="h-4 w-4 mr-1" />
-            Previous
-          </Button>
-          <Button onClick={handleNext} className="flex-1 h-10" disabled={!canProceed()} size="sm">
-            {isLastStep ? (
-              <>
-                <Check className="h-4 w-4 mr-1" />
-                Complete
-              </>
-            ) : (
-              <>
-                Next
-                <ChevronRight className="h-4 w-4 ml-1" />
-              </>
-            )}
-          </Button>
+      {!hasStepFooter && (
+        <div className="sticky bottom-0 bg-background border-t p-3 z-20 shadow-lg">
+            <div className="flex items-center gap-3">
+            <Button
+                variant="outline"
+                onClick={handlePrevious}
+                disabled={isFirstStep}
+                className="flex-1 h-10 bg-transparent"
+                size="sm"
+            >
+                <ChevronLeft className="h-4 w-4 mr-1" />
+                Previous
+            </Button>
+            <Button onClick={handleNext} className="flex-1 h-10" disabled={!canProceed()} size="sm">
+                {isLastStep ? (
+                <>
+                    <Check className="h-4 w-4 mr-1" />
+                    Complete
+                </>
+                ) : (
+                <>
+                    Next
+                    <ChevronRight className="h-4 w-4 ml-1" />
+                </>
+                )}
+            </Button>
+            </div>
         </div>
-      </div>
+      )}
     </div>
   )
 }

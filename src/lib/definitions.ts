@@ -213,3 +213,13 @@ export interface Assignee {
   status: 'active' | 'on-break' | 'inactive';
   avatar?: string;
 }
+
+export interface UserProfile {
+  id: string;
+  full_name: string;
+  avatar_url: string | null;
+  job_title: string | null;
+  department: string | null;
+  email?: string;
+  roles?: Array<{ name: string }>;
+}

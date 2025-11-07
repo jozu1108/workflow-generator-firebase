@@ -12,7 +12,7 @@ import { Barcode, Camera, MapPin, Pilcrow, Type, ToggleRight, List, Info, Smartp
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
-import { DragDropContext, Droppable, Draggable, DropResult, DroppableProps } from 'react-beautiful-dnd';
+import { DragDropContext, Droppable, Draggable, DropResult } from 'react-beautiful-dnd';
 
 
 type WidgetData = {
@@ -36,7 +36,7 @@ type ViewMode = 'mobile' | 'tablet' | 'desktop';
 type DroppedWidget = WidgetData & { instanceId: string };
 
 // StrictMode-compliant Droppable component
-const StrictModeDroppable = ({ children, ...props }: DroppableProps) => {
+const StrictModeDroppable = ({ children, ...props }: React.ComponentProps<typeof Droppable>) => {
   const [enabled, setEnabled] = useState(false);
 
   useEffect(() => {

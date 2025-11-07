@@ -37,7 +37,27 @@ export async function suggestFields(
     };
   }
 
-  const { image: photoDataUri } = validatedFields.data;
+  let { image: photoDataUri } = validatedFields.data;
+
+  // This is a temporary workaround for the sample image, which is a URL.
+  // In a real app, you would fetch the image and convert it to a base64 data URI.
+  if (photoDataUri && photoDataUri.startsWith('https://')) {
+    try {
+      const response = await fetch(photoDataUri);
+      if (!response.ok) {
+        throw new Error(`Failed to fetch image: ${response.statusText}`);
+      }
+      const contentType = response.headers.get('content-type') || 'image/jpeg';
+      const buffer = await response.arrayBuffer();
+      const base64 = Buffer.from(buffer).toString('base64');
+      photoDataUri = `data:${contentType};base64,${base64}`;
+    } catch (e) {
+      console.error('Error fetching sample image:', e);
+      const errorMessage = e instanceof Error ? e.message : "An unknown error occurred.";
+      return { error: `Could not load sample image: ${errorMessage}` };
+    }
+  }
+
 
   if (!photoDataUri || !photoDataUri.startsWith('data:image')) {
     return { error: 'Please upload an image of a packing slip.' };

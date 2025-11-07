@@ -14,7 +14,7 @@ const SuggestDataFieldsFromImageInputSchema = z.object({
   photoDataUri: z
     .string()
     .describe(
-      'A photo of a packing slip or label, as a data URI that must include a MIME type and use Base64 encoding. Expected format: \'data:<mimetype>;base64,<encoded_data>\'.' /
+      "A photo of a packing slip or label, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
     ),
   availableFields: z
     .array(z.string())
@@ -48,7 +48,7 @@ const ocrTool = ai.defineTool({
     photoDataUri: z
       .string()
       .describe(
-        'A photo of a document, as a data URI that must include a MIME type and use Base64 encoding. Expected format: \'data:<mimetype>;base64,<encoded_data>\'.' /
+        "A photo of a document, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
       ),
   }),
   outputSchema: z.string().describe('The extracted text from the image.'),
@@ -104,7 +104,7 @@ const suggestDataFieldsFromImageFlow = ai.defineFlow(
     outputSchema: SuggestDataFieldsFromImageOutputSchema,
   },
   async input => {
-    const extractedText = await ocrTool.run({
+    const { output: extractedText } = await ocrTool.run({
       photoDataUri: input.photoDataUri,
     });
 

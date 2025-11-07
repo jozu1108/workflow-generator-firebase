@@ -33,10 +33,9 @@ service cloud.firestore {
       allow read, write: if isSignedIn();
     }
 
-    // Users: Allow read for any user, but only the user themselves can write.
+    // Users: Allow read/write for authenticated users
     match /users/{userId} {
-      allow read: if isSignedIn();
-      allow write: if isSignedIn() && request.auth.uid == userId;
+      allow read, write: if isSignedIn();
     }
   }
 }

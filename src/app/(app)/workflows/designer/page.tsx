@@ -49,7 +49,7 @@ import { Separator } from "@/components/ui/separator"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { WorkflowExecutor } from "@/components/workflow/workflow-executor"
 import { MobileDeviceFrame } from "@/components/mobile-device-frame"
-import { saveWorkflow } from "@/lib/workflow-storage"
+import { saveWorkflow, getWorkflow } from "@/lib/workflow-storage"
 import type { Workflow, WorkflowStep, StepWidget, WorkflowField, WidgetType } from "@/lib/definitions"
 import { WidgetSelectorModal } from "@/components/workflow/widget-selector-modal"
 import { WidgetSettingsModal } from "@/components/workflow/widget-settings-modal"
@@ -69,7 +69,7 @@ import { LocationSelector } from "@/components/widgets/LocationSelector"
 import { Progress } from "@/components/ui/progress"
 import { v4 as uuidv4 } from "uuid"
 import { WorkflowTemplates } from "@/components/workflow/workflow-templates"
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { PackageCounter } from "@/components/widgets/package-counter"
 import { Checklist } from "@/components/widgets/Checklist"
 import { StepHeader, StepFooter } from "@/components/widgets/layout-widgets"
@@ -397,9 +397,20 @@ function SortableWidgetCard({
   )
 }
 
-export default function DesignerPage() {
-    const [workflow, setWorkflow] = useState<Workflow | null>(null);
+function DesignerPageInternal() {
+    const [workflow, setWorkflow] = useState<Workflow | null | undefined>(undefined);
     const router = useRouter();
+    const searchParams = useSearchParams();
+    const workflowId = searchParams.get("id");
+
+    useEffect(() => {
+        if (workflowId) {
+            const wf = getWorkflow(workflowId);
+            setWorkflow(wf || null);
+        } else {
+            setWorkflow(null); // Explicitly set to null for "Create New"
+        }
+    }, [workflowId]);
 
     const handleBack = () => {
         setWorkflow(null);
@@ -417,6 +428,14 @@ export default function DesignerPage() {
               fields: step.fields?.map(f => ({...f, id: uuidv4()}))
             }))
         });
+    }
+
+    if (workflow === undefined) {
+        return (
+            <div className="flex items-center justify-center h-full">
+                <p>Loading workflow...</p>
+            </div>
+        )
     }
 
     if (!workflow) {
@@ -452,6 +471,13 @@ export default function DesignerPage() {
     return <WorkflowBuilder workflow={workflow} setWorkflow={setWorkflow} onBack={handleBack} />;
 }
 
+export default function DesignerPage() {
+    return (
+        <React.Suspense fallback={<div>Loading...</div>}>
+            <DesignerPageInternal />
+        </React.Suspense>
+    )
+}
 
 function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps) {
   const [name, setName] = useState(workflow?.name || "")

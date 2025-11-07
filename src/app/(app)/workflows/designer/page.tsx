@@ -2,7 +2,7 @@
 "use client"
 
 import type React from "react"
-import { useState, useRef } from "react"
+import { useState, useRef, useEffect } from "react"
 import {
   ArrowLeft,
   Plus,
@@ -67,11 +67,14 @@ import { HandlingCodesSelector } from "@/components/widgets/handling-codes-selec
 import { LocationSelector } from "@/components/widgets/LocationSelector"
 import { Progress } from "@/components/ui/progress"
 import { v4 as uuidv4 } from "uuid"
+import { WorkflowTemplates } from "@/components/workflow/workflow-templates"
 
 interface WorkflowBuilderProps {
-  workflow: Workflow | null
-  onBack: () => void
+  workflow: Workflow | null;
+  onBack: () => void;
+  setWorkflow: (workflow: Workflow | null) => void;
 }
+
 
 function SortableStepCard({
   step,
@@ -280,7 +283,7 @@ function SortableWidgetCard({
       case "photo-id-verification":
         return (
           <PhotoIDVerification
-            value={undefined}
+            value={null}
             onChange={dummyOnChange}
             settings={{}}
           />
@@ -289,7 +292,7 @@ function SortableWidgetCard({
       case "tasks-list":
         return (
           <TasksList
-            value={undefined}
+            value={[]}
             onChange={dummyOnChange}
             label={widget.label || "Tasks"}
             onTaskSelect={() => {}}
@@ -299,7 +302,7 @@ function SortableWidgetCard({
       case "user-profile":
         return (
           <UserProfile
-            value={undefined}
+            value={null}
             onChange={dummyOnChange}
             settings={{}}
           />
@@ -315,7 +318,7 @@ function SortableWidgetCard({
           />
         )
 
-      case "location-selector":
+      case "location":
         return (
           <LocationSelector
             value={undefined}
@@ -393,54 +396,60 @@ function SortableWidgetCard({
 export default function DesignerPage() {
     const [workflow, setWorkflow] = useState<Workflow | null>(null);
 
-    // In a real app, you would load the workflow based on an ID from the URL
-    // For this example, we'll just use a blank workflow or a sample one
-    useEffect(() => {
-        const newWorkflow: Workflow = {
-            id: 'new-workflow',
-            name: 'New Receiving Workflow',
-            description: 'A workflow for processing inbound shipments.',
-            icon: '📦',
-            category: 'Inbound',
-            steps: [
-                {
-                    id: uuidv4(),
-                    name: 'Scan PO',
-                    description: 'Scan the purchase order barcode to start.',
-                    icon: '큐알',
-                    fullScreen: true,
-                    widgets: [
-                        { id: uuidv4(), type: 'step-header', label: 'Step Header', required: false },
-                        { id: uuidv4(), type: 'barcodeScanner', label: 'Scan Purchase Order', required: true },
-                        { id: uuidv4(), type: 'step-footer', label: 'Navigation', required: false },
-                    ],
-                    fields: [],
-                }
-            ],
-        };
-        setWorkflow(newWorkflow);
-    }, []);
-
     const handleBack = () => {
-        // This would navigate back to the workflows list
-        window.history.back();
+        setWorkflow(null);
     };
 
-    if (!workflow) {
-        return <div>Loading workflow...</div>
+    const handleUseTemplate = (template: Workflow) => {
+        setWorkflow({
+            ...template,
+            id: `wf-${Date.now()}`,
+        });
     }
 
-    return <WorkflowBuilder workflow={workflow} onBack={handleBack} />;
+    if (!workflow) {
+        return (
+            <div className="flex flex-col h-full">
+                <header className="p-4 md:p-6 border-b">
+                    <div>
+                        <h1 className="text-2xl font-bold tracking-tight">Create New Workflow</h1>
+                        <p className="text-muted-foreground">Start from a template or a blank slate.</p>
+                    </div>
+                </header>
+                <main className="flex-1 p-4 md:p-6">
+                    <div className="space-y-8 max-w-7xl mx-auto">
+                        <Button onClick={() => setWorkflow({
+                            id: `wf-${Date.now()}`,
+                            name: 'New Custom Workflow',
+                            description: 'A brand new workflow.',
+                            icon: '✨',
+                            category: 'Custom',
+                            steps: []
+                        })}>
+                            <Plus className="mr-2" />
+                            Start from Scratch
+                        </Button>
+                        <Separator />
+                        <WorkflowTemplates onUseTemplate={handleUseTemplate} />
+                    </div>
+                </main>
+            </div>
+        )
+    }
+
+    return <WorkflowBuilder workflow={workflow} setWorkflow={setWorkflow} onBack={handleBack} />;
 }
 
 
-function WorkflowBuilder({ workflow, onBack }: WorkflowBuilderProps) {
+function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps) {
   const [name, setName] = useState(workflow?.name || "")
   const [description, setDescription] = useState(workflow?.description || "")
   const [icon, setIcon] = useState(workflow?.icon || "📦")
   const [category, setCategory] = useState(workflow?.category || "")
   const [steps, setSteps] = useState<WorkflowStep[]>(workflow?.steps || [])
-  const [selectedStepIndex, setSelectedStepIndex] = useState<number | null>(null)
+  const [selectedStepIndex, setSelectedStepIndex] = useState<number | null>(
+    workflow?.steps && workflow.steps.length > 0 ? 0 : null
+  );
   const [viewMode, setViewMode] = useState<"vertical" | "horizontal">("vertical")
   const [previewMode, setPreviewMode] = useState(false)
   const [horizontalPreviewMode, setHorizontalPreviewMode] = useState(false)
@@ -452,6 +461,17 @@ function WorkflowBuilder({ workflow, onBack }: WorkflowBuilderProps) {
   const [saving, setSaving] = useState(false)
 
   const selectedStep = selectedStepIndex !== null ? steps[selectedStepIndex] : null
+
+  useEffect(() => {
+    if(workflow) {
+      setName(workflow.name);
+      setDescription(workflow.description);
+      setIcon(workflow.icon);
+      setCategory(workflow.category);
+      setSteps(workflow.steps);
+      setSelectedStepIndex(workflow.steps.length > 0 ? 0 : null);
+    }
+  }, [workflow]);
 
   const sensors = useSensors(
     useSensor(PointerSensor),
@@ -858,7 +878,7 @@ function WorkflowBuilder({ workflow, onBack }: WorkflowBuilderProps) {
                 />
               )
 
-            case "location-selector":
+            case "location":
               return (
                 <LocationSelector
                   key={idx}

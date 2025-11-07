@@ -1,0 +1,171 @@
+import { v4 as uuidv4 } from "uuid";
+import type { Workflow } from "./definitions";
+
+export function getDefaultWorkflows(): Workflow[] {
+  return [
+    {
+      id: "template-inbound-receiving",
+      name: "Inbound Receiving",
+      description: "A comprehensive workflow for receiving and processing inbound shipments, from trailer arrival to initial putaway.",
+      icon: "📦",
+      category: "Inbound",
+      steps: [
+        {
+          id: uuidv4(),
+          name: "Trailer Arrival",
+          description: "Log the arriving trailer and carrier information.",
+          fullScreen: false,
+          icon: "🚚",
+          widgets: [
+            { id: uuidv4(), type: 'step-header', label: "Header", required: false, settings: { title: "Trailer Arrival" } },
+            { id: uuidv4(), type: 'carrier-selector', label: "Carrier", required: true },
+            { id: uuidv4(), type: 'driver-selector', label: "Driver", required: true },
+            { id: uuidv4(), type: 'step-footer', label: "Footer", required: false },
+          ],
+          fields: [],
+        },
+        {
+          id: uuidv4(),
+          name: "Door Assignment",
+          description: "Assign an available door for unloading.",
+          fullScreen: false,
+          icon: "🚪",
+          widgets: [
+            { id: uuidv4(), type: 'step-header', label: "Header", required: false },
+            { id: uuidv4(), type: 'door-selector', label: "Select Unloading Door", required: true, settings: { doorTypeFilter: 'unloading' } },
+            { id: uuidv4(), type: 'step-footer', label: "Footer", required: false },
+          ],
+          fields: [],
+        },
+        {
+          id: uuidv4(),
+          name: "Unload & Count",
+          description: "Unload the trailer and count the packages.",
+          fullScreen: false,
+          icon: "🔢",
+          widgets: [
+            { id: uuidv4(), type: 'step-header', label: "Header", required: false },
+            { id: uuidv4(), type: 'package-counter', label: "Package Count", required: true },
+            { id: uuidv4(), type: 'camera', label: "Take Photos of Cargo", required: false, settings: { maxPhotos: 5 } },
+            { id: uuidv4(), type: 'notes', label: "Add Notes on Condition", required: false },
+            { id: uuidv4(), type: 'step-footer', label: "Footer", required: false },
+          ],
+          fields: [],
+        },
+        {
+          id: uuidv4(),
+          name: "Initial Putaway",
+          description: "Move items to a staging area.",
+          fullScreen: false,
+          icon: "➡️",
+          widgets: [
+            { id: uuidv4(), type: 'step-header', label: "Header", required: false },
+            { id: uuidv4(), type: 'location-selector', label: "Select Staging Bin", required: true, settings: { locationTypeFilter: ['bin'] } },
+            { id: uuidv4(), type: 'assignee-selector', label: "Assign to Forklift Operator", required: false },
+            { id: uuidv4(), type: 'step-footer', label: "Footer", required: false },
+          ],
+          fields: [],
+        },
+      ],
+    },
+    {
+      id: "template-quality-inspection",
+      name: "Quality Inspection",
+      description: "A workflow for performing quality checks on received items, including temperature and damage reporting.",
+      icon: "🔬",
+      category: "Quality",
+      steps: [
+        {
+          id: uuidv4(),
+          name: "Identify Item",
+          description: "Scan the item barcode to begin inspection.",
+          fullScreen: true,
+          icon: "🔍",
+          widgets: [
+            { id: uuidv4(), type: 'step-header', label: "Header", required: false },
+            { id: uuidv4(), type: 'barcodeScanner', label: "Scan Item Barcode", required: true },
+            { id: uuidv4(), type: 'step-footer', label: "Footer", required: false },
+          ],
+          fields: [],
+        },
+        {
+          id: uuidv4(),
+          name: "Inspect & Document",
+          description: "Check for damages, verify quantities, and take photos.",
+          fullScreen: false,
+          icon: "📝",
+          widgets: [
+            { id: uuidv4(), type: 'step-header', label: "Header", required: false },
+            { id: uuidv4(), type: 'checklist', label: "Inspection Checklist", required: true },
+            { id: uuidv4(), type: 'camera', label: "Damage Photos", required: false },
+            { id: uuidv4(), type: 'notes', label: "Inspection Notes", required: false },
+            { id: uuidv4(), type: 'step-footer', label: "Footer", required: false },
+          ],
+          fields: [],
+        },
+        {
+          id: uuidv4(),
+          name: "Handling Codes",
+          description: "Apply any special handling codes required for the item.",
+          fullScreen: false,
+          icon: "⚠️",
+          widgets: [
+            { id: uuidv4(), type: 'step-header', label: "Header", required: false },
+            { id: uuidv4(), type: 'handling-codes-selector', label: "Add Handling Codes", required: false },
+            { id: uuidv4(), type: 'step-footer', label: "Footer", required: false },
+          ],
+          fields: [],
+        },
+      ],
+    },
+    {
+        id: "template-outbound-shipping",
+        name: "Outbound Shipping",
+        description: "A complete workflow for picking, packing, and loading outbound shipments.",
+        icon: "🛫",
+        category: "Outbound",
+        steps: [
+          {
+            id: uuidv4(),
+            name: "Pick Order",
+            description: "Pick items from their warehouse locations for an order.",
+            fullScreen: false,
+            icon: "🧺",
+            widgets: [
+                { id: uuidv4(), type: 'step-header', label: "Header", required: false },
+                { id: uuidv4(), type: 'tasks-list', label: "Picking List", required: true },
+                { id: uuidv4(), type: 'step-footer', label: "Footer", required: false },
+            ],
+            fields: [],
+          },
+          {
+            id: uuidv4(),
+            name: "Pack & Label",
+            description: "Pack the items and print the shipping label.",
+            fullScreen: false,
+            icon: "🏷️",
+            widgets: [
+                { id: uuidv4(), type: 'step-header', label: "Header", required: false },
+                { id: uuidv4(), type: 'ocr', label: "Generate Shipping Label", required: true },
+                { id: uuidv4(), type: 'step-footer', label: "Footer", required: false },
+            ],
+            fields: [],
+          },
+          {
+            id: uuidv4(),
+            name: "Load Truck",
+            description: "Scan packages as they are loaded onto the truck.",
+            fullScreen: false,
+            icon: "🚚",
+            widgets: [
+                { id: uuidv4(), type: 'step-header', label: "Header", required: false },
+                { id: uuidv4(), type: 'barcodeScanner', label: "Scan Package to Load", required: true },
+                { id: uuidv4(), type: 'package-counter', label: "Loaded Count", required: true },
+                { id: uuidv4(), type: 'step-footer', label: "Footer", required: false },
+            ],
+            fields: [],
+          },
+        ],
+      },
+  ];
+}

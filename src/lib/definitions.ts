@@ -76,7 +76,6 @@ export type Driver = {
   licensePhoto?: string; // base64 encoded image
 };
 
-
 export type Forklift = {
     id: string;
     name: string;
@@ -165,4 +164,19 @@ export interface Note {
   isPinned?: boolean;
   attachments: NoteAttachment[];
   replies: Note[];
+}
+
+export interface WarehouseLocation {
+  id: string;
+  name: string;
+  code: string;
+  type: 'door' | 'zone' | 'aisle' | 'rack' | 'shelf' | 'bin' | 'region' | 'area';
+  status: 'active' | 'inactive' | 'maintenance' | 'full';
+  location?: string;
+  qrCode?: string;
+  barcode?: string;
+  capacity?: number;
+  capacityUnit?: string;
+  warehouseId?: string;
+  parentLocationId?: string;
 }

@@ -24,6 +24,7 @@ import {
   MessageSquare,
   Eye,
   Hash,
+  MapPin,
 } from "lucide-react"
 import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -48,6 +49,9 @@ import { TasksList } from "@/components/widgets/tasks-list"
 import { UserProfile } from "@/components/widgets/user-profile"
 import { UserSelector } from "@/components/widgets/user-selector"
 import { PackageCounter } from "@/components/widgets/package-counter"
+import { LocationSelector } from "@/components/widgets/LocationSelector"
+import { Label } from "@/components/ui/label"
+import { Switch } from "@/components/ui/switch"
 
 interface WidgetShowcase {
   type: WidgetType
@@ -59,6 +63,14 @@ interface WidgetShowcase {
 }
 
 const widgetShowcases: WidgetShowcase[] = [
+    {
+    type: "location",
+    name: "Location Selector",
+    description: "Universal location picker supporting hierarchical warehouse locations with QR/Barcode scanning.",
+    icon: <MapPin className="h-8 w-8" />,
+    category: "selector",
+    features: ["Hierarchical View", "QR/Barcode Scanning", "Search & Filter", "Configurable Display"],
+  },
   {
     type: "door-selector",
     name: "Door Selector",
@@ -221,6 +233,65 @@ const widgetShowcases: WidgetShowcase[] = [
   },
 ]
 
+function LocationSelectorPreview() {
+  const [value, setValue] = useState();
+  const [settings, setSettings] = useState({
+    allowQRScan: true,
+    customTitle: 'Select a Bin Location',
+    customIcon: 'Box',
+    locationTypeFilter: ['bin'],
+    displayMode: 'modal' as "bottom-sheet" | "modal" | "side-sheet",
+  });
+  
+  return (
+    <div className="space-y-6">
+      <Card className="p-4">
+        <h4 className="font-semibold mb-4">Live Preview</h4>
+        <LocationSelector 
+          value={value}
+          onChange={setValue as any}
+          settings={settings}
+        />
+      </Card>
+      <Card className="p-4">
+        <h4 className="font-semibold mb-4">Configuration Settings</h4>
+        <div className="space-y-4">
+          <div className="space-y-2">
+            <Label>Custom Title</Label>
+            <Input 
+              value={settings.customTitle}
+              onChange={(e) => setSettings(s => ({...s, customTitle: e.target.value}))}
+            />
+          </div>
+           <div className="space-y-2">
+            <Label>Custom Icon (Lucide)</Label>
+            <Input 
+              value={settings.customIcon}
+              onChange={(e) => setSettings(s => ({...s, customIcon: e.target.value}))}
+            />
+          </div>
+           <div className="space-y-2">
+            <Label>Location Type Filter</Label>
+            <Input 
+              value={settings.locationTypeFilter.join(',')}
+              onChange={(e) => setSettings(s => ({...s, locationTypeFilter: e.target.value.split(',').map(t => t.trim())}))}
+              placeholder="e.g. door,bin"
+            />
+          </div>
+          <div className="flex items-center space-x-2">
+            <Switch
+              id="allowQRScan"
+              checked={settings.allowQRScan}
+              onCheckedChange={(checked) => setSettings(s => ({...s, allowQRScan: checked}))}
+            />
+            <Label htmlFor="allowQRScan">Allow QR/Barcode Scan</Label>
+          </div>
+        </div>
+      </Card>
+    </div>
+  )
+}
+
 function WidgetsLibrary() {
   const [searchQuery, setSearchQuery] = useState("")
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null)
@@ -262,22 +333,24 @@ function WidgetsLibrary() {
     }
 
     switch (widgetType) {
+      case "location":
+        return <LocationSelectorPreview />;
       case "door-selector":
-        return <DoorSelector value="" onChange={mockOnChange} settings={mockSettings} />
+        return <DoorSelector value={undefined} onChange={mockOnChange as any} settings={mockSettings} />
       case "carrier-selector":
-        return <CarrierSelector value="" onChange={mockOnChange} settings={mockSettings} />
+        return <CarrierSelector value={undefined} onChange={mockOnChange} settings={mockSettings} />
       case "driver-selector":
-        return <DriverSelector value="" onChange={mockOnChange} settings={mockSettings} />
+        return <DriverSelector value={undefined} onChange={mockOnChange} settings={mockSettings} />
       case "assignee-selector":
         return <AssigneeSelector value={[]} onChange={mockOnChange} settings={mockSettings} />
       case "forklift-selector":
-        return <ForkliftSelector value="" onChange={mockOnChange} settings={mockSettings} />
+        return <ForkliftSelector value={undefined} onChange={mockOnChange as any} settings={mockSettings} />
       case "handling-codes-selector":
         return <HandlingCodesSelector value={[]} onChange={mockOnChange} settings={mockSettings} />
       case "camera":
         return <CameraCapture value={[]} onChange={mockOnChange} settings={{ maxPhotos: 5 }} />
       case "barcodeScanner":
-        return <BarcodeScanner value="" onChange={mockOnChange} settings={{}} />
+        return <BarcodeScanner onScan={mockOnChange} />
       case "ocr":
         return <LabelOCR value={null} onChange={mockOnChange} settings={{}} />
       case "photo-id-verification":

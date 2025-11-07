@@ -12,6 +12,8 @@ import { Barcode, Camera, MapPin, Pilcrow, Type, ToggleRight, List, Info, Smartp
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
+import { DragDropContext, Droppable, Draggable, DropResult } from 'react-beautiful-dnd';
+
 
 type WidgetData = {
   id: string;
@@ -61,6 +63,27 @@ export default function DesignerPage() {
   
   const handleWidgetClick = (widget: DroppedWidget) => {
     setSelectedWidget(widget);
+  }
+
+  const onDragEnd = (result: DropResult) => {
+    const { destination, source } = result;
+
+    if (!destination) {
+      return;
+    }
+
+    if (
+      destination.droppableId === source.droppableId &&
+      destination.index === source.index
+    ) {
+      return;
+    }
+
+    const newWidgets = Array.from(droppedWidgets);
+    const [reorderedItem] = newWidgets.splice(source.index, 1);
+    newWidgets.splice(destination.index, 0, reorderedItem);
+
+    setDroppedWidgets(newWidgets);
   }
 
   return (
@@ -133,24 +156,44 @@ export default function DesignerPage() {
                   <p>Drag widgets from the toolbox to start building your workflow.</p>
                 </div>
               ) : (
-                <div className="p-4 space-y-4">
-                  {droppedWidgets.map(widget => (
-                    <Card 
-                      key={widget.instanceId} 
-                      onClick={() => handleWidgetClick(widget)}
-                      className={cn("cursor-pointer hover:shadow-md", selectedWidget?.instanceId === widget.instanceId && "ring-2 ring-primary")}
-                    >
-                      <CardContent className="p-4 flex items-center gap-4">
-                        <GripVertical className="size-5 text-muted-foreground cursor-move" />
-                        <widget.icon className="size-6 text-primary" />
-                        <div className="flex-1">
-                          <p className="font-semibold">{widget.name}</p>
-                          <p className="text-sm text-muted-foreground">ID: {widget.instanceId}</p>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  ))}
-                </div>
+                <DragDropContext onDragEnd={onDragEnd}>
+                  <Droppable droppableId="canvas-widgets">
+                    {(provided) => (
+                      <div 
+                        ref={provided.innerRef} 
+                        {...provided.droppableProps}
+                        className="p-4 space-y-4"
+                      >
+                        {droppedWidgets.map((widget, index) => (
+                           <Draggable key={widget.instanceId} draggableId={widget.instanceId} index={index}>
+                             {(provided, snapshot) => (
+                               <div
+                                 ref={provided.innerRef}
+                                 {...provided.draggableProps}
+                                 {...provided.dragHandleProps}
+                               >
+                                <Card 
+                                  onClick={() => handleWidgetClick(widget)}
+                                  className={cn("cursor-pointer hover:shadow-md", selectedWidget?.instanceId === widget.instanceId && "ring-2 ring-primary", snapshot.isDragging && "opacity-80 shadow-lg")}
+                                >
+                                  <CardContent className="p-4 flex items-center gap-4">
+                                    <GripVertical className="size-5 text-muted-foreground cursor-grab" />
+                                    <widget.icon className="size-6 text-primary" />
+                                    <div className="flex-1">
+                                      <p className="font-semibold">{widget.name}</p>
+                                      <p className="text-sm text-muted-foreground">ID: {widget.instanceId}</p>
+                                    </div>
+                                  </CardContent>
+                                </Card>
+                               </div>
+                            )}
+                          </Draggable>
+                        ))}
+                        {provided.placeholder}
+                      </div>
+                    )}
+                  </Droppable>
+                </DragDropContext>
               )}
             </CardContent>
           </Card>

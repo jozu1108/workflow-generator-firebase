@@ -1,3 +1,10 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "packing-slip",
+      "description": "A packing slip for a warehouse.",
+      "imageUrl": "https://images.unsplash.com/photo-1614926781997-9ca2e6d2785a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxwYWNraW5nJTIwc2xpcHxlbnwwfHx8fDE3NjI1MjI1NTd8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "packing slip"
+    }
+  ]
 }

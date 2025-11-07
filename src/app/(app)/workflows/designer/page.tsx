@@ -1,0 +1,106 @@
+import { Header } from "@/components/common/Header";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Barcode, Camera, MapPin, Pilcrow, Type, ToggleRight, List, Info } from "lucide-react";
+
+const widgets = [
+  { name: "Barcode Scanner", icon: Barcode },
+  { name: "Camera Capture", icon: Camera },
+  { name: "Location Picker", icon: MapPin },
+  { name: "Text Input", icon: Pilcrow },
+  { name: "Number Input", icon: Type },
+  { name: "Switch Panel", icon: ToggleRight },
+  { name: "Notes", icon: List },
+  { name: "Information", icon: Info },
+];
+
+export default function DesignerPage() {
+  return (
+    <div className="flex flex-col h-full">
+      <Header
+        title="Workflow Designer"
+        description="Build and configure your warehouse processes."
+      />
+      <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 p-4 md:p-6 overflow-hidden">
+        {/* Toolbox */}
+        <Card className="lg:col-span-3 xl:col-span-2 h-full flex flex-col">
+          <CardHeader>
+            <CardTitle>Toolbox</CardTitle>
+          </CardHeader>
+          <CardContent className="flex-1 overflow-y-auto">
+            <div className="grid grid-cols-2 gap-2">
+              {widgets.map((widget) => (
+                <div
+                  key={widget.name}
+                  className="p-3 border rounded-lg flex flex-col items-center justify-center text-center gap-2 cursor-grab bg-secondary/50 hover:bg-accent/50 hover:text-accent-foreground transition-colors"
+                  draggable
+                >
+                  <widget.icon className="size-6 text-muted-foreground" />
+                  <span className="text-xs font-medium">{widget.name}</span>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Canvas */}
+        <main className="lg:col-span-6 xl:col-span-7 h-full">
+          <Card className="h-full">
+            <CardHeader className="flex-row items-center justify-between">
+              <CardTitle>Receiving Workflow</CardTitle>
+              <Button>Save Workflow</Button>
+            </CardHeader>
+            <CardContent
+              className="h-[calc(100%-80px)]"
+              style={{
+                backgroundImage:
+                  "radial-gradient(circle at 1px 1px, hsl(var(--border)) 1px, transparent 0)",
+                backgroundSize: "1.5rem 1.5rem",
+              }}
+            >
+              <div className="p-8 text-center text-muted-foreground">
+                <p>Drag widgets from the toolbox to start building your workflow.</p>
+              </div>
+            </CardContent>
+          </Card>
+        </main>
+
+        {/* Properties Panel */}
+        <aside className="lg:col-span-3 xl:col-span-3 h-full">
+          <Card className="h-full flex flex-col">
+            <CardHeader>
+              <CardTitle>Properties</CardTitle>
+            </CardHeader>
+            <CardContent className="flex-1 overflow-y-auto space-y-4">
+              <p className="text-sm text-muted-foreground text-center pt-8">
+                Select a widget on the canvas to see its properties.
+              </p>
+               {/* Example properties for a selected widget */}
+              <div className="hidden space-y-4">
+                 <div className="space-y-1">
+                   <Badge variant="secondary">Barcode Scanner</Badge>
+                 </div>
+                 <div className="space-y-2">
+                   <Label htmlFor="widget-id">Widget ID</Label>
+                   <Input id="widget-id" defaultValue="scan-po-barcode" />
+                 </div>
+                 <div className="space-y-2">
+                   <Label htmlFor="widget-label">Label</Label>
+                   <Input id="widget-label" defaultValue="Scan PO Barcode" />
+                 </div>
+                 <div className="space-y-2">
+                   <Label htmlFor="widget-desc">Description</Label>
+                   <Textarea id="widget-desc" defaultValue="Scan the purchase order barcode to begin receiving." />
+                 </div>
+              </div>
+            </CardContent>
+          </Card>
+        </aside>
+      </div>
+    </div>
+  );
+}

@@ -12,11 +12,9 @@ export async function getWorkflows(firestore: Firestore): Promise<Workflow[]> {
   return snapshot.docs.map(doc => doc.data() as Workflow);
 }
 
-export async function saveWorkflow(firestore: Firestore, workflow: Workflow): Promise<boolean> {
+export function saveWorkflow(firestore: Firestore, workflow: Workflow): Promise<boolean> {
     const workflowRef = doc(firestore, WORKFLOWS_COLLECTION, workflow.id);
     
-    // Do not await, chain a .catch block to handle errors non-blockingly
-    // and provide rich contextual error information.
     return setDoc(workflowRef, workflow, { merge: true })
       .then(() => {
         return true; // Indicate success
@@ -24,15 +22,11 @@ export async function saveWorkflow(firestore: Firestore, workflow: Workflow): Pr
       .catch(error => {
         const permissionError = new FirestorePermissionError({
             path: workflowRef.path,
-            operation: 'write', // or 'create'/'update'
+            operation: 'write', 
             requestResourceData: workflow,
         });
 
-        // Emit the rich error to be caught by the global error listener
         errorEmitter.emit('permission-error', permissionError);
-
-        // Also log the original server error for server-side inspection if needed
-        console.error('Original Firestore Error:', error); 
         
         return false; // Indicate failure
       });
@@ -47,13 +41,18 @@ export async function getWorkflow(firestore: Firestore, id: string): Promise<Wor
   return undefined;
 }
 
-export async function deleteWorkflow(firestore: Firestore, id: string): Promise<boolean> {
+export function deleteWorkflow(firestore: Firestore, id: string): Promise<boolean> {
     const workflowRef = doc(firestore, WORKFLOWS_COLLECTION, id);
-    try {
-        await deleteDoc(workflowRef);
+    return deleteDoc(workflowRef)
+      .then(() => {
         return true;
-    } catch (error) {
-        console.error('Error deleting workflow from Firestore:', error);
+      })
+      .catch(error => {
+        const permissionError = new FirestorePermissionError({
+          path: workflowRef.path,
+          operation: 'delete',
+        });
+        errorEmitter.emit('permission-error', permissionError);
         return false;
-    }
+      });
 }

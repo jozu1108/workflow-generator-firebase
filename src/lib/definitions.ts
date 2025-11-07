@@ -69,4 +69,40 @@ export type Forklift = {
     location: string;
     qrCode: string;
 };
-    
+
+export type HandlingCodeCategory =
+  | 'dangerous-goods'
+  | 'temperature-control'
+  | 'perishables'
+  | 'valuable-cargo'
+  | 'special-priority'
+  | 'other';
+
+export interface HandlingCodeRequirement {
+  id: string;
+  label: string;
+  type: 'text' | 'number' | 'date' | 'datetime-local' | 'select' | 'textarea' | 'checkbox' | 'file';
+  required: boolean;
+  helpText?: string;
+  options?: string[];
+}
+
+export interface HandlingCode {
+  code: string;
+  name: string;
+  description: string;
+  category: HandlingCodeCategory;
+  icon: 'flame' | 'thermometer' | 'heart' | 'shield' | 'star' | 'package';
+  requirements: HandlingCodeRequirement[];
+  monitoring?: {
+    enabled: boolean;
+    checkInterval: number; // in minutes
+    alertThresholds?: Record<string, any>;
+  };
+}
+
+export interface SelectedHandlingCode {
+  code: string;
+  status: 'valid' | 'incomplete' | 'invalid' | 'monitoring';
+  data: Record<string, any>;
+  alerts:

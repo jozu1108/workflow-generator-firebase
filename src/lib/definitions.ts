@@ -62,6 +62,19 @@ export interface Workflow {
   steps: WorkflowStep[];
 }
 
+export interface ChecklistItem {
+  id: string;
+  label: string;
+  description?: string;
+  required: boolean;
+}
+
+export interface ChecklistValue {
+  [itemId: string]: {
+    completed: boolean;
+    notes?: string;
+  }
+}
 
 export type WarehouseDoor = {
   id: string;

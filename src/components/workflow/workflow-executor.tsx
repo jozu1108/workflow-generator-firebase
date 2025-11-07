@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState } from "react"
@@ -21,6 +22,7 @@ import { HandlingCodesSelector } from "@/components/widgets/handling-codes-selec
 import { LocationSelector } from "@/components/widgets/LocationSelector"
 import { PackageCounter } from "@/components/widgets/package-counter"
 import { Notes } from "@/components/widgets/notes"
+import { Checklist } from "@/components/widgets/Checklist"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Input } from "@/components/ui/input"
@@ -241,6 +243,15 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel }: WorkflowExe
             value={value}
             onChange={(val) => handleWidgetChange(widgetId, val)}
             settings={widget.settings}
+          />
+        )
+      case "checklist":
+        return (
+          <Checklist
+            value={value || {}}
+            onChange={(val) => handleWidgetChange(widgetId, val)}
+            label={widget.label}
+            settings={widget.settings || {}}
           />
         )
       default:

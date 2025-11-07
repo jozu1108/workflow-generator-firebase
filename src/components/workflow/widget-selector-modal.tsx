@@ -1,3 +1,4 @@
+
 "use client"
 
 import {
@@ -43,6 +44,13 @@ const widgets: WidgetInfo[] = [
     name: "Package Counter",
     description: "A counter for packages.",
     icon: "Package",
+    category: "Input",
+  },
+  {
+    type: "checklist",
+    name: "Checklist",
+    description: "A list of items to be checked off.",
+    icon: "ListChecks",
     category: "Input",
   },
   {

@@ -1,3 +1,4 @@
+
 "use client"
 
 import {
@@ -12,9 +13,11 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Checkbox } from "@/components/ui/checkbox"
-import { type StepWidget } from "@/lib/definitions"
+import { type StepWidget, type ChecklistItem } from "@/lib/definitions"
 import { useState, useEffect } from "react"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { v4 as uuidv4 } from "uuid";
+import { Plus, Trash2 } from "lucide-react"
 
 interface WidgetSettingsModalProps {
   open: boolean
@@ -44,6 +47,24 @@ export function WidgetSettingsModal({
   const handleSave = () => {
     onSave({ label, required, settings })
     onOpenChange(false)
+  }
+
+  const handleChecklistChange = (index: number, field: keyof ChecklistItem, value: any) => {
+    const newItems = [...(settings.items || [])];
+    newItems[index] = { ...newItems[index], [field]: value };
+    setSettings({ ...settings, items: newItems });
+  }
+
+  const addChecklistItem = () => {
+    const newItem: ChecklistItem = { id: uuidv4(), label: 'New Item', required: false };
+    const newItems = [...(settings.items || []), newItem];
+    setSettings({ ...settings, items: newItems });
+  }
+
+  const removeChecklistItem = (index: number) => {
+    const newItems = [...(settings.items || [])];
+    newItems.splice(index, 1);
+    setSettings({ ...settings, items: newItems });
   }
 
   const renderSettings = () => {
@@ -172,6 +193,46 @@ export function WidgetSettingsModal({
             </div>
           </>
         )
+      case "checklist":
+        return (
+          <div className="space-y-4">
+            <Label>Checklist Items</Label>
+            <div className="space-y-3 max-h-64 overflow-y-auto pr-2">
+              {(settings.items || []).map((item: ChecklistItem, index: number) => (
+                <div key={item.id} className="p-3 border rounded-md space-y-2">
+                  <div className="flex items-center gap-2">
+                    <Input
+                      value={item.label}
+                      onChange={(e) => handleChecklistChange(index, 'label', e.target.value)}
+                      placeholder="Item Label"
+                      className="flex-1"
+                    />
+                    <Button variant="ghost" size="icon" onClick={() => removeChecklistItem(index)}>
+                      <Trash2 className="h-4 w-4 text-destructive" />
+                    </Button>
+                  </div>
+                  <Input
+                      value={item.description || ''}
+                      onChange={(e) => handleChecklistChange(index, 'description', e.target.value)}
+                      placeholder="Optional description"
+                  />
+                  <div className="flex items-center space-x-2">
+                    <Checkbox
+                      id={`required-${item.id}`}
+                      checked={item.required}
+                      onCheckedChange={(checked) => handleChecklistChange(index, 'required', checked)}
+                    />
+                    <Label htmlFor={`required-${item.id}`}>Required</Label>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <Button variant="outline" onClick={addChecklistItem} className="w-full">
+              <Plus className="h-4 w-4 mr-2" />
+              Add Item
+            </Button>
+          </div>
+        );
       default:
         return (
           <p className="text-sm text-muted-foreground">

@@ -1,3 +1,4 @@
+
 "use client"
 
 import type React from "react"
@@ -32,7 +33,7 @@ import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog"
-import type { WidgetType } from "@/lib/definitions"
+import type { WidgetType, ChecklistValue } from "@/lib/definitions"
 import { Header } from "@/components/common/Header"
 
 import { DoorSelector } from "@/components/widgets/door-selector"
@@ -51,6 +52,7 @@ import { UserProfile } from "@/components/widgets/user-profile"
 import { UserSelector } from "@/components/widgets/user-selector"
 import { PackageCounter } from "@/components/widgets/package-counter"
 import { LocationSelector } from "@/components/widgets/LocationSelector"
+import { Checklist } from "@/components/widgets/Checklist"
 import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
 import { Progress } from "@/components/ui/progress"
@@ -357,6 +359,29 @@ function PackageCounterPreview() {
   )
 }
 
+function ChecklistPreview() {
+  const [value, setValue] = useState<ChecklistValue>({});
+  
+  const checklistItems = [
+    { id: 'item1', label: 'Check for visible damage', required: true },
+    { id: 'item2', label: 'Verify temperature', required: true, description: 'Must be between 2°C and 8°C' },
+    { id: 'item3', label: 'Confirm seal is intact', required: false },
+    { id: 'item4', label: 'Count number of pallets', required: true },
+  ];
+
+  return (
+    <Card className="p-4">
+      <h4 className="font-semibold mb-4">Live Preview</h4>
+      <Checklist
+        value={value}
+        onChange={setValue}
+        label="Receiving Inspection"
+        settings={{ items: checklistItems }}
+      />
+    </Card>
+  )
+}
+
 
 function WidgetsLibrary() {
   const [searchQuery, setSearchQuery] = useState("")
@@ -428,9 +453,11 @@ function WidgetsLibrary() {
       case "user-profile":
         return <UserProfile value={null} onChange={mockOnChange} settings={{}} />
       case "user-selector":
-        return <UserSelector value={undefined} onChange={mockOnChange} settings={mockSettings} />
+        return <UserSelector value={undefined} onChange={mockOnChange as any} settings={mockSettings} />
       case "package-counter":
         return <PackageCounterPreview />;
+      case "checklist":
+        return <ChecklistPreview />;
       case "step-header":
         return <StepHeader title="Sample Step Title" description="This is a description for the step." icon={<Box />} />
       case "progress-bar":

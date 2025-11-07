@@ -6,12 +6,14 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Camera, AlertCircle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Input } from '../ui/input';
+import { Label } from '../ui/label';
 
 interface BarcodeScannerProps {
   onScan: (code: string) => void;
+  label?: string;
 }
 
-export function BarcodeScanner({ onScan }: BarcodeScannerProps) {
+export function BarcodeScanner({ onScan, label = "Scan Barcode" }: BarcodeScannerProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
   const { toast } = useToast();
@@ -58,10 +60,11 @@ export function BarcodeScanner({ onScan }: BarcodeScannerProps) {
         onScan(manualCode);
     }
   }
-
+  
   if (hasCameraPermission === false) {
     return (
         <div className="space-y-4">
+            <Label>{label}</Label>
             <Alert variant="destructive">
                 <AlertCircle className="h-4 w-4" />
                 <AlertTitle>Camera Access Denied</AlertTitle>
@@ -84,22 +87,26 @@ export function BarcodeScanner({ onScan }: BarcodeScannerProps) {
     );
   }
 
+
   return (
-    <div className="relative aspect-video w-full bg-secondary rounded-lg border-2 border-dashed flex items-center justify-center overflow-hidden">
-        <video ref={videoRef} className="w-full h-full object-cover" autoPlay playsInline muted />
-        <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/50 text-white p-4">
-            <div className="w-64 h-32 border-4 border-white/50 rounded-lg animate-pulse"></div>
-            <p className="mt-4 text-sm">Point camera at a QR or barcode</p>
-            <p className="text-xs text-center mt-2 bg-background/20 p-2 rounded-md">
-                This is a demo. A successful scan of 'QR-DOOR-01' will be simulated in a few seconds.
-            </p>
-        </div>
-         {hasCameraPermission === null && (
-            <div className="absolute inset-0 flex items-center justify-center bg-background">
-                <Camera className="h-12 w-12 text-muted-foreground animate-pulse" />
-                <p className="sr-only">Requesting camera access...</p>
+    <div className='space-y-2'>
+        <Label>{label}</Label>
+        <div className="relative aspect-video w-full bg-secondary rounded-lg border-2 border-dashed flex items-center justify-center overflow-hidden">
+            <video ref={videoRef} className="w-full h-full object-cover" autoPlay playsInline muted />
+            <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/50 text-white p-4">
+                <div className="w-64 h-32 border-4 border-white/50 rounded-lg animate-pulse"></div>
+                <p className="mt-4 text-sm">Point camera at a QR or barcode</p>
+                <p className="text-xs text-center mt-2 bg-background/20 p-2 rounded-md">
+                    This is a demo. A successful scan of 'QR-DOOR-01' will be simulated in a few seconds.
+                </p>
             </div>
-        )}
+            {hasCameraPermission === null && (
+                <div className="absolute inset-0 flex items-center justify-center bg-background">
+                    <Camera className="h-12 w-12 text-muted-foreground animate-pulse" />
+                    <p className="sr-only">Requesting camera access...</p>
+                </div>
+            )}
+        </div>
     </div>
   );
 }

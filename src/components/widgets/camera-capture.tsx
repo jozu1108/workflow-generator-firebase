@@ -20,6 +20,7 @@ import { cn } from "@/lib/utils"
 interface CameraCaptureProps {
   value?: string[] // Array of base64 image strings
   onChange: (images: string[]) => void
+  onCapture?: (photo: string) => void;
   settings?: {
     maxPhotos?: number
     label?: string
@@ -29,6 +30,7 @@ interface CameraCaptureProps {
 export function CameraCapture({
   value = [],
   onChange,
+  onCapture,
   settings = {},
 }: CameraCaptureProps) {
   const { maxPhotos = 5, label = "Capture Images" } = settings
@@ -128,7 +130,13 @@ export function CameraCapture({
       if (context) {
         context.drawImage(videoRef.current, 0, 0, canvas.width, canvas.height)
         const dataUrl = canvas.toDataURL("image/jpeg")
-        onChange([...value, dataUrl])
+        
+        if (onCapture) {
+            onCapture(dataUrl);
+        } else {
+            onChange([...value, dataUrl])
+        }
+
         toast({
           title: "Photo Captured",
         })
@@ -228,7 +236,7 @@ export function CameraCapture({
       <Dialog open={showCamera} onOpenChange={setShowCamera}>
         <DialogContent className="max-w-3xl p-0">
            <DialogHeader className="p-4">
-            <DialogTitle>Capture Photo</DialogTitle>
+            <DialogTitle>{label}</DialogTitle>
             <DialogDescription>
                {maxPhotos - value.length} photo(s) remaining.
             </DialogDescription>

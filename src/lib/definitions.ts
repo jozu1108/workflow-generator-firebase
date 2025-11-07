@@ -32,6 +32,7 @@ export interface StepWidget {
   label: string;
   required?: boolean;
   settings?: Record<string, any>;
+  icon?: string;
 }
 
 export interface WorkflowField {

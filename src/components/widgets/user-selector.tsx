@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState, useEffect } from "react"
@@ -10,45 +11,9 @@ import { Badge } from "@/components/ui/badge"
 import { Search, User, Check } from "lucide-react"
 import { cn } from "@/lib/utils"
 import type { UserProfile } from "@/lib/definitions"
-
-const mockUsers: UserProfile[] = [
-    {
-      id: "usr_001",
-      full_name: "Alice Johnson",
-      avatar_url: "https://picsum.photos/seed/alice/40/40",
-      job_title: "Warehouse Manager",
-      department: "Operations",
-      email: "alice.j@example.com",
-      roles: [{ name: 'manager' }, { name: 'admin' }],
-    },
-    {
-      id: "usr_002",
-      full_name: "Bob Williams",
-      avatar_url: "https://picsum.photos/seed/bob/40/40",
-      job_title: "Forklift Operator",
-      department: "Logistics",
-      email: "bob.w@example.com",
-      roles: [{ name: 'operator' }],
-    },
-    {
-      id: "usr_003",
-      full_name: "Charlie Brown",
-      avatar_url: "https://picsum.photos/seed/charlie/40/40",
-      job_title: "Dock Worker",
-      department: "Receiving",
-      email: "charlie.b@example.com",
-      roles: [{ name: 'worker' }],
-    },
-    {
-      id: "usr_004",
-      full_name: "Diana Miller",
-      avatar_url: "https://picsum.photos/seed/diana/40/40",
-      job_title: "Supervisor",
-      department: "Shipping",
-      email: "diana.m@example.com",
-      roles: [{ name: 'supervisor' }],
-    },
-]
+import { useCollection } from "@/firebase/firestore/use-collection"
+import { useFirestore, useMemoFirebase } from "@/firebase"
+import { collection, query, where } from "firebase/firestore"
 
 interface UserSelectorProps {
   value?: {
@@ -70,57 +35,40 @@ interface UserSelectorProps {
 }
 
 export function UserSelector({ value, onChange, settings, label = "User" }: UserSelectorProps) {
-  const [users, setUsers] = useState<UserProfile[]>([])
-  const [filteredUsers, setFilteredUsers] = useState<UserProfile[]>([])
   const [searchQuery, setSearchQuery] = useState("")
   const [isOpen, setIsOpen] = useState(false)
-  const [loading, setLoading] = useState(false)
+  
+  const firestore = useFirestore();
 
-  useEffect(() => {
-    if (isOpen) {
-      loadUsers()
-    }
-  }, [isOpen])
+  const usersQuery = useMemoFirebase(() => {
+    const q = collection(firestore, 'users');
+    // We will filter client-side for this example, but in a real app, you'd use where clauses.
+    return q;
+  }, [firestore]);
 
-  useEffect(() => {
-    filterUsers()
-  }, [searchQuery, users])
+  const { data: users, isLoading: loading } = useCollection<UserProfile>(usersQuery);
 
-  async function loadUsers() {
-    setLoading(true)
-    // Simulate API call
-    setTimeout(() => {
-        setUsers(mockUsers)
-        setFilteredUsers(mockUsers)
-        setLoading(false)
-    }, 500)
-  }
-
-  function filterUsers() {
-    let filtered = users
-
-    // Apply search filter
-    if (searchQuery) {
-      filtered = filtered.filter(
-        (user) =>
+  const filteredUsers = (users || []).filter((user) => {
+      let filtered = true;
+      // Apply search filter
+      if (searchQuery) {
+        filtered =
           user.full_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
           user.email?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          user.department?.toLowerCase().includes(searchQuery.toLowerCase()),
-      )
-    }
+          user.department?.toLowerCase().includes(searchQuery.toLowerCase())
+      }
 
-    // Apply role filter
-    if (settings?.roleFilter) {
-      filtered = filtered.filter((user) => user.roles?.some((role) => role.name === settings.roleFilter))
-    }
+      // Apply role filter
+      if (settings?.roleFilter) {
+        filtered = filtered && user.roles?.some((role) => role.name === settings.roleFilter)
+      }
 
-    // Apply department filter
-    if (settings?.departmentFilter) {
-      filtered = filtered.filter((user) => user.department === settings.departmentFilter)
-    }
-
-    setFilteredUsers(filtered)
-  }
+      // Apply department filter
+      if (settings?.departmentFilter) {
+        filtered = filtered && user.department === settings.departmentFilter
+      }
+      return filtered;
+  });
 
   function handleSelectUser(user: UserProfile) {
     onChange({

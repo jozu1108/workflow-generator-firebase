@@ -10,7 +10,9 @@ import type { Forklift } from "@/lib/definitions"
 import { Forklift as ForkliftIcon, QrCode, Search } from "lucide-react"
 import { BarcodeScanner } from "./barcode-scanner"
 import { SelectorWrapper } from "./selector-wrapper"
-
+import { useCollection } from "@/firebase/firestore/use-collection"
+import { useFirestore, useMemoFirebase } from "@/firebase"
+import { collection, query } from "firebase/firestore"
 
 interface ForkliftSelectorProps {
   value?: Forklift
@@ -28,62 +30,17 @@ interface ForkliftSelectorProps {
   onOpenChange?: (open: boolean) => void;
 }
 
-// Mock forklift data
-const mockForklifts: Forklift[] = [
-  {
-    id: "FL-001",
-    name: "Forklift Alpha",
-    type: "Electric",
-    capacity: "5000 lbs",
-    status: "available",
-    location: "Zone A",
-    qrCode: "QR-FL-001",
-  },
-  {
-    id: "FL-002",
-    name: "Forklift Beta",
-    type: "Propane",
-    capacity: "8000 lbs",
-    status: "in-use",
-    location: "Zone B",
-    qrCode: "QR-FL-002",
-  },
-  {
-    id: "FL-003",
-    name: "Forklift Gamma",
-    type: "Electric",
-    capacity: "5000 lbs",
-    status: "available",
-    location: "Zone C",
-    qrCode: "QR-FL-003",
-  },
-  {
-    id: "FL-004",
-    name: "Forklift Delta",
-    type: "Diesel",
-    capacity: "10000 lbs",
-    status: "available",
-    location: "Zone A",
-    qrCode: "QR-FL-004",
-  },
-  {
-    id: "FL-005",
-    name: "Forklift Epsilon",
-    type: "Electric",
-    capacity: "5000 lbs",
-    status: "maintenance",
-    location: "Maintenance Bay",
-    qrCode: "QR-FL-005",
-  },
-]
-
 export function ForkliftSelector({ value, onChange, label = "Forklift", required, settings, forceOpen, onOpenChange }: ForkliftSelectorProps) {
   const [open, setOpen] = useState(false)
   const [qrScannerOpen, setQrScannerOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState("")
   const [filterStatus, setFilterStatus] = useState<string>("all")
 
-  const filteredForklifts = mockForklifts.filter((forklift) => {
+  const firestore = useFirestore();
+  const forkliftsQuery = useMemoFirebase(() => query(collection(firestore, 'forklifts')), [firestore]);
+  const { data: forklifts } = useCollection<Forklift>(forkliftsQuery);
+
+  const filteredForklifts = (forklifts || []).filter((forklift) => {
     const matchesSearch =
       forklift.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       forklift.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -93,7 +50,7 @@ export function ForkliftSelector({ value, onChange, label = "Forklift", required
   })
 
   const handleQrCodeScan = (code: string) => {
-    const forklift = mockForklifts.find((f) => f.qrCode === code || f.id === code)
+    const forklift = (forklifts || []).find((f) => f.qrCode === code || f.id === code)
     if (forklift) {
       onChange(forklift)
       setQrScannerOpen(false)

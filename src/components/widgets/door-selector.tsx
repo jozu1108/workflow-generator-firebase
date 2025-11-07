@@ -5,15 +5,14 @@ import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import {
-  Dialog,
-} from "@/components/ui/dialog"
 import { Badge } from "@/components/ui/badge"
 import type { WarehouseDoor } from "@/lib/definitions"
 import { DoorOpen, QrCode, Search } from "lucide-react"
 import { BarcodeScanner } from "./barcode-scanner"
 import { SelectorWrapper } from "./selector-wrapper"
-
+import { useCollection } from "@/firebase/firestore/use-collection"
+import { useFirestore, useMemoFirebase } from "@/firebase"
+import { collection, query, where } from "firebase/firestore"
 
 interface DoorSelectorProps {
   value?: WarehouseDoor
@@ -28,73 +27,6 @@ interface DoorSelectorProps {
   }
 }
 
-// Mock door data
-const mockDoors: WarehouseDoor[] = [
-  {
-    id: "DOOR-01",
-    name: "Loading Bay 1",
-    type: "loading",
-    status: "available",
-    location: "North Wing",
-    qrCode: "QR-DOOR-01",
-  },
-  {
-    id: "DOOR-02",
-    name: "Loading Bay 2",
-    type: "loading",
-    status: "occupied",
-    location: "North Wing",
-    qrCode: "QR-DOOR-02",
-  },
-  {
-    id: "DOOR-03",
-    name: "Unloading Bay 1",
-    type: "unloading",
-    status: "available",
-    location: "South Wing",
-    qrCode: "QR-DOOR-03",
-  },
-  {
-    id: "DOOR-04",
-    name: "Unloading Bay 2",
-    type: "unloading",
-    status: "available",
-    location: "South Wing",
-    qrCode: "QR-DOOR-04",
-  },
-  {
-    id: "DOOR-05",
-    name: "Shipping Dock A",
-    type: "shipping",
-    status: "occupied",
-    location: "East Wing",
-    qrCode: "QR-DOOR-05",
-  },
-  {
-    id: "DOOR-06",
-    name: "Shipping Dock B",
-    type: "shipping",
-    status: "available",
-    location: "East Wing",
-    qrCode: "QR-DOOR-06",
-  },
-  {
-    id: "DOOR-07",
-    name: "Receiving Dock 1",
-    type: "receiving",
-    status: "available",
-    location: "West Wing",
-    qrCode: "QR-DOOR-07",
-  },
-  {
-    id: "DOOR-08",
-    name: "Receiving Dock 2",
-    type: "maintenance",
-    location: "West Wing",
-    qrCode: "QR-DOOR-08",
-  },
-]
-
 export function DoorSelector({ value, onChange, label = "Warehouse Door", required, settings }: DoorSelectorProps) {
   const [open, setOpen] = useState(false)
   const [qrScannerOpen, setQrScannerOpen] = useState(false)
@@ -103,7 +35,20 @@ export function DoorSelector({ value, onChange, label = "Warehouse Door", requir
   const [filterStatus, setFilterStatus] = useState<string>("all")
   const [manualSelectedDoor, setManualSelectedDoor] = useState<WarehouseDoor | undefined>()
 
-  const filteredDoors = mockDoors.filter((door) => {
+  const firestore = useFirestore();
+
+  const doorsQuery = useMemoFirebase(() => {
+    let q = collection(firestore, 'locations');
+    let conditions = [where('type', '==', 'door')];
+    if (settings?.doorTypeFilter && settings.doorTypeFilter !== 'all') {
+      conditions.push(where('doorType', '==', settings.doorTypeFilter));
+    }
+    return query(q, ...conditions);
+  }, [firestore, settings?.doorTypeFilter]);
+
+  const { data: doors } = useCollection<WarehouseDoor>(doorsQuery);
+
+  const filteredDoors = (doors || []).filter((door) => {
     const matchesSearch =
       door.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       door.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -114,7 +59,7 @@ export function DoorSelector({ value, onChange, label = "Warehouse Door", requir
   })
 
   const handleQrCodeScan = (code: string) => {
-    const door = mockDoors.find((d) => d.qrCode === code)
+    const door = (doors || []).find((d) => d.qrCode === code)
     if (door) {
       onChange(door)
       setQrScannerOpen(false)
@@ -247,7 +192,7 @@ export function DoorSelector({ value, onChange, label = "Warehouse Door", requir
             </div>
 
             <div className="space-y-2">
-            {filteredDoors.map((door) => (
+            {(filteredDoors || []).map((door) => (
                 <button
                 key={door.id}
                 onClick={() => handleSelect(door)}
@@ -274,7 +219,7 @@ export function DoorSelector({ value, onChange, label = "Warehouse Door", requir
                 </div>
                 </button>
             ))}
-            {filteredDoors.length === 0 && (
+            {(filteredDoors || []).length === 0 && (
                 <div className="text-center text-muted-foreground py-8">
                     <p>No doors found matching your criteria.</p>
                 </div>
@@ -307,12 +252,12 @@ export function DoorSelector({ value, onChange, label = "Warehouse Door", requir
             className="w-full p-2 rounded-md border bg-background"
             value={manualSelectedDoor?.id || ""}
             onChange={(e) => {
-                const door = mockDoors.find((d) => d.id === e.target.value)
+                const door = (doors || []).find((d) => d.id === e.target.value)
                 setManualSelectedDoor(door)
             }}
             >
             <option value="">Select a door...</option>
-            {mockDoors
+            {(doors || [])
                 .filter((d) => d.status !== "maintenance")
                 .map((door) => (
                 <option key={door.id} value={door.id}>

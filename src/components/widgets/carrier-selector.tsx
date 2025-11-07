@@ -5,13 +5,14 @@ import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import {
-  Dialog,
-} from "@/components/ui/dialog"
 import { Badge } from "@/components/ui/badge"
 import { Truck, Search, Plus } from "lucide-react"
 import type { Carrier } from "@/lib/definitions"
 import { SelectorWrapper } from "./selector-wrapper"
+import { useCollection } from "@/firebase/firestore/use-collection"
+import { useFirestore, useMemoFirebase } from "@/firebase"
+import { collection, query } from "firebase/firestore"
+import { addDocumentNonBlocking } from "@/firebase/non-blocking-updates"
 
 interface CarrierSelectorProps {
   value?: Carrier
@@ -25,89 +26,20 @@ interface CarrierSelectorProps {
   }
 }
 
-// Mock carrier data
-const initialCarriers: Carrier[] = [
-  {
-    id: "CAR-001",
-    name: "FedEx",
-    type: "parcel",
-    status: "active",
-    contact: "John Smith",
-    phone: "1-800-463-3339",
-    email: "support@fedex.com",
-  },
-  {
-    id: "CAR-002",
-    name: "UPS",
-    type: "parcel",
-    status: "active",
-    contact: "Jane Doe",
-    phone: "1-800-742-5877",
-    email: "support@ups.com",
-  },
-  {
-    id: "CAR-003",
-    name: "XPO Logistics",
-    type: "ltl",
-    status: "active",
-    contact: "Mike Johnson",
-    phone: "1-800-555-0123",
-    email: "info@xpo.com",
-  },
-  {
-    id: "CAR-004",
-    name: "J.B. Hunt",
-    type: "ftl",
-    status: "active",
-    contact: "Sarah Williams",
-    phone: "1-800-555-0456",
-    email: "contact@jbhunt.com",
-  },
-  {
-    id: "CAR-005",
-    name: "Old Dominion",
-    type: "ltl",
-    status: "active",
-    contact: "Tom Brown",
-    phone: "1-800-555-0789",
-    email: "service@odfl.com",
-  },
-  {
-    id: "CAR-006",
-    name: "DHL Express",
-    type: "courier",
-    status: "active",
-    contact: "Lisa Anderson",
-    phone: "1-800-225-5345",
-    email: "support@dhl.com",
-  },
-  {
-    id: "CAR-007",
-    name: "Schneider National",
-    type: "ftl",
-    status: "active",
-    contact: "David Miller",
-    phone: "1-800-555-1234",
-    email: "info@schneider.com",
-  },
-  {
-    id: "CAR-008",
-    name: "YRC Freight",
-    type: "ltl",
-    status: "inactive",
-    contact: "Robert Davis",
-    phone: "1-800-555-5678",
-    email: "contact@yrc.com",
-  },
-]
-
 export function CarrierSelector({ value, onChange, label = "Carrier", required, settings }: CarrierSelectorProps) {
   const [open, setOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState("")
   const [filterType, setFilterType] = useState<string>("all")
-  const [carriers, setCarriers] = useState<Carrier[]>(initialCarriers)
+  
+  const firestore = useFirestore();
 
-  const filteredCarriers = carriers.filter((carrier) => {
+  const carriersQuery = useMemoFirebase(() => {
+    return query(collection(firestore, 'carriers'));
+  }, [firestore]);
+
+  const { data: carriers } = useCollection<Carrier>(carriersQuery);
+
+  const filteredCarriers = (carriers || []).filter((carrier) => {
     const matchesSearch =
       carrier.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       carrier.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -127,15 +59,18 @@ export function CarrierSelector({ value, onChange, label = "Carrier", required, 
   const handleAddNew = () => {
     if (!searchQuery.trim()) return
 
-    const newCarrier: Carrier = {
-      id: `CAR-${String(carriers.length + 1).padStart(3, "0")}`,
+    const newCarrier: Omit<Carrier, 'id'> = {
       name: searchQuery.trim(),
       type: "freight",
       status: "active",
     }
-
-    setCarriers([...carriers, newCarrier])
-    onChange(newCarrier)
+    
+    addDocumentNonBlocking(collection(firestore, 'carriers'), newCarrier)
+      .then(docRef => {
+        const newCarrierWithId = { ...newCarrier, id: docRef.id };
+        onChange(newCarrierWithId)
+      });
+      
     setOpen(false)
     setSearchQuery("")
   }
@@ -286,42 +221,40 @@ export function CarrierSelector({ value, onChange, label = "Carrier", required, 
         {required && <span className="text-destructive">*</span>}
       </Label>
 
-      <Dialog open={open} onOpenChange={setOpen}>
-        {value ? (
-            <button className="w-full text-left" onClick={() => setOpen(true)}>
-              <div className="flex items-center gap-3 p-3 rounded-lg border-2 border-primary/20 bg-card hover:border-primary/40 transition-colors cursor-pointer">
-                <Truck className="h-5 w-5 text-primary flex-shrink-0" />
-                <div className="flex-1 min-w-0">
-                  <div className="font-semibold text-base">{value.name}</div>
-                  <div className="text-xs text-muted-foreground">ID: {value.id}</div>
-                </div>
-                <Badge className={`${getTypeColor(value.type)} flex-shrink-0`} variant="outline">
-                  {value.type.toUpperCase()}
-                </Badge>
+      {value ? (
+          <button className="w-full text-left" onClick={() => setOpen(true)}>
+            <div className="flex items-center gap-3 p-3 rounded-lg border-2 border-primary/20 bg-card hover:border-primary/40 transition-colors cursor-pointer">
+              <Truck className="h-5 w-5 text-primary flex-shrink-0" />
+              <div className="flex-1 min-w-0">
+                <div className="font-semibold text-base">{value.name}</div>
+                <div className="text-xs text-muted-foreground">ID: {value.id}</div>
               </div>
-            </button>
-        ) : (
-            <Button
-              variant="outline"
-              className="w-full justify-start h-12 border-2 border-dashed hover:border-primary/50 hover:bg-primary/5 transition-all bg-transparent"
-               onClick={() => setOpen(true)}
-            >
-              <Truck className="h-5 w-5 mr-2 text-muted-foreground" />
-              <span className="text-sm">Select Carrier</span>
-            </Button>
-        )}
-        <SelectorWrapper
-            open={open}
-            onOpenChange={setOpen}
-            title="Select Carrier"
-            description="Search for a carrier or add a new one if not found"
-            icon={<Truck className="h-5 w-5 text-primary" />}
-            displayMode={settings?.displayMode || "bottom-sheet"}
-            fullScreen={settings?.fullScreen}
-        >
-            {dialogContent}
-        </SelectorWrapper>
-      </Dialog>
+              <Badge className={`${getTypeColor(value.type)} flex-shrink-0`} variant="outline">
+                {value.type.toUpperCase()}
+              </Badge>
+            </div>
+          </button>
+      ) : (
+          <Button
+            variant="outline"
+            className="w-full justify-start h-12 border-2 border-dashed hover:border-primary/50 hover:bg-primary/5 transition-all bg-transparent"
+             onClick={() => setOpen(true)}
+          >
+            <Truck className="h-5 w-5 mr-2 text-muted-foreground" />
+            <span className="text-sm">Select Carrier</span>
+          </Button>
+      )}
+      <SelectorWrapper
+          open={open}
+          onOpenChange={setOpen}
+          title="Select Carrier"
+          description="Search for a carrier or add a new one if not found"
+          icon={<Truck className="h-5 w-5 text-primary" />}
+          displayMode={settings?.displayMode || "bottom-sheet"}
+          fullScreen={settings?.fullScreen}
+      >
+          {dialogContent}
+      </SelectorWrapper>
     </div>
   )
 }

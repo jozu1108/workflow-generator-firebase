@@ -234,24 +234,24 @@ export function PhotoIDVerification({
                 {renderStatusBadge()}
             </div>
             
-            <div className="flex flex-col sm:flex-row gap-2 pt-4">
-                <Button 
-                    variant="destructive" 
-                    className="w-full"
-                    disabled={value.status !== 'denied'}
-                    onClick={handleDeny}
-                >
-                    <X className="mr-2"/>
-                    Deny Access
-                </Button>
-                <Button 
-                    className="w-full"
-                    disabled={value.status !== 'verified'}
-                    onClick={handleComplete}
-                >
-                    <Check className="mr-2"/>
-                    Complete Verification
-                </Button>
+            <div className="flex flex-col gap-2 pt-4">
+              <Button
+                variant="destructive"
+                className="w-full"
+                disabled={value.status !== 'denied'}
+                onClick={handleDeny}
+              >
+                <X className="mr-2 h-4 w-4" />
+                <span>Deny Access</span>
+              </Button>
+              <Button
+                className="w-full"
+                disabled={value.status !== 'verified'}
+                onClick={handleComplete}
+              >
+                <Check className="mr-2 h-4 w-4" />
+                <span>Complete Verification</span>
+              </Button>
             </div>
           </div>
         )}

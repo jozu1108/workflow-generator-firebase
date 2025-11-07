@@ -180,3 +180,14 @@ export interface WarehouseLocation {
   warehouseId?: string;
   parentLocationId?: string;
 }
+
+export interface Assignee {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+  department: string;
+  phone: string;
+  status: 'active' | 'on-break' | 'inactive';
+  avatar?: string;
+}

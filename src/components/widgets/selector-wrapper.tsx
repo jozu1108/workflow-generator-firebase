@@ -3,25 +3,22 @@
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
 } from "@/components/ui/dialog"
 import {
   Drawer,
   DrawerContent,
-  DrawerDescription,
   DrawerHeader,
   DrawerTitle,
 } from "@/components/ui/drawer"
 import {
   Sheet,
   SheetContent,
-  SheetDescription,
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet"
 import { useIsMobile } from "@/hooks/use-mobile"
+
+export type SelectorDisplayMode = "bottom-sheet" | "modal" | "side-sheet"
 
 type SelectorWrapperProps = {
   open: boolean
@@ -30,7 +27,7 @@ type SelectorWrapperProps = {
   description: string
   icon?: React.ReactNode
   children: React.ReactNode
-  displayMode?: "bottom-sheet" | "modal" | "side-sheet"
+  displayMode?: SelectorDisplayMode
   fullScreen?: boolean
 }
 
@@ -62,7 +59,9 @@ export function SelectorWrapper({
       <Drawer open={open} onOpenChange={onOpenChange}>
         <DrawerContent className="max-h-[90vh]">
           <div className="p-4 flex flex-col gap-4 h-full">
-            <DrawerHeader className="p-0 text-left">{header}</DrawerHeader>
+            <DrawerHeader className="p-0 text-left">
+                <DrawerTitle>{header}</DrawerTitle>
+            </DrawerHeader>
             <div className="flex-1 overflow-auto">{children}</div>
           </div>
         </DrawerContent>
@@ -78,7 +77,9 @@ export function SelectorWrapper({
             fullScreen ? "w-screen sm:w-full" : "w-screen sm:max-w-md"
           }`}
         >
-          <SheetHeader className="p-0 text-left">{header}</SheetHeader>
+          <SheetHeader className="p-0 text-left">
+            <SheetTitle>{header}</SheetTitle>
+          </SheetHeader>
           <div className="flex-1 overflow-auto">{children}</div>
         </SheetContent>
       </Sheet>
@@ -92,8 +93,8 @@ export function SelectorWrapper({
           fullScreen ? "max-w-full h-full" : "max-w-2xl max-h-[85vh]"
         }`}
       >
-        <DialogHeader className="p-0 text-left">{header}</DialogHeader>
-        <div className="flex-1 overflow-auto">{children}</div>
+        <div className="p-0 text-left">{header}</div>
+        <div className="flex-1 overflow-auto -mr-6 pr-6">{children}</div>
       </DialogContent>
     </Dialog>
   )

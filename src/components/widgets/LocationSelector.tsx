@@ -27,6 +27,7 @@ interface LocationSelectorProps {
   }
   forceOpen?: boolean
   onOpenChange?: (open: boolean) => void
+  isEmbedded?: boolean;
 }
 
 const mockLocations: WarehouseLocation[] = [
@@ -68,13 +69,13 @@ export function LocationSelector({
   settings,
   forceOpen,
   onOpenChange,
+  isEmbedded = false
 }: LocationSelectorProps) {
   const [open, setOpen] = useState(false)
   const [qrScannerOpen, setQrScannerOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState("")
   const [filterType, setFilterType] = useState<string>("all")
   const [filterStatus, setFilterStatus] = useState<string>("all")
-  const [manualSelectedLocation, setManualSelectedLocation] = useState<WarehouseLocation | undefined>()
   const [locations, setLocations] = useState<WarehouseLocation[]>([])
   const [locationTypes, setLocationTypes] = useState<{ name: string; icon: string }[]>([])
   const [loading, setLoading] = useState(true)
@@ -153,19 +154,17 @@ export function LocationSelector({
     if (location) {
       onChange(location)
       setQrScannerOpen(false)
-      setManualSelectedLocation(undefined)
       setOpen(false)
     } else {
       alert(`No location found with code: ${code}`)
     }
   }
 
-  const handleManualLocationSelect = () => {
-    if (manualSelectedLocation) {
-      onChange(manualSelectedLocation)
-      setQrScannerOpen(false)
-      setManualSelectedLocation(undefined)
-      setOpen(false)
+  const handleManualLocationSelect = (location: WarehouseLocation | undefined) => {
+    if (location) {
+        onChange(location)
+        setQrScannerOpen(false)
+        setOpen(false)
     }
   }
 
@@ -332,32 +331,21 @@ export function LocationSelector({
             </div>
         </div>
       <div className="space-y-3 pt-2">
-        <Label className="text-sm text-muted-foreground text-center block">Select location manually:</Label>
-        <div className="flex gap-2">
-          <select
-            className="w-full p-2 rounded-md border bg-background"
-            value={manualSelectedLocation?.id || ""}
-            onChange={(e) => {
-              const location = filteredLocations.find((l) => l.id === e.target.value)
-              setManualSelectedLocation(location)
-            }}
-          >
-            <option value="">Select a location...</option>
-            {filteredLocations
-              .filter((l) => l.status !== "maintenance")
-              .map((location) => (
-                <option key={location.id} value={location.id}>
-                  {location.name} - {location.code} ({location.status})
-                </option>
-              ))}
-          </select>
-          <Button onClick={handleManualLocationSelect} disabled={!manualSelectedLocation} className="w-auto">
-            Select
-          </Button>
-        </div>
+        <LocationSelector 
+            label="Select location manually"
+            onChange={handleManualLocationSelect}
+            settings={settings}
+            isEmbedded={true}
+        />
       </div>
     </div>
   )
+
+  // Render only the list if embedded
+  if (isEmbedded) {
+    return <div className="space-y-4">{dialogContent}</div>
+  }
+
 
   return (
     <div className="space-y-2">
@@ -430,5 +418,3 @@ export function LocationSelector({
     </div>
   )
 }
-
-    

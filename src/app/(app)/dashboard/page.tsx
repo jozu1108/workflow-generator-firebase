@@ -1,7 +1,7 @@
 import { Header } from "@/components/common/Header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { ArrowRight, Camera, PencilRuler, PlayCircle } from "lucide-react";
+import { ArrowRight, Camera, FolderCog, PencilRuler, PlayCircle } from "lucide-react";
 import Link from "next/link";
 
 const features = [
@@ -12,16 +12,16 @@ const features = [
     icon: <Camera className="size-6 text-primary" />,
   },
   {
+    title: "Workflows",
+    description: "Create, manage, and execute custom warehouse workflows.",
+    href: "/workflows",
+    icon: <FolderCog className="size-6 text-primary" />,
+  },
+  {
     title: "Workflow Designer",
     description: "Create custom warehouse workflows with a drag-and-drop interface.",
     href: "/workflows/designer",
     icon: <PencilRuler className="size-6 text-primary" />,
-  },
-  {
-    title: "Workflow Executor",
-    description: "Run your designed workflows on any mobile device, step-by-step.",
-    href: "/workflows/execute",
-    icon: <PlayCircle className="size-6 text-primary" />,
   },
 ];
 

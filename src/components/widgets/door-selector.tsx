@@ -34,6 +34,7 @@ export function DoorSelector({ value, onChange, label = "Warehouse Door", requir
   const [filterType, setFilterType] = useState<string>(settings?.doorTypeFilter || "all")
   const [filterStatus, setFilterStatus] = useState<string>("all")
   const [manualSelectedDoor, setManualSelectedDoor] = useState<WarehouseDoor | undefined>()
+  const { allowQRScan = true } = settings || {};
 
   const firestore = useFirestore();
 
@@ -307,7 +308,7 @@ export function DoorSelector({ value, onChange, label = "Warehouse Door", requir
             </Button>
         )}
 
-        {settings?.allowQRScan && (
+        {allowQRScan && (
             <Button
                 variant="outline"
                 size="icon"

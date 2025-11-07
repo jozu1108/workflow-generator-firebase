@@ -49,6 +49,7 @@ export function LocationSelector({
   const [searchQuery, setSearchQuery] = useState("")
   const [filterType, setFilterType] = useState<string>("all")
   const [filterStatus, setFilterStatus] = useState<string>("all")
+  const { allowQRScan = true } = settings || {};
   
   const firestore = useFirestore();
 
@@ -356,7 +357,7 @@ export function LocationSelector({
           </Button>
         )}
 
-        {settings?.allowQRScan && (
+        {allowQRScan && (
           <Button
             variant="outline"
             size="icon"

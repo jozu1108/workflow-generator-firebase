@@ -35,6 +35,7 @@ export function ForkliftSelector({ value, onChange, label = "Forklift", required
   const [qrScannerOpen, setQrScannerOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState("")
   const [filterStatus, setFilterStatus] = useState<string>("all")
+  const { allowQRScan = true } = settings || {};
 
   const firestore = useFirestore();
   const forkliftsQuery = useMemoFirebase(() => query(collection(firestore, 'forklifts')), [firestore]);
@@ -196,7 +197,7 @@ export function ForkliftSelector({ value, onChange, label = "Forklift", required
             </Button>
         )}
         
-        {settings?.allowQRScan && (
+        {allowQRScan && (
              <Button
                 variant="outline"
                 size="icon"

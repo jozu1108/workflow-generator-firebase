@@ -249,7 +249,7 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel }: WorkflowExe
       default:
         return (
           <div className="p-4 my-2 border rounded-md bg-destructive/10 text-destructive-foreground">
-            Widget type "{widget.type}" not implemented.
+            Widget type "{(widget as any).type}" not implemented.
           </div>
         )
     }
@@ -259,4 +259,11 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel }: WorkflowExe
     <div className="h-full w-full flex flex-col p-2 bg-muted/30">
       <div className="bg-background rounded-lg shadow-sm border flex-1 flex flex-col">
         <div className="p-6 space-y-6 flex-1 overflow-y-auto">
-          {currentStep.widgets?.map(
+          {currentStep.widgets?.map((widget) => (
+            <div key={widget.id}>{renderWidget(widget)}</div>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}

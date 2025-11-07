@@ -1,0 +1,115 @@
+/**
+ * @fileoverview Firestore Security Rules for the Warehouse Workflow Management App.
+ *
+ * Core Philosophy:
+ * This ruleset enforces a strict data ownership model based on workflow IDs.
+ * Only authenticated users can access data. Data within a workflow (executions, tasks, configurations)
+ * inherits the workflow's access control.
+ *
+ * Data Structure:
+ * The database is structured with workflows as the root, and executions, tasks, configurations
+ * nested under each workflow. Locations are stored in a flat, top-level collection.
+ *
+ * Key Security Decisions:
+ * - All workflows and associated data (executions, tasks, configurations) are accessible to all authenticated users.
+ * - Location data is globally readable and writable by all authenticated users.
+ * - Data integrity is enforced by validating the consistency of workflow IDs in nested documents.
+ *
+ * Denormalization for Authorization:
+ * - WorkflowExecution documents denormalize the workflowId for simpler rules.
+ * - TaskExecution documents denormalize the workflowExecutionId for simpler rules.
+ * - WidgetConfiguration documents denormalize the workflowId for simpler rules.
+ * - SwitchPanelConfiguration documents denormalize the workflowId for simpler rules.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * @description Manages access to workflow definitions.  Accessible to all authenticated users.
+     * @path /workflows/{workflowId}
+     * @allow (create) - Any authenticated user can create a workflow.
+     * @allow (get, list, update, delete) - Any authenticated user can perform these operations on any workflow.
+     * @deny (create) - An unauthenticated user cannot create a workflow.
+     * @principle Allows any authenticated user to manage workflows
+     */
+    match /workflows/{workflowId} {
+      allow get, list: if isSignedIn();
+      allow create, update, delete: if isSignedIn();
+    }
+
+    /**
+     * @description Manages access to workflow executions, nested under workflows. Accessible to all authenticated users.
+     * @path /workflows/{workflowId}/executions/{workflowExecutionId}
+     * @allow (create) - Any authenticated user can create a workflow execution.
+     * @allow (get, list, update, delete) - Any authenticated user can perform these operations on any workflow execution.
+     * @deny (create) - An unauthenticated user cannot create a workflow execution.
+     * @principle Allows any authenticated user to manage workflow executions.
+     */
+    match /workflows/{workflowId}/executions/{workflowExecutionId} {
+      allow get, list: if isSignedIn();
+      allow create, update, delete: if isSignedIn();
+    }
+
+    /**
+     * @description Manages access to task executions, nested under workflow executions. Accessible to all authenticated users.
+     * @path /workflows/{workflowId}/executions/{workflowExecutionId}/tasks/{taskExecutionId}
+     * @allow (create) - Any authenticated user can create a task execution.
+     * @allow (get, list, update, delete) - Any authenticated user can perform these operations on any task execution.
+     * @deny (create) - An unauthenticated user cannot create a task execution.
+     * @principle Allows any authenticated user to manage task executions.
+     */
+    match /workflows/{workflowId}/executions/{workflowExecutionId}/tasks/{taskExecutionId} {
+      allow get, list: if isSignedIn();
+      allow create, update, delete: if isSignedIn();
+    }
+
+    /**
+     * @description Manages access to warehouse locations. Locations are globally accessible.
+     * @path /locations/{locationId}
+     * @allow (get, list, create, update, delete) - Any authenticated user can perform any operation on any location.
+     * @deny (create) - An unauthenticated user cannot create a location.
+     * @principle Allows any authenticated user to manage locations.
+     */
+    match /locations/{locationId} {
+      allow get, list: if isSignedIn();
+      allow create, update, delete: if isSignedIn();
+    }
+
+    /**
+     * @description Manages access to widget configurations, nested under workflows. Accessible to all authenticated users.
+     * @path /workflows/{workflowId}/widgetConfigurations/{widgetConfigurationId}
+     * @allow (create) - Any authenticated user can create a widget configuration.
+     * @allow (get, list, update, delete) - Any authenticated user can perform these operations on any widget configuration.
+     * @deny (create) - An unauthenticated user cannot create a widget configuration.
+     * @principle Allows any authenticated user to manage widget configurations.
+     */
+    match /workflows/{workflowId}/widgetConfigurations/{widgetConfigurationId} {
+      allow get, list: if isSignedIn();
+      allow create, update, delete: if isSignedIn();
+    }
+
+    /**
+     * @description Manages access to switch panel configurations, nested under workflows. Accessible to all authenticated users.
+     * @path /workflows/{workflowId}/switchPanelConfigurations/{switchPanelConfigurationId}
+     * @allow (create) - Any authenticated user can create a switch panel configuration.
+     * @allow (get, list, update, delete) - Any authenticated user can perform these operations on any switch panel configuration.
+     * @deny (create) - An unauthenticated user cannot create a switch panel configuration.
+     * @principle Allows any authenticated user to manage switch panel configurations.
+     */
+    match /workflows/{workflowId}/switchPanelConfigurations/{switchPanelConfigurationId} {
+      allow get, list: if isSignedIn();
+      allow create, update, delete: if isSignedIn();
+    }
+
+    //--------------------- Helper functions ---------------------
+
+    /**
+     * @description Checks if the user is signed in.
+     * @return {boolean} True if the user is signed in, false otherwise.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+  }
+}

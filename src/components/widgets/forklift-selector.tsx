@@ -5,9 +5,6 @@ import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import {
-  Dialog,
-} from "@/components/ui/dialog"
 import { Badge } from "@/components/ui/badge"
 import type { Forklift } from "@/lib/definitions"
 import { Forklift as ForkliftIcon, QrCode, Search } from "lucide-react"
@@ -19,14 +16,16 @@ interface ForkliftSelectorProps {
   value?: Forklift
   onChange: (forklift: Forklift | undefined) => void
   label?: string
-  required?: boolean
+  required?: boolean;
   settings?: {
     showAvailable?: boolean
     showInUse?: boolean
     allowQRScan?: boolean
     displayMode?: "bottom-sheet" | "modal" | "side-sheet"
     fullScreen?: boolean
-  }
+  };
+  forceOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
 
 // Mock forklift data
@@ -78,7 +77,7 @@ const mockForklifts: Forklift[] = [
   },
 ]
 
-export function ForkliftSelector({ value, onChange, label = "Forklift", required, settings }: ForkliftSelectorProps) {
+export function ForkliftSelector({ value, onChange, label = "Forklift", required, settings, forceOpen, onOpenChange }: ForkliftSelectorProps) {
   const [open, setOpen] = useState(false)
   const [qrScannerOpen, setQrScannerOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState("")
@@ -215,32 +214,44 @@ export function ForkliftSelector({ value, onChange, label = "Forklift", required
       </Label>
 
       <div className="flex items-center gap-2">
-        <Dialog open={open} onOpenChange={setOpen}>
-            {value ? (
-              <button
-                className="w-full flex items-center gap-3 p-3 rounded-lg border-2 border-primary/20 bg-card hover:border-primary/40 transition-colors text-left"
+        {value ? (
+            <button
+            className="w-full flex items-center gap-3 p-3 rounded-lg border-2 border-primary/20 bg-card hover:border-primary/40 transition-colors text-left"
+            onClick={() => setOpen(true)}
+            >
+            <ForkliftIcon className="h-5 w-5 text-primary flex-shrink-0" />
+            <div className="flex-1 min-w-0">
+                <div className="font-semibold text-base">{value.name}</div>
+                <div className="text-xs text-muted-foreground">ID: {value.id}</div>
+            </div>
+            <Badge className={`${getStatusColor(value.status)} flex-shrink-0`} variant="outline">
+                {value.status}
+            </Badge>
+            </button>
+        ) : (
+            <Button
+                variant="outline"
+                className="w-full justify-start h-12 border-2 border-dashed hover:border-primary/50 hover:bg-primary/5 transition-all bg-transparent"
                 onClick={() => setOpen(true)}
-              >
-                <ForkliftIcon className="h-5 w-5 text-primary flex-shrink-0" />
-                <div className="flex-1 min-w-0">
-                  <div className="font-semibold text-base">{value.name}</div>
-                  <div className="text-xs text-muted-foreground">ID: {value.id}</div>
-                </div>
-                <Badge className={`${getStatusColor(value.status)} flex-shrink-0`} variant="outline">
-                  {value.status}
-                </Badge>
-              </button>
-            ) : (
-                <Button
-                    variant="outline"
-                    className="w-full justify-start h-12 border-2 border-dashed hover:border-primary/50 hover:bg-primary/5 transition-all bg-transparent"
-                    onClick={() => setOpen(true)}
-                >
-                    <ForkliftIcon className="h-5 w-5 mr-2 text-muted-foreground" />
-                    <span className="text-sm">Select Forklift</span>
-                </Button>
-            )}
-        <SelectorWrapper
+            >
+                <ForkliftIcon className="h-5 w-5 mr-2 text-muted-foreground" />
+                <span className="text-sm">Select Forklift</span>
+            </Button>
+        )}
+        
+        {settings?.allowQRScan && (
+             <Button
+                variant="outline"
+                size="icon"
+                className="h-12 w-12 flex-shrink-0 bg-transparent"
+                onClick={() => setQrScannerOpen(true)}
+            >
+                <QrCode className="h-5 w-5" />
+            </Button>
+        )}
+      </div>
+
+       <SelectorWrapper
             open={open}
             onOpenChange={setOpen}
             title="Select Forklift"
@@ -251,31 +262,17 @@ export function ForkliftSelector({ value, onChange, label = "Forklift", required
         >
             {dialogContent}
         </SelectorWrapper>
-        </Dialog>
         
-        {settings?.allowQRScan && (
-          <Dialog open={qrScannerOpen} onOpenChange={setQrScannerOpen}>
-             <Button
-                variant="outline"
-                size="icon"
-                className="h-12 w-12 flex-shrink-0 bg-transparent"
-                onClick={() => setQrScannerOpen(true)}
-            >
-                <QrCode className="h-5 w-5" />
-            </Button>
-             <SelectorWrapper
-                open={qrScannerOpen}
-                onOpenChange={setQrScannerOpen}
-                title="Scan Forklift QR Code"
-                description="Scan the QR code on the forklift to select it"
-                icon={<QrCode className="h-5 w-5 text-primary" />}
-                displayMode="modal"
-            >
-                {qrDialogContent}
-            </SelectorWrapper>
-          </Dialog>
-        )}
-      </div>
+        <SelectorWrapper
+            open={qrScannerOpen}
+            onOpenChange={setQrScannerOpen}
+            title="Scan Forklift QR Code"
+            description="Scan the QR code on the forklift to select it"
+            icon={<QrCode className="h-5 w-5 text-primary" />}
+            displayMode="modal"
+        >
+            {qrDialogContent}
+        </SelectorWrapper>
     </div>
   )
 }

@@ -43,7 +43,7 @@ export default function ExecutePage() {
   };
   
   const deviceConfig = {
-      mobile: "w-full max-w-sm h-[640px]",
+      mobile: "w-full max-w-sm h-[740px] md:h-[800px]",
       tablet: "w-full max-w-2xl h-[800px]",
       desktop: "w-full h-[720px]",
   };

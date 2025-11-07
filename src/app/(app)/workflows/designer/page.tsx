@@ -230,7 +230,7 @@ function SortableWidgetCard({
         return (
           <ForkliftSelector
             value={undefined}
-            onChange={dummyOnChange}
+            onChange={dummyOnChange as any}
             label={widget.label || "Select Forklift"}
             required={widget.required}
             settings={widget.settings}
@@ -241,7 +241,7 @@ function SortableWidgetCard({
         return (
           <DoorSelector
             value={undefined}
-            onChange={dummyOnChange}
+            onChange={dummyOnChange as any}
             label={widget.label || "Select Door"}
             required={widget.required}
             settings={widget.settings}
@@ -782,7 +782,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
                 <ForkliftSelector
                   key={idx}
                   value={undefined}
-                  onChange={dummyOnChange}
+                  onChange={dummyOnChange as any}
                   label={widget.label || "Select Forklift"}
                   required={widget.required}
                   settings={widget.settings}
@@ -794,7 +794,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
                 <DoorSelector
                   key={idx}
                   value={undefined}
-                  onChange={dummyOnChange}
+                  onChange={dummyOnChange as any}
                   label={widget.label || "Select Door"}
                   required={widget.required}
                   settings={widget.settings}

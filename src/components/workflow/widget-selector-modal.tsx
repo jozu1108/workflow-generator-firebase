@@ -215,4 +215,11 @@ export function WidgetSelectorModal({
           </div>
           {filteredWidgets.length === 0 && (
             <div className="text-center py-16 text-muted-foreground">
-              No widgets found for
+              No widgets found for your search.
+            </div>
+          )}
+        </div>
+      </DialogContent>
+    </Dialog>
+  )
+}

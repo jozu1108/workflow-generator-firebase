@@ -1,3 +1,6 @@
+
+'use client';
+
 import { Header } from "@/components/common/Header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -5,8 +8,10 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Barcode, Camera, MapPin, Pilcrow, Type, ToggleRight, List, Info, Smartphone, Laptop } from "lucide-react";
+import { Barcode, Camera, MapPin, Pilcrow, Type, ToggleRight, List, Info, Smartphone, Laptop, Tablet } from "lucide-react";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useState } from "react";
+import { cn } from "@/lib/utils";
 
 const widgets = [
   { name: "Barcode Scanner", icon: Barcode },
@@ -19,7 +24,11 @@ const widgets = [
   { name: "Information", icon: Info },
 ];
 
+type ViewMode = 'mobile' | 'tablet' | 'desktop';
+
 export default function DesignerPage() {
+  const [viewMode, setViewMode] = useState<ViewMode>('desktop');
+
   return (
     <div className="flex flex-col h-full">
       <Header
@@ -49,15 +58,22 @@ export default function DesignerPage() {
         </Card>
 
         {/* Canvas */}
-        <main className="lg:col-span-6 xl:col-span-7 h-full flex flex-col items-center">
-          <Card className="h-full w-full">
+        <main className="lg:col-span-6 xl:col-span-7 h-full flex flex-col items-center justify-center transition-all duration-300">
+          <Card className={cn("h-full w-full flex flex-col transition-all duration-300 ease-in-out", 
+            viewMode === 'desktop' && 'w-full',
+            viewMode === 'tablet' && 'w-[768px] max-w-full',
+            viewMode === 'mobile' && 'w-[375px] max-w-full'
+          )}>
             <CardHeader className="flex-row items-center justify-between">
               <CardTitle>Receiving Workflow</CardTitle>
               <div className="flex items-center gap-4">
-                <Tabs defaultValue="desktop" className="w-auto">
+                <Tabs value={viewMode} onValueChange={(value) => setViewMode(value as ViewMode)} className="w-auto">
                   <TabsList>
                     <TabsTrigger value="mobile" className="px-3">
                       <Smartphone className="size-5" />
+                    </TabsTrigger>
+                     <TabsTrigger value="tablet" className="px-3">
+                      <Tablet className="size-5" />
                     </TabsTrigger>
                     <TabsTrigger value="desktop" className="px-3">
                       <Laptop className="size-5" />
@@ -68,7 +84,7 @@ export default function DesignerPage() {
               </div>
             </CardHeader>
             <CardContent
-              className="h-[calc(100%-80px)] flex items-center justify-center"
+              className="flex-1 flex items-center justify-center"
               style={{
                 backgroundImage:
                   "radial-gradient(circle at 1px 1px, hsl(var(--border)) 1px, transparent 0)",

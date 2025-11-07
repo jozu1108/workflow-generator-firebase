@@ -135,6 +135,43 @@ export function WidgetSettingsModal({
             />
           </div>
         )
+      case "package-counter":
+        return (
+          <>
+            <div className="space-y-2">
+              <Label>Minimum Value</Label>
+              <Input
+                type="number"
+                value={settings.minValue ?? 0}
+                onChange={(e) => setSettings(s => ({ ...s, minValue: parseInt(e.target.value, 10) }))}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Maximum Value</Label>
+              <Input
+                type="number"
+                value={settings.maxValue ?? 999}
+                onChange={(e) => setSettings(s => ({ ...s, maxValue: parseInt(e.target.value, 10) }))}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Step</Label>
+              <Input
+                type="number"
+                value={settings.step ?? 1}
+                onChange={(e) => setSettings(s => ({ ...s, step: parseInt(e.target.value, 10) }))}
+              />
+            </div>
+             <div className="flex items-center space-x-2">
+              <Checkbox
+                id="stcEnabled"
+                checked={settings.stcEnabled}
+                onCheckedChange={(checked) => setSettings(s => ({ ...s, stcEnabled: checked }))}
+              />
+              <Label htmlFor="stcEnabled">Enable "Said to Contain" Counter</Label>
+            </div>
+          </>
+        )
       default:
         return (
           <p className="text-sm text-muted-foreground">

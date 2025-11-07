@@ -296,6 +296,68 @@ function LocationSelectorPreview() {
   )
 }
 
+function PackageCounterPreview() {
+  const [value, setValue] = useState(5);
+  const [stcValue, setStcValue] = useState(5);
+  const [settings, setSettings] = useState({
+    minValue: 0,
+    maxValue: 100,
+    step: 1,
+    stcEnabled: true,
+  });
+  
+  return (
+    <div className="space-y-6">
+      <Card className="p-4">
+        <h4 className="font-semibold mb-4">Live Preview</h4>
+        <PackageCounter 
+          value={value}
+          onChange={setValue}
+          settings={{ ...settings, stcValue, onStcChange: setStcValue }}
+        />
+      </Card>
+      <Card className="p-4">
+        <h4 className="font-semibold mb-4">Configuration Settings</h4>
+        <div className="space-y-4">
+          <div className="space-y-2">
+            <Label>Minimum Value</Label>
+            <Input 
+              type="number"
+              value={settings.minValue}
+              onChange={(e) => setSettings(s => ({...s, minValue: parseInt(e.target.value) || 0}))}
+            />
+          </div>
+           <div className="space-y-2">
+            <Label>Maximum Value</Label>
+            <Input 
+              type="number"
+              value={settings.maxValue}
+              onChange={(e) => setSettings(s => ({...s, maxValue: parseInt(e.target.value) || 999}))}
+            />
+          </div>
+           <div className="space-y-2">
+            <Label>Step</Label>
+            <Input 
+             type="number"
+              value={settings.step}
+              onChange={(e) => setSettings(s => ({...s, step: parseInt(e.target.value) || 1}))}
+            />
+          </div>
+          <div className="flex items-center space-x-2">
+            <Switch
+              id="stcEnabled"
+              checked={settings.stcEnabled}
+              onCheckedChange={(checked) => setSettings(s => ({...s, stcEnabled: checked}))}
+            />
+            <Label htmlFor="stcEnabled">Enable "Said to Contain" Counter</Label>
+          </div>
+        </div>
+      </Card>
+    </div>
+  )
+}
+
+
 function WidgetsLibrary() {
   const [searchQuery, setSearchQuery] = useState("")
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null)
@@ -368,7 +430,7 @@ function WidgetsLibrary() {
       case "user-selector":
         return <UserSelector value={undefined} onChange={mockOnChange} settings={mockSettings} />
       case "package-counter":
-        return <PackageCounter value={0} onChange={mockOnChange} settings={{ minValue: 0, maxValue: 100 }} />
+        return <PackageCounterPreview />;
       case "step-header":
         return <StepHeader title="Sample Step Title" description="This is a description for the step." icon={<Box />} />
       case "progress-bar":

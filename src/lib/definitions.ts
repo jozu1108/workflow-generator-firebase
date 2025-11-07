@@ -44,8 +44,20 @@ export type WorkflowStep = {
 export type WarehouseDoor = {
   id: string;
   name: string;
-  type: 'loading' | 'unloading' | 'shipping' | 'receiving' | 'general';
+  type: 'loading' | 'unloading' | 'shipping' | 'receiving' | 'general' | 'maintenance';
   status: 'available' | 'occupied' | 'maintenance';
   location?: string;
   qrCode?: string;
 };
+
+export type Carrier = {
+  id: string;
+  name: string;
+  type: 'parcel' | 'ltl' | 'ftl' | 'courier' | 'freight';
+  status: 'active' | 'inactive';
+  contact?: string;
+  phone?: string;
+  email?: string;
+};
+
+    

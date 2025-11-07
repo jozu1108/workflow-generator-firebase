@@ -126,11 +126,15 @@ export default function WorkflowsPage() {
                         <CardHeader>
                             <div className="flex items-start justify-between">
                                 <div className="flex items-center gap-4">
-                                    <div className="bg-primary/10 p-3 rounded-full text-2xl">
-                                        {flow.icon}
+                                    <div className="bg-primary/10 p-3 rounded-full text-2xl flex items-center justify-center size-12">
+                                        {flow.icon && flow.icon.startsWith('data:image') ? (
+                                          <img src={flow.icon} alt={flow.name} className="size-8 object-contain" />
+                                        ) : (
+                                          flow.icon
+                                        )}
                                     </div>
                                     <div>
-                                        <CardTitle className="text-lg">{flow.title}</CardTitle>
+                                        <CardTitle className="text-lg">{flow.name}</CardTitle>
                                         <Badge variant="secondary" className="mt-1">{flow.category}</Badge>
                                     </div>
                                 </div>

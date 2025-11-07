@@ -123,3 +123,29 @@ export type Task = {
   updatedAt: Date;
   data?: Record<string, any>;
 };
+
+export interface NoteAttachment {
+  id: string;
+  type: "image" | "document" | "photo";
+  url: string;
+  name: string;
+  size?: number;
+  uploadedAt: Date;
+}
+
+export interface Note {
+  id: string;
+  author: {
+    id: string;
+    name: string;
+    avatar?: string;
+    role?: string;
+  };
+  content: string;
+  createdAt: Date;
+  updatedAt?: Date;
+  isEdited?: boolean;
+  isPinned?: boolean;
+  attachments: NoteAttachment[];
+  replies: Note[];
+}

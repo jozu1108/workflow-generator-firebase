@@ -25,6 +25,7 @@ import {
   Eye,
   Hash,
   MapPin,
+  Box,
 } from "lucide-react"
 import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -52,6 +53,9 @@ import { PackageCounter } from "@/components/widgets/package-counter"
 import { LocationSelector } from "@/components/widgets/LocationSelector"
 import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
+import { Progress } from "@/components/ui/progress"
+import { StepHeader, StepFooter } from "@/components/widgets/layout-widgets"
+
 
 interface WidgetShowcase {
   type: WidgetType
@@ -362,9 +366,15 @@ function WidgetsLibrary() {
       case "user-profile":
         return <UserProfile value={null} onChange={mockOnChange} settings={{}} />
       case "user-selector":
-        return <UserSelector value="" onChange={mockOnChange} settings={mockSettings} />
+        return <UserSelector value={undefined} onChange={mockOnChange} settings={mockSettings} />
       case "package-counter":
         return <PackageCounter value={0} onChange={mockOnChange} settings={{ minValue: 0, maxValue: 100 }} />
+      case "step-header":
+        return <StepHeader title="Sample Step Title" description="This is a description for the step." icon={<Box />} />
+      case "progress-bar":
+        return <Progress value={50} />
+      case "step-footer":
+        return <StepFooter onNext={() => {}} onBack={() => {}} />
       default:
         return (
           <div className="flex items-center justify-center h-64 text-muted-foreground">

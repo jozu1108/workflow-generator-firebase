@@ -26,6 +26,8 @@ import { Textarea } from "@/components/ui/textarea"
 import { Input } from "@/components/ui/input"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { StepHeader, StepFooter } from "@/components/widgets/layout-widgets"
+import { ProgressBar } from "@/components/widgets/progress-bar"
 
 interface WorkflowExecutorProps {
   workflow: Workflow
@@ -67,33 +69,28 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel }: WorkflowExe
     switch (widget.type) {
       case "step-header":
         return (
-          <div className="text-center">
-            <h2 className="text-xl font-bold">{currentStep.name}</h2>
-            {currentStep.description && (
-              <p className="text-sm text-muted-foreground mt-1">{currentStep.description}</p>
-            )}
-          </div>
+            <StepHeader 
+                title={currentStep.name} 
+                description={currentStep.description} 
+                icon={currentStep.icon}
+            />
         )
       case "progress-bar":
         return (
-          <div className="space-y-1">
-            <Progress value={((currentStepIndex + 1) / workflow.steps.length) * 100} />
-            <p className="text-xs text-muted-foreground text-center">
-              Step {currentStepIndex + 1} of {workflow.steps.length}
-            </p>
-          </div>
+            <ProgressBar 
+                currentStep={currentStepIndex + 1} 
+                totalSteps={workflow.steps.length}
+                stepName={currentStep.name}
+            />
         )
       case "step-footer":
         return (
-          <div className="flex justify-between mt-auto pt-4 border-t">
-            <Button variant="outline" onClick={handleBack} disabled={currentStepIndex === 0}>
-              <ChevronLeft className="mr-2 h-4 w-4" /> Back
-            </Button>
-            <Button onClick={handleNext}>
-              {currentStepIndex === workflow.steps.length - 1 ? "Finish" : "Next"}
-              <ChevronRight className="ml-2 h-4 w-4" />
-            </Button>
-          </div>
+            <StepFooter
+                onNext={handleNext}
+                onBack={handleBack}
+                isFirstStep={currentStepIndex === 0}
+                isLastStep={currentStepIndex === workflow.steps.length - 1}
+            />
         )
       case "camera":
         return (

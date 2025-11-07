@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { Header } from "@/components/common/Header";
@@ -11,9 +10,9 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Barcode, Camera, MapPin, Pilcrow, Type, ToggleRight, List, Info, Smartphone, Laptop, Tablet, GripVertical } from "lucide-react";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
-import { DragDropContext, Droppable, Draggable, DropResult } from 'react-beautiful-dnd';
+import { DragDropContext, Droppable, Draggable, DropResult, DroppableProps } from 'react-beautiful-dnd';
 
 
 type WidgetData = {
@@ -35,6 +34,26 @@ const widgets: WidgetData[] = [
 
 type ViewMode = 'mobile' | 'tablet' | 'desktop';
 type DroppedWidget = WidgetData & { instanceId: string };
+
+// StrictMode-compliant Droppable component
+const StrictModeDroppable = ({ children, ...props }: DroppableProps) => {
+  const [enabled, setEnabled] = useState(false);
+
+  useEffect(() => {
+    const animation = requestAnimationFrame(() => setEnabled(true));
+    return () => {
+      cancelAnimationFrame(animation);
+      setEnabled(false);
+    };
+  }, []);
+
+  if (!enabled) {
+    return null;
+  }
+
+  return <Droppable {...props}>{children}</Droppable>;
+};
+
 
 export default function DesignerPage() {
   const [viewMode, setViewMode] = useState<ViewMode>('desktop');
@@ -158,7 +177,7 @@ export default function DesignerPage() {
                 </div>
               ) : (
                 <DragDropContext onDragEnd={onDragEnd}>
-                  <Droppable droppableId="canvas-widgets">
+                  <StrictModeDroppable droppableId="canvas-widgets">
                     {(provided) => (
                       <div 
                         ref={provided.innerRef} 
@@ -191,7 +210,7 @@ export default function DesignerPage() {
                         {provided.placeholder}
                       </div>
                     )}
-                  </Droppable>
+                  </StrictModeDroppable>
                 </DragDropContext>
               )}
             </CardContent>

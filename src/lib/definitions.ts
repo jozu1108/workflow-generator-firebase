@@ -105,4 +105,21 @@ export interface SelectedHandlingCode {
   code: string;
   status: 'valid' | 'incomplete' | 'invalid' | 'monitoring';
   data: Record<string, any>;
-  alerts:
+  alerts: string[];
+  monitoringActive: boolean;
+  lastChecked?: Date;
+  validatedAt?: Date;
+}
+
+export type Task = {
+  id: string;
+  workflowId: string;
+  workflowName: string;
+  workflowType: 'unload' | 'receive' | 'putaway' | 'pick' | 'load' | 'inspect';
+  status: 'pending' | 'in-progress' | 'completed' | 'denied' | 'cancelled';
+  priority: 'low' | 'medium' | 'high' | 'urgent';
+  assignedTo?: string;
+  createdAt: Date;
+  updatedAt: Date;
+  data?: Record<string, any>;
+};

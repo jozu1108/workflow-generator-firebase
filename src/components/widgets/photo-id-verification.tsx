@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState } from 'react';
@@ -7,12 +8,14 @@ import {
   X,
   User,
   ArrowRight,
+} from 'lucide-react';
+import {
   Sheet,
   SheetContent,
   SheetHeader,
   SheetTitle,
   SheetTrigger,
-} from 'lucide-react';
+} from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
@@ -73,7 +76,7 @@ export function PhotoIDVerification({
     if (!value) return;
 
     const newMatches = { ...value.matches, [matchKey]: isMatching };
-    let newStatus = value.status;
+    let newStatus: 'pending' | 'verified' | 'denied' = value.status;
 
     if (isGovId) {
       newStatus = isMatching ? 'verified' : 'denied';
@@ -262,3 +265,5 @@ export function PhotoIDVerification({
     </Card>
   );
 }
+
+    

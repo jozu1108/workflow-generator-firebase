@@ -8,9 +8,10 @@ import { getWorkflow } from "@/lib/workflow-storage";
 import type { Workflow } from "@/lib/definitions";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { AlertTriangle, Loader2 } from "lucide-react";
+import { AlertTriangle, Loader2, Smartphone, Tablet, Monitor } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { cn } from "@/lib/utils";
 
 
 export default function ExecutePage() {
@@ -18,6 +19,8 @@ export default function ExecutePage() {
   const searchParams = useSearchParams();
   const [workflow, setWorkflow] = useState<Workflow | null | undefined>(undefined);
   const workflowId = searchParams.get("id");
+  const [device, setDevice] = useState<"mobile" | "tablet" | "desktop">("mobile");
+
 
   useEffect(() => {
     if (workflowId) {
@@ -37,6 +40,12 @@ export default function ExecutePage() {
   const handleCancel = () => {
     console.log("Workflow cancelled.");
     router.push("/workflows");
+  };
+  
+  const deviceConfig = {
+      mobile: "w-full max-w-sm h-[640px]",
+      tablet: "w-full max-w-2xl h-[800px]",
+      desktop: "w-full h-[720px]",
   };
 
   if (workflow === undefined) {
@@ -83,10 +92,36 @@ export default function ExecutePage() {
   }
 
   return (
-    <WorkflowExecutor
-      workflow={workflow}
-      onComplete={handleComplete}
-      onCancel={handleCancel}
-    />
+    <div className="flex flex-col h-screen">
+      <Header
+        title={`Executing: ${workflow.name}`}
+        description="Preview your workflow in action on different devices."
+      >
+        <div className="ml-auto flex items-center gap-2 p-1 bg-muted rounded-lg">
+            <Button variant={device === 'mobile' ? 'secondary' : 'ghost'} size="icon" onClick={() => setDevice('mobile')}>
+                <Smartphone className="h-5 w-5" />
+            </Button>
+            <Button variant={device === 'tablet' ? 'secondary' : 'ghost'} size="icon" onClick={() => setDevice('tablet')}>
+                <Tablet className="h-5 w-5" />
+            </Button>
+            <Button variant={device === 'desktop' ? 'secondary' : 'ghost'} size="icon" onClick={() => setDevice('desktop')}>
+                <Monitor className="h-5 w-5" />
+            </Button>
+        </div>
+      </Header>
+      <main className="flex-1 bg-secondary/50 flex items-center justify-center p-4 overflow-auto">
+        <div className={cn("transition-all duration-300 ease-in-out", deviceConfig[device])}>
+             <div className="relative border-gray-800 dark:border-gray-800 bg-gray-800 border-[14px] rounded-[2.5rem] h-full w-full shadow-2xl">
+                <div className="rounded-[2rem] overflow-hidden w-full h-full bg-background">
+                    <WorkflowExecutor
+                      workflow={workflow}
+                      onComplete={handleComplete}
+                      onCancel={handleCancel}
+                    />
+                </div>
+            </div>
+        </div>
+      </main>
+    </div>
   );
 }

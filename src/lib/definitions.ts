@@ -60,4 +60,13 @@ export type Carrier = {
   email?: string;
 };
 
+export type Forklift = {
+    id: string;
+    name: string;
+    type: 'Electric' | 'Propane' | 'Diesel';
+    capacity: string;
+    status: 'available' | 'in-use' | 'maintenance';
+    location: string;
+    qrCode: string;
+};
     

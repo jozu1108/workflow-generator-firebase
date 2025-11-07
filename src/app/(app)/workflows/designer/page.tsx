@@ -197,12 +197,27 @@ function SortableWidgetCard({
   const renderWidgetPreview = () => {
     const dummyOnChange = () => {} // No-op for preview
 
+    const getStepHeaderIcon = () => {
+      const customIcon = widget.settings?.icon;
+      const stepIcon = step.icon;
+
+      const iconToUse = customIcon || stepIcon;
+      if (iconToUse && iconToUse.startsWith("data:")) {
+        return <img src={iconToUse} alt="icon" className="h-6 w-6 object-contain rounded" />;
+      }
+      if (iconToUse) {
+        return <span className="text-2xl">{iconToUse}</span>;
+      }
+      return null;
+    }
+
+
     switch (widget.type) {
-        case "step-header":
+      case "step-header":
         return <StepHeader 
           title={widget.settings?.title || step.name || "Step Title"} 
           description={widget.settings?.description || step.description || "Step description"} 
-          icon={widget.settings?.icon ? <span className="text-2xl">{widget.settings.icon}</span> : (step.icon && <span className="text-2xl">{step.icon}</span>)} 
+          icon={getStepHeaderIcon()} 
         />
         
       case "progress-bar":
@@ -753,6 +768,13 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
   const renderStepWidgets = (step: WorkflowStep) => {
     const dummyOnChange = () => {}
 
+    const renderStepIcon = (icon: string) => {
+      if (icon.startsWith('data:')) {
+        return <img src={icon} alt="step icon" className="h-8 w-8 object-contain rounded" />;
+      }
+      return <span className="text-2xl">{icon}</span>;
+    }
+
     return (
       <div className="space-y-4 p-6">
         {(step.widgets || []).map((widget, idx) => {
@@ -763,7 +785,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
                   key={widget.id} 
                   title={widget.settings?.title || step.name || "Step Title"} 
                   description={widget.settings?.description || step.description || "Step description"} 
-                  icon={widget.settings?.icon ? <span className="text-2xl">{widget.settings.icon}</span> : (step.icon && <span className="text-2xl">{step.icon}</span>)} 
+                  icon={renderStepIcon(widget.settings?.icon || step.icon)}
                 />
               )
 

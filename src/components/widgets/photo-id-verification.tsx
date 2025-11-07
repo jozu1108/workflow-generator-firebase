@@ -3,13 +3,6 @@
 
 import React, { useState } from 'react';
 import {
-  ShieldCheck,
-  Check,
-  X,
-  User,
-  ArrowRight,
-} from 'lucide-react';
-import {
   Sheet,
   SheetContent,
   SheetHeader,
@@ -22,6 +15,7 @@ import { Switch } from '@/components/ui/switch';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
+import { ShieldCheck, Check, X } from 'lucide-react';
 
 type IDType = 'drivers-license' | 'passport' | 'state-id' | 'company-badge' | 'other';
 
@@ -240,7 +234,7 @@ export function PhotoIDVerification({
                 {renderStatusBadge()}
             </div>
             
-            <div className="flex gap-2 pt-4">
+            <div className="flex flex-col sm:flex-row gap-2 pt-4">
                 <Button 
                     variant="destructive" 
                     className="w-full"

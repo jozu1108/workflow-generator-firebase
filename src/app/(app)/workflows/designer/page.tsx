@@ -5,7 +5,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Barcode, Camera, MapPin, Pilcrow, Type, ToggleRight, List, Info } from "lucide-react";
+import { Barcode, Camera, MapPin, Pilcrow, Type, ToggleRight, List, Info, Smartphone, Laptop } from "lucide-react";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const widgets = [
   { name: "Barcode Scanner", icon: Barcode },
@@ -48,21 +49,33 @@ export default function DesignerPage() {
         </Card>
 
         {/* Canvas */}
-        <main className="lg:col-span-6 xl:col-span-7 h-full">
-          <Card className="h-full">
+        <main className="lg:col-span-6 xl:col-span-7 h-full flex flex-col items-center">
+          <Card className="h-full w-full">
             <CardHeader className="flex-row items-center justify-between">
               <CardTitle>Receiving Workflow</CardTitle>
-              <Button>Save Workflow</Button>
+              <div className="flex items-center gap-4">
+                <Tabs defaultValue="desktop" className="w-auto">
+                  <TabsList>
+                    <TabsTrigger value="mobile" className="px-3">
+                      <Smartphone className="size-5" />
+                    </TabsTrigger>
+                    <TabsTrigger value="desktop" className="px-3">
+                      <Laptop className="size-5" />
+                    </TabsTrigger>
+                  </TabsList>
+                </Tabs>
+                <Button>Save Workflow</Button>
+              </div>
             </CardHeader>
             <CardContent
-              className="h-[calc(100%-80px)]"
+              className="h-[calc(100%-80px)] flex items-center justify-center"
               style={{
                 backgroundImage:
                   "radial-gradient(circle at 1px 1px, hsl(var(--border)) 1px, transparent 0)",
                 backgroundSize: "1.5rem 1.5rem",
               }}
             >
-              <div className="p-8 text-center text-muted-foreground">
+              <div className="text-center text-muted-foreground">
                 <p>Drag widgets from the toolbox to start building your workflow.</p>
               </div>
             </CardContent>

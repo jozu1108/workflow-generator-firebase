@@ -2,7 +2,7 @@
 "use client"
 
 import type React from "react"
-import { useState, useRef, useEffect } from "react"
+import { useState, useRef, useEffect, useCallback } from "react"
 import {
   ArrowLeft,
   Plus,
@@ -68,6 +68,13 @@ import { LocationSelector } from "@/components/widgets/LocationSelector"
 import { Progress } from "@/components/ui/progress"
 import { v4 as uuidv4 } from "uuid"
 import { WorkflowTemplates } from "@/components/workflow/workflow-templates"
+import { useRouter } from "next/navigation";
+import { PackageCounter } from "@/components/widgets/package-counter"
+import { Checklist } from "@/components/widgets/Checklist"
+import { StepHeader, StepFooter } from "@/components/widgets/layout-widgets"
+import { ProgressBar } from "@/components/widgets/progress-bar"
+import { Notes } from "@/components/widgets/notes"
+import { UserSelector } from "@/components/widgets/user-selector"
 
 interface WorkflowBuilderProps {
   workflow: Workflow | null;
@@ -188,34 +195,14 @@ function SortableWidgetCard({
     const dummyOnChange = () => {} // No-op for preview
 
     switch (widget.type) {
-      case "step-header":
-        return (
-          <div className="text-center py-2">
-            <Badge variant="secondary" className="text-xs">
-              Step Header
-            </Badge>
-          </div>
-        )
-
+        case "step-header":
+        return <StepHeader title="Sample Step Title" description="This is a description for the step." icon={<LayoutTemplate />} />
+        
       case "progress-bar":
-        return (
-          <div className="space-y-2">
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-medium">Step 1 of 3</span>
-              <span className="text-muted-foreground">33%</span>
-            </div>
-            <Progress value={33} className="h-1.5" />
-          </div>
-        )
+        return <ProgressBar currentStep={1} totalSteps={3} stepName="Sample Step"/>
 
       case "step-footer":
-        return (
-          <div className="text-center py-2">
-            <Badge variant="secondary" className="text-xs">
-              Navigation Footer
-            </Badge>
-          </div>
-        )
+        return <StepFooter onNext={() => {}} onBack={() => {}} />
 
       case "camera":
         return <CameraCapture value={[]} onChange={dummyOnChange} settings={{label: widget.label || "Take Photo"}} />
@@ -322,12 +309,22 @@ function SortableWidgetCard({
         return (
           <LocationSelector
             value={undefined}
-            onChange={dummyOnChange}
+            onChange={dummyOnChange as any}
             label={widget.label || "Select Location"}
             required={widget.required}
             settings={widget.settings}
           />
         )
+      case 'package-counter':
+        return <PackageCounter value={0} onChange={() => {}} label={widget.label} settings={widget.settings} />;
+      case 'checklist':
+        return <Checklist value={{}} onChange={() => {}} label={widget.label} settings={widget.settings || { items: [] }} />;
+      
+      case 'notes':
+        return <Notes value={[]} onChange={() => {}} label={widget.label} settings={widget.settings} />;
+
+      case 'user-selector':
+        return <UserSelector value={undefined} onChange={() => {}} label={widget.label} settings={widget.settings} />;
 
       default:
         return (
@@ -386,7 +383,7 @@ function SortableWidgetCard({
         </Button>
       </div>
 
-      <div className="cursor-pointer" onClick={onOpenSettings}>
+      <div className="cursor-pointer p-4 rounded-md border" onClick={onOpenSettings}>
         {renderWidgetPreview()}
       </div>
     </div>
@@ -395,15 +392,23 @@ function SortableWidgetCard({
 
 export default function DesignerPage() {
     const [workflow, setWorkflow] = useState<Workflow | null>(null);
+    const router = useRouter();
 
     const handleBack = () => {
         setWorkflow(null);
+        router.push('/workflows');
     };
 
     const handleUseTemplate = (template: Workflow) => {
         setWorkflow({
             ...template,
             id: `wf-${Date.now()}`,
+            steps: template.steps.map(step => ({
+              ...step,
+              id: uuidv4(),
+              widgets: step.widgets.map(w => ({...w, id: uuidv4()})),
+              fields: step.fields?.map(f => ({...f, id: uuidv4()}))
+            }))
         });
     }
 
@@ -448,7 +453,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
   const [category, setCategory] = useState(workflow?.category || "")
   const [steps, setSteps] = useState<WorkflowStep[]>(workflow?.steps || [])
   const [selectedStepIndex, setSelectedStepIndex] = useState<number | null>(
-    workflow?.steps && workflow.steps.length > 0 ? 0 : null
+    (workflow?.steps?.length || 0) > 0 ? 0 : null
   );
   const [viewMode, setViewMode] = useState<"vertical" | "horizontal">("vertical")
   const [previewMode, setPreviewMode] = useState(false)
@@ -483,7 +488,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
   const handleAddStep = () => {
     const newStep: WorkflowStep = {
       id: uuidv4(),
-      name: "New Step",
+      name: `New Step ${steps.length + 1}`,
       description: "",
       icon: "📝",
       fullScreen: false,
@@ -511,7 +516,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
     const newSteps = steps.filter((_, i) => i !== index)
     setSteps(newSteps)
     if (selectedStepIndex === index) {
-      setSelectedStepIndex(null)
+      setSelectedStepIndex(newSteps.length > 0 ? 0 : null)
     } else if (selectedStepIndex !== null && selectedStepIndex > index) {
       setSelectedStepIndex(selectedStepIndex - 1)
     }
@@ -523,11 +528,11 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
       ...stepToDuplicate,
       id: uuidv4(),
       name: `${stepToDuplicate.name} (Copy)`,
-      widgets: stepToDuplicate.widgets?.map((w) => ({
+      widgets: (stepToDuplicate.widgets || []).map((w) => ({
         ...w,
         id: uuidv4(),
       })),
-      fields: stepToDuplicate.fields?.map((f) => ({
+      fields: (stepToDuplicate.fields || []).map((f) => ({
         ...f,
         id: uuidv4(),
       })),
@@ -538,26 +543,29 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
     setSelectedStepIndex(index + 1)
   }
 
-  const handleUpdateStep = (index: number, updates: Partial<WorkflowStep>) => {
-    const newSteps = [...steps]
-    newSteps[index] = { ...newSteps[index], ...updates }
-    setSteps(newSteps)
-  }
+  const handleUpdateStep = useCallback((index: number, updates: Partial<WorkflowStep>) => {
+    setSteps(prevSteps => {
+        const newSteps = [...prevSteps];
+        newSteps[index] = { ...newSteps[index], ...updates };
+        return newSteps;
+    });
+  }, []);
 
   const handleAddField = () => {
     if (selectedStepIndex === null) return
-    const newField = {
+    const newField: WorkflowField = {
       id: uuidv4(),
       label: "New Field",
-      type: "text" as WorkflowField["type"],
+      type: "text",
       required: false,
     }
     const newSteps = [...steps]
-    newSteps[selectedStepIndex].fields = [...(newSteps[selectedStepIndex].fields || []), newField]
+    const step = newSteps[selectedStepIndex];
+    step.fields = [...(step.fields || []), newField]
     setSteps(newSteps)
   }
 
-  const handleUpdateField = (fieldIndex: number, updates: any) => {
+  const handleUpdateField = (fieldIndex: number, updates: Partial<WorkflowField>) => {
     if (selectedStepIndex === null) return
     const newSteps = [...steps]
     const fields = [...(newSteps[selectedStepIndex].fields || [])]
@@ -575,7 +583,6 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
 
   const handleSave = async () => {
     setSaving(true)
-    console.log("[v0] Saving workflow:", name)
     const workflowToSave: Workflow = {
       id: workflow?.id || uuidv4(),
       name,
@@ -584,14 +591,11 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
       category,
       steps,
     }
-    console.log("[v0] Workflow to save:", workflowToSave)
     const success = await saveWorkflow(workflowToSave)
 
     if (success) {
-      console.log("[v0] Workflow saved successfully to database")
       onBack()
     } else {
-      console.error("[v0] Failed to save workflow")
       alert("Failed to save workflow. Please try again.")
     }
     setSaving(false)
@@ -638,17 +642,18 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
   }
 
   const handleWidgetSelect = (widgetType: WidgetType) => {
-    if (selectedStepIndex === null) return
+    if (selectedStepIndex === null) return;
     const newWidget: StepWidget = {
       id: uuidv4(),
       type: widgetType,
       label: widgetType.charAt(0).toUpperCase() + widgetType.slice(1).replace(/-/g, " "),
       required: false,
-    }
-    const newSteps = [...steps]
-    newSteps[selectedStepIndex].widgets = [...(newSteps[selectedStepIndex].widgets || []), newWidget]
-    setSteps(newSteps)
-  }
+    };
+    
+    handleUpdateStep(selectedStepIndex, {
+      widgets: [...(steps[selectedStepIndex].widgets || []), newWidget]
+    });
+  };
 
   const handleOpenWidgetSettings = (widgetIndex: number) => {
     setSelectedWidgetIndex(widgetIndex)
@@ -656,20 +661,17 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
   }
 
   const handleUpdateWidget = (widgetIndex: number, updates: Partial<StepWidget>) => {
-    if (selectedStepIndex === null) return
-    const newSteps = [...steps]
-    const widgets = [...(newSteps[selectedStepIndex].widgets || [])]
-    widgets[widgetIndex] = { ...widgets[widgetIndex], ...updates }
-    newSteps[selectedStepIndex].widgets = widgets
-    setSteps(newSteps)
-  }
+    if (selectedStepIndex === null) return;
+    const widgets = [...(steps[selectedStepIndex].widgets || [])];
+    widgets[widgetIndex] = { ...widgets[widgetIndex], ...updates };
+    handleUpdateStep(selectedStepIndex, { widgets });
+  };
 
   const handleDeleteWidget = (widgetIndex: number) => {
-    if (selectedStepIndex === null) return
-    const newSteps = [...steps]
-    newSteps[selectedStepIndex].widgets = newSteps[selectedStepIndex].widgets?.filter((_, i) => i !== widgetIndex)
-    setSteps(newSteps)
-  }
+    if (selectedStepIndex === null) return;
+    const widgets = steps[selectedStepIndex].widgets?.filter((_, i) => i !== widgetIndex);
+    handleUpdateStep(selectedStepIndex, { widgets });
+  };
 
   const handleDragEndSteps = (event: DragEndEvent) => {
     const { active, over } = event
@@ -720,67 +722,47 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
 
     return (
       <div className="space-y-4 p-6">
-        {step.widgets?.map((widget, idx) => {
+        {(step.widgets || []).map((widget, idx) => {
           switch (widget.type) {
             case "step-header":
               return (
-                <div key={idx} className="text-center py-2">
-                  <h2 className="text-lg font-semibold">{step.name}</h2>
-                  {step.description && <p className="text-sm text-muted-foreground mt-1">{step.description}</p>}
-                </div>
+                <StepHeader key={widget.id} title={step.name} description={step.description} icon={step.icon && <span className="text-2xl">{step.icon}</span>} />
               )
 
             case "progress-bar":
               return (
-                <div key={idx} className="space-y-2">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-medium">
-                      Step {horizontalPreviewStep + 1} of {steps.length}
-                    </span>
-                    <span className="text-muted-foreground">
-                      {Math.round(((horizontalPreviewStep + 1) / steps.length) * 100)}%
-                    </span>
-                  </div>
-                  <Progress value={((horizontalPreviewStep + 1) / steps.length) * 100} className="h-1.5" />
-                </div>
+                <ProgressBar 
+                    key={widget.id}
+                    currentStep={horizontalPreviewStep + 1} 
+                    totalSteps={steps.length}
+                    stepName={step.name}
+                />
               )
 
             case "step-footer":
               return (
-                <div key={idx} className="flex items-center justify-between pt-4 border-t">
-                  <Button
-                    variant="outline"
-                    onClick={() => navigateHorizontalPreview("prev")}
-                    disabled={horizontalPreviewStep === 0}
-                    className="gap-2"
-                  >
-                    <ChevronLeft className="h-4 w-4" />
-                    Previous
-                  </Button>
-                  <Button
-                    onClick={() => navigateHorizontalPreview("next")}
-                    disabled={horizontalPreviewStep === steps.length - 1}
-                    className="gap-2"
-                  >
-                    {horizontalPreviewStep === steps.length - 1 ? "Complete" : "Next"}
-                    <ChevronRight className="h-4 w-4" />
-                  </Button>
-                </div>
+                <StepFooter
+                    key={widget.id}
+                    onNext={() => navigateHorizontalPreview("next")}
+                    onBack={() => navigateHorizontalPreview("prev")}
+                    isFirstStep={horizontalPreviewStep === 0}
+                    isLastStep={horizontalPreviewStep === steps.length - 1}
+                />
               )
 
             case "camera":
-              return <CameraCapture key={idx} value={[]} onChange={dummyOnChange} settings={{label: widget.label || "Take Photo"}} />
+              return <CameraCapture key={widget.id} value={[]} onChange={dummyOnChange} settings={{label: widget.label || "Take Photo"}} />
 
             case "barcodeScanner":
-              return <BarcodeScanner key={idx} onScan={dummyOnChange} />
+              return <BarcodeScanner key={widget.id} onScan={dummyOnChange} />
 
             case "ocr":
-              return <LabelOCR key={idx} value={null} onChange={dummyOnChange} settings={{}} />
+              return <LabelOCR key={widget.id} value={null} onChange={dummyOnChange} settings={{}} />
 
             case "forklift-selector":
               return (
                 <ForkliftSelector
-                  key={idx}
+                  key={widget.id}
                   value={undefined}
                   onChange={dummyOnChange as any}
                   label={widget.label || "Select Forklift"}
@@ -792,7 +774,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
             case "door-selector":
               return (
                 <DoorSelector
-                  key={idx}
+                  key={widget.id}
                   value={undefined}
                   onChange={dummyOnChange as any}
                   label={widget.label || "Select Door"}
@@ -804,7 +786,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
             case "carrier-selector":
               return (
                 <CarrierSelector
-                  key={idx}
+                  key={widget.id}
                   value={undefined}
                   onChange={dummyOnChange}
                   label={widget.label || "Select Carrier"}
@@ -816,7 +798,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
             case "driver-selector":
               return (
                 <DriverSelector
-                  key={idx}
+                  key={widget.id}
                   value={undefined}
                   onChange={dummyOnChange}
                   label={widget.label || "Select Driver"}
@@ -827,7 +809,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
             case "assignee-selector":
               return (
                 <AssigneeSelector
-                  key={idx}
+                  key={widget.id}
                   value={[]}
                   onChange={dummyOnChange}
                   label={widget.label || "Assignees"}
@@ -839,7 +821,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
             case "photo-id-verification":
               return (
                 <PhotoIDVerification
-                  key={idx}
+                  key={widget.id}
                   value={null}
                   onChange={dummyOnChange}
                   settings={{}}
@@ -849,7 +831,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
             case "tasks-list":
               return (
                 <TasksList
-                  key={idx}
+                  key={widget.id}
                   value={[]}
                   onChange={dummyOnChange}
                   label={widget.label || "Tasks"}
@@ -860,7 +842,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
             case "user-profile":
               return (
                 <UserProfile
-                  key={idx}
+                  key={widget.id}
                   value={null}
                   onChange={dummyOnChange}
                   settings={{}}
@@ -870,7 +852,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
             case "handling-codes-selector":
               return (
                 <HandlingCodesSelector
-                  key={idx}
+                  key={widget.id}
                   value={[]}
                   onChange={dummyOnChange}
                   label={widget.label || "Handling Codes"}
@@ -881,9 +863,9 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
             case "location":
               return (
                 <LocationSelector
-                  key={idx}
+                  key={widget.id}
                   value={undefined}
-                  onChange={dummyOnChange}
+                  onChange={dummyOnChange as any}
                   label={widget.label || "Select Location"}
                   required={widget.required}
                   settings={widget.settings}
@@ -892,7 +874,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
 
             default:
               return (
-                <div key={idx} className="p-3 text-center text-sm text-muted-foreground">
+                <div key={widget.id} className="p-3 text-center text-sm text-muted-foreground">
                   <Badge variant="outline">{widget.type}</Badge>
                 </div>
               )

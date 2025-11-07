@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { ListChecks, Package, Clock, Plus, MoreVertical, Play, Pencil, Trash2, LayoutGrid, List } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -19,40 +19,32 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-
-const stats = [
-  {
-    title: "Total Workflows",
-    value: "1",
-    icon: <Package className="size-6 text-muted-foreground" />,
-  },
-  {
-    title: "In Progress",
-    value: "0",
-    icon: <Clock className="size-6 text-muted-foreground" />,
-  },
-  {
-    title: "Total Steps",
-    value: "4",
-    icon: <ListChecks className="size-6 text-muted-foreground" />,
-  },
-];
-
-const initialWorkflows = [
-  {
-    id: "inbound-shipments",
-    title: "Inbound Shipments",
-    category: "General",
-    steps: 4,
-    icon: <Package className="size-8 text-primary" />,
-  },
-];
-
+import { getWorkflows, deleteWorkflow as deleteWorkflowFromStorage } from "@/lib/workflow-storage";
+import { getDefaultWorkflows } from "@/lib/default-workflows";
+import type { Workflow } from "@/lib/definitions";
 
 export default function WorkflowsPage() {
-    const [workflows, setWorkflows] = useState(initialWorkflows);
+    const [workflows, setWorkflows] = useState<Workflow[]>([]);
     const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
     const [workflowToDelete, setWorkflowToDelete] = useState<string | null>(null);
+    const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+
+    useEffect(() => {
+        const storedWorkflows = getWorkflows();
+        const defaultWorkflows = getDefaultWorkflows();
+        
+        const allWorkflows = [...defaultWorkflows];
+        
+        storedWorkflows.forEach(stored => {
+          const index = allWorkflows.findIndex(def => def.id === stored.id);
+          if (index > -1) {
+            allWorkflows[index] = stored;
+          } else if (!stored.id.startsWith('template-')) {
+            allWorkflows.push(stored);
+          }
+        });
+        setWorkflows(allWorkflows);
+    }, []);
 
     const handleDeleteClick = (id: string) => {
         setWorkflowToDelete(id);
@@ -61,11 +53,31 @@ export default function WorkflowsPage() {
 
     const confirmDelete = () => {
         if (workflowToDelete) {
+            deleteWorkflowFromStorage(workflowToDelete);
             setWorkflows(workflows.filter(flow => flow.id !== workflowToDelete));
             setWorkflowToDelete(null);
             setIsDeleteDialogOpen(false);
         }
     };
+    
+    const stats = [
+      {
+        title: "Total Workflows",
+        value: workflows.length,
+        icon: <Package className="size-6 text-muted-foreground" />,
+      },
+      {
+        title: "In Progress",
+        value: "0",
+        icon: <Clock className="size-6 text-muted-foreground" />,
+      },
+      {
+        title: "Total Steps",
+        value: workflows.reduce((acc, wf) => acc + (wf.steps?.length || 0), 0),
+        icon: <ListChecks className="size-6 text-muted-foreground" />,
+      },
+    ];
+
   return (
     <div className="flex flex-col h-full">
       <Header 
@@ -74,10 +86,10 @@ export default function WorkflowsPage() {
       >
         <div className="flex items-center gap-2 ml-auto">
             <div className="flex items-center gap-1">
-                <Button variant="outline" size="icon">
+                <Button variant={viewMode === 'grid' ? "secondary" : "ghost"} size="icon" onClick={() => setViewMode('grid')}>
                     <LayoutGrid className="size-5" />
                 </Button>
-                <Button variant="ghost" size="icon">
+                <Button variant={viewMode === 'list' ? "secondary" : "ghost"} size="icon" onClick={() => setViewMode('list')}>
                     <List className="size-5" />
                 </Button>
             </div>
@@ -108,13 +120,13 @@ export default function WorkflowsPage() {
           </section>
 
           <section>
-             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+             <div className={viewMode === 'grid' ? "grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" : "space-y-4"}>
                 {workflows.map((flow) => (
                     <Card key={flow.id} className="flex flex-col">
                         <CardHeader>
                             <div className="flex items-start justify-between">
                                 <div className="flex items-center gap-4">
-                                    <div className="bg-primary/10 p-3 rounded-full">
+                                    <div className="bg-primary/10 p-3 rounded-full text-2xl">
                                         {flow.icon}
                                     </div>
                                     <div>
@@ -129,9 +141,11 @@ export default function WorkflowsPage() {
                                         </Button>
                                     </DropdownMenuTrigger>
                                     <DropdownMenuContent align="end">
-                                        <DropdownMenuItem>
+                                        <DropdownMenuItem asChild>
+                                          <Link href={`/workflows/designer?id=${flow.id}`}>
                                             <Pencil className="mr-2" />
                                             Edit
+                                          </Link>
                                         </DropdownMenuItem>
                                         <DropdownMenuItem onClick={() => handleDeleteClick(flow.id)} className="text-destructive">
                                             <Trash2 className="mr-2" />
@@ -144,12 +158,13 @@ export default function WorkflowsPage() {
                         <CardContent className="flex-1">
                             <div className="text-sm text-muted-foreground flex items-center gap-2">
                                 <ListChecks className="size-4" />
-                                <span>{flow.steps} steps</span>
+                                <span>{flow.steps?.length || 0} steps</span>
                             </div>
+                             <p className="text-sm text-muted-foreground mt-2 line-clamp-2">{flow.description}</p>
                         </CardContent>
                         <CardFooter>
                             <Button asChild className="w-full">
-                                <Link href="/workflows/execute">
+                                <Link href={`/workflows/execute?id=${flow.id}`}>
                                     <Play className="mr-2" />
                                     Execute
                                 </Link>

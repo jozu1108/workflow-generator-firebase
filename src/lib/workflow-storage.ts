@@ -48,4 +48,9 @@ export function deleteWorkflow(id: string): boolean {
         let workflows = getWorkflows();
         workflows = workflows.filter((w) => w.id !== id);
         localStorage.setItem(WORKFLOWS_STORAGE_KEY, JSON.stringify(workflows));
-        return
+        return true;
+    } catch (error) {
+        console.error('Error deleting workflow from localStorage:', error);
+        return false;
+    }
+}

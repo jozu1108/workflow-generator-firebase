@@ -1,11 +1,24 @@
 
+'use client';
+
 import { Header } from "@/components/common/Header";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { ListChecks, Package, Clock, Plus, MoreVertical, Play, Pencil, Trash2, LayoutGrid, List } from "lucide-react";
 import Link from "next/link";
+import { useState } from "react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 const stats = [
   {
@@ -20,22 +33,39 @@ const stats = [
   },
   {
     title: "Total Steps",
-    value: "2",
+    value: "4",
     icon: <ListChecks className="size-6 text-muted-foreground" />,
   },
 ];
 
-const workflows = [
+const initialWorkflows = [
   {
+    id: "inbound-shipments",
     title: "Inbound Shipments",
     category: "General",
-    steps: 2,
+    steps: 4,
     icon: <Package className="size-8 text-primary" />,
   },
 ];
 
 
 export default function WorkflowsPage() {
+    const [workflows, setWorkflows] = useState(initialWorkflows);
+    const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+    const [workflowToDelete, setWorkflowToDelete] = useState<string | null>(null);
+
+    const handleDeleteClick = (id: string) => {
+        setWorkflowToDelete(id);
+        setIsDeleteDialogOpen(true);
+    };
+
+    const confirmDelete = () => {
+        if (workflowToDelete) {
+            setWorkflows(workflows.filter(flow => flow.id !== workflowToDelete));
+            setWorkflowToDelete(null);
+            setIsDeleteDialogOpen(false);
+        }
+    };
   return (
     <div className="flex flex-col h-full">
       <Header 
@@ -80,7 +110,7 @@ export default function WorkflowsPage() {
           <section>
              <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {workflows.map((flow) => (
-                    <Card key={flow.title} className="flex flex-col">
+                    <Card key={flow.id} className="flex flex-col">
                         <CardHeader>
                             <div className="flex items-start justify-between">
                                 <div className="flex items-center gap-4">
@@ -103,7 +133,7 @@ export default function WorkflowsPage() {
                                             <Pencil className="mr-2" />
                                             Edit
                                         </DropdownMenuItem>
-                                        <DropdownMenuItem className="text-destructive">
+                                        <DropdownMenuItem onClick={() => handleDeleteClick(flow.id)} className="text-destructive">
                                             <Trash2 className="mr-2" />
                                             Delete
                                         </DropdownMenuItem>
@@ -131,6 +161,20 @@ export default function WorkflowsPage() {
           </section>
         </div>
       </main>
+      <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This action cannot be undone. This will permanently delete your workflow.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmDelete}>Delete</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

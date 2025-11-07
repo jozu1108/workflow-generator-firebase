@@ -1,4 +1,5 @@
 
+
 "use client"
 
 import type React from "react"
@@ -176,11 +177,13 @@ function SortableWidgetCard({
   index,
   onOpenSettings,
   onDelete,
+  step,
 }: {
-  widget: StepWidget
-  index: number
-  onOpenSettings: () => void
-  onDelete: () => void
+  widget: StepWidget;
+  index: number;
+  onOpenSettings: () => void;
+  onDelete: () => void;
+  step: WorkflowStep;
 }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: widget.id })
   const [isHovered, setIsHovered] = useState(false)
@@ -196,7 +199,11 @@ function SortableWidgetCard({
 
     switch (widget.type) {
         case "step-header":
-        return <StepHeader title="Sample Step Title" description="This is a description for the step." icon={<LayoutTemplate />} />
+        return <StepHeader 
+          title={widget.settings?.title || step.name || "Step Title"} 
+          description={widget.settings?.description || step.description || "Step description"} 
+          icon={widget.settings?.icon ? <span className="text-2xl">{widget.settings.icon}</span> : (step.icon && <span className="text-2xl">{step.icon}</span>)} 
+        />
         
       case "progress-bar":
         return <ProgressBar currentStep={1} totalSteps={3} stepName="Sample Step"/>
@@ -726,7 +733,12 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
           switch (widget.type) {
             case "step-header":
               return (
-                <StepHeader key={widget.id} title={step.name} description={step.description} icon={step.icon && <span className="text-2xl">{step.icon}</span>} />
+                <StepHeader 
+                  key={widget.id} 
+                  title={widget.settings?.title || step.name || "Step Title"} 
+                  description={widget.settings?.description || step.description || "Step description"} 
+                  icon={widget.settings?.icon ? <span className="text-2xl">{widget.settings.icon}</span> : (step.icon && <span className="text-2xl">{step.icon}</span>)} 
+                />
               )
 
             case "progress-bar":
@@ -1322,6 +1334,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
                           index={widgetIndex}
                           onOpenSettings={() => handleOpenWidgetSettings(widgetIndex)}
                           onDelete={() => handleDeleteWidget(widgetIndex)}
+                          step={selectedStep}
                         />
                       ))}
                       {(!selectedStep.widgets || selectedStep.widgets.length === 0) && (

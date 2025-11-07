@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState } from "react"
@@ -6,22 +7,22 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import {
   Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog"
 import { Badge } from "@/components/ui/badge"
 import { Truck, Search, Plus } from "lucide-react"
 import type { Carrier } from "@/lib/definitions"
+import { SelectorWrapper } from "./selector-wrapper"
 
 interface CarrierSelectorProps {
   value?: Carrier
   onChange: (carrier: Carrier | undefined) => void
   label?: string
   required?: boolean
-  settings?: any
+  settings?: {
+      displayMode?: "bottom-sheet" | "modal" | "side-sheet",
+      fullScreen?: boolean,
+      allowAddNew?: boolean,
+  }
 }
 
 // Mock carrier data
@@ -100,7 +101,7 @@ const initialCarriers: Carrier[] = [
   },
 ]
 
-export function CarrierSelector({ value, onChange, label = "Carrier", required }: CarrierSelectorProps) {
+export function CarrierSelector({ value, onChange, label = "Carrier", required, settings }: CarrierSelectorProps) {
   const [open, setOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState("")
   const [filterType, setFilterType] = useState<string>("all")
@@ -155,52 +156,9 @@ export function CarrierSelector({ value, onChange, label = "Carrier", required }
         return "bg-muted text-muted-foreground"
     }
   }
-
-  return (
-    <div className="space-y-2">
-      <Label className="text-sm font-medium flex items-center gap-2">
-        <Truck className="h-4 w-4 text-primary" />
-        {label}
-        {required && <span className="text-destructive">*</span>}
-      </Label>
-
-      <Dialog open={open} onOpenChange={setOpen}>
-        {value ? (
-          <DialogTrigger asChild>
-            <button className="w-full text-left" onClick={() => setOpen(true)}>
-              <div className="flex items-center gap-3 p-3 rounded-lg border-2 border-primary/20 bg-card hover:border-primary/40 transition-colors cursor-pointer">
-                <Truck className="h-5 w-5 text-primary flex-shrink-0" />
-                <div className="flex-1 min-w-0">
-                  <div className="font-semibold text-base">{value.name}</div>
-                  <div className="text-xs text-muted-foreground">ID: {value.id}</div>
-                </div>
-                <Badge className={`${getTypeColor(value.type)} flex-shrink-0`} variant="outline">
-                  {value.type.toUpperCase()}
-                </Badge>
-              </div>
-            </button>
-          </DialogTrigger>
-        ) : (
-          <DialogTrigger asChild>
-            <Button
-              variant="outline"
-              className="w-full justify-start h-12 border-2 border-dashed hover:border-primary/50 hover:bg-primary/5 transition-all bg-transparent"
-            >
-              <Truck className="h-5 w-5 mr-2 text-muted-foreground" />
-              <span className="text-sm">Select Carrier</span>
-            </Button>
-          </DialogTrigger>
-        )}
-
-        <DialogContent className="max-w-2xl max-h-[80vh] overflow-hidden flex flex-col">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Truck className="h-5 w-5 text-primary" />
-              Select Carrier
-            </DialogTitle>
-            <DialogDescription>Search for a carrier or add a new one if not found</DialogDescription>
-          </DialogHeader>
-
+  
+  const dialogContent = (
+      <>
           <div className="space-y-4 flex-1 overflow-auto p-1">
             {/* Search */}
             <div className="space-y-3 sticky top-0 bg-background py-2">
@@ -256,7 +214,7 @@ export function CarrierSelector({ value, onChange, label = "Carrier", required }
             </div>
 
             {/* Add New Carrier Button */}
-            {searchQuery && !hasExactMatch && (
+            {searchQuery && !hasExactMatch && settings?.allowAddNew !== false && (
               <Button
                 onClick={handleAddNew}
                 className="w-full justify-start h-auto p-4 border-2 border-dashed border-primary/50 bg-primary/5 hover:bg-primary/10"
@@ -317,10 +275,53 @@ export function CarrierSelector({ value, onChange, label = "Carrier", required }
               </div>
             )}
           </div>
-        </DialogContent>
+      </>
+  )
+
+  return (
+    <div className="space-y-2">
+      <Label className="text-sm font-medium flex items-center gap-2">
+        <Truck className="h-4 w-4 text-primary" />
+        {label}
+        {required && <span className="text-destructive">*</span>}
+      </Label>
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        {value ? (
+            <button className="w-full text-left" onClick={() => setOpen(true)}>
+              <div className="flex items-center gap-3 p-3 rounded-lg border-2 border-primary/20 bg-card hover:border-primary/40 transition-colors cursor-pointer">
+                <Truck className="h-5 w-5 text-primary flex-shrink-0" />
+                <div className="flex-1 min-w-0">
+                  <div className="font-semibold text-base">{value.name}</div>
+                  <div className="text-xs text-muted-foreground">ID: {value.id}</div>
+                </div>
+                <Badge className={`${getTypeColor(value.type)} flex-shrink-0`} variant="outline">
+                  {value.type.toUpperCase()}
+                </Badge>
+              </div>
+            </button>
+        ) : (
+            <Button
+              variant="outline"
+              className="w-full justify-start h-12 border-2 border-dashed hover:border-primary/50 hover:bg-primary/5 transition-all bg-transparent"
+               onClick={() => setOpen(true)}
+            >
+              <Truck className="h-5 w-5 mr-2 text-muted-foreground" />
+              <span className="text-sm">Select Carrier</span>
+            </Button>
+        )}
+        <SelectorWrapper
+            open={open}
+            onOpenChange={setOpen}
+            title="Select Carrier"
+            description="Search for a carrier or add a new one if not found"
+            icon={<Truck className="h-5 w-5 text-primary" />}
+            displayMode={settings?.displayMode || "bottom-sheet"}
+            fullScreen={settings?.fullScreen}
+        >
+            {dialogContent}
+        </SelectorWrapper>
       </Dialog>
     </div>
   )
 }
-
-    

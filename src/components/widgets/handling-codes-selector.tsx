@@ -31,6 +31,8 @@ import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import type { HandlingCode, SelectedHandlingCode, HandlingCodeCategory } from "@/lib/definitions"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { SelectorWrapper } from "./selector-wrapper"
+
 
 interface HandlingCodesSelectorProps {
   value?: SelectedHandlingCode[]
@@ -885,27 +887,21 @@ export function HandlingCodesSelector({
       <Label className="text-sm font-medium flex items-center gap-2">
         <Package className="h-4 w-4 text-primary" />
         {label}
-        {required && <span className="text-destructive">*</span>}
+        {required && <span className="text-destructive ml-1">*</span>}
       </Label>
 
       {renderSelectedDisplay()}
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-w-4xl max-h-[85vh] overflow-hidden flex flex-col">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Package className="h-5 w-5 text-primary" />
-              IATA Special Handling Codes
-              {selectedCodes.length > 0 && (
-                <Badge className="bg-primary text-primary-foreground">{selectedCodes.length} selected</Badge>
-              )}
-            </DialogTitle>
-            <DialogDescription>
-              Select the handling codes that apply to this shipment. Each code has specific requirements that must be
-              completed.
-            </DialogDescription>
-          </DialogHeader>
-
+        <SelectorWrapper
+            open={open}
+            onOpenChange={setOpen}
+            title="IATA Special Handling Codes"
+            description="Select the handling codes that apply to this shipment. Each code has specific requirements that must be completed."
+            icon={<Package className="h-5 w-5 text-primary" />}
+            displayMode={settings?.displayMode || "bottom-sheet"}
+            fullScreen={settings?.fullScreen}
+        >
           <div className="space-y-4 flex-1 overflow-auto p-1">
             <div className="space-y-3 sticky top-0 bg-background py-2">
               <div className="relative">
@@ -1000,19 +996,19 @@ export function HandlingCodesSelector({
               Close
             </Button>
           </div>
-        </DialogContent>
+        </SelectorWrapper>
       </Dialog>
 
       <Dialog open={detailsOpen} onOpenChange={setDetailsOpen}>
-        <DialogContent className="max-w-2xl max-h-[85vh] overflow-hidden flex flex-col">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <FileText className="h-5 w-5 text-primary" />
-              Handling Code Details
-            </DialogTitle>
-            <DialogDescription>Complete all required fields to validate this handling code</DialogDescription>
-          </DialogHeader>
-
+        <SelectorWrapper
+            open={detailsOpen}
+            onOpenChange={setDetailsOpen}
+            title="Handling Code Details"
+            description="Complete all required fields to validate this handling code"
+            icon={<FileText className="h-5 w-5 text-primary" />}
+            displayMode={settings?.displayMode || "bottom-sheet"}
+            fullScreen={settings?.fullScreen}
+        >
           {renderCodeDetailsForm()}
 
           <div className="flex justify-end gap-2 pt-4 border-t">
@@ -1020,7 +1016,7 @@ export function HandlingCodesSelector({
               Close
             </Button>
           </div>
-        </DialogContent>
+        </SelectorWrapper>
       </Dialog>
     </div>
   )

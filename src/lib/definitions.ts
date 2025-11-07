@@ -40,3 +40,12 @@ export type WorkflowStep = {
   widget: WidgetType;
   configuration: Record<string, any>;
 };
+
+export type WarehouseDoor = {
+  id: string;
+  name: string;
+  type: 'loading' | 'unloading' | 'shipping' | 'receiving' | 'general';
+  status: 'available' | 'occupied' | 'maintenance';
+  location?: string;
+  qrCode?: string;
+};

@@ -1,280 +1,1193 @@
-
 "use client"
 
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-} from "@/components/ui/dialog"
+import type React from "react"
+
+import { useState, useEffect } from "react"
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { Textarea } from "@/components/ui/textarea"
 import { Checkbox } from "@/components/ui/checkbox"
-import { type StepWidget, type ChecklistItem } from "@/lib/definitions"
-import { useState, useEffect } from "react"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { v4 as uuidv4 } from "uuid";
-import { Plus, Trash2 } from "lucide-react"
+import { Separator } from "@/components/ui/separator"
+import { Trash2, ImageIcon } from "lucide-react"
+import { Card } from "@/components/ui/card"
+import type { StepWidget } from "@/lib/definitions"
 
 interface WidgetSettingsModalProps {
   open: boolean
   onOpenChange: (open: boolean) => void
-  widget: StepWidget | null
+  widget: StepWidget
   onSave: (updates: Partial<StepWidget>) => void
 }
 
-export function WidgetSettingsModal({
-  open,
-  onOpenChange,
-  widget,
-  onSave,
-}: WidgetSettingsModalProps) {
-  const [label, setLabel] = useState("")
-  const [required, setRequired] = useState(false)
-  const [settings, setSettings] = useState<Record<string, any>>({})
+export function WidgetSettingsModal({ open, onOpenChange, widget, onSave }: WidgetSettingsModalProps) {
+  const [label, setLabel] = useState(widget.label || "")
+  const [icon, setIcon] = useState(widget.settings?.icon || "")
+  const [required, setRequired] = useState(widget.required || false)
+  const [settings, setSettings] = useState(widget.settings || {})
 
   useEffect(() => {
     if (widget) {
-      setLabel(widget.label || "")
+      setLabel(widget.label || '')
+      setIcon(widget.settings?.icon || "")
       setRequired(widget.required || false)
       setSettings(widget.settings || {})
     }
   }, [widget])
 
+  const handleIconUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (file && file.type.startsWith("image/")) {
+      const reader = new FileReader()
+      reader.onload = (event) => {
+        const dataUrl = event.target?.result as string
+        setIcon(dataUrl)
+      }
+      reader.readAsDataURL(file)
+    }
+  }
+
   const handleSave = () => {
-    onSave({ label, required, settings })
+    onSave({
+      label,
+      required,
+      settings: {
+        ...settings,
+        icon,
+      }
+    })
     onOpenChange(false)
   }
 
-  const handleChecklistChange = (index: number, field: keyof ChecklistItem, value: any) => {
-    const newItems = [...(settings.items || [])];
-    newItems[index] = { ...newItems[index], [field]: value };
-    setSettings({ ...settings, items: newItems });
-  }
-
-  const addChecklistItem = () => {
-    const newItem: ChecklistItem = { id: uuidv4(), label: 'New Item', required: false };
-    const newItems = [...(settings.items || []), newItem];
-    setSettings({ ...settings, items: newItems });
-  }
-
-  const removeChecklistItem = (index: number) => {
-    const newItems = [...(settings.items || [])];
-    newItems.splice(index, 1);
-    setSettings({ ...settings, items: newItems });
-  }
-
-  const renderSettings = () => {
-    if (!widget) return null
-
+  const renderWidgetSpecificSettings = () => {
     switch (widget.type) {
-      case "location":
+      case "progress-bar":
         return (
-          <>
-            <div className="space-y-2">
-              <Label>Custom Title</Label>
-              <Input
-                value={settings.customTitle || ''}
-                onChange={(e) => setSettings(s => ({ ...s, customTitle: e.target.value }))}
-                placeholder="e.g. Select a Bin Location"
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id="show-percentage"
+                checked={settings.showPercentage !== false}
+                onCheckedChange={(checked) => setSettings({ ...settings, showPercentage: checked })}
               />
+              <Label htmlFor="show-percentage" className="text-sm cursor-pointer">
+                Show Percentage
+              </Label>
             </div>
-            <div className="space-y-2">
-              <Label>Custom Icon (Lucide)</Label>
-              <Input
-                value={settings.customIcon || ''}
-                onChange={(e) => setSettings(s => ({ ...s, customIcon: e.target.value }))}
-                placeholder="e.g. Box"
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id="show-step-text"
+                checked={settings.showStepText !== false}
+                onCheckedChange={(checked) => setSettings({ ...settings, showStepText: checked })}
               />
+              <Label htmlFor="show-step-text" className="text-sm cursor-pointer">
+                Show Step Text (e.g., "Step 1 of 5")
+              </Label>
             </div>
-            <div className="space-y-2">
-              <Label>Location Type Filter</Label>
-              <Input
-                value={settings.locationTypeFilter?.join(',') || ''}
-                onChange={(e) => setSettings(s => ({ ...s, locationTypeFilter: e.target.value.split(',').map(t => t.trim()) }))}
-                placeholder="e.g. door,bin"
-              />
-            </div>
-             <div className="space-y-2">
-              <Label>Display Mode</Label>
+            <div className="space-y-2 md:col-span-2">
+              <Label>Bar Style</Label>
               <Select
-                value={settings.displayMode || 'bottom-sheet'}
-                onValueChange={(value) => setSettings(s => ({ ...s, displayMode: value }))}
+                value={settings.barStyle || "default"}
+                onValueChange={(value) => setSettings({ ...settings, barStyle: value })}
               >
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="bottom-sheet">Bottom Sheet (Mobile)</SelectItem>
-                  <SelectItem value="modal">Modal</SelectItem>
-                  <SelectItem value="side-sheet">Side Sheet</SelectItem>
+                  <SelectItem value="default">Default</SelectItem>
+                  <SelectItem value="thin">Thin</SelectItem>
+                  <SelectItem value="thick">Thick</SelectItem>
                 </SelectContent>
               </Select>
             </div>
-            <div className="flex items-center space-x-2">
-              <Checkbox
-                id="allowQRScan"
-                checked={settings.allowQRScan === undefined ? true : settings.allowQRScan}
-                onCheckedChange={(checked) => setSettings(s => ({ ...s, allowQRScan: checked }))}
-              />
-              <Label htmlFor="allowQRScan">Allow QR/Barcode Scan</Label>
-            </div>
-          </>
+          </div>
         )
+
+      case "forklift-selector":
+        return (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-2 md:col-span-2">
+              <Label>Display Mode</Label>
+              <Select
+                value={settings.displayMode || "bottom-sheet"}
+                onValueChange={(value) =>
+                  setSettings({
+                    ...settings,
+                    displayMode: value as "modal" | "bottom-sheet" | "side-sheet",
+                  })
+                }
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="bottom-sheet">Bottom Sheet (Slide Up)</SelectItem>
+                  <SelectItem value="modal">Modal (Center)</SelectItem>
+                  <SelectItem value="side-sheet">Side Sheet (Slide from Right)</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="flex items-center gap-2 md:col-span-2">
+              <Checkbox
+                id="fullScreen-forklift"
+                checked={settings.fullScreen || false}
+                onCheckedChange={(checked) =>
+                  setSettings({
+                    ...settings,
+                    fullScreen: checked as boolean,
+                  })
+                }
+              />
+              <Label htmlFor="fullScreen-forklift" className="cursor-pointer">
+                Full Screen Mode
+              </Label>
+            </div>
+
+            <Separator className="md:col-span-2" />
+
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id="show-available"
+                checked={settings.showAvailable !== false}
+                onCheckedChange={(checked) => setSettings({ ...settings, showAvailable: checked })}
+              />
+              <Label htmlFor="show-available" className="text-sm cursor-pointer">
+                Show Available Forklifts
+              </Label>
+            </div>
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id="show-in-use"
+                checked={settings.showInUse !== false}
+                onCheckedChange={(checked) => setSettings({ ...settings, showInUse: checked })}
+              />
+              <Label htmlFor="show-in-use" className="text-sm cursor-pointer">
+                Show In-Use Forklifts
+              </Label>
+            </div>
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id="allow-qr-scan"
+                checked={settings.allowQRScan !== false}
+                onCheckedChange={(checked) => setSettings({ ...settings, allowQRScan: checked })}
+              />
+              <Label htmlFor="allow-qr-scan" className="text-sm cursor-pointer">
+                Allow QR Code Scanning
+              </Label>
+            </div>
+          </div>
+        )
+
+      case "door-selector":
+        return (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-2 md:col-span-2">
+              <Label>Display Mode</Label>
+              <Select
+                value={settings.displayMode || "bottom-sheet"}
+                onValueChange={(value) =>
+                  setSettings({
+                    ...settings,
+                    displayMode: value as "modal" | "bottom-sheet" | "side-sheet",
+                  })
+                }
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="bottom-sheet">Bottom Sheet (Slide Up)</SelectItem>
+                  <SelectItem value="modal">Modal (Center)</SelectItem>
+                  <SelectItem value="side-sheet">Side Sheet (Slide from Right)</SelectItem>
+                </SelectContent>
+              </Select>
+              <p className="text-xs text-muted-foreground">Choose how the selector opens</p>
+            </div>
+
+            <div className="flex items-center gap-2 md:col-span-2">
+              <Checkbox
+                id="fullScreen-door"
+                checked={settings.fullScreen || false}
+                onCheckedChange={(checked) =>
+                  setSettings({
+                    ...settings,
+                    fullScreen: checked as boolean,
+                  })
+                }
+              />
+              <Label htmlFor="fullScreen-door" className="cursor-pointer">
+                Full Screen Mode
+              </Label>
+            </div>
+
+            <Separator className="md:col-span-2" />
+
+            <div className="space-y-2">
+              <Label>Door Type Filter</Label>
+              <Select
+                value={settings.doorTypeFilter || "all"}
+                onValueChange={(value) => setSettings({ ...settings, doorTypeFilter: value })}
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Types</SelectItem>
+                  <SelectItem value="loading">Loading Only</SelectItem>
+                  <SelectItem value="unloading">Unloading Only</SelectItem>
+                  <SelectItem value="shipping">Shipping Only</SelectItem>
+                  <SelectItem value="receiving">Receiving Only</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id="allow-qr-scan-door"
+                checked={settings.allowQRScan !== false}
+                onCheckedChange={(checked) => setSettings({ ...settings, allowQRScan: checked })}
+              />
+              <Label htmlFor="allow-qr-scan-door" className="text-sm cursor-pointer">
+                Allow QR Code Scanning
+              </Label>
+            </div>
+          </div>
+        )
+
+      case "location":
+        return (
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label>Custom Title</Label>
+              <Input
+                value={settings.customTitle || ""}
+                onChange={(e) => setSettings({ ...settings, customTitle: e.target.value })}
+                placeholder="e.g., Door, Zone, Aisle, Shelf"
+              />
+              <p className="text-xs text-muted-foreground">
+                Custom label for the selector. If not provided, will use location type.
+              </p>
+            </div>
+
+            <div className="space-y-2">
+              <Label>Custom Icon (Lucide Icon Name)</Label>
+              <Input
+                value={settings.customIcon || ""}
+                onChange={(e) => setSettings({ ...settings, customIcon: e.target.value })}
+                placeholder="e.g., MapPin, DoorOpen, Box, Grid3x3"
+              />
+              <p className="text-xs text-muted-foreground">Enter a Lucide React icon name. Defaults to MapPin.</p>
+            </div>
+
+            <div className="space-y-2">
+              <Label>Location Type Filter</Label>
+              <div className="space-y-2">
+                <div className="flex flex-wrap gap-2">
+                  {["door", "zone", "aisle", "rack", "shelf", "bin", "region", "area"].map((type) => {
+                    const isSelected = settings.locationTypeFilter?.includes(type)
+                    return (
+                      <Button
+                        key={type}
+                        variant={isSelected ? "default" : "outline"}
+                        size="sm"
+                        onClick={() => {
+                          const current = settings.locationTypeFilter || []
+                          const updated = isSelected ? current.filter((t: string) => t !== type) : [...current, type]
+                          setSettings({
+                            ...settings,
+                            locationTypeFilter: updated.length > 0 ? updated : undefined,
+                          })
+                        }}
+                      >
+                        {type.charAt(0).toUpperCase() + type.slice(1)}
+                      </Button>
+                    )
+                  })}
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Select location types to show. Leave empty to show all types.
+                </p>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <Label>Display Mode</Label>
+              <Select
+                value={settings.displayMode || "bottom-sheet"}
+                onValueChange={(value) => setSettings({ ...settings, displayMode: value })}
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="bottom-sheet">Bottom Sheet (Slides Up)</SelectItem>
+                  <SelectItem value="modal">Modal (Center)</SelectItem>
+                  <SelectItem value="side-sheet">Side Sheet (Slides from Right)</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id="fullScreen-location"
+                checked={settings.fullScreen || false}
+                onCheckedChange={(checked) => setSettings({ ...settings, fullScreen: checked as boolean })}
+              />
+              <Label htmlFor="fullScreen-location" className="cursor-pointer">
+                Full Screen Mode
+              </Label>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id="allow-qr-scan-location"
+                checked={settings.allowQRScan !== false}
+                onCheckedChange={(checked) => setSettings({ ...settings, allowQRScan: checked })}
+              />
+              <Label htmlFor="allow-qr-scan-location" className="cursor-pointer">
+                Enable QR/Barcode Scanning
+              </Label>
+              <p className="text-xs text-muted-foreground">Allow scanning location codes</p>
+            </div>
+          </div>
+        )
+
+      case "carrier-selector":
+        return (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-2 md:col-span-2">
+              <Label>Display Mode</Label>
+              <Select
+                value={settings.displayMode || "bottom-sheet"}
+                onValueChange={(value) =>
+                  setSettings({
+                    ...settings,
+                    displayMode: value as "modal" | "bottom-sheet" | "side-sheet",
+                  })
+                }
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="bottom-sheet">Bottom Sheet (Slide Up)</SelectItem>
+                  <SelectItem value="modal">Modal (Center)</SelectItem>
+                  <SelectItem value="side-sheet">Side Sheet (Slide from Right)</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="flex items-center gap-2 md:col-span-2">
+              <Checkbox
+                id="fullScreen-carrier"
+                checked={settings.fullScreen || false}
+                onCheckedChange={(checked) =>
+                  setSettings({
+                    ...settings,
+                    fullScreen: checked as boolean,
+                  })
+                }
+              />
+              <Label htmlFor="fullScreen-carrier" className="cursor-pointer">
+                Full Screen Mode
+              </Label>
+            </div>
+
+            <Separator className="md:col-span-2" />
+
+            <div className="space-y-2">
+              <Label>Carrier Type Filter</Label>
+              <Select
+                value={settings.carrierTypeFilter || "all"}
+                onValueChange={(value) => setSettings({ ...settings, carrierTypeFilter: value })}
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Types</SelectItem>
+                  <SelectItem value="ltl">LTL Only</SelectItem>
+                  <SelectItem value="ftl">FTL Only</SelectItem>
+                  <SelectItem value="parcel">Parcel Only</SelectItem>
+                  <SelectItem value="courier">Courier Only</SelectItem>
+                  <SelectItem value="freight">Freight Only</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id="allow-add-new"
+                checked={settings.allowAddNew !== false}
+                onCheckedChange={(checked) => setSettings({ ...settings, allowAddNew: checked })}
+              />
+              <Label htmlFor="allow-add-new" className="text-sm cursor-pointer">
+                Allow Adding New Carriers
+              </Label>
+            </div>
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id="show-contact-info"
+                checked={settings.showContactInfo !== false}
+                onCheckedChange={(checked) => setSettings({ ...settings, showContactInfo: checked })}
+              />
+              <Label htmlFor="show-contact-info" className="text-sm cursor-pointer">
+                Show Contact Information
+              </Label>
+            </div>
+          </div>
+        )
+
+      case "driver-selector":
+        return (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-2 md:col-span-2">
+              <Label>Display Mode</Label>
+              <Select
+                value={settings.displayMode || "bottom-sheet"}
+                onValueChange={(value) =>
+                  setSettings({
+                    ...settings,
+                    displayMode: value as "modal" | "bottom-sheet" | "side-sheet",
+                  })
+                }
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="bottom-sheet">Bottom Sheet (Slide Up)</SelectItem>
+                  <SelectItem value="modal">Modal (Center)</SelectItem>
+                  <SelectItem value="side-sheet">Side Sheet (Slide from Right)</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="flex items-center gap-2 md:col-span-2">
+              <Checkbox
+                id="fullScreen-driver"
+                checked={settings.fullScreen || false}
+                onCheckedChange={(checked) =>
+                  setSettings({
+                    ...settings,
+                    fullScreen: checked as boolean,
+                  })
+                }
+              />
+              <Label htmlFor="fullScreen-driver" className="cursor-pointer">
+                Full Screen Mode
+              </Label>
+            </div>
+
+            <Separator className="md:col-span-2" />
+
+            <div className="space-y-2">
+              <Label>Employment Type Filter</Label>
+              <Select
+                value={settings.employmentTypeFilter || "all"}
+                onValueChange={(value) => setSettings({ ...settings, employmentTypeFilter: value })}
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Types</SelectItem>
+                  <SelectItem value="company">Company Drivers Only</SelectItem>
+                  <SelectItem value="freelance">Freelance Drivers Only</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id="filter-by-carrier"
+                checked={settings.filterByCarrier !== false}
+                onCheckedChange={(checked) => setSettings({ ...settings, filterByCarrier: checked })}
+              />
+              <Label htmlFor="filter-by-carrier" className="text-sm cursor-pointer">
+                Filter by Selected Carrier
+              </Label>
+            </div>
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id="allow-add-new-driver"
+                checked={settings.allowAddNew !== false}
+                onCheckedChange={(checked) => setSettings({ ...settings, allowAddNew: checked })}
+              />
+              <Label htmlFor="allow-add-new-driver" className="text-sm cursor-pointer">
+                Allow Adding New Drivers
+              </Label>
+            </div>
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id="show-license-info"
+                checked={settings.showLicenseInfo !== false}
+                onCheckedChange={(checked) => setSettings({ ...settings, showLicenseInfo: checked })}
+              />
+              <Label htmlFor="show-license-info" className="text-sm cursor-pointer">
+                Show License Information
+              </Label>
+            </div>
+          </div>
+        )
+
       case "camera":
         return (
-          <div className="space-y-2">
-            <Label>Max Photos</Label>
-            <Input
-              type="number"
-              value={settings.maxPhotos || 5}
-              onChange={(e) =>
-                setSettings((s) => ({
-                  ...s,
-                  maxPhotos: parseInt(e.target.value, 10),
-                }))
-              }
-            />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label>Max Photos</Label>
+              <Input
+                type="number"
+                min="1"
+                max="10"
+                value={settings.maxPhotos || 5}
+                onChange={(e) => setSettings({ ...settings, maxPhotos: Number.parseInt(e.target.value) })}
+              />
+            </div>
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id="compress-images"
+                checked={settings.compressImages !== false}
+                onCheckedChange={(checked) => setSettings({ ...settings, compressImages: checked })}
+              />
+              <Label htmlFor="compress-images" className="text-sm cursor-pointer">
+                Compress Images
+              </Label>
+            </div>
           </div>
         )
-      case 'assignee-selector':
-         return (
-          <div className="space-y-2">
-            <Label>Max Assignees</Label>
-            <Input
-              type="number"
-              value={settings.maxAssignees || 1}
-              onChange={(e) =>
-                setSettings((s) => ({
-                  ...s,
-                  maxAssignees: parseInt(e.target.value, 10),
-                }))
-              }
-            />
+
+      case "barcodeScanner":
+        return (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id="allow-manual-entry"
+                checked={settings.allowManualEntry !== false}
+                onCheckedChange={(checked) => setSettings({ ...settings, allowManualEntry: checked })}
+              />
+              <Label htmlFor="allow-manual-entry" className="text-sm cursor-pointer">
+                Allow Manual Entry
+              </Label>
+            </div>
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id="continuous-scan"
+                checked={settings.continuousScan || false}
+                onCheckedChange={(checked) => setSettings({ ...settings, continuousScan: checked })}
+              />
+              <Label htmlFor="continuous-scan" className="text-sm cursor-pointer">
+                Continuous Scanning
+              </Label>
+            </div>
           </div>
         )
+
+      case "ocr":
+        return (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label>Document Type</Label>
+              <Select
+                value={settings.documentType || "shipping-label"}
+                onValueChange={(value) => setSettings({ ...settings, documentType: value })}
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="shipping-label">Shipping Label</SelectItem>
+                  <SelectItem value="packing-slip">Packing Slip</SelectItem>
+                  <SelectItem value="invoice">Invoice</SelectItem>
+                  <SelectItem value="bill-of-lading">Bill of Lading</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id="auto-extract"
+                checked={settings.autoExtract !== false}
+                onCheckedChange={(checked) => setSettings({ ...settings, autoExtract: checked })}
+              />
+              <Label htmlFor="auto-extract" className="text-sm cursor-pointer">
+                Auto-Extract Data
+              </Label>
+            </div>
+          </div>
+        )
+
+      case "checklist":
+        return (
+          <div className="grid grid-cols-1 gap-4">
+            <div className="space-y-2">
+              <Label>Checklist Items (one per line)</Label>
+              <Textarea
+                value={settings.items?.join("\n") || ""}
+                onChange={(e) => setSettings({ ...settings, items: e.target.value.split("\n").filter(Boolean) })}
+                placeholder="Item 1&#10;Item 2&#10;Item 3"
+                rows={5}
+              />
+            </div>
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id="require-all"
+                checked={settings.requireAll || false}
+                onCheckedChange={(checked) => setSettings({ ...settings, requireAll: checked })}
+              />
+              <Label htmlFor="require-all" className="text-sm cursor-pointer">
+                Require All Items Checked
+              </Label>
+            </div>
+          </div>
+        )
+
+      case "photo-id-verification":
+        return (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id="require-gov-id"
+                checked={settings.requireGovernmentID !== false}
+                onCheckedChange={(checked) => setSettings({ ...settings, requireGovernmentID: checked })}
+              />
+              <Label htmlFor="require-gov-id" className="text-sm cursor-pointer">
+                Require Government ID
+              </Label>
+            </div>
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id="require-truck-docs"
+                checked={settings.requireTruckDocs !== false}
+                onCheckedChange={(checked) => setSettings({ ...settings, requireTruckDocs: checked })}
+              />
+              <Label htmlFor="require-truck-docs" className="text-sm cursor-pointer">
+                Require Truck Documentation
+              </Label>
+            </div>
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id="allow-notes"
+                checked={settings.allowNotes !== false}
+                onCheckedChange={(checked) => setSettings({ ...settings, allowNotes: checked })}
+              />
+              <Label htmlFor="allow-notes" className="text-sm cursor-pointer">
+                Allow Verification Notes
+              </Label>
+            </div>
+          </div>
+        )
+
+      case "tasks-list":
+        return (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label>Default Status Filter</Label>
+              <Select
+                value={settings.defaultStatusFilter || "all"}
+                onValueChange={(value) => setSettings({ ...settings, defaultStatusFilter: value })}
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Status</SelectItem>
+                  <SelectItem value="pending">Pending Only</SelectItem>
+                  <SelectItem value="in-progress">In Progress Only</SelectItem>
+                  <SelectItem value="completed">Completed Only</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label>Default Type Filter</Label>
+              <Select
+                value={settings.defaultTypeFilter || "all"}
+                onValueChange={(value) => setSettings({ ...settings, defaultTypeFilter: value })}
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Types</SelectItem>
+                  <SelectItem value="receive">Receive</SelectItem>
+                  <SelectItem value="load">Load</SelectItem>
+                  <SelectItem value="unload">Unload</SelectItem>
+                  <SelectItem value="putaway">Putaway</SelectItem>
+                  <SelectItem value="pick">Pick</SelectItem>
+                  <SelectItem value="ship">Ship</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id="show-assigned-only"
+                checked={settings.showAssignedOnly || false}
+                onCheckedChange={(checked) => setSettings({ ...settings, showAssignedOnly: checked })}
+              />
+              <Label htmlFor="show-assigned-only" className="text-sm cursor-pointer">
+                Show Only Assigned Tasks
+              </Label>
+            </div>
+          </div>
+        )
+
+      case "assignee-selector":
+        return (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-2 md:col-span-2">
+              <Label>Display Mode</Label>
+              <Select
+                value={settings.displayMode || "bottom-sheet"}
+                onValueChange={(value) =>
+                  setSettings({
+                    ...settings,
+                    displayMode: value as "modal" | "bottom-sheet" | "side-sheet",
+                  })
+                }
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="bottom-sheet">Bottom Sheet (Slide Up)</SelectItem>
+                  <SelectItem value="modal">Modal (Center)</SelectItem>
+                  <SelectItem value="side-sheet">Side Sheet (Slide from Right)</SelectItem>
+                </SelectContent>
+              </Select>
+              <p className="text-xs text-muted-foreground">
+                Choose how the selector opens: bottom sheet slides up from bottom, modal appears in center, or side
+                sheet slides from right
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id="fullScreen"
+                checked={settings.fullScreen || false}
+                onCheckedChange={(checked) =>
+                  setSettings({
+                    ...settings,
+                    fullScreen: checked as boolean,
+                  })
+                }
+              />
+              <Label htmlFor="fullScreen" className="cursor-pointer">
+                Full Screen Mode
+              </Label>
+            </div>
+            <p className="text-xs text-muted-foreground md:col-span-2">
+              Enable to make the selector take up the full screen for better visibility on mobile devices
+            </p>
+
+            <Separator className="md:col-span-2" />
+
+            <div className="space-y-2">
+              <Label>Maximum Assignees</Label>
+              <Input
+                type="number"
+                min="1"
+                max="20"
+                value={settings.maxAssignees || ""}
+                onChange={(e) =>
+                  setSettings({
+                    ...settings,
+                    maxAssignees: e.target.value ? Number.parseInt(e.target.value) : undefined,
+                  })
+                }
+                placeholder="No limit"
+              />
+              <p className="text-xs text-muted-foreground">Leave empty for unlimited assignees</p>
+            </div>
+            <div className="space-y-2">
+              <Label>Role Filter</Label>
+              <Select
+                value={settings.roleFilter || "all"}
+                onValueChange={(value) => setSettings({ ...settings, roleFilter: value })}
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Roles</SelectItem>
+                  <SelectItem value="warehouse-manager">Warehouse Managers Only</SelectItem>
+                  <SelectItem value="supervisor">Supervisors Only</SelectItem>
+                  <SelectItem value="forklift-operator">Forklift Operators Only</SelectItem>
+                  <SelectItem value="dock-worker">Dock Workers Only</SelectItem>
+                  <SelectItem value="driver">Drivers Only</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id="show-active-only"
+                checked={settings.showActiveOnly !== false}
+                onCheckedChange={(checked) => setSettings({ ...settings, showActiveOnly: checked })}
+              />
+              <Label htmlFor="show-active-only" className="text-sm cursor-pointer">
+                Show Only Active Assignees
+              </Label>
+            </div>
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id="require-at-least-one"
+                checked={settings.requireAtLeastOne || false}
+                onCheckedChange={(checked) => setSettings({ ...settings, requireAtLeastOne: checked })}
+              />
+              <Label htmlFor="require-at-least-one" className="text-sm cursor-pointer">
+                Require At Least One Assignee
+              </Label>
+            </div>
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id="show-department"
+                checked={settings.showDepartment !== false}
+                onCheckedChange={(checked) => setSettings({ ...settings, showDepartment: checked })}
+              />
+              <Label htmlFor="show-department" className="text-sm cursor-pointer">
+                Show Department Information
+              </Label>
+            </div>
+          </div>
+        )
+
+      case "user-profile":
+        return (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id="allow-avatar-upload"
+                checked={settings.allowAvatarUpload !== false}
+                onCheckedChange={(checked) => setSettings({ ...settings, allowAvatarUpload: checked })}
+              />
+              <Label htmlFor="allow-avatar-upload" className="text-sm cursor-pointer">
+                Allow Avatar Upload
+              </Label>
+            </div>
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id="show-email-field"
+                checked={settings.showEmailField !== false}
+                onCheckedChange={(checked) => setSettings({ ...settings, showEmailField: checked })}
+              />
+              <Label htmlFor="show-email-field" className="text-sm cursor-pointer">
+                Show Email Field
+              </Label>
+            </div>
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id="show-phone-field"
+                checked={settings.showPhoneField !== false}
+                onCheckedChange={(checked) => setSettings({ ...settings, showPhoneField: checked })}
+              />
+              <Label htmlFor="show-phone-field" className="text-sm cursor-pointer">
+                Show Phone Field
+              </Label>
+            </div>
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id="show-role-field"
+                checked={settings.showRoleField !== false}
+                onCheckedChange={(checked) => setSettings({ ...settings, showRoleField: checked })}
+              />
+              <Label htmlFor="show-role-field" className="text-sm cursor-pointer">
+                Show Role Field
+              </Label>
+            </div>
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id="show-department-field"
+                checked={settings.showDepartmentField !== false}
+                onCheckedChange={(checked) => setSettings({ ...settings, showDepartmentField: checked })}
+              />
+              <Label htmlFor="show-department-field" className="text-sm cursor-pointer">
+                Show Department Field
+              </Label>
+            </div>
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id="show-location-field"
+                checked={settings.showLocationField !== false}
+                onCheckedChange={(checked) => setSettings({ ...settings, showLocationField: checked })}
+              />
+              <Label htmlFor="show-location-field" className="text-sm cursor-pointer">
+                Show Location Field
+              </Label>
+            </div>
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id="show-bio-field"
+                checked={settings.showBioField !== false}
+                onCheckedChange={(checked) => setSettings({ ...settings, showBioField: checked })}
+              />
+              <Label htmlFor="show-bio-field" className="text-sm cursor-pointer">
+                Show Bio Field
+              </Label>
+            </div>
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id="require-name"
+                checked={settings.requireName !== false}
+                onCheckedChange={(checked) => setSettings({ ...settings, requireName: checked })}
+              />
+              <Label htmlFor="require-name" className="text-sm cursor-pointer">
+                Require Name Field
+              </Label>
+            </div>
+          </div>
+        )
+
+      case "notes":
+        return (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id="allow-attachments"
+                checked={settings.allowAttachments !== false}
+                onCheckedChange={(checked) => setSettings({ ...settings, allowAttachments: checked })}
+              />
+              <Label htmlFor="allow-attachments" className="text-sm cursor-pointer">
+                Allow File Attachments
+              </Label>
+            </div>
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id="allow-photo-capture"
+                checked={settings.allowPhotoCapture !== false}
+                onCheckedChange={(checked) => setSettings({ ...settings, allowPhotoCapture: checked })}
+              />
+              <Label htmlFor="allow-photo-capture" className="text-sm cursor-pointer">
+                Allow Photo Capture
+              </Label>
+            </div>
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id="show-timestamps"
+                checked={settings.showTimestamps !== false}
+                onCheckedChange={(checked) => setSettings({ ...settings, showTimestamps: checked })}
+              />
+              <Label htmlFor="show-timestamps" className="text-sm cursor-pointer">
+                Show Timestamps
+              </Label>
+            </div>
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id="allow-editing"
+                checked={settings.allowEditing !== false}
+                onCheckedChange={(checked) => setSettings({ ...settings, allowEditing: checked })}
+              />
+              <Label htmlFor="allow-editing" className="text-sm cursor-pointer">
+                Allow Editing Notes
+              </Label>
+            </div>
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id="allow-pinning"
+                checked={settings.allowPinning !== false}
+                onCheckedChange={(checked) => setSettings({ ...settings, allowPinning: checked })}
+              />
+              <Label htmlFor="allow-pinning" className="text-sm cursor-pointer">
+                Allow Pinning Notes
+              </Label>
+            </div>
+            <div className="space-y-2">
+              <Label>Max Attachment Size (MB)</Label>
+              <Input
+                type="number"
+                min="1"
+                max="50"
+                value={settings.maxAttachmentSize || 10}
+                onChange={(e) =>
+                  setSettings({
+                    ...settings,
+                    maxAttachmentSize: Number.parseInt(e.target.value) || 10,
+                  })
+                }
+              />
+            </div>
+            <div className="space-y-2 md:col-span-2">
+              <Label>Allowed File Types</Label>
+              <Input
+                value={settings.allowedFileTypes?.join(", ") || "image/*, application/pdf, .doc, .docx, .txt"}
+                onChange={(e) =>
+                  setSettings({
+                    ...settings,
+                    allowedFileTypes: e.target.value.split(",").map((t) => t.trim()),
+                  })
+                }
+                placeholder="image/*, application/pdf, .doc, .docx"
+              />
+              <p className="text-xs text-muted-foreground">Comma-separated list of allowed MIME types or extensions</p>
+            </div>
+          </div>
+        )
+
       case "package-counter":
         return (
-          <>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label>Counter Label</Label>
+              <Input
+                value={settings.counterLabel || "Package Count"}
+                onChange={(e) => setSettings({ ...settings, counterLabel: e.target.value })}
+                placeholder="e.g., Total Pieces, Cartons, Pallets"
+              />
+              <p className="text-xs text-muted-foreground">
+                Customize the label for the counter (e.g., "Total Pieces", "Pallets")
+              </p>
+            </div>
+
+            <div className="space-y-2">
+              <Label>Step Increment</Label>
+              <Input
+                type="number"
+                min="1"
+                max="100"
+                value={settings.step || 1}
+                onChange={(e) => setSettings({ ...settings, step: Number.parseInt(e.target.value) || 1 })}
+              />
+              <p className="text-xs text-muted-foreground">Amount to increment/decrement with each button press</p>
+            </div>
+
             <div className="space-y-2">
               <Label>Minimum Value</Label>
               <Input
                 type="number"
                 value={settings.minValue ?? 0}
-                onChange={(e) => setSettings(s => ({ ...s, minValue: parseInt(e.target.value, 10) }))}
+                onChange={(e) => setSettings({ ...settings, minValue: Number.parseInt(e.target.value) || 0 })}
               />
             </div>
+
             <div className="space-y-2">
               <Label>Maximum Value</Label>
               <Input
                 type="number"
                 value={settings.maxValue ?? 999}
-                onChange={(e) => setSettings(s => ({ ...s, maxValue: parseInt(e.target.value, 10) }))}
+                onChange={(e) => setSettings({ ...settings, maxValue: Number.parseInt(e.target.value) || 999 })}
               />
             </div>
-            <div className="space-y-2">
-              <Label>Step</Label>
-              <Input
-                type="number"
-                value={settings.step ?? 1}
-                onChange={(e) => setSettings(s => ({ ...s, step: parseInt(e.target.value, 10) }))}
-              />
-            </div>
-             <div className="flex items-center space-x-2">
+
+            <div className="flex items-center gap-2 md:col-span-2">
               <Checkbox
-                id="stcEnabled"
-                checked={settings.stcEnabled}
-                onCheckedChange={(checked) => setSettings(s => ({ ...s, stcEnabled: checked }))}
+                id="enable-stc"
+                checked={settings.stcEnabled || false}
+                onCheckedChange={(checked) => setSettings({ ...settings, stcEnabled: checked })}
               />
-              <Label htmlFor="stcEnabled">Enable "Said to Contain" Counter</Label>
+              <Label htmlFor="enable-stc" className="text-sm cursor-pointer">
+                Enable STC (Said to Contain) Counter
+              </Label>
             </div>
-          </>
-        )
-      case "checklist":
-        return (
-          <div className="space-y-4">
-            <Label>Checklist Items</Label>
-            <div className="space-y-3 max-h-64 overflow-y-auto pr-2">
-              {(settings.items || []).map((item: ChecklistItem, index: number) => (
-                <div key={item.id} className="p-3 border rounded-md space-y-2">
-                  <div className="flex items-center gap-2">
-                    <Input
-                      value={item.label}
-                      onChange={(e) => handleChecklistChange(index, 'label', e.target.value)}
-                      placeholder="Item Label"
-                      className="flex-1"
-                    />
-                    <Button variant="ghost" size="icon" onClick={() => removeChecklistItem(index)}>
-                      <Trash2 className="h-4 w-4 text-destructive" />
-                    </Button>
-                  </div>
-                  <Input
-                      value={item.description || ''}
-                      onChange={(e) => handleChecklistChange(index, 'description', e.target.value)}
-                      placeholder="Optional description"
-                  />
-                  <div className="flex items-center space-x-2">
-                    <Checkbox
-                      id={`required-${item.id}`}
-                      checked={item.required}
-                      onCheckedChange={(checked) => handleChecklistChange(index, 'required', checked)}
-                    />
-                    <Label htmlFor={`required-${item.id}`}>Required</Label>
-                  </div>
-                </div>
-              ))}
+
+            {settings.stcEnabled && (
+              <div className="space-y-2 md:col-span-2">
+                <Label>STC Label</Label>
+                <Input
+                  value={settings.stcLabel || "STC (Said to Contain)"}
+                  onChange={(e) => setSettings({ ...settings, stcLabel: e.target.value })}
+                  placeholder="e.g., STC, Customer Declared Qty"
+                />
+                <p className="text-xs text-muted-foreground">
+                  Label for the STC counter (used when customer declares quantity)
+                </p>
+              </div>
+            )}
+
+            <div className="flex items-center gap-2 md:col-span-2">
+              <Checkbox
+                id="show-label"
+                checked={settings.showLabel !== false}
+                onCheckedChange={(checked) => setSettings({ ...settings, showLabel: checked })}
+              />
+              <Label htmlFor="show-label" className="text-sm cursor-pointer">
+                Show Label Above Counter
+              </Label>
             </div>
-            <Button variant="outline" onClick={addChecklistItem} className="w-full">
-              <Plus className="h-4 w-4 mr-2" />
-              Add Item
-            </Button>
           </div>
-        );
-      default:
-        return (
-          <p className="text-sm text-muted-foreground">
-            This widget has no specific settings.
-          </p>
         )
+      default:
+        return <div className="text-sm text-muted-foreground py-4">No additional settings for this widget type.</div>
     }
   }
 
-  if (!widget) return null
-
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
+      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>
-            Settings for: <span className="font-bold">{widget.label}</span>
-          </DialogTitle>
-          <DialogDescription>
-            Configure the properties for this widget.
-          </DialogDescription>
+          <DialogTitle>Widget Settings</DialogTitle>
         </DialogHeader>
-        <div className="space-y-4 py-4">
-          <div className="space-y-2">
-            <Label>Label</Label>
-            <Input value={label} onChange={(e) => setLabel(e.target.value)} />
+
+        <div className="space-y-6 py-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="space-y-2">
+              <Label>Widget Icon</Label>
+              <div className="flex items-center gap-3">
+                <div className="flex-1">
+                  <label
+                    htmlFor="widget-icon-upload"
+                    className="flex items-center justify-center gap-2 h-20 border-2 border-dashed border-border rounded-lg cursor-pointer hover:border-primary/50 hover:bg-accent/50 transition-colors"
+                  >
+                    {icon ? (
+                      icon.startsWith("data:") ? (
+                        <img
+                          src={icon || "/placeholder.svg"}
+                          alt="Widget icon"
+                          className="h-12 w-12 object-contain rounded"
+                        />
+                      ) : (
+                        <span className="text-3xl">{icon}</span>
+                      )
+                    ) : (
+                      <div className="text-center">
+                        <ImageIcon className="h-5 w-5 mx-auto mb-1 text-muted-foreground" />
+                        <span className="text-xs text-muted-foreground">Upload Icon</span>
+                      </div>
+                    )}
+                  </label>
+                  <input
+                    id="widget-icon-upload"
+                    type="file"
+                    accept="image/*"
+                    onChange={handleIconUpload}
+                    className="hidden"
+                  />
+                </div>
+                {icon && (
+                  <Button variant="ghost" size="icon" onClick={() => setIcon("")} className="h-8 w-8 text-destructive">
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                )}
+              </div>
+            </div>
+
+            <div className="space-y-2 md:col-span-2">
+              <Label>Widget Label</Label>
+              <Input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Enter widget label" />
+
+              <div className="flex items-center gap-2 pt-2">
+                <Checkbox
+                  id="required-widget"
+                  checked={required}
+                  onCheckedChange={(checked) => setRequired(checked as boolean)}
+                />
+                <Label htmlFor="required-widget" className="text-sm cursor-pointer">
+                  Required Field
+                </Label>
+              </div>
+            </div>
           </div>
-          <div className="flex items-center space-x-2">
-            <Checkbox
-              id="required"
-              checked={required}
-              onCheckedChange={(checked) => setRequired(checked as boolean)}
-            />
-            <Label htmlFor="required">Required</Label>
+
+          <Separator />
+
+          {/* Widget-Specific Settings */}
+          <div>
+            <h4 className="text-sm font-semibold mb-4">Widget-Specific Settings</h4>
+            {renderWidgetSpecificSettings()}
           </div>
-          {renderSettings()}
         </div>
+
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Cancel
           </Button>
-          <Button onClick={handleSave}>Save Changes</Button>
+          <Button onClick={handleSave}>Save Settings</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

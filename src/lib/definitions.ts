@@ -60,6 +60,23 @@ export type Carrier = {
   email?: string;
 };
 
+export type Driver = {
+  id: string;
+  name: string;
+  licenseNumber: string;
+  phone: string;
+  email: string;
+  employmentType: "company" | "freelance";
+  carriers: string[]; // Array of carrier IDs
+  status: "available" | "on-duty" | "off-duty";
+  cdlClass?: "A" | "B" | "C";
+  dateOfBirth?: string;
+  address?: string;
+  licenseExpiration?: string;
+  licensePhoto?: string; // base64 encoded image
+};
+
+
 export type Forklift = {
     id: string;
     name: string;

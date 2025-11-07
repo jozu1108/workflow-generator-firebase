@@ -1,8 +1,14 @@
+'use client';
+
 import { Header } from "@/components/common/Header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { ArrowRight, Camera, FolderCog, PencilRuler, PlayCircle } from "lucide-react";
+import { ArrowRight, Camera, FolderCog, PencilRuler, PlayCircle, Database } from "lucide-react";
 import Link from "next/link";
+import { useFirestore } from "@/firebase";
+import { seedDatabase } from "@/lib/seed-db";
+import { useToast } from "@/hooks/use-toast";
+import { useState, useEffect } from "react";
 
 const features = [
   {
@@ -27,6 +33,40 @@ const features = [
 
 
 export default function DashboardPage() {
+  const firestore = useFirestore();
+  const { toast } = useToast();
+  const [isSeeding, setIsSeeding] = useState(false);
+  const [seedingDone, setSeedingDone] = useState(false);
+
+  useEffect(() => {
+    const seedingStatus = localStorage.getItem('db_seeded');
+    if (seedingStatus === 'true') {
+      setSeedingDone(true);
+    }
+  }, []);
+
+  const handleSeedDatabase = async () => {
+    setIsSeeding(true);
+    try {
+      await seedDatabase(firestore);
+      toast({
+        title: "Database Seeded",
+        description: "Your database has been populated with sample data.",
+      });
+      localStorage.setItem('db_seeded', 'true');
+      setSeedingDone(true);
+    } catch (error: any) {
+      toast({
+        variant: "destructive",
+        title: "Seeding Failed",
+        description: error.message || "An unexpected error occurred.",
+      });
+    } finally {
+      setIsSeeding(false);
+    }
+  };
+
+
   return (
     <div className="flex flex-col h-full">
       <Header 
@@ -35,6 +75,24 @@ export default function DashboardPage() {
       />
       <main className="flex-1 p-4 md:p-6 bg-secondary/50">
         <div className="max-w-7xl mx-auto">
+          
+          {!seedingDone && (
+             <section className="mb-8">
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Seed Your Database</CardTitle>
+                    <CardDescription>Your database is currently empty. Click the button below to populate it with sample data for forklifts, locations, carriers, and more. This will allow you to test all the application's features.</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <Button onClick={handleSeedDatabase} disabled={isSeeding}>
+                      <Database className="mr-2" />
+                      {isSeeding ? "Seeding..." : "Seed Database"}
+                    </Button>
+                  </CardContent>
+                </Card>
+            </section>
+          )}
+
           <section className="mb-8">
             <h2 className="text-xl font-semibold mb-4">Get Started</h2>
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">

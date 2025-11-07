@@ -1,88 +1,92 @@
-import { Header } from "@/components/common/Header";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { LocationSelector } from "@/components/widgets/LocationSelector";
-import { Barcode, ChevronLeft, ChevronRight } from "lucide-react";
+"use client";
 
-const steps = [
-    {
-        title: "Scan Purchase Order",
-        description: "Scan the barcode on the purchase order paperwork to begin.",
-        widget: "barcode"
-    },
-    {
-        title: "Select Unloading Door",
-        description: "Choose the door where the shipment is being unloaded.",
-        widget: "location"
-    },
-    {
-        title: "Record Temperature",
-        description: "For refrigerated items, record the temperature.",
-        widget: "number"
-    },
-    {
-        title: "Add Notes",
-        description: "Add any notes about the shipment condition or discrepancies.",
-        widget: "notes"
-    }
-]
+import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Header } from "@/components/common/Header";
+import { WorkflowExecutor } from "@/components/workflow/workflow-executor";
+import { getWorkflow } from "@/lib/workflow-storage";
+import type { Workflow } from "@/lib/definitions";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { AlertTriangle, Loader2 } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+
 
 export default function ExecutePage() {
-  return (
-    <div className="flex flex-col h-full bg-secondary/50">
-      <Header
-        title="Execute: Inbound Receiving"
-        description="Follow the steps to complete the workflow."
-      />
-      <main className="flex-1 p-4 md:p-6 flex items-center justify-center">
-        <div className="w-full max-w-md">
-            <Card>
-                <CardHeader>
-                    <div className="flex items-center justify-between">
-                        <CardTitle>{steps[0].title}</CardTitle>
-                        <span className="text-sm font-medium text-muted-foreground">Step 1 of {steps.length}</span>
-                    </div>
-                    <CardDescription>{steps[0].description}</CardDescription>
-                </CardHeader>
-                <CardContent>
-                    {/* This would dynamically render the correct widget based on the step */}
-                    <Button variant="outline" className="w-full h-24 text-lg">
-                        <Barcode className="mr-4 size-8" />
-                        Scan Barcode
-                    </Button>
-                </CardContent>
-                <CardFooter className="flex justify-between">
-                    <Button variant="outline" disabled>
-                        <ChevronLeft className="mr-2" />
-                        Previous
-                    </Button>
-                    <Button>
-                        Next
-                        <ChevronRight className="ml-2" />
-                    </Button>
-                </CardFooter>
-            </Card>
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const [workflow, setWorkflow] = useState<Workflow | null | undefined>(undefined);
+  const workflowId = searchParams.get("id");
 
-            {/* Example of other widgets for illustration, would be rendered in the card above */}
-            <div className="hidden space-y-4 mt-8">
-                 <div className="space-y-2">
-                    <Label>Location</Label>
-                    <LocationSelector />
-                </div>
-                 <div className="space-y-2">
-                    <Label>Temperature (°C)</Label>
-                    <Input type="number" placeholder="e.g., 4" />
-                </div>
-                <div className="space-y-2">
-                    <Label>Notes</Label>
-                    <Textarea placeholder="e.g., Box was damaged..." />
-                </div>
-            </div>
-        </div>
-      </main>
-    </div>
+  useEffect(() => {
+    if (workflowId) {
+      const wf = getWorkflow(workflowId);
+      setWorkflow(wf);
+    } else {
+      setWorkflow(null);
+    }
+  }, [workflowId]);
+
+  const handleComplete = (data: Record<string, any>) => {
+    console.log("Workflow completed with data:", data);
+    alert("Workflow Completed!");
+    router.push("/workflows");
+  };
+
+  const handleCancel = () => {
+    console.log("Workflow cancelled.");
+    router.push("/workflows");
+  };
+
+  if (workflow === undefined) {
+    return (
+      <div className="flex flex-col h-full">
+        <Header
+          title="Loading Workflow..."
+          description="Please wait while we get everything ready."
+        />
+        <main className="flex-1 flex items-center justify-center p-4">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        </main>
+      </div>
+    );
+  }
+
+  if (!workflow) {
+    return (
+      <div className="flex flex-col h-full">
+        <Header
+          title="Workflow Not Found"
+          description="We couldn't find the workflow you were looking for."
+        />
+        <main className="flex-1 flex items-center justify-center p-4">
+          <Card className="max-w-md w-full">
+            <CardHeader className="text-center">
+              <div className="mx-auto bg-destructive/10 p-3 rounded-full w-fit">
+                <AlertTriangle className="h-8 w-8 text-destructive" />
+              </div>
+              <CardTitle className="mt-4">Workflow Not Found</CardTitle>
+              <CardDescription>
+                The workflow you are trying to execute does not exist or may have been deleted.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="text-center">
+              <Button asChild>
+                <Link href="/workflows">Go back to Workflows</Link>
+              </Button>
+            </CardContent>
+          </Card>
+        </main>
+      </div>
+    );
+  }
+
+  return (
+    <WorkflowExecutor
+      workflow={workflow}
+      onComplete={handleComplete}
+      onCancel={handleCancel}
+    />
   );
 }

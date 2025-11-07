@@ -22,38 +22,43 @@ import {
 import { getWorkflows, deleteWorkflow as deleteWorkflowFromStorage } from "@/lib/workflow-storage";
 import { getDefaultWorkflows } from "@/lib/default-workflows";
 import type { Workflow } from "@/lib/definitions";
+import { useFirestore } from "@/firebase";
 
 export default function WorkflowsPage() {
     const [workflows, setWorkflows] = useState<Workflow[]>([]);
     const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
     const [workflowToDelete, setWorkflowToDelete] = useState<string | null>(null);
     const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+    const firestore = useFirestore();
 
     useEffect(() => {
-        const storedWorkflows = getWorkflows();
-        const defaultWorkflows = getDefaultWorkflows();
-        
-        const allWorkflows = [...defaultWorkflows];
-        
-        storedWorkflows.forEach(stored => {
-          const index = allWorkflows.findIndex(def => def.id === stored.id);
-          if (index > -1) {
-            allWorkflows[index] = stored;
-          } else if (!stored.id.startsWith('template-')) {
-            allWorkflows.push(stored);
-          }
-        });
-        setWorkflows(allWorkflows);
-    }, []);
+        const fetchWorkflows = async () => {
+            const storedWorkflows = await getWorkflows(firestore);
+            const defaultWorkflows = getDefaultWorkflows();
+            
+            const allWorkflows = [...defaultWorkflows];
+            
+            storedWorkflows.forEach(stored => {
+              const index = allWorkflows.findIndex(def => def.id === stored.id);
+              if (index > -1) {
+                allWorkflows[index] = stored;
+              } else if (!stored.id.startsWith('template-')) {
+                allWorkflows.push(stored);
+              }
+            });
+            setWorkflows(allWorkflows);
+        }
+        fetchWorkflows();
+    }, [firestore]);
 
     const handleDeleteClick = (id: string) => {
         setWorkflowToDelete(id);
         setIsDeleteDialogOpen(true);
     };
 
-    const confirmDelete = () => {
+    const confirmDelete = async () => {
         if (workflowToDelete) {
-            deleteWorkflowFromStorage(workflowToDelete);
+            await deleteWorkflowFromStorage(firestore, workflowToDelete);
             setWorkflows(workflows.filter(flow => flow.id !== workflowToDelete));
             setWorkflowToDelete(null);
             setIsDeleteDialogOpen(false);

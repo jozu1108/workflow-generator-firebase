@@ -76,6 +76,7 @@ import { StepHeader, StepFooter } from "@/components/widgets/layout-widgets"
 import { ProgressBar } from "@/components/widgets/progress-bar"
 import { Notes } from "@/components/widgets/notes"
 import { UserSelector } from "@/components/widgets/user-selector"
+import { useFirestore } from "@/firebase"
 
 interface WorkflowBuilderProps {
   workflow: Workflow | null;
@@ -417,15 +418,17 @@ function DesignerPageInternal() {
     const router = useRouter();
     const searchParams = useSearchParams();
     const workflowId = searchParams.get("id");
+    const firestore = useFirestore();
 
     useEffect(() => {
         if (workflowId) {
-            const wf = getWorkflow(workflowId);
-            setWorkflow(wf || null);
+            getWorkflow(firestore, workflowId).then(wf => {
+              setWorkflow(wf || null);
+            });
         } else {
             setWorkflow(null); // Explicitly set to null for "Create New"
         }
-    }, [workflowId]);
+    }, [workflowId, firestore]);
 
     const handleBack = () => {
         setWorkflow(null);
@@ -512,6 +515,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
   const [widgetSettingsOpen, setWidgetSettingsOpen] = useState(false) // Added state for widget settings modal
   const [selectedWidgetIndex, setSelectedWidgetIndex] = useState<number | null>(null) // Track selected widget for settings
   const [saving, setSaving] = useState(false)
+  const firestore = useFirestore();
 
   const selectedStep = selectedStepIndex !== null ? steps[selectedStepIndex] : null
 
@@ -639,7 +643,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
       category,
       steps,
     }
-    const success = await saveWorkflow(workflowToSave)
+    const success = await saveWorkflow(firestore, workflowToSave)
 
     if (success) {
       onBack()

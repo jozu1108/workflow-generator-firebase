@@ -1,25 +1,15 @@
-import { collection, doc, getDoc, getDocs, setDoc, deleteDoc } from 'firebase/firestore';
-import { getSdks } from '@/firebase';
+import { collection, doc, getDoc, getDocs, setDoc, deleteDoc, type Firestore } from 'firebase/firestore';
 import type { Workflow } from './definitions';
 
 const WORKFLOWS_COLLECTION = 'workflows';
 
-// This function needs to be called within a component to get the firestore instance.
-// We'll pass the firestore instance to the other functions.
-function getFirestoreInstance() {
-  const { firestore } = getSdks();
-  return firestore;
-}
-
-export async function getWorkflows(): Promise<Workflow[]> {
-  const firestore = getFirestoreInstance();
+export async function getWorkflows(firestore: Firestore): Promise<Workflow[]> {
   const workflowsCol = collection(firestore, WORKFLOWS_COLLECTION);
   const snapshot = await getDocs(workflowsCol);
   return snapshot.docs.map(doc => doc.data() as Workflow);
 }
 
-export async function saveWorkflow(workflow: Workflow): Promise<boolean> {
-    const firestore = getFirestoreInstance();
+export async function saveWorkflow(firestore: Firestore, workflow: Workflow): Promise<boolean> {
     const workflowRef = doc(firestore, WORKFLOWS_COLLECTION, workflow.id);
     try {
         await setDoc(workflowRef, workflow, { merge: true });
@@ -30,8 +20,7 @@ export async function saveWorkflow(workflow: Workflow): Promise<boolean> {
     }
 }
 
-export async function getWorkflow(id: string): Promise<Workflow | undefined> {
-  const firestore = getFirestoreInstance();
+export async function getWorkflow(firestore: Firestore, id: string): Promise<Workflow | undefined> {
   const workflowRef = doc(firestore, WORKFLOWS_COLLECTION, id);
   const docSnap = await getDoc(workflowRef);
   if (docSnap.exists()) {
@@ -40,8 +29,7 @@ export async function getWorkflow(id: string): Promise<Workflow | undefined> {
   return undefined;
 }
 
-export async function deleteWorkflow(id: string): Promise<boolean> {
-    const firestore = getFirestoreInstance();
+export async function deleteWorkflow(firestore: Firestore, id: string): Promise<boolean> {
     const workflowRef = doc(firestore, WORKFLOWS_COLLECTION, id);
     try {
         await deleteDoc(workflowRef);

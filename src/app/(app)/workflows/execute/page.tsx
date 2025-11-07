@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -12,6 +13,7 @@ import { AlertTriangle, Loader2, Smartphone, Tablet, Monitor } from "lucide-reac
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { useFirestore } from "@/firebase";
 
 
 export default function ExecutePage() {
@@ -20,16 +22,18 @@ export default function ExecutePage() {
   const [workflow, setWorkflow] = useState<Workflow | null | undefined>(undefined);
   const workflowId = searchParams.get("id");
   const [device, setDevice] = useState<"mobile" | "tablet" | "desktop">("mobile");
+  const firestore = useFirestore();
 
 
   useEffect(() => {
     if (workflowId) {
-      const wf = getWorkflow(workflowId);
-      setWorkflow(wf);
+      getWorkflow(firestore, workflowId).then(wf => {
+        setWorkflow(wf || null);
+      });
     } else {
       setWorkflow(null);
     }
-  }, [workflowId]);
+  }, [workflowId, firestore]);
 
   const handleComplete = (data: Record<string, any>) => {
     console.log("Workflow completed with data:", data);

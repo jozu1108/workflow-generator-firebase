@@ -1,4 +1,4 @@
-import { collection, writeBatch, type Firestore } from 'firebase/firestore';
+import { collection, doc, writeBatch, type Firestore } from 'firebase/firestore';
 import { sampleLocations, sampleCarriers, sampleDrivers, sampleForklifts, sampleUsers } from './seed-data';
 
 // Helper to generate a URL-friendly ID from a name

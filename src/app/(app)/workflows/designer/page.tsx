@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { Header } from "@/components/common/Header";
@@ -167,17 +168,16 @@ export default function DesignerPage() {
                         {droppedWidgets.map((widget, index) => (
                            <Draggable key={widget.instanceId} draggableId={widget.instanceId} index={index}>
                              {(provided, snapshot) => (
-                               <div
-                                 ref={provided.innerRef}
-                                 {...provided.draggableProps}
-                                 {...provided.dragHandleProps}
-                               >
-                                <Card 
+                               <Card
+                                  ref={provided.innerRef}
+                                  {...provided.draggableProps}
                                   onClick={() => handleWidgetClick(widget)}
                                   className={cn("cursor-pointer hover:shadow-md", selectedWidget?.instanceId === widget.instanceId && "ring-2 ring-primary", snapshot.isDragging && "opacity-80 shadow-lg")}
                                 >
                                   <CardContent className="p-4 flex items-center gap-4">
-                                    <GripVertical className="size-5 text-muted-foreground cursor-grab" />
+                                    <div {...provided.dragHandleProps} className="cursor-grab">
+                                        <GripVertical className="size-5 text-muted-foreground" />
+                                    </div>
                                     <widget.icon className="size-6 text-primary" />
                                     <div className="flex-1">
                                       <p className="font-semibold">{widget.name}</p>
@@ -185,7 +185,6 @@ export default function DesignerPage() {
                                     </div>
                                   </CardContent>
                                 </Card>
-                               </div>
                             )}
                           </Draggable>
                         ))}

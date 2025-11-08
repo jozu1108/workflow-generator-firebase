@@ -208,7 +208,7 @@ export function DeviceForm({ device, onSuccess }: DeviceFormProps) {
         )} />
 
         {assignmentType === 'warehouse' ? (
-          <FormField control={form.control} name="warehouseId" render={({ field }) => ( <FormItem> <FormLabel>Warehouse</FormLabel> <Select onValueChange={field.onChange} defaultValue={field.value}> <FormControl><SelectTrigger><SelectValue placeholder="Select a warehouse" /></SelectTrigger></FormControl> <SelectContent> {warehouses?.map(w => ( <SelectItem key={w.id} value={w.id}>{w.name}</SelectItem> ))} </SelectContent> </Select> <FormMessage /> </FormItem>)} />
+          <FormField control={form.control} name="warehouseId" render={({ field }) => ( <FormItem> <FormLabel>Warehouse</FormLabel> <Select onValueChange={field.onChange} defaultValue={field.value}> <FormControl><SelectTrigger><SelectValue placeholder="Select a warehouse" /></SelectTrigger></FormControl> <SelectContent> {warehouses?.map(w => ( <SelectItem key={w.id} value={w.id}>{w.code} - {w.name}</SelectItem> ))} </SelectContent> </Select> <FormMessage /> </FormItem>)} />
         ) : (
           <FormField control={form.control} name="branchId" render={({ field }) => ( <FormItem> <FormLabel>Branch</FormLabel> <Select onValueChange={field.onChange} defaultValue={field.value}> <FormControl><SelectTrigger><SelectValue placeholder="Select a branch" /></SelectTrigger></FormControl> <SelectContent> {branches?.map(b => ( <SelectItem key={b.id} value={b.id}>{b.name}</SelectItem> ))} </SelectContent> </Select> <FormMessage /> </FormItem>)} />
         )}

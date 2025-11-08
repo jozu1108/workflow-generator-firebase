@@ -96,7 +96,7 @@ export function DeviceDialog({ open, onOpenChange, device, warehouses, onSave }:
               <SelectTrigger><SelectValue placeholder="Select warehouse" /></SelectTrigger>
               <SelectContent>
                 {warehouses.map((warehouse) => (
-                  <SelectItem key={warehouse.id} value={warehouse.id}>{warehouse.name}</SelectItem>
+                  <SelectItem key={warehouse.id} value={warehouse.id}>{warehouse.code} - {warehouse.name}</SelectItem>
                 ))}
               </SelectContent>
             </Select>

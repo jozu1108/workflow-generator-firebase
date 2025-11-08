@@ -121,7 +121,7 @@ export function DeviceDialog({ open, onOpenChange, device, warehouses }: DeviceD
                     <SelectContent>
                       {warehouses.map((warehouse) => (
                         <SelectItem key={warehouse.id} value={warehouse.id}>
-                          {warehouse.name}
+                          {warehouse.code} - {warehouse.name}
                         </SelectItem>
                       ))}
                     </SelectContent>

@@ -380,30 +380,28 @@
         "path": "/screening_devices/{deviceId}",
         "definition": {
           "schema": { "$ref": "#/entities/ScreeningDevice" },
-          "description": "Collection for all screening devices (ETD, X-Ray).",
-          "collections": [
-            {
-              "path": "/calibrations/{calibrationId}",
-              "definition": {
-                "schema": { "$ref": "#/entities/ScreeningDeviceCalibration" },
-                "description": "Calibration logs for a specific screening device."
-              }
-            },
-            {
-              "path": "/maintenance/{maintenanceId}",
-              "definition": {
-                "schema": { "$ref": "#/entities/ScreeningDeviceMaintenance" },
-                "description": "Maintenance logs for a specific screening device."
-              }
-            },
-            {
-              "path": "/scans/{scanId}",
-              "definition": {
-                "schema": { "$ref": "#/entities/ScreeningDeviceScan" },
-                "description": "Scan history for a specific screening device."
-              }
-            }
-          ]
+          "description": "Collection for all screening devices (ETD, X-Ray)."
+        }
+      },
+      {
+        "path": "/screening_device_calibrations/{calibrationId}",
+        "definition": {
+          "schema": { "$ref": "#/entities/ScreeningDeviceCalibration" },
+          "description": "Calibration logs for a specific screening device."
+        }
+      },
+      {
+        "path": "/screening_device_maintenance/{maintenanceId}",
+        "definition": {
+          "schema": { "$ref": "#/entities/ScreeningDeviceMaintenance" },
+          "description": "Maintenance logs for a specific screening device."
+        }
+      },
+      {
+        "path": "/screening_device_scans/{scanId}",
+        "definition": {
+          "schema": { "$ref": "#/entities/ScreeningDeviceScan" },
+          "description": "Scan history for a specific screening device."
         }
       }
     ]

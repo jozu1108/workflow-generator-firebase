@@ -14,6 +14,7 @@ import {
   PlayCircle,
   FolderCog,
   Library,
+  Building,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -72,6 +73,21 @@ export function Nav() {
             </Link>
           </SidebarMenuButton>
         </SidebarMenuItem>
+        <SidebarGroup>
+          <SidebarGroupLabel>Management</SidebarGroupLabel>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              asChild
+              isActive={pathname.startsWith('/management/organizations')}
+              tooltip="Organizations"
+            >
+              <Link href="/management/organizations">
+                <Building />
+                <span>Organizations</span>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarGroup>
       </SidebarMenu>
     </div>
   );

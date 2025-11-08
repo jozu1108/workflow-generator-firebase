@@ -21,6 +21,7 @@ import {
   LayoutTemplate,
   MoreVertical,
   ArrowRightCircle,
+  Move,
 } from "lucide-react"
 import {
   DndContext,
@@ -173,129 +174,60 @@ function SortableStepCard({
   )
 }
 
-function SortableFieldCard({
-  field,
-  fieldIndex,
-  onDelete,
-  onUpdate,
-  onDuplicate,
-  onMove,
-  otherSteps,
-}: {
-  field: WorkflowField;
-  fieldIndex: number;
-  onDelete: () => void;
-  onUpdate: (updates: Partial<WorkflowField>) => void;
-  onDuplicate: () => void;
-  onMove: (targetStepId: string) => void;
-  otherSteps: WorkflowStep[];
+function FieldCard({
+    field,
+    onDelete,
+    onUpdate
+} : {
+    field: WorkflowField;
+    onDelete: () => void;
+    onUpdate: (updates: Partial<WorkflowField>) => void;
 }) {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: field.id })
-  const style = {
-    transform: CSS.Transform.toString(transform),
-    transition,
-    opacity: isDragging ? 0.5 : 1,
-  };
-
-  return (
-    <Card ref={setNodeRef} style={style} className="p-3 bg-secondary/30 relative group">
-      <div className="flex items-start gap-2">
-        <div
-            {...attributes}
-            {...listeners}
-            className="cursor-grab active:cursor-grabbing touch-none p-1"
-            onClick={(e) => e.stopPropagation()}
-        >
-            <GripVertical className="h-5 w-5 text-muted-foreground group-hover:text-foreground transition-colors" />
-        </div>
-        <div className="space-y-3 flex-1">
-          <div className="flex items-center justify-between">
-            <Input
-              value={field.label}
-              onChange={(e) => onUpdate({ label: e.target.value })}
-              placeholder="Field label"
-              className="flex-1 mr-2 font-medium"
-            />
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" className="h-8 w-8">
-                  <MoreVertical className="h-4 w-4" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent>
-                <Popover>
-                  <PopoverTrigger asChild>
-                    <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
-                      <ArrowRightCircle className="h-4 w-4 mr-2" />
-                      Move to...
-                    </DropdownMenuItem>
-                  </PopoverTrigger>
-                  <PopoverContent>
-                    <div className="space-y-2">
-                      <p className="text-sm font-medium">Move field to:</p>
-                      {otherSteps.map(step => (
-                        <Button
-                          key={step.id}
-                          variant="ghost"
-                          className="w-full justify-start"
-                          onClick={() => onMove(step.id)}
-                        >
-                          {step.name}
-                        </Button>
-                      ))}
-                    </div>
-                  </PopoverContent>
-                </Popover>
-
-                <DropdownMenuItem onClick={onDuplicate}>
-                  <Copy className="h-4 w-4 mr-2" />
-                  Duplicate
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={onDelete} className="text-destructive">
-                  <Trash2 className="h-4 w-4 mr-2" />
-                  Delete Field
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
-          <Select
-            value={field.type}
-            onValueChange={(value: WorkflowField["type"]) =>
-              onUpdate({ type: value })
-            }
-          >
-            <SelectTrigger className="h-9">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="text">Text</SelectItem>
-              <SelectItem value="number">Number</SelectItem>
-              <SelectItem value="email">Email</SelectItem>
-              <SelectItem value="tel">Phone</SelectItem>
-              <SelectItem value="date">Date</SelectItem>
-              <SelectItem value="datetime-local">Date & Time</SelectItem>
-              <SelectItem value="time">Time</SelectItem>
-              <SelectItem value="textarea">Text Area</SelectItem>
-              <SelectItem value="select">Select</SelectItem>
-              <SelectItem value="checkbox">Checkbox</SelectItem>
-            </SelectContent>
-          </Select>
-          <div className="flex items-center gap-2">
-            <Checkbox
-              id={`required-${field.id}`}
-              checked={field.required}
-              onCheckedChange={(checked) =>
-                onUpdate({ required: checked as boolean })
-              }
-            />
-            <Label htmlFor={`required-${field.id}`} className="text-xs cursor-pointer">
-              Required
-            </Label>
-          </div>
-        </div>
-      </div>
-    </Card>
-  )
+    return (
+        <Card className="p-4 bg-secondary/30">
+            <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                    <Input 
+                        value={field.label}
+                        onChange={e => onUpdate({label: e.target.value})}
+                        placeholder="Field label"
+                        className="flex-1 mr-2 font-medium"
+                    />
+                    <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={onDelete}>
+                        <Trash2 className="h-4 w-4" />
+                    </Button>
+                </div>
+                <Select
+                    value={field.type}
+                    onValueChange={(value: WorkflowField['type']) => onUpdate({ type: value })}
+                >
+                    <SelectTrigger className="h-9">
+                        <SelectValue/>
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="text">Text</SelectItem>
+                        <SelectItem value="number">Number</SelectItem>
+                        <SelectItem value="email">Email</SelectItem>
+                        <SelectItem value="tel">Phone</SelectItem>
+                        <SelectItem value="date">Date</SelectItem>
+                        <SelectItem value="datetime-local">Date & Time</SelectItem>
+                        <SelectItem value="time">Time</SelectItem>
+                        <SelectItem value="textarea">Text Area</SelectItem>
+                        <SelectItem value="select">Select</SelectItem>
+                        <SelectItem value="checkbox">Checkbox</SelectItem>
+                    </SelectContent>
+                </Select>
+                <div className="flex items-center gap-2">
+                    <Checkbox 
+                        id={`required-${field.id}`} 
+                        checked={field.required}
+                        onCheckedChange={checked => onUpdate({ required: checked as boolean })}
+                    />
+                    <Label htmlFor={`required-${field.id}`} className="text-xs cursor-pointer">Required</Label>
+                </div>
+            </div>
+        </Card>
+    )
 }
 
 function SortableWidgetCard({
@@ -303,13 +235,17 @@ function SortableWidgetCard({
   index,
   onOpenSettings,
   onDelete,
+  onMove,
   step,
+  otherSteps,
 }: {
   widget: StepWidget;
   index: number;
   onOpenSettings: () => void;
   onDelete: () => void;
+  onMove: (targetStepId: string) => void;
   step: WorkflowStep;
+  otherSteps: WorkflowStep[];
 }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: widget.id })
   const [isHovered, setIsHovered] = useState(false)
@@ -502,6 +438,23 @@ function SortableWidgetCard({
       </div>
 
       <div className="absolute top-2 right-2 z-20 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+        <Popover>
+            <PopoverTrigger asChild>
+                <Button variant="secondary" size="icon" className="h-7 w-7 shadow-sm pointer-events-auto">
+                    <Move className="h-3.5 w-3.5" />
+                </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-56 p-2">
+                <div className="space-y-1">
+                    <p className="text-sm font-medium px-2 py-1.5">Move widget to:</p>
+                    {otherSteps.map(s => (
+                        <Button key={s.id} variant="ghost" size="sm" className="w-full justify-start" onClick={() => onMove(s.id)}>
+                            {s.name}
+                        </Button>
+                    ))}
+                </div>
+            </PopoverContent>
+        </Popover>
         <Button
           variant="secondary"
           size="icon"
@@ -753,46 +706,33 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
     setSteps(newSteps)
   }
   
-  const handleDuplicateField = (fieldIndex: number) => {
+  const handleMoveWidget = (widgetIndex: number, targetStepId: string) => {
     if (selectedStepIndex === null) return;
-    const fieldToDuplicate = steps[selectedStepIndex].fields?.[fieldIndex];
-    if (!fieldToDuplicate) return;
-
-    const duplicatedField: WorkflowField = {
-      ...fieldToDuplicate,
-      id: uuidv4(),
-      label: `${fieldToDuplicate.label} (Copy)`,
-    };
     
-    const newSteps = [...steps];
-    const fields = [...(newSteps[selectedStepIndex].fields || [])];
-    fields.splice(fieldIndex + 1, 0, duplicatedField);
-    newSteps[selectedStepIndex].fields = fields;
-    setSteps(newSteps);
-  };
-  
-  const handleMoveField = (fieldIndex: number, targetStepId: string) => {
-    if (selectedStepIndex === null) return;
     const sourceStepIndex = selectedStepIndex;
-    const targetStepIndex = steps.findIndex(step => step.id === targetStepId);
+    const targetStepIndex = steps.findIndex(s => s.id === targetStepId);
     
     if (targetStepIndex === -1 || sourceStepIndex === targetStepIndex) return;
-
+    
     const newSteps = [...steps];
     const sourceStep = { ...newSteps[sourceStepIndex] };
     const targetStep = { ...newSteps[targetStepIndex] };
-    const fieldToMove = sourceStep.fields?.[fieldIndex];
     
-    if (!fieldToMove) return;
+    const widgetToMove = sourceStep.widgets?.[widgetIndex];
+    if (!widgetToMove) return;
 
-    sourceStep.fields = sourceStep.fields?.filter((_, i) => i !== fieldIndex);
-    targetStep.fields = [...(targetStep.fields || []), fieldToMove];
+    // Remove from source
+    sourceStep.widgets = (sourceStep.widgets || []).filter((_, i) => i !== widgetIndex);
+
+    // Add to target (at the end for simplicity)
+    targetStep.widgets = [...(targetStep.widgets || []), widgetToMove];
 
     newSteps[sourceStepIndex] = sourceStep;
     newSteps[targetStepIndex] = targetStep;
-
+    
     setSteps(newSteps);
   };
+
 
   const handleSave = async () => {
     setSaving(true)
@@ -884,34 +824,15 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
     }
     
     if (selectedStep) {
-        // Is it a widget or a field?
+        // Is it a widget?
         const activeIsWidget = selectedStep.widgets?.some(w => w.id === activeId);
-        const activeIsField = selectedStep.fields?.some(f => f.id === activeId);
-
         const overIsWidget = selectedStep.widgets?.some(w => w.id === overId);
-        const overIsField = selectedStep.fields?.some(f => f.id === overId);
-        const overIsStep = steps.some(s => s.id === overId);
         
         if (activeIsWidget && overIsWidget) {
             handleDragEndWidgets(event);
             return;
         }
-
-        if (activeIsField && overIsField) {
-            handleDragEndFields(event);
-            return;
-        }
-
-        if (activeIsField && overIsStep) {
-            if (selectedStepIndex === null) return;
-
-            const fieldIndex = selectedStep.fields?.findIndex(f => f.id === activeId);
-            if(fieldIndex === undefined || fieldIndex === -1) return;
-
-            handleMoveField(fieldIndex, overId as string);
-        }
     }
-
   };
 
   const handleDragEndSteps = (event: DragEndEvent) => {
@@ -947,19 +868,6 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
 
       const newWidgets = arrayMove(widgets, oldIndex, newIndex)
       handleUpdateStep(selectedStepIndex, { widgets: newWidgets })
-    }
-  }
-
-  const handleDragEndFields = (event: DragEndEvent) => {
-    const { active, over } = event
-
-    if (over && active.id !== over.id && selectedStepIndex !== null) {
-      const fields = selectedStep?.fields || []
-      const oldIndex = fields.findIndex((field) => field.id === active.id)
-      const newIndex = fields.findIndex((field) => field.id === over.id)
-
-      const newFields = arrayMove(fields, oldIndex, newIndex)
-      handleUpdateStep(selectedStepIndex, { fields: newFields })
     }
   }
 
@@ -1539,7 +1447,9 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
                         index={widgetIndex}
                         onOpenSettings={() => handleOpenWidgetSettings(widgetIndex)}
                         onDelete={() => handleDeleteWidget(widgetIndex)}
+                        onMove={(targetStepId) => handleMoveWidget(widgetIndex, targetStepId)}
                         step={selectedStep}
+                        otherSteps={steps.filter(s => s.id !== selectedStep.id)}
                       />
                     ))}
                     {(!selectedStep.widgets || selectedStep.widgets.length === 0) && (
@@ -1561,28 +1471,22 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
                       Add Field
                     </Button>
                   </div>
-                  <SortableContext items={selectedStep.fields?.map((f) => f.id) || []} strategy={verticalListSortingStrategy}>
-                    <div className="space-y-3">
+                   <div className="space-y-3">
                       {selectedStep.fields?.map((field, fieldIndex) => (
-                        <SortableFieldCard
-                          key={field.id}
-                          field={field}
-                          fieldIndex={fieldIndex}
-                          onDelete={() => handleDeleteField(fieldIndex)}
-                          onUpdate={(updates) => handleUpdateField(fieldIndex, updates)}
-                          onDuplicate={() => handleDuplicateField(fieldIndex)}
-                          onMove={(targetStepId) => handleMoveField(fieldIndex, targetStepId)}
-                          otherSteps={steps.filter(s => s.id !== selectedStep.id)}
-                        />
+                          <FieldCard 
+                              key={field.id}
+                              field={field}
+                              onDelete={() => handleDeleteField(fieldIndex)}
+                              onUpdate={updates => handleUpdateField(fieldIndex, updates)}
+                          />
                       ))}
                       {(!selectedStep.fields || selectedStep.fields.length === 0) && (
-                        <div className="text-center py-8 text-sm text-muted-foreground">
-                          <p>No fields configured</p>
-                          <p className="text-xs mt-1">Add fields to build your form</p>
-                        </div>
+                          <div className="text-center py-8 text-sm text-muted-foreground">
+                              <p>No fields configured</p>
+                              <p className="text-xs mt-1">Add fields to build your form</p>
+                          </div>
                       )}
-                    </div>
-                  </SortableContext>
+                   </div>
                 </div>
               </TabsContent>
 

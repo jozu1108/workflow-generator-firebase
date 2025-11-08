@@ -285,12 +285,13 @@ export interface UserProfile {
 }
 
 // New Device Entities
-export type DeviceType = 'dimensioner' | 'forklift' | 'mobile' | 'etd' | 'xray' | 'k9';
+export type DeviceType = 'dimensioner' | 'forklift' | 'mobile' | 'etd' | 'xray' | 'k9' | 'printer';
 
 export interface BaseDevice {
     id: string;
     name: string;
-    warehouseId: string;
+    warehouseId?: string;
+    branchId?: string;
     type: DeviceType;
     manufacturer: string;
     model: string;
@@ -345,4 +346,14 @@ export interface K9Unit extends BaseDevice {
     }
 }
 
-export type Device = Dimensioner | ForkliftDevice | MobileDevice | ETDDevice | XRayDevice | K9Unit;
+export interface PrinterDevice extends BaseDevice {
+  type: 'printer';
+  properties: {
+    networkConnection: 'ethernet' | 'wifi' | 'usb';
+    ipAddress?: string;
+    supportedPaperSizes: ('letter' | 'legal' | 'a4' | '4x6')[];
+  };
+}
+
+
+export type Device = Dimensioner | ForkliftDevice | MobileDevice | ETDDevice | XRayDevice | K9Unit | PrinterDevice;

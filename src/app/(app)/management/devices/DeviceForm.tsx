@@ -15,18 +15,22 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
-import type { Device, DeviceType, Warehouse } from '@/lib/definitions';
+import type { Device, DeviceType, Warehouse, Branch } from '@/lib/definitions';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection, doc, addDoc, setDoc } from 'firebase/firestore';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Checkbox } from '@/components/ui/checkbox';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 
-const deviceTypes: DeviceType[] = ['dimensioner', 'forklift', 'mobile', 'etd', 'xray', 'k9'];
+const deviceTypes: DeviceType[] = ['dimensioner', 'forklift', 'mobile', 'etd', 'xray', 'k9', 'printer'];
+const paperSizes = ['letter', 'legal', 'a4', '4x6'];
 
 const formSchema = z.object({
   id: z.string().optional(),
   name: z.string().min(2, { message: 'Name must be at least 2 characters.' }),
-  warehouseId: z.string().min(1, { message: 'Please select a warehouse.' }),
+  assignmentType: z.enum(['warehouse', 'branch']),
+  warehouseId: z.string().optional(),
+  branchId: z.string().optional(),
   type: z.enum(deviceTypes),
   manufacturer: z.string().optional(),
   model: z.string().optional(),
@@ -46,6 +50,13 @@ const formSchema = z.object({
   handlerName: z.string().optional(),
   dogName: z.string().optional(),
   dogBreed: z.string().optional(),
+  // Printer properties
+  networkConnection: z.enum(['ethernet', 'wifi', 'usb']).optional(),
+  ipAddress: z.string().optional(),
+  supportedPaperSizes: z.array(z.string()).optional(),
+}).refine(data => (data.assignmentType === 'warehouse' ? !!data.warehouseId : !!data.branchId), {
+  message: 'Please select a location.',
+  path: ['assignmentType'],
 });
 
 interface DeviceFormProps {
@@ -62,13 +73,21 @@ export function DeviceForm({ device, onSuccess }: DeviceFormProps) {
     [firestore]
   );
   const { data: warehouses } = useCollection<Warehouse>(warehousesQuery);
+  
+  const branchesQuery = useMemoFirebase(() =>
+    firestore ? collection(firestore, 'branches') : null,
+    [firestore]
+  );
+  const { data: branches } = useCollection<Branch>(branchesQuery);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       id: device?.id || undefined,
       name: device?.name || '',
+      assignmentType: device?.branchId ? 'branch' : 'warehouse',
       warehouseId: device?.warehouseId || '',
+      branchId: device?.branchId || '',
       type: device?.type || 'mobile',
       manufacturer: device?.manufacturer || '',
       model: device?.model || '',
@@ -79,14 +98,16 @@ export function DeviceForm({ device, onSuccess }: DeviceFormProps) {
   });
 
   const type = form.watch('type');
+  const assignmentType = form.watch('assignmentType');
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     try {
-      const { id, name, warehouseId, type, manufacturer, model, qrCode, status, ...properties } = values;
+      const { id, name, assignmentType, warehouseId, branchId, type, manufacturer, model, qrCode, status, ...properties } = values;
 
       const deviceData: Omit<Device, 'id'> = {
         name,
-        warehouseId,
+        warehouseId: assignmentType === 'warehouse' ? warehouseId : undefined,
+        branchId: assignmentType === 'branch' ? branchId : undefined,
         type,
         manufacturer: manufacturer || '',
         model: model || '',
@@ -148,7 +169,15 @@ export function DeviceForm({ device, onSuccess }: DeviceFormProps) {
             <FormField control={form.control} name="dogName" render={({ field }) => ( <FormItem> <FormLabel>Dog Name</FormLabel> <FormControl><Input {...field} /></FormControl><FormMessage /> </FormItem>)} />
             <FormField control={form.control} name="dogBreed" render={({ field }) => ( <FormItem> <FormLabel>Dog Breed</FormLabel> <FormControl><Input {...field} /></FormControl><FormMessage /> </FormItem>)} />
           </>
-         )
+         );
+      case 'printer':
+        return (
+          <>
+            <FormField control={form.control} name="networkConnection" render={({ field }) => ( <FormItem> <FormLabel>Network Connection</FormLabel> <Select onValueChange={field.onChange} defaultValue={field.value}> <FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl> <SelectContent> <SelectItem value="ethernet">Ethernet</SelectItem> <SelectItem value="wifi">Wi-Fi</SelectItem> <SelectItem value="usb">USB</SelectItem> </SelectContent> </Select> <FormMessage /> </FormItem>)} />
+            <FormField control={form.control} name="ipAddress" render={({ field }) => ( <FormItem> <FormLabel>IP Address</FormLabel> <FormControl><Input placeholder="192.168.1.100" {...field} /></FormControl><FormMessage /> </FormItem>)} />
+            <FormField control={form.control} name="supportedPaperSizes" render={() => ( <FormItem> <FormLabel>Supported Paper Sizes</FormLabel> <div className="grid grid-cols-2 gap-2"> {paperSizes.map(size => ( <FormField key={size} control={form.control} name="supportedPaperSizes" render={({ field }) => { return ( <FormItem key={size} className="flex flex-row items-start space-x-3 space-y-0"> <FormControl> <Checkbox checked={field.value?.includes(size)} onCheckedChange={(checked) => { return checked ? field.onChange([...(field.value || []), size]) : field.onChange(field.value?.filter((value) => value !== size)) }} /> </FormControl> <FormLabel className="font-normal">{size}</FormLabel> </FormItem> )}} />))} </div><FormMessage /> </FormItem>)} />
+          </>
+        );
       default:
         return null;
     }
@@ -158,10 +187,34 @@ export function DeviceForm({ device, onSuccess }: DeviceFormProps) {
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
         <FormField control={form.control} name="name" render={({ field }) => ( <FormItem> <FormLabel>Device Name</FormLabel> <FormControl><Input placeholder="e.g., Main Dimensioner" {...field} /></FormControl><FormMessage /> </FormItem>)} />
-        <div className="grid grid-cols-2 gap-4">
-            <FormField control={form.control} name="warehouseId" render={({ field }) => ( <FormItem> <FormLabel>Warehouse</FormLabel> <Select onValueChange={field.onChange} defaultValue={field.value}> <FormControl><SelectTrigger><SelectValue placeholder="Select a warehouse" /></SelectTrigger></FormControl> <SelectContent> {warehouses?.map(w => ( <SelectItem key={w.id} value={w.id}>{w.name}</SelectItem> ))} </SelectContent> </Select> <FormMessage /> </FormItem>)} />
-            <FormField control={form.control} name="type" render={({ field }) => ( <FormItem> <FormLabel>Device Type</FormLabel> <Select onValueChange={field.onChange} defaultValue={field.value}> <FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl> <SelectContent> {deviceTypes.map(type => <SelectItem key={type} value={type}>{type}</SelectItem>)} </SelectContent> </Select> <FormMessage /> </FormItem>)} />
-        </div>
+        
+        <FormField control={form.control} name="assignmentType" render={({ field }) => (
+          <FormItem className="space-y-3">
+            <FormLabel>Assign To</FormLabel>
+            <FormControl>
+              <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex gap-4">
+                <FormItem className="flex items-center space-x-2 space-y-0">
+                  <FormControl><RadioGroupItem value="warehouse" /></FormControl>
+                  <FormLabel className="font-normal">Warehouse</FormLabel>
+                </FormItem>
+                <FormItem className="flex items-center space-x-2 space-y-0">
+                  <FormControl><RadioGroupItem value="branch" /></FormControl>
+                  <FormLabel className="font-normal">Branch</FormLabel>
+                </FormItem>
+              </RadioGroup>
+            </FormControl>
+            <FormMessage />
+          </FormItem>
+        )} />
+
+        {assignmentType === 'warehouse' ? (
+          <FormField control={form.control} name="warehouseId" render={({ field }) => ( <FormItem> <FormLabel>Warehouse</FormLabel> <Select onValueChange={field.onChange} defaultValue={field.value}> <FormControl><SelectTrigger><SelectValue placeholder="Select a warehouse" /></SelectTrigger></FormControl> <SelectContent> {warehouses?.map(w => ( <SelectItem key={w.id} value={w.id}>{w.name}</SelectItem> ))} </SelectContent> </Select> <FormMessage /> </FormItem>)} />
+        ) : (
+          <FormField control={form.control} name="branchId" render={({ field }) => ( <FormItem> <FormLabel>Branch</FormLabel> <Select onValueChange={field.onChange} defaultValue={field.value}> <FormControl><SelectTrigger><SelectValue placeholder="Select a branch" /></SelectTrigger></FormControl> <SelectContent> {branches?.map(b => ( <SelectItem key={b.id} value={b.id}>{b.name}</SelectItem> ))} </SelectContent> </Select> <FormMessage /> </FormItem>)} />
+        )}
+        
+        <FormField control={form.control} name="type" render={({ field }) => ( <FormItem> <FormLabel>Device Type</FormLabel> <Select onValueChange={field.onChange} defaultValue={field.value}> <FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl> <SelectContent> {deviceTypes.map(type => <SelectItem key={type} value={type}>{type}</SelectItem>)} </SelectContent> </Select> <FormMessage /> </FormItem>)} />
+       
         <div className="grid grid-cols-2 gap-4">
             <FormField control={form.control} name="manufacturer" render={({ field }) => ( <FormItem> <FormLabel>Manufacturer</FormLabel> <FormControl><Input placeholder="e.g., Zebra" {...field} /></FormControl><FormMessage /> </FormItem>)} />
             <FormField control={form.control} name="model" render={({ field }) => ( <FormItem> <FormLabel>Model</FormLabel> <FormControl><Input placeholder="e.g., TC57" {...field} /></FormControl><FormMessage /> </FormItem>)} />

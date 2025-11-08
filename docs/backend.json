@@ -1,3 +1,4 @@
+
 {
   "entities": {
     "Organization": {
@@ -112,12 +113,13 @@
     "Device": {
       "title": "Device",
       "type": "object",
-      "description": "Represents a physical or logical device used in a warehouse.",
+      "description": "Represents a physical or logical device used in a warehouse or branch.",
       "properties": {
         "id": { "type": "string" },
         "name": { "type": "string" },
         "warehouseId": { "type": "string" },
-        "type": { "type": "string", "enum": ["dimensioner", "forklift", "mobile", "etd", "xray", "k9"] },
+        "branchId": { "type": "string" },
+        "type": { "type": "string", "enum": ["dimensioner", "forklift", "mobile", "etd", "xray", "k9", "printer"] },
         "manufacturer": { "type": "string" },
         "model": { "type": "string" },
         "qrCode": { "type": "string" },

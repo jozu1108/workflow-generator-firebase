@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -106,7 +107,7 @@ export default function DevicesPage() {
                 <TableHead>Name</TableHead>
                 <TableHead>Type</TableHead>
                 <TableHead>Status</TableHead>
-                <TableHead>Warehouse ID</TableHead>
+                <TableHead>Location</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
@@ -123,7 +124,7 @@ export default function DevicesPage() {
                   <TableCell className="font-medium">{device.name}</TableCell>
                   <TableCell><Badge variant="secondary">{device.type}</Badge></TableCell>
                   <TableCell><Badge variant={device.status === 'active' ? 'default' : 'outline'}>{device.status}</Badge></TableCell>
-                  <TableCell className="text-muted-foreground">{device.warehouseId}</TableCell>
+                  <TableCell className="text-muted-foreground">{device.warehouseId || device.branchId}</TableCell>
                   <TableCell className="text-right">
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>

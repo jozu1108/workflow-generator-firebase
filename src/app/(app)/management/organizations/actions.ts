@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { collection, doc, addDoc, setDoc, deleteDoc } from 'firebase/firestore';
 import { revalidatePath } from 'next/cache';
 
-import { initializeFirebase } from '@/firebase';
+import { getFirestoreAdmin } from '@/firebase/server-init';
 import type { Organization } from '@/lib/definitions';
 
 const formSchema = z.object({
@@ -34,7 +34,7 @@ export async function saveOrganization(
   }
 
   const { id, name, corporateReg, taxId, billingAddress, billingEmail } = validatedFields.data;
-  const { firestore } = initializeFirebase();
+  const firestore = getFirestoreAdmin();
 
   const orgData: Omit<Organization, 'id'> = {
     name,
@@ -68,7 +68,7 @@ export async function deleteOrganization(id: string): Promise<FormState> {
     if (!id) {
         return { error: 'Invalid organization ID' };
     }
-    const { firestore } = initializeFirebase();
+    const firestore = getFirestoreAdmin();
     try {
         await deleteDoc(doc(firestore, 'organizations', id));
         revalidatePath('/management/organizations');

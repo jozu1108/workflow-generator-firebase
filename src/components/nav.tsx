@@ -19,6 +19,7 @@ import {
   Warehouse,
   Users,
   HardDrive,
+  ScanSearch,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -139,8 +140,22 @@ export function Nav() {
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              asChild
+              isActive={pathname.startsWith('/management/dimensioning')}
+              tooltip="Dimensioning"
+            >
+              <Link href="/management/dimensioning">
+                <ScanSearch />
+                <span>Dimensioning</span>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
         </SidebarGroup>
       </SidebarMenu>
     </div>
   );
 }
+
+    

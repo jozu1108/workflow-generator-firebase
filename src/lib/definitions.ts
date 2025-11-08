@@ -297,6 +297,7 @@ export interface BaseDevice {
     model: string;
     qrCode?: string;
     status: 'active' | 'inactive' | 'maintenance';
+    properties?: any;
 }
 
 export interface Dimensioner extends BaseDevice {
@@ -356,4 +357,67 @@ export interface PrinterDevice extends BaseDevice {
 }
 
 
-export type Device = Dimensioner | ForkliftDevice | MobileDevice | ETDDevice | XRayDevice | K9Unit | PrinterDevice;
+export type Device = BaseDevice;
+
+// Dimensioning Devices
+export interface DimensioningDevice {
+    id: string;
+    warehouse_id: string;
+    device_name: string;
+    vendor: string;
+    model: string;
+    serial_number: string;
+    device_type: string;
+    status: 'active' | 'inactive' | 'maintenance' | 'calibration';
+    max_length_inches: number;
+    max_width_inches: number;
+    max_height_inches: number;
+    min_length_inches: number;
+    min_width_inches: number;
+    min_height_inches: number;
+    accuracy_inches: number;
+    max_weight_lbs: number;
+    features: string[];
+    certifications: string[];
+    installation_date: string;
+    installation_location: string;
+    api_enabled: boolean;
+    api_type: string;
+    api_endpoint: string;
+    iot_device_id: string;
+    iot_connection_type: string;
+    iot_ip_address: string;
+    notes: string;
+    next_calibration_due?: string;
+    next_maintenance_due?: string;
+    last_calibration_date?: string;
+    last_maintenance_date?: string;
+    warehouses?: { name: string }; // For joins
+}
+
+export interface DeviceCalibrationLog {
+  id: string;
+  device_id: string;
+  calibration_date: string;
+  performed_by: string;
+  calibration_type: string;
+  passed: boolean;
+  notes: string;
+  next_calibration_due?: string;
+}
+
+export interface DeviceMaintenanceLog {
+  id: string;
+  device_id: string;
+  maintenance_date: string;
+  performed_by: string;
+  maintenance_type: string;
+  description: string;
+  service_company?: string;
+  labor_hours?: number;
+  cost?: number;
+  invoice_number?: string;
+  next_maintenance_due?: string;
+}
+
+    

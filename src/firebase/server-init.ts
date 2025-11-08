@@ -6,12 +6,18 @@ import { firebaseConfig } from '@/firebase/config';
 let adminApp: App;
 let adminFirestore: Firestore;
 
-if (!getApps().length) {
-  adminApp = initializeApp({
-    projectId: firebaseConfig.projectId,
-  });
+if (process.env.NODE_ENV === "production") {
+  // Use default credentials in production on Google Cloud
+  adminApp = getApps().length ? getApp() : initializeApp();
 } else {
-  adminApp = getApp();
+  // Use a service account in development
+  try {
+    adminApp = getApp();
+  } catch {
+    adminApp = initializeApp({
+      projectId: firebaseConfig.projectId,
+    });
+  }
 }
 
 adminFirestore = getFirestore(adminApp);

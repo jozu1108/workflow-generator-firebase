@@ -9,6 +9,7 @@ import {
   SidebarGroupLabel,
   SidebarMenuSub,
   SidebarMenuSubButton,
+  SidebarMenuSubItem,
 } from '@/components/ui/sidebar';
 import {
   Camera,
@@ -150,25 +151,25 @@ export function Nav() {
                                     {branch.warehouses.map(warehouse => (
                                       <SidebarMenuItem key={warehouse.id}>
                                         <SidebarMenuSubButton asChild isActive={pathname.includes(warehouse.id)}>
-                                            <Link href={`/management/warehouses?warehouseId=${warehouse.id}`}>
-                                                <Warehouse className="mr-2 h-4 w-4" />
-                                                <span>{warehouse.code}</span>
+                                            <Link href={`/management/warehouses?warehouseId=${warehouse.id}`} className="flex items-center gap-2">
+                                                <Warehouse className="h-4 w-4" />
+                                                <span className="font-semibold">{warehouse.code}</span>
                                             </Link>
                                         </SidebarMenuSubButton>
                                         <SidebarMenuSub>
                                             <SidebarMenuItem>
                                                 <SidebarMenuSubButton asChild isActive={pathname === `/management/users` && pathname.includes(warehouse.id)}>
-                                                    <Link href={`/management/users?warehouseId=${warehouse.id}`}>
-                                                        <Users className="mr-2 h-4 w-4" />
-                                                        <span className="whitespace-nowrap">Users ({warehouse.usersCount})</span>
+                                                    <Link href={`/management/users?warehouseId=${warehouse.id}`} className="flex items-center justify-between w-full">
+                                                        <span className="flex items-center gap-2 whitespace-nowrap"><Users className="h-4 w-4" /> Users</span>
+                                                        <span className="text-xs">({warehouse.usersCount})</span>
                                                     </Link>
                                                 </SidebarMenuSubButton>
                                             </SidebarMenuItem>
                                             <SidebarMenuItem>
                                                 <SidebarMenuSubButton asChild isActive={pathname === `/management/devices` && pathname.includes(warehouse.id)}>
-                                                    <Link href={`/management/devices?warehouseId=${warehouse.id}`}>
-                                                        <HardDrive className="mr-2 h-4 w-4" />
-                                                         <span className="whitespace-nowrap">Devices ({warehouse.devicesCount})</span>
+                                                    <Link href={`/management/devices?warehouseId=${warehouse.id}`} className="flex items-center justify-between w-full">
+                                                         <span className="flex items-center gap-2 whitespace-nowrap"><HardDrive className="h-4 w-4" /> Devices</span>
+                                                         <span className="text-xs">({warehouse.devicesCount})</span>
                                                     </Link>
                                                 </SidebarMenuSubButton>
                                             </SidebarMenuItem>

@@ -170,10 +170,13 @@ export type Task = {
   workflowType: 'unload' | 'receive' | 'putaway' | 'pick' | 'load' | 'inspect';
   status: 'pending' | 'in-progress' | 'completed' | 'denied' | 'cancelled';
   priority: 'low' | 'medium' | 'high' | 'urgent';
-  assignedTo?: string;
+  assignedTo?: string; // Should be userId
+  orgId: string;
+  branchId: string;
+  warehouseId: string;
   createdAt: Date;
   updatedAt: Date;
-  data?: Record<string, any>;
+  data?: Record<string, any>; // Stores all collected data
 };
 
 export interface NoteAttachment {
@@ -228,12 +231,55 @@ export interface Assignee {
   avatar?: string;
 }
 
-export interface UserProfile {
+// New Hierarchical Entities
+export interface Organization {
   id: string;
+  name: string;
+  corporateDetails?: {
+    registrationNumber?: string;
+    taxId?: string;
+  };
+  billingInfo?: {
+    address?: string;
+    contactEmail?: string;
+  };
+}
+
+export interface Branch {
+  id: string;
+  orgId: string;
+  name: string;
+  region: string;
+  address?: {
+    street: string;
+    city: string;
+    state: string;
+    zip: string;
+    country: string;
+  };
+}
+
+export interface Warehouse {
+  id: string;
+  branchId: string;
+  name: string;
+  location?: {
+    latitude: number;
+    longitude: number;
+  };
+  capabilities: ('Temp Control' | 'Cross-docking' | 'Order Fulfillment' | 'Hazmat')[];
+}
+
+// Updated UserProfile to link to the hierarchy
+export interface UserProfile {
+  id: string; // Corresponds to Firebase Auth UID
+  orgId: string;
+  branchId: string;
+  warehouseId: string;
   full_name: string;
   avatar_url: string | null;
   job_title: string | null;
   department: string | null;
   email?: string;
-  roles?: Array<{ name: string }>;
+  roles?: ('admin' | 'manager' | 'supervisor' | 'agent' | 'driver')[];
 }

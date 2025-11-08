@@ -1,5 +1,67 @@
 {
   "entities": {
+    "Organization": {
+      "title": "Organization",
+      "type": "object",
+      "description": "Represents a customer organization, like DHL or JAS.",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "corporateDetails": { "type": "object" },
+        "billingInfo": { "type": "object" }
+      }
+    },
+    "Branch": {
+      "title": "Branch",
+      "type": "object",
+      "description": "A regional branch of an organization.",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "region": { "type": "string" },
+        "address": { "type": "object" }
+      }
+    },
+    "Warehouse": {
+      "title": "Warehouse",
+      "type": "object",
+      "description": "A specific warehouse site under a branch.",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "location": { "type": "object" },
+        "capabilities": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "type": "object",
+      "description": "A user profile for an employee at a warehouse.",
+      "properties": {
+        "id": { "type": "string" },
+        "full_name": { "type": "string" },
+        "avatar_url": { "type": "string" },
+        "job_title": { "type": "string" },
+        "department": { "type": "string" },
+        "email": { "type": "string" },
+        "roles": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "Task": {
+      "title": "Task",
+      "type": "object",
+      "description": "A single, live execution of a workflow.",
+      "properties": {
+        "id": { "type": "string" },
+        "workflowId": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "in-progress", "completed", "denied"] },
+        "priority": { "type": "string", "enum": ["low", "medium", "high", "urgent"] },
+        "data": { "type": "object" },
+        "assignedTo": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      }
+    },
     "Workflow": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Workflow",
@@ -38,102 +100,6 @@
         "id",
         "name"
       ]
-    },
-    "Task": {
-      "title": "Task",
-      "type": "object",
-      "description": "A single, live execution of a workflow.",
-      "properties": {
-        "id": { "type": "string" },
-        "workflowId": { "type": "string" },
-        "status": { "type": "string", "enum": ["pending", "in-progress", "completed", "denied"] },
-        "priority": { "type": "string", "enum": ["low", "medium", "high", "urgent"] },
-        "data": { "type": "object" },
-        "assignedTo": { "type": "string" },
-        "createdAt": { "type": "string", "format": "date-time" },
-        "updatedAt": { "type": "string", "format": "date-time" }
-      }
-    },
-    "WarehouseLocation": {
-      "title": "WarehouseLocation",
-      "type": "object",
-      "description": "A location within the warehouse.",
-      "properties": {
-        "id": { "type": "string" },
-        "name": { "type": "string" },
-        "code": { "type": "string" },
-        "type": { "type": "string" },
-        "status": { "type": "string" },
-        "location": { "type": "string" },
-        "qrCode": { "type": "string" },
-        "barcode": { "type": "string" },
-        "capacity": { "type": "number" },
-        "capacityUnit": { "type": "string" },
-        "warehouseId": { "type": "string" },
-        "parentLocationId": { "type": "string" }
-      }
-    },
-    "Carrier": {
-      "title": "Carrier",
-      "type": "object",
-      "description": "A shipping carrier.",
-      "properties": {
-        "id": { "type": "string" },
-        "name": { "type": "string" },
-        "type": { "type": "string" },
-        "status": { "type": "string" },
-        "contact": { "type": "string" },
-        "phone": { "type": "string" },
-        "email": { "type": "string" }
-      }
-    },
-    "Driver": {
-      "title": "Driver",
-      "type": "object",
-      "description": "A driver for a carrier.",
-      "properties": {
-        "id": { "type": "string" },
-        "name": { "type": "string" },
-        "licenseNumber": { "type": "string" },
-        "phone": { "type": "string" },
-        "email": { "type": "string" },
-        "employmentType": { "type": "string" },
-        "carriers": { "type": "array", "items": { "type": "string" } },
-        "status": { "type": "string" },
-        "cdlClass": { "type": "string" },
-        "dateOfBirth": { "type": "string" },
-        "address": { "type": "string" },
-        "licenseExpiration": { "type": "string" },
-        "licensePhoto": { "type": "string" }
-      }
-    },
-    "Forklift": {
-      "title": "Forklift",
-      "type": "object",
-      "description": "A forklift in the warehouse.",
-      "properties": {
-        "id": { "type": "string" },
-        "name": { "type": "string" },
-        "type": { "type": "string" },
-        "capacity": { "type": "string" },
-        "status": { "type": "string" },
-        "location": { "type": "string" },
-        "qrCode": { "type": "string" }
-      }
-    },
-    "UserProfile": {
-      "title": "UserProfile",
-      "type": "object",
-      "description": "A user profile.",
-      "properties": {
-        "id": { "type": "string" },
-        "full_name": { "type": "string" },
-        "avatar_url": { "type": "string" },
-        "job_title": { "type": "string" },
-        "department": { "type": "string" },
-        "email": { "type": "string" },
-        "roles": { "type": "array", "items": { "type": "object" } }
-      }
     }
   },
   "auth": {
@@ -145,66 +111,53 @@
   "firestore": {
     "structure": [
       {
+        "path": "/organizations/{orgId}",
+        "definition": {
+          "schema": { "$ref": "#/entities/Organization" },
+          "description": "Top-level collection for all customer organizations."
+        },
+        "collections": [
+          {
+            "path": "/branches/{branchId}",
+            "definition": {
+              "schema": { "$ref": "#/entities/Branch" },
+              "description": "Collections for regional branches within an organization."
+            },
+            "collections": [
+              {
+                "path": "/warehouses/{warehouseId}",
+                "definition": {
+                  "schema": { "$ref": "#/entities/Warehouse" },
+                  "description": "Warehouses belonging to a specific branch."
+                },
+                "collections": [
+                  {
+                    "path": "/users/{userId}",
+                    "definition": {
+                      "schema": { "$ref": "#/entities/UserProfile" },
+                      "description": "Users (employees) for a specific warehouse."
+                    }
+                  },
+                  {
+                    "path": "/tasks/{taskId}",
+                    "definition": {
+                      "schema": { "$ref": "#/entities/Task" },
+                      "description": "Tasks being executed at a specific warehouse."
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
         "path": "/workflows/{workflowId}",
         "definition": {
           "schema": {
             "$ref": "#/entities/Workflow"
           },
-          "description": "Stores workflow definitions."
-        }
-      },
-      {
-        "path": "/tasks/{taskId}",
-        "definition": {
-            "schema": {
-                "$ref": "#/entities/Task"
-            },
-            "description": "Stores individual task executions."
-        }
-      },
-      {
-        "path": "/locations/{locationId}",
-        "definition": {
-          "schema": {
-            "$ref": "#/entities/WarehouseLocation"
-          },
-          "description": "Stores warehouse locations."
-        }
-      },
-      {
-        "path": "/carriers/{carrierId}",
-        "definition": {
-          "schema": {
-            "$ref": "#/entities/Carrier"
-          },
-          "description": "Stores shipping carriers."
-        }
-      },
-      {
-        "path": "/drivers/{driverId}",
-        "definition": {
-          "schema": {
-            "$ref": "#/entities/Driver"
-          },
-          "description": "Stores driver information."
-        }
-      },
-      {
-        "path": "/forklifts/{forkliftId}",
-        "definition": {
-          "schema": {
-            "$ref": "#/entities/Forklift"
-          },
-          "description": "Stores forklift information."
-        }
-      },
-      {
-        "path": "/users/{userId}",
-        "definition": {
-          "schema": {
-            "$ref": "#/entities/UserProfile"
-          },
-          "description": "Stores user profiles."
+          "description": "Global workflow definitions, can be assigned to organizations."
         }
       }
     ]

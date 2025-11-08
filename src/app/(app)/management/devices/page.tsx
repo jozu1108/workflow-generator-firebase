@@ -72,6 +72,12 @@ export default function DevicesPage() {
     setDialogOpen(true);
   };
 
+  const handleDuplicate = (device: Device) => {
+    const { id, ...deviceData } = device;
+    setSelectedDevice({ ...deviceData, name: `${deviceData.name} (Copy)` } as Device);
+    setDialogOpen(true);
+  };
+
   const handleDelete = (device: Device) => {
     setDeviceToDelete(device);
     setDeleteDialogOpen(true);
@@ -147,6 +153,9 @@ export default function DevicesPage() {
                       <DropdownMenuContent align="end">
                         <DropdownMenuItem onClick={() => handleEdit(device)}>
                           Edit
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleDuplicate(device)}>
+                          Duplicate
                         </DropdownMenuItem>
                         <DropdownMenuItem
                           className="text-destructive"

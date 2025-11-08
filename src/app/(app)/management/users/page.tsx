@@ -73,6 +73,12 @@ export default function UsersPage() {
     setDialogOpen(true);
   };
 
+  const handleDuplicate = (user: UserProfile) => {
+    const { id, ...userData } = user;
+    setSelectedUser({ ...userData, full_name: `${userData.full_name} (Copy)` } as UserProfile);
+    setDialogOpen(true);
+  };
+
   const handleDelete = (user: UserProfile) => {
     setUserToDelete(user);
     setDeleteDialogOpen(true);
@@ -163,6 +169,9 @@ export default function UsersPage() {
                       <DropdownMenuContent align="end">
                         <DropdownMenuItem onClick={() => handleEdit(user)}>
                           Edit
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleDuplicate(user)}>
+                          Duplicate
                         </DropdownMenuItem>
                         <DropdownMenuItem
                           className="text-destructive"

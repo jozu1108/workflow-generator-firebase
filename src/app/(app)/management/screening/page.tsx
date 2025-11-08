@@ -3,12 +3,12 @@
 
 import { useState, useEffect } from "react"
 import { useFirestore, useCollection, useMemoFirebase } from "@/firebase"
-import { collection, writeBatch } from "firebase/firestore"
+import { collection, writeBatch, doc, deleteDoc } from "firebase/firestore"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Badge } from "@/components/ui/badge"
-import { Plus, Edit, Trash2, Wifi, WifiOff } from "lucide-react"
+import { Plus, Edit, Trash2, Wifi, WifiOff, Copy } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import { Header } from "@/components/common/Header"
 import { DeviceDialog } from "./DeviceDialog"
@@ -46,12 +46,13 @@ export default function ScreeningDevicesPage() {
       const batch = writeBatch(firestore);
       let docRef;
 
-      if (editingDevice) {
-        docRef = doc(firestore, "screening_devices", editingDevice.id);
+      if (editingDevice && deviceData.id) {
+        docRef = doc(firestore, "screening_devices", deviceData.id);
         batch.update(docRef, deviceData);
       } else {
+        const {id, ...newData} = deviceData;
         docRef = doc(collection(firestore, "screening_devices"));
-        batch.set(docRef, { ...deviceData, id: docRef.id });
+        batch.set(docRef, { ...newData, id: docRef.id });
       }
 
       await batch.commit();
@@ -61,6 +62,12 @@ export default function ScreeningDevicesPage() {
     } catch(error: any) {
        toast({ title: "Error saving device", description: error.message, variant: "destructive" });
     }
+  }
+
+  const handleDuplicateDevice = (device: ScreeningDevice) => {
+    const { id, ...deviceData } = device;
+    setEditingDevice({ ...deviceData, device_name: `${deviceData.device_name} (Copy)` } as ScreeningDevice);
+    setIsDeviceDialogOpen(true);
   }
 
   const handleDeleteDevice = async (id: string) => {
@@ -173,6 +180,9 @@ export default function ScreeningDevicesPage() {
                       <div className="flex gap-2">
                         <Button variant="ghost" size="icon" onClick={() => openEditDialog(device)}>
                           <Edit className="h-4 w-4" />
+                        </Button>
+                         <Button variant="ghost" size="icon" onClick={() => handleDuplicateDevice(device)}>
+                          <Copy className="h-4 w-4" />
                         </Button>
                         <Button variant="ghost" size="icon" onClick={() => handleDeleteDevice(device.id)}>
                           <Trash2 className="h-4 w-4" />

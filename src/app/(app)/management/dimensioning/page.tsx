@@ -7,7 +7,7 @@ import { useState, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { Plus, Edit, Trash2, Activity, Calendar, Wrench, ArrowLeft, MoreVertical } from "lucide-react"
+import { Plus, Edit, Trash2, Activity, Calendar, Wrench, ArrowLeft, MoreVertical, Copy } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useCollection, useFirestore, useMemoFirebase } from "@/firebase"
 import { collection, deleteDoc, doc } from "firebase/firestore"
@@ -41,6 +41,13 @@ export default function DimensioningDevicesPage() {
     setSelectedDevice(device)
     setIsDeviceDialogOpen(true)
   }
+  
+  const handleDuplicateDevice = (device: DimensioningDevice) => {
+    const { id, ...deviceData } = device;
+    setSelectedDevice({ ...deviceData, device_name: `${deviceData.device_name} (Copy)` } as DimensioningDevice);
+    setIsDeviceDialogOpen(true);
+  };
+
 
   const handleDeleteDevice = async (id: string) => {
     if (confirm("Are you sure you want to delete this device?")) {
@@ -187,6 +194,9 @@ export default function DimensioningDevicesPage() {
                         <DropdownMenuItem onClick={() => handleEditDevice(device)}>
                             <Edit className="mr-2 h-4 w-4" /> Edit
                         </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleDuplicateDevice(device)}>
+                            <Copy className="mr-2 h-4 w-4" /> Duplicate
+                        </DropdownMenuItem>
                         <DropdownMenuItem onClick={() => handleDeleteDevice(device.id)} className="text-destructive">
                             <Trash2 className="mr-2 h-4 w-4" /> Delete
                         </DropdownMenuItem>
@@ -216,5 +226,3 @@ export default function DimensioningDevicesPage() {
     </div>
   )
 }
-
-    

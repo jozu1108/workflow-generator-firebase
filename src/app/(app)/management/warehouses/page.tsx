@@ -50,7 +50,9 @@ export default function WarehousesPage() {
     if (!firestore) return null;
     const coll = collection(firestore, 'warehouses');
     if (warehouseId) {
-        return query(coll, where('id', '==', warehouseId));
+        // Firestore doesn't have a direct equivalent to `findById`, so we query by the document ID.
+        // This is a bit of a workaround. For a single doc, useDoc is better, but to keep the page consistent...
+        return query(coll, where('__name__', '==', warehouseId));
     }
     return coll;
   }, [firestore, warehouseId]);
@@ -64,6 +66,12 @@ export default function WarehousesPage() {
 
   const handleAddNew = () => {
     setSelectedWarehouse(null);
+    setDialogOpen(true);
+  };
+  
+  const handleDuplicate = (warehouse: Warehouse) => {
+    const { id, ...warehouseData } = warehouse;
+    setSelectedWarehouse({ ...warehouseData, name: `${warehouseData.name} (Copy)`, code: `${warehouseData.code}-COPY` } as Warehouse);
     setDialogOpen(true);
   };
 
@@ -142,6 +150,9 @@ export default function WarehousesPage() {
                       <DropdownMenuContent align="end">
                         <DropdownMenuItem onClick={() => handleEdit(warehouse)}>
                           Edit
+                        </DropdownMenuItem>
+                         <DropdownMenuItem onClick={() => handleDuplicate(warehouse)}>
+                          Duplicate
                         </DropdownMenuItem>
                         <DropdownMenuItem
                           className="text-destructive"

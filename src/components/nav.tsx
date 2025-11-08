@@ -22,12 +22,32 @@ import {
   HardDrive,
   ScanSearch,
   Scan,
+  Printer,
+  Forklift,
+  QrCode,
+  Tablet,
+  Dog,
+  Atom,
+  XRay,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import type { Organization, Branch, Warehouse as WarehouseType, UserProfile, Device } from '@/lib/definitions';
+import type { Organization, Branch, Warehouse as WarehouseType, UserProfile, Device, DeviceType } from '@/lib/definitions';
 import { collection } from 'firebase/firestore';
+
+const getDeviceIcon = (deviceType: DeviceType) => {
+    switch (deviceType) {
+        case 'printer': return <Printer className="h-4 w-4" />;
+        case 'forklift': return <Forklift className="h-4 w-4" />;
+        case 'dimensioner': return <QrCode className="h-4 w-4" />;
+        case 'mobile': return <Tablet className="h-4 w-4" />;
+        case 'k9': return <Dog className="h-4 w-4" />;
+        case 'etd': return <Atom className="h-4 w-4" />;
+        case 'xray': return <XRay className="h-4 w-4" />;
+        default: return <HardDrive className="h-4 w-4" />;
+    }
+};
 
 export function Nav() {
   const pathname = usePathname();
@@ -53,13 +73,30 @@ export function Nav() {
     return organizations.map(org => {
       const orgBranches = branches.filter(b => b.orgId === org.id).map(branch => {
         const branchWarehouses = warehouses.filter(w => w.branchId === branch.id).map(warehouse => {
-          const warehouseUsersCount = users?.filter(u => u.warehouseId === warehouse.id).length || 0;
-          const warehouseDevicesCount = devices?.filter(d => d.warehouseId === warehouse.id).length || 0;
-          return { ...warehouse, usersCount: warehouseUsersCount, devicesCount: warehouseDevicesCount };
+          const warehouseUsers = users?.filter(u => u.warehouseId === warehouse.id) || [];
+          const warehouseDevices = devices?.filter(d => d.warehouseId === warehouse.id) || [];
+          
+          const devicesByCategory = warehouseDevices.reduce((acc, device) => {
+            const category = device.type;
+            if (!acc[category]) {
+              acc[category] = [];
+            }
+            acc[category].push(device);
+            return acc;
+          }, {} as Record<string, Device[]>);
+
+          return { 
+            ...warehouse, 
+            users: warehouseUsers, 
+            devices: warehouseDevices,
+            devicesByCategory,
+          };
         });
-        const branchUsersCount = users?.filter(u => u.branchId === branch.id).length || 0;
-        const branchDevicesCount = devices?.filter(d => d.branchId === branch.id).length || 0;
-        return { ...branch, warehouses: branchWarehouses, usersCount: branchUsersCount, devicesCount: branchDevicesCount };
+        
+        const branchUsers = users?.filter(u => u.branchId === branch.id);
+        const branchDevices = devices?.filter(d => d.branchId === branch.id);
+
+        return { ...branch, warehouses: branchWarehouses, users: branchUsers, devices: branchDevices };
       });
       return { ...org, branches: orgBranches };
     });
@@ -151,32 +188,75 @@ export function Nav() {
                                   <SidebarMenuSub>
                                     {branch.warehouses.map(warehouse => (
                                        <SidebarMenuItem key={warehouse.id}>
-                                        <SidebarMenuSubButton asChild isActive={pathname.includes(warehouse.id)}>
-                                            <Link href={`/management/warehouses?warehouseId=${warehouse.id}`} className="flex items-center gap-2">
-                                                <Warehouse className="h-4 w-4" />
-                                                <span className="font-semibold">{warehouse.name}</span>
-                                            </Link>
-                                        </SidebarMenuSubButton>
-                                        <SidebarMenuSub>
-                                            <SidebarMenuItem>
-                                                <SidebarMenuSubButton asChild isActive={pathname === `/management/users` && pathname.includes(warehouse.id)}>
-                                                    <Link href={`/management/users?warehouseId=${warehouse.id}`} className="flex items-center justify-between w-full">
-                                                        <span className="flex items-center gap-2 whitespace-nowrap"><Users className="h-4 w-4" /> Users</span>
-                                                        <span className="text-xs">({warehouse.usersCount})</span>
-                                                    </Link>
-                                                </SidebarMenuSubButton>
-                                            </SidebarMenuItem>
-                                            <SidebarMenuItem>
-                                                <SidebarMenuSubButton asChild isActive={pathname === `/management/devices` && pathname.includes(warehouse.id)}>
-                                                    <Link href={`/management/devices?warehouseId=${warehouse.id}`} className="flex items-center justify-between w-full">
-                                                        <span className="flex items-center gap-2 whitespace-nowrap"><HardDrive className="h-4 w-4" /> Devices</span>
-                                                        <span className="text-xs">({warehouse.devicesCount})</span>
-                                                    </Link>
-                                                </SidebarMenuSubButton>
-                                            </SidebarMenuItem>
-                                        </SidebarMenuSub>
+                                            <SidebarMenuSubButton asChild isActive={pathname.includes(warehouse.id)}>
+                                                <Link href={`/management/warehouses?warehouseId=${warehouse.id}`} className="flex items-center gap-2">
+                                                    <Warehouse className="h-4 w-4" />
+                                                    <span className="font-semibold">{warehouse.code}</span>
+                                                </Link>
+                                            </SidebarMenuSubButton>
+                                            <SidebarMenuSub>
+                                                <SidebarMenuItem>
+                                                    <SidebarMenuSubButton asChild isActive={pathname === `/management/users` && pathname.includes(warehouse.id)}>
+                                                        <Link href={`/management/users?warehouseId=${warehouse.id}`} className="flex items-center justify-between w-full">
+                                                            <span className="flex items-center gap-2 whitespace-nowrap"><Users className="h-4 w-4" /> Users</span>
+                                                            <span className="text-xs">({warehouse.users.length})</span>
+                                                        </Link>
+                                                    </SidebarMenuSubButton>
+                                                </SidebarMenuItem>
+                                                <SidebarMenuItem>
+                                                    <SidebarMenuSubButton asChild isActive={pathname === `/management/devices` && pathname.includes(warehouse.id)}>
+                                                        <span className="flex items-center justify-between w-full">
+                                                          <span className="flex items-center gap-2 whitespace-nowrap"><HardDrive className="h-4 w-4" /> Devices</span>
+                                                          <span className="text-xs">({warehouse.devices.length})</span>
+                                                        </span>
+                                                    </SidebarMenuSubButton>
+                                                    <SidebarMenuSub>
+                                                        {Object.entries(warehouse.devicesByCategory).map(([category, deviceList]) => (
+                                                            <SidebarMenuItem key={category}>
+                                                                <SidebarMenuSubButton asChild>
+                                                                    <span className="flex items-center justify-between w-full">
+                                                                        <span className="flex items-center gap-2 whitespace-nowrap">{getDeviceIcon(category as DeviceType)} {category}</span>
+                                                                        <span className="text-xs">({deviceList.length})</span>
+                                                                    </span>
+                                                                </SidebarMenuSubButton>
+                                                                <SidebarMenuSub>
+                                                                    {deviceList.map(device => (
+                                                                        <SidebarMenuItem key={device.id}>
+                                                                            <SidebarMenuSubButton asChild isActive={pathname === `/management/devices/${device.id}`}>
+                                                                                <Link href={`/management/devices?deviceId=${device.id}`} className="flex items-center justify-between w-full">
+                                                                                     <span className="flex items-center gap-2 whitespace-nowrap">{device.name}</span>
+                                                                                </Link>
+                                                                            </SidebarMenuSubButton>
+                                                                        </SidebarMenuItem>
+                                                                    ))}
+                                                                </SidebarMenuSub>
+                                                            </SidebarMenuItem>
+                                                        ))}
+                                                    </SidebarMenuSub>
+                                                </SidebarMenuItem>
+                                            </SidebarMenuSub>
                                     </SidebarMenuItem>
                                     ))}
+                                    {branch.users && branch.users.length > 0 && (
+                                      <SidebarMenuItem>
+                                        <SidebarMenuSubButton asChild isActive={pathname === `/management/users` && pathname.includes(branch.id)}>
+                                          <Link href={`/management/users?branchId=${branch.id}`} className="flex items-center justify-between w-full">
+                                            <span className="flex items-center gap-2 whitespace-nowrap"><Users className="h-4 w-4" /> Users</span>
+                                            <span className="text-xs">({branch.users.length})</span>
+                                          </Link>
+                                        </SidebarMenuSubButton>
+                                      </SidebarMenuItem>
+                                    )}
+                                    {branch.devices && branch.devices.length > 0 && (
+                                      <SidebarMenuItem>
+                                        <SidebarMenuSubButton asChild isActive={pathname === `/management/devices` && pathname.includes(branch.id)}>
+                                          <Link href={`/management/devices?branchId=${branch.id}`} className="flex items-center justify-between w-full">
+                                            <span className="flex items-center gap-2 whitespace-nowrap"><HardDrive className="h-4 w-4" /> Devices</span>
+                                            <span className="text-xs">({branch.devices.length})</span>
+                                          </Link>
+                                        </SidebarMenuSubButton>
+                                      </SidebarMenuItem>
+                                    )}
                                   </SidebarMenuSub>
                               </SidebarMenuItem>
                           ))}

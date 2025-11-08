@@ -31,10 +31,9 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import { collection } from 'firebase/firestore';
+import { collection, doc, deleteDoc } from 'firebase/firestore';
 import type { Organization } from '@/lib/definitions';
 import { OrganizationDialog } from './OrganizationDialog';
-import { deleteOrganization } from './actions';
 import { useToast } from '@/hooks/use-toast';
 
 export default function OrganizationsPage() {
@@ -69,17 +68,17 @@ export default function OrganizationsPage() {
 
   const confirmDelete = async () => {
     if (orgToDelete) {
-      const result = await deleteOrganization(orgToDelete.id);
-      if (result.error) {
-        toast({
-          variant: "destructive",
-          title: "Error",
-          description: result.error,
-        });
-      } else {
+      try {
+        await deleteDoc(doc(firestore, 'organizations', orgToDelete.id));
         toast({
           title: "Success",
           description: "Organization deleted successfully.",
+        });
+      } catch(e: any) {
+        toast({
+          variant: "destructive",
+          title: "Error",
+          description: e.message || "An unknown error occurred.",
         });
       }
       setDeleteDialogOpen(false);

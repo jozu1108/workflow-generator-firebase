@@ -16,7 +16,8 @@ import {
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import type { Organization } from '@/lib/definitions';
-import { saveOrganization } from './actions';
+import { useFirestore } from '@/firebase';
+import { collection, doc, setDoc, addDoc } from 'firebase/firestore';
 
 const formSchema = z.object({
   id: z.string().optional(),
@@ -34,6 +35,8 @@ interface OrganizationFormProps {
 
 export function OrganizationForm({ organization, onSuccess }: OrganizationFormProps) {
   const { toast } = useToast();
+  const firestore = useFirestore();
+
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -41,26 +44,48 @@ export function OrganizationForm({ organization, onSuccess }: OrganizationFormPr
       name: organization?.name || '',
       corporateReg: organization?.corporateDetails?.registrationNumber || '',
       taxId: organization?.corporateDetails?.taxId || '',
-      billingAddress: organization?.billingInfo?.address || '',
+billingAddress: organization?.billingInfo?.address || '',
       billingEmail: organization?.billingInfo?.contactEmail || '',
     },
   });
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    const result = await saveOrganization(values);
+    try {
+      const { id, name, corporateReg, taxId, billingAddress, billingEmail } = values;
+      
+      const orgData: Omit<Organization, 'id'> = {
+        name,
+        corporateDetails: {
+          registrationNumber: corporateReg,
+          taxId: taxId,
+        },
+        billingInfo: {
+          address: billingAddress,
+          contactEmail: billingEmail,
+        }
+      };
 
-    if (result.error) {
-      toast({
-        variant: 'destructive',
-        title: 'Error saving organization',
-        description: result.error,
-      });
-    } else {
+      if (id) {
+        // Update existing document
+        const docRef = doc(firestore, 'organizations', id);
+        await setDoc(docRef, orgData, { merge: true });
+      } else {
+        // Create new document
+        await addDoc(collection(firestore, 'organizations'), orgData);
+      }
+
       toast({
         title: 'Success!',
         description: `Organization ${values.name} has been saved.`,
       });
       onSuccess();
+
+    } catch (e: any) {
+       toast({
+        variant: 'destructive',
+        title: 'Error saving organization',
+        description: e.message || 'An unknown error occurred.',
+      });
     }
   }
   
@@ -139,4 +164,3 @@ export function OrganizationForm({ organization, onSuccess }: OrganizationFormPr
     </Form>
   );
 }
-

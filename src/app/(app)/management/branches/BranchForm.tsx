@@ -16,9 +16,8 @@ import {
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import type { Branch, Organization } from '@/lib/definitions';
-import { saveBranch } from './actions';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import { collection } from 'firebase/firestore';
+import { collection, doc, addDoc, setDoc } from 'firebase/firestore';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 const formSchema = z.object({
@@ -64,20 +63,40 @@ export function BranchForm({ branch, onSuccess }: BranchFormProps) {
   });
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    const result = await saveBranch(values);
+    try {
+      const { id, name, orgId, region, street, city, state, zip, country } = values;
 
-    if (result.error) {
-      toast({
-        variant: 'destructive',
-        title: 'Error saving branch',
-        description: result.error,
-      });
-    } else {
+      const branchData: Omit<Branch, 'id'> = {
+        name,
+        orgId,
+        region,
+        address: {
+          street: street || '',
+          city: city || '',
+          state: state || '',
+          zip: zip || '',
+          country: country || '',
+        }
+      };
+
+      if (id) {
+        await setDoc(doc(firestore, 'branches', id), branchData, { merge: true });
+      } else {
+        await addDoc(collection(firestore, 'branches'), branchData);
+      }
+
       toast({
         title: 'Success!',
         description: `Branch ${values.name} has been saved.`,
       });
       onSuccess();
+
+    } catch (e: any) {
+      toast({
+        variant: 'destructive',
+        title: 'Error saving branch',
+        description: e.message || 'An unknown error occurred.',
+      });
     }
   }
   

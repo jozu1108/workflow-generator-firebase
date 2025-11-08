@@ -30,10 +30,9 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import { collection, query, where } from 'firebase/firestore';
+import { collection, query, where, doc, deleteDoc } from 'firebase/firestore';
 import type { Branch } from '@/lib/definitions';
 import { BranchDialog } from './BranchDialog';
-import { deleteBranch } from './actions';
 import { useToast } from '@/hooks/use-toast';
 
 export default function BranchesPage() {
@@ -68,17 +67,17 @@ export default function BranchesPage() {
 
   const confirmDelete = async () => {
     if (branchToDelete) {
-      const result = await deleteBranch(branchToDelete.id);
-      if (result.error) {
-        toast({
-          variant: "destructive",
-          title: "Error",
-          description: result.error,
-        });
-      } else {
+      try {
+        await deleteDoc(doc(firestore, 'branches', branchToDelete.id));
         toast({
           title: "Success",
           description: "Branch deleted successfully.",
+        });
+      } catch (e: any) {
+         toast({
+          variant: "destructive",
+          title: "Error",
+          description: e.message || 'An unknown error occurred.',
         });
       }
       setDeleteDialogOpen(false);

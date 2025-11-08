@@ -9,6 +9,7 @@ import {
   SidebarGroupLabel,
   SidebarMenuSub,
   SidebarMenuSubButton,
+  SidebarMenuSubItem,
 } from '@/components/ui/sidebar';
 import {
   Camera,
@@ -147,6 +148,24 @@ export function Nav() {
                                                 {warehouse.name}
                                             </Link>
                                         </SidebarMenuSubButton>
+                                        <SidebarMenuSub>
+                                            <SidebarMenuSubItem>
+                                                <SidebarMenuSubButton asChild isActive={pathname === `/management/users` && pathname.includes(warehouse.id)}>
+                                                    <Link href={`/management/users?warehouseId=${warehouse.id}`}>
+                                                        <Users className="mr-2 h-4 w-4" />
+                                                        Users
+                                                    </Link>
+                                                </SidebarMenuSubButton>
+                                            </SidebarMenuSubItem>
+                                            <SidebarMenuSubItem>
+                                                <SidebarMenuSubButton asChild isActive={pathname === `/management/devices` && pathname.includes(warehouse.id)}>
+                                                    <Link href={`/management/devices?warehouseId=${warehouse.id}`}>
+                                                        <HardDrive className="mr-2 h-4 w-4" />
+                                                        Devices
+                                                    </Link>
+                                                </SidebarMenuSubButton>
+                                            </SidebarMenuSubItem>
+                                        </SidebarMenuSub>
                                       </SidebarMenuItem>
                                     ))}
                                   </SidebarMenuSub>

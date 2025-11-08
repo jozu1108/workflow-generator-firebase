@@ -1,6 +1,8 @@
+
 'use client';
 
 import { useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { Plus, MoreHorizontal } from 'lucide-react';
 import { Header } from '@/components/common/Header';
 import { Button } from '@/components/ui/button';
@@ -29,7 +31,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import { collection, doc, deleteDoc } from 'firebase/firestore';
+import { collection, query, where, doc, deleteDoc } from 'firebase/firestore';
 import type { UserProfile } from '@/lib/definitions';
 import { UserDialog } from './UserDialog';
 import { useToast } from '@/hooks/use-toast';
@@ -42,12 +44,22 @@ export default function UsersPage() {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [userToDelete, setUserToDelete] = useState<UserProfile | null>(null);
   const { toast } = useToast();
+  const searchParams = useSearchParams();
+  const warehouseId = searchParams.get('warehouseId');
+  const branchId = searchParams.get('branchId');
   
   const firestore = useFirestore();
-  const usersQuery = useMemoFirebase(() => 
-    firestore ? collection(firestore, 'users') : null,
-    [firestore]
-  );
+  const usersQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    const coll = collection(firestore, 'users');
+    if (warehouseId) {
+        return query(coll, where('warehouseId', '==', warehouseId));
+    }
+    if (branchId) {
+        return query(coll, where('branchId', '==', branchId));
+    }
+    return coll;
+  }, [firestore, warehouseId, branchId]);
   
   const { data: users, isLoading } = useCollection<UserProfile>(usersQuery);
 

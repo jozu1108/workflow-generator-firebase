@@ -37,6 +37,19 @@ service cloud.firestore {
     match /devices/{deviceId} {
        allow read, write: if isSignedIn();
     }
+    
+    // Dimensioning Devices: Allow read/write for any signed-in user for now.
+    match /dimensioning_devices/{deviceId} {
+      allow read, write: if isSignedIn();
+      
+      match /device_calibration_logs/{logId} {
+        allow read, write: if isSignedIn();
+      }
+      
+      match /device_maintenance_logs/{logId} {
+        allow read, write: if isSignedIn();
+      }
+    }
 
     // Organizations and their nested sub-collections
     match /organizations/{orgId} {

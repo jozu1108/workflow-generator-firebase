@@ -2,10 +2,9 @@
 'use server';
 
 import { z } from 'zod';
-import { collection, doc, addDoc, setDoc, deleteDoc } from 'firebase/firestore';
 import { revalidatePath } from 'next/cache';
-
 import { getFirestoreAdmin } from '@/firebase/server-init';
+import { collection, doc, addDoc, setDoc, deleteDoc } from 'firebase-admin/firestore';
 import type { Organization } from '@/lib/definitions';
 
 const formSchema = z.object({

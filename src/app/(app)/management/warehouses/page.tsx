@@ -2,6 +2,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { Plus, MoreHorizontal } from 'lucide-react';
 import { Header } from '@/components/common/Header';
 import { Button } from '@/components/ui/button';
@@ -30,7 +31,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import { collection, doc, deleteDoc } from 'firebase/firestore';
+import { collection, query, where, doc, deleteDoc } from 'firebase/firestore';
 import type { Warehouse } from '@/lib/definitions';
 import { WarehouseDialog } from './WarehouseDialog';
 import { useToast } from '@/hooks/use-toast';
@@ -41,12 +42,18 @@ export default function WarehousesPage() {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [warehouseToDelete, setWarehouseToDelete] = useState<Warehouse | null>(null);
   const { toast } = useToast();
+  const searchParams = useSearchParams();
+  const warehouseId = searchParams.get('warehouseId');
   
   const firestore = useFirestore();
-  const warehousesQuery = useMemoFirebase(() => 
-    firestore ? collection(firestore, 'warehouses') : null,
-    [firestore]
-  );
+  const warehousesQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    const coll = collection(firestore, 'warehouses');
+    if (warehouseId) {
+        return query(coll, where('id', '==', warehouseId));
+    }
+    return coll;
+  }, [firestore, warehouseId]);
   
   const { data: warehouses, isLoading } = useCollection<Warehouse>(warehousesQuery);
 

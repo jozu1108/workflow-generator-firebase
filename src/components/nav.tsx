@@ -9,7 +9,6 @@ import {
   SidebarGroupLabel,
   SidebarMenuSub,
   SidebarMenuSubButton,
-  SidebarMenuSubItem,
 } from '@/components/ui/sidebar';
 import {
   Camera,
@@ -27,7 +26,7 @@ import {
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import type { Organization, Branch, Warehouse as WarehouseType } from '@/lib/definitions';
+import type { Organization, Branch, Warehouse as WarehouseType, UserProfile, Device } from '@/lib/definitions';
 import { collection } from 'firebase/firestore';
 
 export function Nav() {
@@ -37,10 +36,14 @@ export function Nav() {
   const orgsQuery = useMemoFirebase(() => collection(firestore, 'organizations'), [firestore]);
   const branchesQuery = useMemoFirebase(() => collection(firestore, 'branches'), [firestore]);
   const warehousesQuery = useMemoFirebase(() => collection(firestore, 'warehouses'), [firestore]);
+  const usersQuery = useMemoFirebase(() => collection(firestore, 'users'), [firestore]);
+  const devicesQuery = useMemoFirebase(() => collection(firestore, 'devices'), [firestore]);
 
   const { data: organizations, isLoading: orgsLoading } = useCollection<Organization>(orgsQuery);
   const { data: branches, isLoading: branchesLoading } = useCollection<Branch>(branchesQuery);
   const { data: warehouses, isLoading: warehousesLoading } = useCollection<WarehouseType>(warehousesQuery);
+  const { data: users, isLoading: usersLoading } = useCollection<UserProfile>(usersQuery);
+  const { data: devices, isLoading: devicesLoading } = useCollection<Device>(devicesQuery);
 
   const buildHierarchy = () => {
     if (!organizations || !branches || !warehouses) {
@@ -49,14 +52,18 @@ export function Nav() {
 
     return organizations.map(org => {
       const orgBranches = branches.filter(b => b.orgId === org.id).map(branch => {
-        const branchWarehouses = warehouses.filter(w => w.branchId === branch.id);
+        const branchWarehouses = warehouses.filter(w => w.branchId === branch.id).map(warehouse => {
+          const warehouseUsersCount = users?.filter(u => u.warehouseId === warehouse.id).length || 0;
+          const warehouseDevicesCount = devices?.filter(d => d.warehouseId === warehouse.id).length || 0;
+          return { ...warehouse, usersCount: warehouseUsersCount, devicesCount: warehouseDevicesCount };
+        });
         return { ...branch, warehouses: branchWarehouses };
       });
       return { ...org, branches: orgBranches };
     });
   };
 
-  const hierarchy = (orgsLoading || branchesLoading || warehousesLoading) ? [] : buildHierarchy();
+  const hierarchy = (orgsLoading || branchesLoading || warehousesLoading || usersLoading || devicesLoading) ? [] : buildHierarchy();
 
   return (
     <div className="w-full">
@@ -145,26 +152,26 @@ export function Nav() {
                                         <SidebarMenuSubButton asChild isActive={pathname.includes(warehouse.id)}>
                                             <Link href={`/management/warehouses?warehouseId=${warehouse.id}`}>
                                                 <Warehouse className="mr-2 h-4 w-4" />
-                                                {warehouse.name}
+                                                {warehouse.code}
                                             </Link>
                                         </SidebarMenuSubButton>
                                         <SidebarMenuSub>
-                                            <SidebarMenuSubItem>
+                                            <SidebarMenuItem>
                                                 <SidebarMenuSubButton asChild isActive={pathname === `/management/users` && pathname.includes(warehouse.id)}>
                                                     <Link href={`/management/users?warehouseId=${warehouse.id}`}>
                                                         <Users className="mr-2 h-4 w-4" />
-                                                        Users
+                                                        Users ({warehouse.usersCount})
                                                     </Link>
                                                 </SidebarMenuSubButton>
-                                            </SidebarMenuSubItem>
-                                            <SidebarMenuSubItem>
+                                            </SidebarMenuItem>
+                                            <SidebarMenuItem>
                                                 <SidebarMenuSubButton asChild isActive={pathname === `/management/devices` && pathname.includes(warehouse.id)}>
                                                     <Link href={`/management/devices?warehouseId=${warehouse.id}`}>
                                                         <HardDrive className="mr-2 h-4 w-4" />
-                                                        Devices
+                                                        Devices ({warehouse.devicesCount})
                                                     </Link>
                                                 </SidebarMenuSubButton>
-                                            </SidebarMenuSubItem>
+                                            </SidebarMenuItem>
                                         </SidebarMenuSub>
                                       </SidebarMenuItem>
                                     ))}

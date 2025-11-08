@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useForm, useFieldArray } from 'react-hook-form';
@@ -30,6 +31,7 @@ const capabilities = [
 const formSchema = z.object({
   id: z.string().optional(),
   name: z.string().min(2, { message: 'Name must be at least 2 characters.' }),
+  code: z.string().min(2, { message: 'Code must be at least 2 characters.' }),
   branchId: z.string().min(1, { message: 'Please select a branch.' }),
   latitude: z.number().optional(),
   longitude: z.number().optional(),
@@ -56,6 +58,7 @@ export function WarehouseForm({ warehouse, onSuccess }: WarehouseFormProps) {
     defaultValues: {
       id: warehouse?.id || undefined,
       name: warehouse?.name || '',
+      code: warehouse?.code || '',
       branchId: warehouse?.branchId || '',
       latitude: warehouse?.location?.latitude || undefined,
       longitude: warehouse?.location?.longitude || undefined,
@@ -65,10 +68,11 @@ export function WarehouseForm({ warehouse, onSuccess }: WarehouseFormProps) {
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     try {
-      const { id, name, branchId, latitude, longitude, capabilities } = values;
+      const { id, name, code, branchId, latitude, longitude, capabilities } = values;
 
       const warehouseData: Omit<Warehouse, 'id'> = {
         name,
+        code,
         branchId,
         location: {
           latitude: latitude || 0,
@@ -131,6 +135,19 @@ export function WarehouseForm({ warehouse, onSuccess }: WarehouseFormProps) {
               <FormLabel>Warehouse Name</FormLabel>
               <FormControl>
                 <Input placeholder="e.g., JFK International Airport" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="code"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Warehouse Code</FormLabel>
+              <FormControl>
+                <Input placeholder="e.g., JFK01" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>

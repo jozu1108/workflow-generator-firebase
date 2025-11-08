@@ -32,6 +32,7 @@
         "id": { "type": "string" },
         "branchId": { "type": "string" },
         "name": { "type": "string" },
+        "code": { "type": "string" },
         "location": { "type": "object" },
         "capabilities": { "type": "array", "items": { "type": "string" } }
       }

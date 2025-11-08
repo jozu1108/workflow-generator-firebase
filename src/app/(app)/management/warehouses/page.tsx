@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -103,6 +104,7 @@ export default function WarehousesPage() {
             <TableHeader>
               <TableRow>
                 <TableHead>Name</TableHead>
+                <TableHead>Code</TableHead>
                 <TableHead>Branch ID</TableHead>
                 <TableHead>Capabilities</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
@@ -111,7 +113,7 @@ export default function WarehousesPage() {
             <TableBody>
               {isLoading && (
                 <TableRow>
-                  <TableCell colSpan={4} className="text-center">
+                  <TableCell colSpan={5} className="text-center">
                     Loading...
                   </TableCell>
                 </TableRow>
@@ -119,6 +121,7 @@ export default function WarehousesPage() {
               {!isLoading && warehouses?.map((warehouse) => (
                 <TableRow key={warehouse.id}>
                   <TableCell className="font-medium">{warehouse.name}</TableCell>
+                  <TableCell className="font-mono text-muted-foreground">{warehouse.code}</TableCell>
                   <TableCell className="text-muted-foreground">{warehouse.branchId}</TableCell>
                    <TableCell>{warehouse.capabilities?.join(', ')}</TableCell>
                   <TableCell className="text-right">

@@ -264,6 +264,7 @@ export interface Warehouse {
   id: string;
   branchId: string;
   name: string;
+  code: string;
   location?: {
     latitude: number;
     longitude: number;
@@ -440,6 +441,7 @@ export interface ScreeningDevice {
   detection_sensitivity?: string;
   battery_life?: string;
   api_enabled?: boolean;
+  integration_status?: 'connected' | 'disconnected';
   api_endpoint?: string;
   api_key_name?: string;
   iot_device_id?: string;

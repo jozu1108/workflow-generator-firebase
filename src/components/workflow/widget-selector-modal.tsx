@@ -165,9 +165,15 @@ export function WidgetSelectorModal({
   onSelect,
 }: WidgetSelectorModalProps) {
   const [search, setSearch] = useState("")
+  const [selectedCategory, setSelectedCategory] = useState<string>("All")
 
-  const filteredWidgets = widgets.filter((widget) =>
-    widget.name.toLowerCase().includes(search.toLowerCase())
+  const categories = ["All", ...Array.from(new Set(widgets.map((w) => w.category)))]
+
+  const filteredWidgets = widgets.filter(
+    (widget) =>
+      (widget.name.toLowerCase().includes(search.toLowerCase()) ||
+        widget.description.toLowerCase().includes(search.toLowerCase())) &&
+      (selectedCategory === "All" || widget.category === selectedCategory)
   )
 
   const handleSelect = (widgetType: WidgetType) => {
@@ -184,14 +190,28 @@ export function WidgetSelectorModal({
             Select a widget to add to the current workflow step.
           </DialogDescription>
         </DialogHeader>
-        <div className="relative">
-          <LucideIcons.Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input
-            placeholder="Search widgets..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="pl-9"
-          />
+        <div className="space-y-4">
+          <div className="relative">
+            <LucideIcons.Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              placeholder="Search widgets..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="pl-9"
+            />
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {categories.map((category) => (
+              <Badge
+                key={category}
+                variant={selectedCategory === category ? "default" : "outline"}
+                onClick={() => setSelectedCategory(category)}
+                className="cursor-pointer"
+              >
+                {category}
+              </Badge>
+            ))}
+          </div>
         </div>
         <div className="flex-1 overflow-y-auto -mx-6 px-6">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -223,7 +243,7 @@ export function WidgetSelectorModal({
           </div>
           {filteredWidgets.length === 0 && (
             <div className="text-center py-16 text-muted-foreground">
-              No widgets found for your search.
+              No widgets found for your search or filter.
             </div>
           )}
         </div>

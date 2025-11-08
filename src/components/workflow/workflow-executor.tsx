@@ -54,7 +54,6 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel }: WorkflowExe
   const [openWidgetId, setOpenWidgetId] = useState<string | null>(null)
 
   const currentStep = workflow.steps[currentStepIndex]
-  const progress = ((currentStepIndex + 1) / workflow.steps.length) * 100
   const isLastStep = currentStepIndex === workflow.steps.length - 1
   const isFirstStep = currentStepIndex === 0
   const isStepCollapsed = collapsedSteps[currentStepIndex] || false
@@ -89,25 +88,15 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel }: WorkflowExe
   const canProceed = () => {
     const step = currentStep
 
-    console.log("[v0] Checking if can proceed for step:", step.id)
-    console.log("[v0] Step data:", stepData[step.id])
-
     const NON_INPUT_WIDGETS = ["step-header", "step-footer", "progress-bar", "switch-panel"]
 
     if (step.widgets) {
       const requiredWidgets = step.widgets.filter((w) => w.required && !NON_INPUT_WIDGETS.includes(w.type))
-      console.log(
-        "[v0] Required widgets:",
-        requiredWidgets.map((w) => ({ id: w.id, type: w.type, label: w.label })),
-      )
-
+      
       for (const widget of requiredWidgets) {
         const value = stepData[step.id]?.[widget.id]
         const isFilled = isValueFilled(value)
-        console.log(`[v0] Widget ${widget.id} (${widget.type}):`, { value, isFilled })
-
         if (!isFilled) {
-          console.log(`[v0] Widget ${widget.id} is required but not filled`)
           return false
         }
       }
@@ -115,24 +104,15 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel }: WorkflowExe
 
     if (step.fields) {
       const requiredFields = step.fields.filter((f) => f.required)
-      console.log(
-        "[v0] Required fields:",
-        requiredFields.map((f) => ({ id: f.id, label: f.label })),
-      )
-
       for (const field of requiredFields) {
         const value = stepData[step.id]?.[field.id]
         const isFilled = isValueFilled(value)
-        console.log(`[v0] Field ${field.id}:`, { value, isFilled })
 
         if (!isFilled) {
-          console.log(`[v0] Field ${field.id} is required but not filled`)
           return false
         }
       }
     }
-
-    console.log("[v0] All required fields filled, can proceed!")
     return true
   }
 
@@ -166,8 +146,6 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel }: WorkflowExe
   }
 
   const renderWidget = (widget: StepWidget, step: WorkflowStep) => {
-    const shouldForceOpen = openWidgetId === widget.id
-
     const getStepHeaderIcon = () => {
       const customIcon = widget.settings?.icon;
       const stepIcon = step.icon;
@@ -377,67 +355,6 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel }: WorkflowExe
           />
         )
 
-    //   case "switch-panel":
-    //     return (
-    //       <SwitchPanel
-    //         widget={widget}
-    //         onButtonClick={(button) => {
-    //           console.log("[v0] Switch panel button clicked:", button)
-    //           handleFieldChange(widget.id, {
-    //             lastAction: button.id,
-    //             timestamp: new Date().toISOString(),
-    //           })
-
-    //           if (button.targetWidgetId || button.targetWidgetType) {
-    //             let targetWidget: StepWidget | undefined
-
-    //             // Try to find by ID first
-    //             if (button.targetWidgetId) {
-    //               targetWidget = step.widgets?.find((w) => w.id === button.targetWidgetId)
-    //               console.log("[v0] Looking for widget by ID:", button.targetWidgetId, "Found:", !!targetWidget)
-    //             }
-
-    //             // If not found by ID, try by type
-    //             if (!targetWidget && button.targetWidgetType) {
-    //               targetWidget = step.widgets?.find((w) => w.type === button.targetWidgetType)
-    //               console.log("[v0] Looking for widget by type:", button.targetWidgetType, "Found:", !!targetWidget)
-
-    //               // Show available widgets for debugging
-    //               if (!targetWidget) {
-    //                 console.log(
-    //                   "[v0] Available widgets in step:",
-    //                   step.widgets?.map((w) => ({ id: w.id, type: w.type, label: w.label })),
-    //                 )
-    //               }
-    //             }
-
-    //             if (targetWidget) {
-    //               console.log("[v0] Opening target widget:", targetWidget.id, targetWidget.type)
-    //               setOpenWidgetId(targetWidget.id)
-
-    //               // Scroll to the widget after a short delay
-    //               setTimeout(() => {
-    //                 const element = document.getElementById(targetWidget!.id)
-    //                 if (element) {
-    //                   element.scrollIntoView({ behavior: "smooth", block: "start" })
-    //                 }
-    //               }, 100)
-    //             } else {
-    //               const targetInfo = button.targetWidgetId
-    //                 ? `ID: ${button.targetWidgetId}`
-    //                 : `Type: ${button.targetWidgetType}`
-    //               console.warn(`[v0] Target widget not found (${targetInfo}). Add a widget of this type to the step.`)
-
-    //               // Show user-friendly alert
-    //               alert(
-    //                 `Cannot open ${button.label}: The target widget is not available in this step. Please add a "${button.targetWidgetType}" widget to the step.`,
-    //               )
-    //             }
-    //           }
-    //         }}
-    //       />
-    //     )
-
       default:
         return null
     }
@@ -552,15 +469,7 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel }: WorkflowExe
             <div className="flex items-center gap-2 flex-1 min-w-0">
               {currentStep.icon && (
                 <div className="w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center overflow-hidden flex-shrink-0">
-                  {currentStep.icon.startsWith("data:") ? (
-                    <img
-                      src={currentStep.icon}
-                      alt="Step icon"
-                      className="w-7 h-7 object-contain"
-                    />
-                  ) : (
                     <span className="text-lg">{currentStep.icon}</span>
-                  )}
                 </div>
               )}
               <div className="flex-1 min-w-0">
@@ -580,9 +489,6 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel }: WorkflowExe
                   name: "John Doe",
                   email: "john@warehouse.com",
                   avatar: "",
-                }}
-                onProfileUpdate={(data) => {
-                  console.log("[v0] Profile updated:", data)
                 }}
                 onLogout={() => {
                   console.log("[v0] User logged out")

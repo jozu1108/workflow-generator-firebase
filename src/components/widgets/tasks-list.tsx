@@ -490,12 +490,6 @@ export function TasksList({ value, onChange, label, onTaskSelect, settings }: Ta
           </div>
         </DialogContent>
       </Dialog>
-
-      {filteredTasks.length > 0 && (
-        <div className="text-center text-sm text-muted-foreground pt-2">
-          Showing {filteredTasks.length} {filteredTasks.length === 1 ? "task" : "tasks"}
-        </div>
-      )}
     </div>
   )
 }

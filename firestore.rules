@@ -12,6 +12,11 @@ service cloud.firestore {
     match /workflows/{workflowId} {
       allow read, write: if isSignedIn();
     }
+    
+    // Tasks: Allow read/write for authenticated users
+    match /tasks/{taskId} {
+      allow read, write: if isSignedIn();
+    }
 
     // Locations: Allow read/write for authenticated users
     match /locations/{locationId} {

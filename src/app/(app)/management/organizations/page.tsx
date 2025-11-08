@@ -30,8 +30,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { useCollection } from '@/firebase';
-import { useFirestore } from '@/firebase';
+import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection } from 'firebase/firestore';
 import type { Organization } from '@/lib/definitions';
 import { OrganizationDialog } from './OrganizationDialog';
@@ -46,9 +45,12 @@ export default function OrganizationsPage() {
   const { toast } = useToast();
   
   const firestore = useFirestore();
-  const { data: organizations, isLoading } = useCollection<Organization>(
-    collection(firestore, 'organizations')
+  const organizationsQuery = useMemoFirebase(() => 
+    firestore ? collection(firestore, 'organizations') : null,
+    [firestore]
   );
+  
+  const { data: organizations, isLoading } = useCollection<Organization>(organizationsQuery);
 
   const handleEdit = (org: Organization) => {
     setSelectedOrg(org);

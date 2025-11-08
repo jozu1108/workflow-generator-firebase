@@ -1,3 +1,4 @@
+
 import type { LucideIcon } from 'lucide-react';
 
 export type WidgetType = 
@@ -420,4 +421,68 @@ export interface DeviceMaintenanceLog {
   next_maintenance_due?: string;
 }
 
-    
+// Screening Devices
+export interface ScreeningDevice {
+  id: string;
+  warehouse_id: string;
+  device_name: string;
+  device_type: 'ETD' | 'XRAY';
+  manufacturer: string;
+  model: string;
+  serial_number: string;
+  location: string;
+  status: 'active' | 'maintenance' | 'inactive' | 'decommissioned';
+  tunnel_size?: string;
+  penetration_capacity?: string;
+  generator_voltage?: string;
+  scan_speed?: string;
+  detection_time?: string;
+  detection_sensitivity?: string;
+  battery_life?: string;
+  api_enabled?: boolean;
+  api_endpoint?: string;
+  api_key_name?: string;
+  iot_device_id?: string;
+  iot_protocol?: string;
+  certifications: string[];
+  notes?: string;
+  warehouses?: { name: string }; // For joins
+}
+
+export interface ScreeningDeviceCalibration {
+  id: string;
+  device_id: string;
+  calibration_date: string;
+  performed_by: string;
+  technician_company?: string;
+  calibration_type: 'routine' | 'post-repair' | 'certification';
+  passed: boolean;
+  certificate_number?: string;
+  notes?: string;
+}
+
+export interface ScreeningDeviceMaintenance {
+  id: string;
+  device_id: string;
+  maintenance_date: string;
+  maintenance_type: 'preventive' | 'corrective' | 'emergency';
+  performed_by: string;
+  service_company?: string;
+  description: string;
+  cost?: number;
+  invoice_number?: string;
+  downtime_hours?: number;
+  status: 'scheduled' | 'in-progress' | 'completed';
+  notes?: string;
+}
+
+export interface ScreeningDeviceScan {
+  id: string;
+  device_id: string;
+  scan_timestamp: string;
+  scan_type: string;
+  scan_reference?: string;
+  alarm_triggered?: boolean;
+  alarm_type?: string;
+  resolution?: string;
+}

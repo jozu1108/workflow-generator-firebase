@@ -1,3 +1,4 @@
+
 'use client';
 
 import {
@@ -6,12 +7,13 @@ import {
   SidebarMenuButton,
   SidebarGroup,
   SidebarGroupLabel,
+  SidebarMenuSub,
+  SidebarMenuSubButton,
+  SidebarMenuSubItem,
 } from '@/components/ui/sidebar';
 import {
   Camera,
   LayoutGrid,
-  PencilRuler,
-  PlayCircle,
   FolderCog,
   Library,
   Building,
@@ -20,6 +22,7 @@ import {
   Users,
   HardDrive,
   ScanSearch,
+  Scan,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -139,23 +142,27 @@ export function Nav() {
                 <span>Devices</span>
               </Link>
             </SidebarMenuButton>
-          </SidebarMenuItem>
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              asChild
-              isActive={pathname.startsWith('/management/dimensioning')}
-              tooltip="Dimensioning"
-            >
-              <Link href="/management/dimensioning">
-                <ScanSearch />
-                <span>Dimensioning</span>
-              </Link>
-            </SidebarMenuButton>
+            <SidebarMenuSub>
+                <SidebarMenuSubItem>
+                    <SidebarMenuSubButton asChild isActive={pathname.startsWith('/management/dimensioning')}>
+                        <Link href="/management/dimensioning">
+                            <ScanSearch />
+                            <span>Dimensioning</span>
+                        </Link>
+                    </SidebarMenuSubButton>
+                </SidebarMenuSubItem>
+                 <SidebarMenuSubItem>
+                    <SidebarMenuSubButton asChild isActive={pathname.startsWith('/management/screening')}>
+                        <Link href="/management/screening">
+                            <Scan />
+                            <span>Screening</span>
+                        </Link>
+                    </SidebarMenuSubButton>
+                </SidebarMenuSubItem>
+            </SidebarMenuSub>
           </SidebarMenuItem>
         </SidebarGroup>
       </SidebarMenu>
     </div>
   );
 }
-
-    

@@ -51,6 +51,23 @@ service cloud.firestore {
       }
     }
 
+    // Screening Devices: Allow read/write for any signed-in user for now.
+    match /screening_devices/{deviceId} {
+      allow read, write: if isSignedIn();
+      
+      match /calibrations/{calibrationId} {
+        allow read, write: if isSignedIn();
+      }
+      
+      match /maintenance/{maintenanceId} {
+        allow read, write: if isSignedIn();
+      }
+
+      match /scans/{scanId} {
+        allow read, write: if isSignedIn();
+      }
+    }
+
     // Organizations and their nested sub-collections
     match /organizations/{orgId} {
       allow read, write: if isSignedIn(); // Simplified for now

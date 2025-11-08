@@ -197,6 +197,86 @@
         "invoice_number": { "type": "string" },
         "next_maintenance_due": { "type": "string", "format": "date" }
       }
+    },
+    "ScreeningDevice": {
+      "title": "ScreeningDevice",
+      "type": "object",
+      "description": "ETD or X-Ray screening equipment.",
+      "properties": {
+        "id": { "type": "string" },
+        "warehouse_id": { "type": "string" },
+        "device_name": { "type": "string" },
+        "device_type": { "type": "string", "enum": ["ETD", "XRAY"] },
+        "manufacturer": { "type": "string" },
+        "model": { "type": "string" },
+        "serial_number": { "type": "string" },
+        "location": { "type": "string" },
+        "status": { "type": "string", "enum": ["active", "maintenance", "inactive", "decommissioned"] },
+        "tunnel_size": { "type": "string" },
+        "penetration_capacity": { "type": "string" },
+        "generator_voltage": { "type": "string" },
+        "scan_speed": { "type": "string" },
+        "detection_time": { "type": "string" },
+        "detection_sensitivity": { "type": "string" },
+        "battery_life": { "type": "string" },
+        "api_enabled": { "type": "boolean" },
+        "api_endpoint": { "type": "string" },
+        "api_key_name": { "type": "string" },
+        "iot_device_id": { "type": "string" },
+        "iot_protocol": { "type": "string" },
+        "certifications": { "type": "array", "items": { "type": "string" } },
+        "notes": { "type": "string" }
+      }
+    },
+    "ScreeningDeviceCalibration": {
+      "title": "ScreeningDeviceCalibration",
+      "type": "object",
+      "description": "Calibration log for a screening device.",
+      "properties": {
+        "id": { "type": "string" },
+        "device_id": { "type": "string" },
+        "calibration_date": { "type": "string", "format": "date" },
+        "performed_by": { "type": "string" },
+        "technician_company": { "type": "string" },
+        "calibration_type": { "type": "string", "enum": ["routine", "post-repair", "certification"] },
+        "passed": { "type": "boolean" },
+        "certificate_number": { "type": "string" },
+        "notes": { "type": "string" }
+      }
+    },
+    "ScreeningDeviceMaintenance": {
+      "title": "ScreeningDeviceMaintenance",
+      "type": "object",
+      "description": "Maintenance log for a screening device.",
+      "properties": {
+        "id": { "type": "string" },
+        "device_id": { "type": "string" },
+        "maintenance_date": { "type": "string", "format": "date" },
+        "maintenance_type": { "type": "string", "enum": ["preventive", "corrective", "emergency"] },
+        "performed_by": { "type": "string" },
+        "service_company": { "type": "string" },
+        "description": { "type": "string" },
+        "cost": { "type": "number" },
+        "invoice_number": { "type": "string" },
+        "downtime_hours": { "type": "number" },
+        "status": { "type": "string", "enum": ["scheduled", "in-progress", "completed"] },
+        "notes": { "type": "string" }
+      }
+    },
+    "ScreeningDeviceScan": {
+      "title": "ScreeningDeviceScan",
+      "type": "object",
+      "description": "A single scan event from a screening device.",
+      "properties": {
+        "id": { "type": "string" },
+        "device_id": { "type": "string" },
+        "scan_timestamp": { "type": "string", "format": "date-time" },
+        "scan_type": { "type": "string" },
+        "scan_reference": { "type": "string" },
+        "alarm_triggered": { "type": "boolean" },
+        "alarm_type": { "type": "string" },
+        "resolution": { "type": "string" }
+      }
     }
   },
   "auth": {
@@ -295,9 +375,37 @@
             }
           ]
         }
+      },
+      {
+        "path": "/screening_devices/{deviceId}",
+        "definition": {
+          "schema": { "$ref": "#/entities/ScreeningDevice" },
+          "description": "Collection for all screening devices (ETD, X-Ray).",
+          "collections": [
+            {
+              "path": "/calibrations/{calibrationId}",
+              "definition": {
+                "schema": { "$ref": "#/entities/ScreeningDeviceCalibration" },
+                "description": "Calibration logs for a specific screening device."
+              }
+            },
+            {
+              "path": "/maintenance/{maintenanceId}",
+              "definition": {
+                "schema": { "$ref": "#/entities/ScreeningDeviceMaintenance" },
+                "description": "Maintenance logs for a specific screening device."
+              }
+            },
+            {
+              "path": "/scans/{scanId}",
+              "definition": {
+                "schema": { "$ref": "#/entities/ScreeningDeviceScan" },
+                "description": "Scan history for a specific screening device."
+              }
+            }
+          ]
+        }
       }
     ]
   }
 }
-
-    

@@ -281,7 +281,7 @@ export interface UserProfile {
   job_title: string | null;
   department: string | null;
   email?: string;
-  roles?: ('admin' | 'manager' | 'supervisor' | 'agent' | 'driver')[];
+  roles?: {name: 'admin' | 'manager' | 'supervisor' | 'agent' | 'driver'}[];
 }
 
 // New Device Entities

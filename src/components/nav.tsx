@@ -15,6 +15,10 @@ import {
   FolderCog,
   Library,
   Building,
+  GitBranch,
+  Warehouse,
+  Users,
+  HardDrive,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -84,6 +88,54 @@ export function Nav() {
               <Link href="/management/organizations">
                 <Building />
                 <span>Organizations</span>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              asChild
+              isActive={pathname.startsWith('/management/branches')}
+              tooltip="Branches"
+            >
+              <Link href="/management/branches">
+                <GitBranch />
+                <span>Branches</span>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              asChild
+              isActive={pathname.startsWith('/management/warehouses')}
+              tooltip="Warehouses"
+            >
+              <Link href="/management/warehouses">
+                <Warehouse />
+                <span>Warehouses</span>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              asChild
+              isActive={pathname.startsWith('/management/users')}
+              tooltip="Users"
+            >
+              <Link href="/management/users">
+                <Users />
+                <span>Users</span>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              asChild
+              isActive={pathname.startsWith('/management/devices')}
+              tooltip="Devices"
+            >
+              <Link href="/management/devices">
+                <HardDrive />
+                <span>Devices</span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>

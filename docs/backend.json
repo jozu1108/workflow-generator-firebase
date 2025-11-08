@@ -17,6 +17,7 @@
       "description": "A regional branch of an organization.",
       "properties": {
         "id": { "type": "string" },
+        "orgId": { "type": "string" },
         "name": { "type": "string" },
         "region": { "type": "string" },
         "address": { "type": "object" }
@@ -28,6 +29,7 @@
       "description": "A specific warehouse site under a branch.",
       "properties": {
         "id": { "type": "string" },
+        "branchId": { "type": "string" },
         "name": { "type": "string" },
         "location": { "type": "object" },
         "capabilities": { "type": "array", "items": { "type": "string" } }
@@ -39,6 +41,9 @@
       "description": "A user profile for an employee at a warehouse.",
       "properties": {
         "id": { "type": "string" },
+        "orgId": { "type": "string" },
+        "branchId": { "type": "string" },
+        "warehouseId": { "type": "string" },
         "full_name": { "type": "string" },
         "avatar_url": { "type": "string" },
         "job_title": { "type": "string" },
@@ -54,6 +59,9 @@
       "properties": {
         "id": { "type": "string" },
         "workflowId": { "type": "string" },
+        "orgId": { "type": "string" },
+        "branchId": { "type": "string" },
+        "warehouseId": { "type": "string" },
         "status": { "type": "string", "enum": ["pending", "in-progress", "completed", "denied"] },
         "priority": { "type": "string", "enum": ["low", "medium", "high", "urgent"] },
         "data": { "type": "object" },
@@ -181,6 +189,15 @@
             "$ref": "#/entities/Workflow"
           },
           "description": "Global workflow definitions, can be assigned to organizations."
+        }
+      },
+       {
+        "path": "/devices/{deviceId}",
+        "definition": {
+          "schema": {
+            "$ref": "#/entities/Device"
+          },
+          "description": "Global list of all devices across all warehouses."
         }
       }
     ]

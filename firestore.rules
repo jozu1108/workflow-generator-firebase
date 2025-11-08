@@ -32,6 +32,11 @@ service cloud.firestore {
     match /forklifts/{forkliftId} {
         allow read, write: if isSignedIn();
     }
+    
+    // Devices: Global list, editable by any signed-in user for now.
+    match /devices/{deviceId} {
+       allow read, write: if isSignedIn();
+    }
 
     // Organizations and their nested sub-collections
     match /organizations/{orgId} {
@@ -60,12 +65,23 @@ service cloud.firestore {
             allow read, write: if isSignedIn();
           }
 
-          // Devices within a warehouse
+          // Devices specific to a warehouse
           match /devices/{deviceId} {
              allow read, write: if isSignedIn();
           }
         }
       }
+    }
+    
+    // Standalone collections for easier management UI
+    match /branches/{branchId} {
+      allow read, write: if isSignedIn();
+    }
+    match /warehouses/{warehouseId} {
+      allow read, write: if isSignedIn();
+    }
+    match /users/{userId} {
+      allow read, write: if isSignedIn();
     }
   }
 }

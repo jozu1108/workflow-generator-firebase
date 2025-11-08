@@ -50,6 +50,14 @@ service cloud.firestore {
         allow read, write: if isSignedIn();
       }
     }
+    
+    // Standalone logs for dimensioning devices
+    match /device_calibration_logs/{logId} {
+        allow read, write: if isSignedIn();
+    }
+    match /device_maintenance_logs/{logId} {
+        allow read, write: if isSignedIn();
+    }
 
     // Screening Devices: Allow read/write for any signed-in user for now.
     match /screening_devices/{deviceId} {
@@ -66,6 +74,17 @@ service cloud.firestore {
       match /scans/{scanId} {
         allow read, write: if isSignedIn();
       }
+    }
+    
+    // Standalone logs for screening devices
+    match /screening_device_calibrations/{logId} {
+        allow read, write: if isSignedIn();
+    }
+    match /screening_device_maintenance/{logId} {
+        allow read, write: if isSignedIn();
+    }
+    match /screening_device_scans/{logId} {
+        allow read, write: if isSignedIn();
     }
 
     // Organizations and their nested sub-collections

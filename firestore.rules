@@ -12,11 +12,6 @@ service cloud.firestore {
     match /workflows/{workflowId} {
       allow read, write: if isSignedIn(); // Simplified for dev, would be admin-only in prod.
     }
-
-    // Devices: Allow read/write for any signed in user for now.
-    match /devices/{deviceId} {
-      allow read, write: if isSignedIn();
-    }
     
     // Locations: Allow read/write for any signed in user for now.
     match /locations/{locationId} {

@@ -93,8 +93,8 @@ export function Nav() {
           };
         });
         
-        const branchUsers = users?.filter(u => u.branchId === branch.id);
-        const branchDevices = devices?.filter(d => d.branchId === branch.id);
+        const branchUsers = users?.filter(u => u.branchId === branch.id) || [];
+        const branchDevices = devices?.filter(d => d.branchId === branch.id) || [];
 
         return { ...branch, warehouses: branchWarehouses, users: branchUsers, devices: branchDevices };
       });
@@ -205,10 +205,10 @@ export function Nav() {
                                                 </SidebarMenuItem>
                                                 <SidebarMenuItem>
                                                     <SidebarMenuSubButton asChild isActive={pathname === `/management/devices` && pathname.includes(warehouse.id)}>
-                                                        <span className="flex items-center justify-between w-full">
-                                                          <span className="flex items-center gap-2 whitespace-nowrap"><HardDrive className="h-4 w-4" /> Devices</span>
-                                                          <span className="text-xs">({warehouse.devices.length})</span>
-                                                        </span>
+                                                        <Link href={`/management/devices?warehouseId=${warehouse.id}`} className="flex items-center justify-between w-full">
+                                                            <span className="flex items-center gap-2 whitespace-nowrap"><HardDrive className="h-4 w-4" /> Devices</span>
+                                                            <span className="text-xs">({warehouse.devices.length})</span>
+                                                        </Link>
                                                     </SidebarMenuSubButton>
                                                     <SidebarMenuSub>
                                                         {Object.entries(warehouse.devicesByCategory).map(([category, deviceList]) => (
@@ -222,7 +222,7 @@ export function Nav() {
                                                                 <SidebarMenuSub>
                                                                     {deviceList.map(device => (
                                                                         <SidebarMenuItem key={device.id}>
-                                                                            <SidebarMenuSubButton asChild isActive={pathname === `/management/devices/${device.id}`}>
+                                                                            <SidebarMenuSubButton asChild isActive={pathname === `/management/devices?deviceId=${device.id}`}>
                                                                                 <Link href={`/management/devices?deviceId=${device.id}`} className="flex items-center justify-between w-full">
                                                                                      <span className="flex items-center gap-2 whitespace-nowrap">{device.name}</span>
                                                                                 </Link>

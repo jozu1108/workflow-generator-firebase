@@ -9,7 +9,6 @@ import {
   SidebarGroupLabel,
   SidebarMenuSub,
   SidebarMenuSubButton,
-  SidebarMenuSubItem,
 } from '@/components/ui/sidebar';
 import {
   Camera,
@@ -26,9 +25,37 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
+import type { Organization, Branch, Warehouse as WarehouseType } from '@/lib/definitions';
+import { collection } from 'firebase/firestore';
 
 export function Nav() {
   const pathname = usePathname();
+  const firestore = useFirestore();
+
+  const orgsQuery = useMemoFirebase(() => collection(firestore, 'organizations'), [firestore]);
+  const branchesQuery = useMemoFirebase(() => collection(firestore, 'branches'), [firestore]);
+  const warehousesQuery = useMemoFirebase(() => collection(firestore, 'warehouses'), [firestore]);
+
+  const { data: organizations, isLoading: orgsLoading } = useCollection<Organization>(orgsQuery);
+  const { data: branches, isLoading: branchesLoading } = useCollection<Branch>(branchesQuery);
+  const { data: warehouses, isLoading: warehousesLoading } = useCollection<WarehouseType>(warehousesQuery);
+
+  const buildHierarchy = () => {
+    if (!organizations || !branches || !warehouses) {
+      return [];
+    }
+
+    return organizations.map(org => {
+      const orgBranches = branches.filter(b => b.orgId === org.id).map(branch => {
+        const branchWarehouses = warehouses.filter(w => w.branchId === branch.id);
+        return { ...branch, warehouses: branchWarehouses };
+      });
+      return { ...org, branches: orgBranches };
+    });
+  };
+
+  const hierarchy = (orgsLoading || branchesLoading || warehousesLoading) ? [] : buildHierarchy();
 
   return (
     <div className="w-full">
@@ -83,43 +110,55 @@ export function Nav() {
         </SidebarMenuItem>
         <SidebarGroup>
           <SidebarGroupLabel>Management</SidebarGroupLabel>
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              asChild
-              isActive={pathname.startsWith('/management/organizations')}
-              tooltip="Organizations"
-            >
-              <Link href="/management/organizations">
-                <Building />
-                <span>Organizations</span>
-              </Link>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              asChild
-              isActive={pathname.startsWith('/management/branches')}
-              tooltip="Branches"
-            >
-              <Link href="/management/branches">
-                <GitBranch />
-                <span>Branches</span>
-              </Link>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              asChild
-              isActive={pathname.startsWith('/management/warehouses')}
-              tooltip="Warehouses"
-            >
-              <Link href="/management/warehouses">
-                <Warehouse />
-                <span>Warehouses</span>
-              </Link>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-          <SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                asChild
+                isActive={pathname.startsWith('/management/organizations')}
+                tooltip="Organizations"
+              >
+                <Link href="/management/organizations">
+                  <Building />
+                  <span>Organizations</span>
+                </Link>
+              </SidebarMenuButton>
+              <SidebarMenuSub>
+                  {hierarchy.map(org => (
+                  <SidebarMenuItem key={org.id}>
+                      <SidebarMenuSubButton asChild isActive={pathname.includes(org.id)}>
+                          <Link href={`/management/organizations?orgId=${org.id}`}>
+                              {org.name}
+                          </Link>
+                      </SidebarMenuSubButton>
+                      <SidebarMenuSub>
+                          {org.branches.map(branch => (
+                              <SidebarMenuItem key={branch.id}>
+                                  <SidebarMenuSubButton asChild isActive={pathname.includes(branch.id)}>
+                                      <Link href={`/management/branches?branchId=${branch.id}`}>
+                                        <GitBranch className="mr-2 h-4 w-4" />
+                                        {branch.name}
+                                      </Link>
+                                  </SidebarMenuSubButton>
+                                  <SidebarMenuSub>
+                                    {branch.warehouses.map(warehouse => (
+                                      <SidebarMenuItem key={warehouse.id}>
+                                        <SidebarMenuSubButton asChild isActive={pathname.includes(warehouse.id)}>
+                                            <Link href={`/management/warehouses?warehouseId=${warehouse.id}`}>
+                                                <Warehouse className="mr-2 h-4 w-4" />
+                                                {warehouse.name}
+                                            </Link>
+                                        </SidebarMenuSubButton>
+                                      </SidebarMenuItem>
+                                    ))}
+                                  </SidebarMenuSub>
+                              </SidebarMenuItem>
+                          ))}
+                      </SidebarMenuSub>
+                  </SidebarMenuItem>
+                  ))}
+              </SidebarMenuSub>
+            </SidebarMenuItem>
+
+            <SidebarMenuItem>
             <SidebarMenuButton
               asChild
               isActive={pathname.startsWith('/management/users')}
@@ -131,6 +170,7 @@ export function Nav() {
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
+          
           <SidebarMenuItem>
             <SidebarMenuButton
               asChild
@@ -143,22 +183,22 @@ export function Nav() {
               </Link>
             </SidebarMenuButton>
             <SidebarMenuSub>
-                <SidebarMenuSubItem>
+                <SidebarMenuItem>
                     <SidebarMenuSubButton asChild isActive={pathname.startsWith('/management/dimensioning')}>
                         <Link href="/management/dimensioning">
                             <ScanSearch />
                             <span>Dimensioning</span>
                         </Link>
                     </SidebarMenuSubButton>
-                </SidebarMenuSubItem>
-                 <SidebarMenuSubItem>
+                </SidebarMenuItem>
+                 <SidebarMenuItem>
                     <SidebarMenuSubButton asChild isActive={pathname.startsWith('/management/screening')}>
                         <Link href="/management/screening">
                             <Scan />
                             <span>Screening</span>
                         </Link>
                     </SidebarMenuSubButton>
-                </SidebarMenuSubItem>
+                </SidebarMenuItem>
             </SidebarMenuSub>
           </SidebarMenuItem>
         </SidebarGroup>

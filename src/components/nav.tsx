@@ -152,7 +152,7 @@ export function Nav() {
                                         <SidebarMenuSubButton asChild isActive={pathname.includes(warehouse.id)}>
                                             <Link href={`/management/warehouses?warehouseId=${warehouse.id}`}>
                                                 <Warehouse className="mr-2 h-4 w-4" />
-                                                {warehouse.code}
+                                                <span>{warehouse.code}</span>
                                             </Link>
                                         </SidebarMenuSubButton>
                                         <SidebarMenuSub>
@@ -160,7 +160,7 @@ export function Nav() {
                                                 <SidebarMenuSubButton asChild isActive={pathname === `/management/users` && pathname.includes(warehouse.id)}>
                                                     <Link href={`/management/users?warehouseId=${warehouse.id}`}>
                                                         <Users className="mr-2 h-4 w-4" />
-                                                        Users ({warehouse.usersCount})
+                                                        <span className="whitespace-nowrap">Users ({warehouse.usersCount})</span>
                                                     </Link>
                                                 </SidebarMenuSubButton>
                                             </SidebarMenuItem>
@@ -168,7 +168,7 @@ export function Nav() {
                                                 <SidebarMenuSubButton asChild isActive={pathname === `/management/devices` && pathname.includes(warehouse.id)}>
                                                     <Link href={`/management/devices?warehouseId=${warehouse.id}`}>
                                                         <HardDrive className="mr-2 h-4 w-4" />
-                                                        Devices ({warehouse.devicesCount})
+                                                         <span className="whitespace-nowrap">Devices ({warehouse.devicesCount})</span>
                                                     </Link>
                                                 </SidebarMenuSubButton>
                                             </SidebarMenuItem>

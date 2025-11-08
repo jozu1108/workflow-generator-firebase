@@ -28,7 +28,7 @@ import {
   Tablet,
   Dog,
   Atom,
-  XRay,
+  Radiation,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -44,7 +44,7 @@ const getDeviceIcon = (deviceType: DeviceType) => {
         case 'mobile': return <Tablet className="h-4 w-4" />;
         case 'k9': return <Dog className="h-4 w-4" />;
         case 'etd': return <Atom className="h-4 w-4" />;
-        case 'xray': return <XRay className="h-4 w-4" />;
+        case 'xray': return <Radiation className="h-4 w-4" />;
         default: return <HardDrive className="h-4 w-4" />;
     }
 };

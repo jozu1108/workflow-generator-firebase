@@ -100,6 +100,22 @@
         "id",
         "name"
       ]
+    },
+    "Device": {
+      "title": "Device",
+      "type": "object",
+      "description": "Represents a physical or logical device used in a warehouse.",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "warehouseId": { "type": "string" },
+        "type": { "type": "string", "enum": ["dimensioner", "forklift", "mobile", "etd", "xray", "k9"] },
+        "manufacturer": { "type": "string" },
+        "model": { "type": "string" },
+        "qrCode": { "type": "string" },
+        "status": { "type": "string", "enum": ["active", "inactive", "maintenance"] },
+        "properties": { "type": "object", "description": "Type-specific properties for the device." }
+      }
     }
   },
   "auth": {
@@ -143,6 +159,13 @@
                     "definition": {
                       "schema": { "$ref": "#/entities/Task" },
                       "description": "Tasks being executed at a specific warehouse."
+                    }
+                  },
+                  {
+                    "path": "/devices/{deviceId}",
+                    "definition": {
+                      "schema": { "$ref": "#/entities/Device" },
+                      "description": "Devices belonging to a specific warehouse."
                     }
                   }
                 ]

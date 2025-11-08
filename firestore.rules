@@ -10,8 +10,32 @@ service cloud.firestore {
 
     // Workflows: Global read for authenticated users, write is restricted (for now).
     match /workflows/{workflowId} {
-      allow read: if isSignedIn();
-      allow write: if isSignedIn(); // Simplified for dev, would be admin-only in prod.
+      allow read, write: if isSignedIn(); // Simplified for dev, would be admin-only in prod.
+    }
+
+    // Devices: Allow read/write for any signed in user for now.
+    match /devices/{deviceId} {
+      allow read, write: if isSignedIn();
+    }
+    
+    // Locations: Allow read/write for any signed in user for now.
+    match /locations/{locationId} {
+        allow read, write: if isSignedIn();
+    }
+    
+    // Carriers: Allow read/write for any signed in user for now.
+    match /carriers/{carrierId} {
+        allow read, write: if isSignedIn();
+    }
+
+    // Drivers: Allow read/write for any signed in user for now.
+    match /drivers/{driverId} {
+        allow read, write: if isSignedIn();
+    }
+
+    // Forklifts: Allow read/write for any signed in user for now.
+    match /forklifts/{forkliftId} {
+        allow read, write: if isSignedIn();
     }
 
     // Organizations and their nested sub-collections
@@ -39,6 +63,11 @@ service cloud.firestore {
             // Any authenticated user can create, read, update, or delete tasks for now.
             // In production, this would be restricted by role (e.g., only manager can delete).
             allow read, write: if isSignedIn();
+          }
+
+          // Devices within a warehouse
+          match /devices/{deviceId} {
+             allow read, write: if isSignedIn();
           }
         }
       }

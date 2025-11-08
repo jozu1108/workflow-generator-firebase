@@ -283,3 +283,66 @@ export interface UserProfile {
   email?: string;
   roles?: ('admin' | 'manager' | 'supervisor' | 'agent' | 'driver')[];
 }
+
+// New Device Entities
+export type DeviceType = 'dimensioner' | 'forklift' | 'mobile' | 'etd' | 'xray' | 'k9';
+
+export interface BaseDevice {
+    id: string;
+    name: string;
+    warehouseId: string;
+    type: DeviceType;
+    manufacturer: string;
+    model: string;
+    qrCode?: string;
+    status: 'active' | 'inactive' | 'maintenance';
+}
+
+export interface Dimensioner extends BaseDevice {
+    type: 'dimensioner';
+}
+
+export interface ForkliftDevice extends BaseDevice {
+    type: 'forklift';
+    properties: {
+        capacity: number;
+        capacityUnit: 'lbs' | 'kg';
+        fuelType: 'electric' | 'propane' | 'diesel';
+        lastServiceDate?: Date;
+    }
+}
+
+export interface MobileDevice extends BaseDevice {
+    type: 'mobile';
+    properties: {
+        os: 'Android' | 'iOS';
+        hasDimensioning: boolean;
+    }
+}
+
+export interface ETDDevice extends BaseDevice {
+    type: 'etd';
+    properties: {
+      lastCalibration: Date;
+    }
+}
+
+export interface XRayDevice extends BaseDevice {
+    type: 'xray';
+    properties: {
+        tunnelSize: string; // e.g., '60x40cm'
+        lastCertification: Date;
+    }
+}
+
+export interface K9Unit extends BaseDevice {
+    type: 'k9';
+    properties: {
+        handlerName: string;
+        dogName: string;
+        dogBreed: string;
+        lastCertification: Date;
+    }
+}
+
+export type Device = Dimensioner | ForkliftDevice | MobileDevice | ETDDevice | XRayDevice | K9Unit;

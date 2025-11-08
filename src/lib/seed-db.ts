@@ -41,12 +41,18 @@ export async function seedDatabase(db: Firestore) {
     batch.set(docRef, { ...forklift, id: docId });
   });
 
-  // Seed Users
+  // Seed Users - Assuming a default org/branch/warehouse for now
   const usersCollection = collection(db, 'users');
   sampleUsers.forEach(user => {
     const docId = createId(user.full_name);
     const docRef = doc(usersCollection, docId);
-    batch.set(docRef, { ...user, id: docId });
+    batch.set(docRef, { 
+      ...user, 
+      id: docId,
+      orgId: 'default-org',
+      branchId: 'default-branch',
+      warehouseId: 'default-warehouse'
+    });
   });
 
   // Commit the batch

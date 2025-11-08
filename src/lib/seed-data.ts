@@ -38,8 +38,8 @@ export const sampleForklifts: Omit<Forklift, 'id'>[] = [
     { name: 'Forklift #3', type: 'Diesel', capacity: '10000 lbs', status: 'maintenance', location: 'Maintenance Bay', qrCode: 'FL-003' },
 ];
 
-export const sampleUsers: Omit<UserProfile, 'id'>[] = [
-    { full_name: "Alice Johnson", avatar_url: "https://picsum.photos/seed/alice/40/40", job_title: "Warehouse Manager", department: "Operations", email: "alice.j@example.com", roles: [{name: 'manager'}] },
-    { full_name: "Bob Williams", avatar_url: "https://picsum.photos/seed/bob/40/40", job_title: "Forklift Operator", department: "Operations", email: "bob.w@example.com", roles: [{name: 'operator'}] },
-    { full_name: "Charlie Brown", avatar_url: "https://picsum.photos/seed/charlie/40/40", job_title: "Dock Worker", department: "Receiving", email: "charlie.b@example.com", roles: [{name: 'worker'}] },
+export const sampleUsers: Omit<UserProfile, 'id' | 'orgId' | 'branchId' | 'warehouseId'>[] = [
+    { full_name: "Alice Johnson", avatar_url: "https://picsum.photos/seed/alice/40/40", job_title: "Warehouse Manager", department: "Operations", email: "alice.j@example.com", roles: ['manager'] },
+    { full_name: "Bob Williams", avatar_url: "https://picsum.photos/seed/bob/40/40", job_title: "Forklift Operator", department: "Operations", email: "bob.w@example.com", roles: ['agent'] },
+    { full_name: "Charlie Brown", avatar_url: "https://picsum.photos/seed/charlie/40/40", job_title: "Dock Worker", department: "Receiving", email: "charlie.b@example.com", roles: ['agent'] },
 ];

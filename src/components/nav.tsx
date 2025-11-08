@@ -57,9 +57,7 @@ export function Nav() {
           const warehouseDevicesCount = devices?.filter(d => d.warehouseId === warehouse.id).length || 0;
           return { ...warehouse, usersCount: warehouseUsersCount, devicesCount: warehouseDevicesCount };
         });
-        const branchUsersCount = users.filter(u => u.branchId === branch.id).length;
-        const branchDevicesCount = devices.filter(d => d.branchId === branch.id).length;
-        return { ...branch, warehouses: branchWarehouses, usersCount: branchUsersCount, devicesCount: branchDevicesCount };
+        return { ...branch, warehouses: branchWarehouses };
       });
       return { ...org, branches: orgBranches };
     });
@@ -149,29 +147,13 @@ export function Nav() {
                                       </Link>
                                   </SidebarMenuSubButton>
                                   <SidebarMenuSub>
-                                    <SidebarMenuItem>
-                                      <SidebarMenuSubButton asChild isActive={pathname === `/management/users` && pathname.includes(branch.id)}>
-                                          <Link href={`/management/users?branchId=${branch.id}`} className="flex items-center justify-between w-full">
-                                              <span className="flex items-center gap-2 whitespace-nowrap"><Users className="h-4 w-4" /> Users</span>
-                                              <span className="text-xs">({branch.usersCount})</span>
-                                          </Link>
-                                      </SidebarMenuSubButton>
-                                    </SidebarMenuItem>
-                                    <SidebarMenuItem>
-                                      <SidebarMenuSubButton asChild isActive={pathname === `/management/devices` && pathname.includes(branch.id)}>
-                                          <Link href={`/management/devices?branchId=${branch.id}`} className="flex items-center justify-between w-full">
-                                                <span className="flex items-center gap-2 whitespace-nowrap"><HardDrive className="h-4 w-4" /> Devices</span>
-                                                <span className="text-xs">({branch.devicesCount})</span>
-                                          </Link>
-                                      </SidebarMenuSubButton>
-                                    </SidebarMenuItem>
                                     {branch.warehouses.map(warehouse => (
                                       <SidebarMenuItem key={warehouse.id}>
                                           <SidebarMenuSubButton asChild isActive={pathname.includes(warehouse.id)}>
-                                              <Link href={`/management/warehouses?warehouseId=${warehouse.id}`} className="flex items-center gap-2">
-                                                  <Warehouse className="h-4 w-4" />
-                                                  <span className="font-semibold">{warehouse.code}</span>
-                                              </Link>
+                                            <Link href={`/management/warehouses?warehouseId=${warehouse.id}`} className="flex items-center gap-2">
+                                                <Warehouse className="h-4 w-4" />
+                                                <span className="font-semibold">{warehouse.code}</span>
+                                            </Link>
                                           </SidebarMenuSubButton>
                                           <SidebarMenuSub>
                                               <SidebarMenuItem>

@@ -2,6 +2,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { Plus, MoreHorizontal } from 'lucide-react';
 
 import { Header } from '@/components/common/Header';
@@ -31,7 +32,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import { collection, doc, deleteDoc } from 'firebase/firestore';
+import { collection, query, where, doc, deleteDoc } from 'firebase/firestore';
 import type { Organization } from '@/lib/definitions';
 import { OrganizationDialog } from './OrganizationDialog';
 import { useToast } from '@/hooks/use-toast';
@@ -42,12 +43,18 @@ export default function OrganizationsPage() {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [orgToDelete, setOrgToDelete] = useState<Organization | null>(null);
   const { toast } = useToast();
+  const searchParams = useSearchParams();
+  const orgId = searchParams.get('orgId');
   
   const firestore = useFirestore();
-  const organizationsQuery = useMemoFirebase(() => 
-    firestore ? collection(firestore, 'organizations') : null,
-    [firestore]
-  );
+  const organizationsQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    const coll = collection(firestore, 'organizations');
+    if (orgId) {
+      return query(coll, where('__name__', '==', orgId));
+    }
+    return coll;
+  }, [firestore, orgId]);
   
   const { data: organizations, isLoading } = useCollection<Organization>(organizationsQuery);
 

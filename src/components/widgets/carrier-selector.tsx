@@ -81,15 +81,22 @@ export function CarrierSelector({ value, onChange, label = "Carrier", required, 
           trailerNumber: value?.trailerNumber,
         });
       } else {
-        const newCarrier: Carrier = {
-            id: `new-${Date.now()}`, // Temporary ID
+        // Carrier not found, create a new one
+        const newCarrierData: Omit<Carrier, 'id'> = {
             name: data.carrierName,
-            type: 'freight',
+            type: 'freight', // Default type
             status: 'active',
             proNumber: data.proNumber,
             bolNumber: data.bolNumber,
-        }
-        onChange(newCarrier);
+        };
+
+        // Add to Firestore without blocking UI
+        addDocumentNonBlocking(collection(firestore, 'carriers'), newCarrierData)
+          .then(docRef => {
+            // Update the UI with the newly created carrier including its ID
+            const newCarrierWithId = { ...newCarrierData, id: docRef.id } as Carrier;
+            onChange(newCarrierWithId);
+          });
       }
     }
     // Dialog will be closed by the onConfirm in the capture widget

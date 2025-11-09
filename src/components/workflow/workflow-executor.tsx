@@ -42,6 +42,7 @@ import { LocationSelector } from "@/components/widgets/LocationSelector"
 import { ProgressBar } from "../widgets/progress-bar"
 import { StepHeader, StepFooter } from "../widgets/layout-widgets"
 import { DeliveryOrderCaptureWidget } from "../widgets/DeliveryOrderCaptureWidget"
+import { Checklist } from "../widgets/Checklist"
 
 interface WorkflowExecutorProps {
   workflow: Workflow
@@ -354,6 +355,15 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel }: WorkflowExe
             label={widget.label}
           />
         )
+      case "checklist":
+        return (
+            <Checklist
+                value={stepData[step.id]?.[widget.id] || {}}
+                onChange={(data: any) => handleFieldChange(widget.id, data)}
+                label={widget.label || "Checklist"}
+                settings={widget.settings || { items: [] }}
+            />
+        );
 
       default:
         return null

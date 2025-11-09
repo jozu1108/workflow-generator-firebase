@@ -19,7 +19,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { useForm } from "react-hook-form";
+import { useForm, useFormStatus } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 
@@ -49,7 +49,7 @@ function SubmitButton({ hasImage }: { hasImage: boolean }) {
 
 const formSchema = z.object({}); // Dynamic schema
 
-export default function DeliveryOrderCaptureWidget({ value, onChange, label }: { value: any, onChange: (v: any) => void, label?: string }) {
+export function DeliveryOrderCaptureWidget({ value, onChange, label }: { value: any, onChange: (v: any) => void, label?: string }) {
   const [state, formAction] = useActionState(processDeliveryOrder, initialState);
   const { toast } = useToast();
   const [imagePreview, setImagePreview] = useState<string | null>(null);

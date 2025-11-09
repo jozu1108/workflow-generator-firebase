@@ -27,6 +27,10 @@ interface DriverSelectorProps {
   label?: string
   required?: boolean
   selectedCarrier?: Carrier // Filter drivers based on selected carrier
+  settings?: {
+    autoOpen?: boolean;
+    [key: string]: any;
+  }
 }
 
 // Mock driver data
@@ -110,7 +114,7 @@ const initialDrivers: Driver[] = [
   },
 ]
 
-export function DriverSelector({ value, onChange, label = "Driver", required, selectedCarrier }: DriverSelectorProps) {
+export function DriverSelector({ value, onChange, label = "Driver", required, selectedCarrier, settings }: DriverSelectorProps) {
   const [open, setOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState("")
   const [filterType, setFilterType] = useState<string>("all")
@@ -119,6 +123,11 @@ export function DriverSelector({ value, onChange, label = "Driver", required, se
 
   const [showLicenseScanner, setShowLicenseScanner] = useState(false)
  
+  useEffect(() => {
+    if (settings?.autoOpen) {
+      setOpen(true);
+    }
+  }, [settings?.autoOpen]);
 
   const filteredDrivers = drivers.filter((driver) => {
     const matchesSearch =

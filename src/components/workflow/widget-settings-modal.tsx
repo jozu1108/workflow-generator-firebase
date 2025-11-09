@@ -564,6 +564,18 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave }: Widg
                 </SelectContent>
               </Select>
             </div>
+
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id="auto-open"
+                checked={settings.autoOpen || false}
+                onCheckedChange={(checked) => setSettings({ ...settings, autoOpen: checked })}
+              />
+              <Label htmlFor="auto-open" className="text-sm cursor-pointer">
+                Open driver list automatically
+              </Label>
+            </div>
+
             <div className="flex items-center gap-2">
               <Checkbox
                 id="filter-by-carrier"

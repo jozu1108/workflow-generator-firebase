@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Plus, MoreHorizontal, Search, HardDrive, LayoutGrid, List, Printer, Tablet, Forklift, ScanSearch, Scan } from 'lucide-react';
 import { Header } from '@/components/common/Header';
@@ -67,26 +67,14 @@ export default function DevicesPage() {
   
   const firestore = useFirestore();
   
-  // Queries for all device collections
-  const devicesQuery = useMemoFirebase(() => collection(firestore, 'devices'), [firestore]);
-  const dimDevicesQuery = useMemoFirebase(() => collection(firestore, 'dimensioning_devices'), [firestore]);
-  const screenDevicesQuery = useMemoFirebase(() => collection(firestore, 'screening_devices'), [firestore]);
+  const devicesQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return collection(firestore, 'devices');
+  }, [firestore]);
   
-  const { data: baseDevices, isLoading: baseLoading } = useCollection<Device>(devicesQuery);
-  const { data: dimDevices, isLoading: dimLoading } = useCollection<any>(dimDevicesQuery);
-  const { data: screenDevices, isLoading: screenLoading } = useCollection<any>(screenDevicesQuery);
+  const { data: allDevices, isLoading } = useCollection<Device>(devicesQuery);
 
-  const allDevices: Device[] = useMemoFirebase(() => {
-    const devicesList = baseDevices || [];
-    const dimensioning = (dimDevices || []).map(d => ({ ...d, type: 'dimensioner', name: d.device_name, warehouseId: d.warehouse_id }));
-    const screening = (screenDevices || []).map(d => ({ ...d, type: d.device_type?.toLowerCase() || 'screening', name: d.device_name, warehouseId: d.warehouse_id }));
-    return [...devicesList, ...dimensioning, ...screening];
-  }, [baseDevices, dimDevices, screenDevices]);
-
-
-  const isLoading = baseLoading || dimLoading || screenLoading;
-
-  const devices = useMemoFirebase(() => {
+  const devices = useMemo(() => {
       if (!allDevices) return [];
       
       let filtered = allDevices;
@@ -149,11 +137,7 @@ export default function DevicesPage() {
   const confirmDelete = async () => {
     if (deviceToDelete) {
       try {
-        let collectionName = 'devices';
-        if (deviceToDelete.type === 'dimensioner') collectionName = 'dimensioning_devices';
-        if (['etd', 'xray'].includes(deviceToDelete.type)) collectionName = 'screening_devices';
-
-        await deleteDoc(doc(firestore, collectionName, deviceToDelete.id));
+        await deleteDoc(doc(firestore, 'devices', deviceToDelete.id));
         toast({
           title: "Success",
           description: "Device deleted successfully.",

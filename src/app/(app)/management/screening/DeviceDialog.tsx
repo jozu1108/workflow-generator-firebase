@@ -1,140 +1,314 @@
+'use client';
 
-"use client"
+import { useState, useMemo } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { Plus, MoreHorizontal, Search, HardDrive, LayoutGrid, List, Printer, Tablet, Forklift, ScanSearch, Scan } from 'lucide-react';
+import { Header } from '@/components/common/Header';
+import { Button } from '@/components/ui/button';
+import {
+  Table,
+  TableHeader,
+  TableRow,
+  TableHead,
+  TableBody,
+  TableCell,
+} from '@/components/ui/table';
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+} from '@/components/ui/dropdown-menu';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
+import { collection, query, where, doc, deleteDoc } from 'firebase/firestore';
+import type { Device, DeviceType } from '@/lib/definitions';
+import { DeviceDialog } from './DeviceDialog';
+import { useToast } from '@/hooks/use-toast';
+import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
+import { Card, CardHeader, CardTitle, CardContent, CardDescription, CardFooter } from '@/components/ui/card';
 
-import { useState, useEffect } from "react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Textarea } from "@/components/ui/textarea";
-import { Switch } from "@/components/ui/switch";
-import type { ScreeningDevice, Warehouse } from "@/lib/definitions";
-import { Plus, Trash2 } from "lucide-react";
+const deviceTypeTabs: { value: string, label: string, icon: React.ReactNode, types: DeviceType[] }[] = [
+    { value: 'all', label: 'All', icon: <HardDrive className="mr-2 h-4 w-4" />, types: [] },
+    { value: 'printers', label: 'Printers', icon: <Printer className="mr-2 h-4 w-4" />, types: ['printer'] },
+    { value: 'scanners', label: 'Scanners/Mobile', icon: <Tablet className="mr-2 h-4 w-4" />, types: ['mobile'] },
+    { value: 'forklifts', label: 'Forklifts', icon: <Forklift className="mr-2 h-4 w-4" />, types: ['forklift'] },
+    { value: 'dimensioning', label: 'Dimensioning', icon: <ScanSearch className="mr-2 h-4 w-4" />, types: ['dimensioner'] },
+    { value: 'screening', label: 'Screening', icon: <Scan className="mr-2 h-4 w-4" />, types: ['etd', 'xray'] },
+];
 
-interface DeviceDialogProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  device: ScreeningDevice | null;
-  warehouses: Warehouse[];
-  onSave: (data: any) => void;
-}
+export default function DevicesPage() {
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [selectedDevice, setSelectedDevice] = useState<Device | null>(null);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [deviceToDelete, setDeviceToDelete] = useState<Device | null>(null);
+  const { toast } = useToast();
+  const searchParams = useSearchParams();
+  const warehouseId = searchParams.get('warehouseId');
+  const branchId = searchParams.get('branchId');
+  const deviceType = searchParams.get('type');
+  const deviceId = searchParams.get('deviceId');
 
-const initialFormState = {
-  warehouse_id: "",
-  device_name: "",
-  device_type: "ETD",
-  manufacturer: "",
-  model: "",
-  serial_number: "",
-  location: "",
-  status: "active",
-  tunnel_size: "",
-  penetration_capacity: "",
-  generator_voltage: "",
-  scan_speed: "",
-  detection_time: "",
-  detection_sensitivity: "",
-  battery_life: "",
-  api_enabled: false,
-  api_endpoint: "",
-  api_key_name: "",
-  iot_device_id: "",
-  iot_protocol: "",
-  certifications: [],
-  notes: "",
-};
+  const [searchQuery, setSearchQuery] = useState('');
+  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+  const [typeFilter, setTypeFilter] = useState('all');
+  
+  const firestore = useFirestore();
+  
+  const devicesQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return collection(firestore, 'devices');
+  }, [firestore]);
+  
+  const { data: allDevices, isLoading } = useCollection<Device>(devicesQuery);
 
-export function DeviceDialog({ open, onOpenChange, device, warehouses, onSave }: DeviceDialogProps) {
-  const [formData, setFormData] = useState<any>(initialFormState);
+  const devices = useMemo(() => {
+      if (!allDevices) return [];
+      
+      let filtered = allDevices;
 
-  useEffect(() => {
-    if (device) {
-      setFormData(device);
-    } else {
-      setFormData(initialFormState);
+      // Filter by URL params first
+      if (warehouseId) {
+        filtered = filtered.filter(d => d.warehouseId === warehouseId);
+      }
+      if (branchId) {
+        filtered = filtered.filter(d => d.branchId === branchId);
+      }
+      if (deviceId) {
+        filtered = filtered.filter(d => d.id === deviceId);
+      }
+      if (deviceType) {
+        const types = deviceType.split(',');
+        filtered = filtered.filter(d => types.includes(d.type));
+      }
+
+      // Then apply UI filters
+      if (searchQuery) {
+        filtered = filtered.filter(device => 
+            device.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            device.type.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            (device.status && device.status.toLowerCase().includes(searchQuery.toLowerCase()))
+        );
+      }
+      
+      if (typeFilter !== 'all') {
+          const tab = deviceTypeTabs.find(t => t.value === typeFilter);
+          if (tab) {
+              filtered = filtered.filter(d => tab.types.includes(d.type));
+          }
+      }
+      
+      return filtered;
+  }, [allDevices, warehouseId, branchId, deviceId, deviceType, searchQuery, typeFilter]);
+
+  const handleEdit = (device: Device) => {
+    setSelectedDevice(device);
+    setDialogOpen(true);
+  };
+
+  const handleAddNew = () => {
+    setSelectedDevice(null);
+    setDialogOpen(true);
+  };
+
+  const handleDuplicate = (device: Device) => {
+    const { id, ...deviceData } = device;
+    setSelectedDevice({ ...deviceData, name: `${deviceData.name} (Copy)` } as Device);
+    setDialogOpen(true);
+  };
+
+  const handleDelete = (device: Device) => {
+    setDeviceToDelete(device);
+    setDeleteDialogOpen(true);
+  };
+
+  const confirmDelete = async () => {
+    if (deviceToDelete) {
+      try {
+        await deleteDoc(doc(firestore, 'devices', deviceToDelete.id));
+        toast({
+          title: "Success",
+          description: "Device deleted successfully.",
+        });
+      } catch (e: any) {
+         toast({
+          variant: "destructive",
+          title: "Error",
+          description: e.message || 'An unknown error occurred.',
+        });
+      }
+      setDeleteDialogOpen(false);
+      setDeviceToDelete(null);
     }
-  }, [device, open]);
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    onSave(formData);
   };
 
-  const handleCertificationChange = (index: number, value: string) => {
-    const newCerts = [...formData.certifications];
-    newCerts[index] = value;
-    setFormData({ ...formData, certifications: newCerts });
-  };
+  const renderGrid = () => (
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+      {devices?.map(device => (
+        <Card key={device.id}>
+          <CardHeader>
+             <div className="flex justify-between items-start">
+              <div className="p-3 bg-primary/10 rounded-lg text-primary">
+                <HardDrive className="h-6 w-6" />
+              </div>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" className="h-8 w-8 p-0">
+                    <span className="sr-only">Open menu</span>
+                    <MoreHorizontal className="h-4 w-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem onClick={() => handleEdit(device)}>Edit</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => handleDuplicate(device)}>Duplicate</DropdownMenuItem>
+                  <DropdownMenuItem className="text-destructive" onClick={() => handleDelete(device)}>Delete</DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <CardTitle>{device.name}</CardTitle>
+            <div className="mt-2 flex flex-wrap gap-2">
+              <Badge variant="secondary">{device.type}</Badge>
+              <Badge variant={device.status === 'active' ? 'default' : 'outline'}>{device.status}</Badge>
+            </div>
+            <CardDescription className="mt-2 text-xs">
+              Location: {device.warehouseId || device.branchId || 'N/A'}
+            </CardDescription>
+          </CardContent>
+        </Card>
+      ))}
+    </div>
+  );
 
-  const addCertification = () => {
-    setFormData({ ...formData, certifications: [...formData.certifications, ""] });
-  };
-
-  const removeCertification = (index: number) => {
-    const newCerts = formData.certifications.filter((_: any, i: number) => i !== index);
-    setFormData({ ...formData, certifications: newCerts });
-  };
+  const renderList = () => (
+    <div className="border rounded-lg">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Name</TableHead>
+            <TableHead>Type</TableHead>
+            <TableHead>Status</TableHead>
+            <TableHead>Location</TableHead>
+            <TableHead className="text-right">Actions</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {isLoading && (
+            <TableRow>
+              <TableCell colSpan={5} className="text-center">
+                Loading...
+              </TableCell>
+            </TableRow>
+          )}
+          {!isLoading && devices?.map((device) => (
+            <TableRow key={device.id}>
+              <TableCell className="font-medium">{device.name}</TableCell>
+              <TableCell><Badge variant="secondary">{device.type}</Badge></TableCell>
+              <TableCell><Badge variant={device.status === 'active' ? 'default' : 'outline'}>{device.status}</Badge></TableCell>
+              <TableCell className="text-muted-foreground">{device.warehouseId || device.branchId}</TableCell>
+              <TableCell className="text-right">
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" className="h-8 w-8 p-0">
+                      <span className="sr-only">Open menu</span>
+                      <MoreHorizontal className="h-4 w-4" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem onClick={() => handleEdit(device)}>
+                      Edit
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => handleDuplicate(device)}>
+                      Duplicate
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      className="text-destructive"
+                      onClick={() => handleDelete(device)}
+                    >
+                      Delete
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
+  );
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-3xl max-h-[90vh] flex flex-col">
-        <DialogHeader>
-          <DialogTitle>{device ? "Edit Device" : "Add New Device"}</DialogTitle>
-          <DialogDescription>
-            {device ? "Update device information" : "Add a new screening device to your system"}
-          </DialogDescription>
-        </DialogHeader>
-
-        <form onSubmit={handleSubmit} className="grid gap-4 py-4 flex-1 overflow-y-auto pr-2">
-          <div className="space-y-2">
-            <Label htmlFor="warehouse_id">Warehouse</Label>
-            <Select
-              value={formData.warehouse_id}
-              onValueChange={(value) => setFormData({ ...formData, warehouse_id: value })}
-            >
-              <SelectTrigger><SelectValue placeholder="Select warehouse" /></SelectTrigger>
-              <SelectContent>
-                {warehouses.map((warehouse) => (
-                  <SelectItem key={warehouse.id} value={warehouse.id}>{warehouse.code} - {warehouse.name}</SelectItem>
+    <div className="flex flex-col h-full">
+      <Header
+        title="Devices"
+        description="Manage your warehouse devices."
+      >
+        <div className="ml-auto flex items-center gap-2">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                placeholder="Search..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-9 h-9"
+              />
+            </div>
+            <div className="flex items-center gap-1 bg-muted p-1 rounded-lg">
+              <Button variant={viewMode === 'grid' ? 'secondary' : 'ghost'} size="icon" className="h-7 w-7" onClick={() => setViewMode('grid')}><LayoutGrid className="h-4 w-4"/></Button>
+              <Button variant={viewMode === 'list' ? 'secondary' : 'ghost'} size="icon" className="h-7 w-7" onClick={() => setViewMode('list')}><List className="h-4 w-4"/></Button>
+            </div>
+            <Button onClick={handleAddNew}>
+              <Plus className="mr-2 h-4 w-4" />
+              Add Device
+            </Button>
+        </div>
+      </Header>
+      <main className="flex-1 p-4 md:p-6">
+        <Tabs value={typeFilter} onValueChange={setTypeFilter} className="mb-4">
+            <TabsList>
+                {deviceTypeTabs.map(tab => (
+                    <TabsTrigger key={tab.value} value={tab.value}>{tab.icon}{tab.label}</TabsTrigger>
                 ))}
-              </SelectContent>
-            </Select>
-          </div>
+            </TabsList>
+        </Tabs>
 
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2"><Label htmlFor="device_name">Device Name *</Label><Input id="device_name" value={formData.device_name} onChange={(e) => setFormData({ ...formData, device_name: e.target.value })} placeholder="ETD Station 1" /></div>
-            <div className="space-y-2"><Label htmlFor="device_type">Device Type *</Label><Select value={formData.device_type} onValueChange={(value) => setFormData({ ...formData, device_type: value })}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="ETD">ETD - Explosives Trace Detection</SelectItem><SelectItem value="XRAY">X-Ray Screening</SelectItem></SelectContent></Select></div>
-          </div>
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2"><Label htmlFor="manufacturer">Manufacturer *</Label><Select value={formData.manufacturer} onValueChange={(value) => setFormData({ ...formData, manufacturer: value })}><SelectTrigger><SelectValue placeholder="Select manufacturer" /></SelectTrigger><SelectContent><SelectItem value="Smiths Detection">Smiths Detection</SelectItem><SelectItem value="Rapiscan Systems">Rapiscan Systems</SelectItem><SelectItem value="Leidos">Leidos</SelectItem><SelectItem value="Nuctech">Nuctech</SelectItem><SelectItem value="Astrophysics">Astrophysics</SelectItem><SelectItem value="DSA Detection">DSA Detection</SelectItem><SelectItem value="Kumahira">Kumahira</SelectItem><SelectItem value="Other">Other</SelectItem></SelectContent></Select></div>
-            <div className="space-y-2"><Label htmlFor="model">Model *</Label><Input id="model" value={formData.model} onChange={(e) => setFormData({ ...formData, model: e.target.value })} placeholder="IONSCAN 600" /></div>
-          </div>
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2"><Label htmlFor="serial_number">Serial Number</Label><Input id="serial_number" value={formData.serial_number} onChange={(e) => setFormData({ ...formData, serial_number: e.target.value })} placeholder="SD-IS600-001" /></div>
-            <div className="space-y-2"><Label htmlFor="location">Location</Label><Input id="location" value={formData.location} onChange={(e) => setFormData({ ...formData, location: e.target.value })} placeholder="Cargo Screening Area A" /></div>
-          </div>
-          <div className="space-y-2"><Label htmlFor="status">Status</Label><Select value={formData.status} onValueChange={(value) => setFormData({ ...formData, status: value })}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="active">Active</SelectItem><SelectItem value="maintenance">Maintenance</SelectItem><SelectItem value="inactive">Inactive</SelectItem><SelectItem value="decommissioned">Decommissioned</SelectItem></SelectContent></Select></div>
-          {formData.device_type === "XRAY" && (
-            <>
-              <div className="grid grid-cols-2 gap-4"><div className="space-y-2"><Label htmlFor="tunnel_size">Tunnel Size</Label><Input id="tunnel_size" value={formData.tunnel_size} onChange={(e) => setFormData({ ...formData, tunnel_size: e.target.value })} placeholder="1500mm x 1650mm" /></div><div className="space-y-2"><Label htmlFor="penetration_capacity">Penetration Capacity</Label><Input id="penetration_capacity" value={formData.penetration_capacity} onChange={(e) => setFormData({ ...formData, penetration_capacity: e.target.value })} placeholder="50mm steel" /></div></div>
-              <div className="grid grid-cols-2 gap-4"><div className="space-y-2"><Label htmlFor="generator_voltage">Generator Voltage</Label><Input id="generator_voltage" value={formData.generator_voltage} onChange={(e) => setFormData({ ...formData, generator_voltage: e.target.value })} placeholder="200kV" /></div><div className="space-y-2"><Label htmlFor="scan_speed">Scan Speed</Label><Input id="scan_speed" value={formData.scan_speed} onChange={(e) => setFormData({ ...formData, scan_speed: e.target.value })} placeholder="150 vehicles/hour" /></div></div>
-            </>
-          )}
-          {formData.device_type === "ETD" && (
-            <div className="grid grid-cols-3 gap-4"><div className="space-y-2"><Label htmlFor="detection_time">Detection Time</Label><Input id="detection_time" value={formData.detection_time} onChange={(e) => setFormData({ ...formData, detection_time: e.target.value })} placeholder="< 8 seconds" /></div><div className="space-y-2"><Label htmlFor="detection_sensitivity">Sensitivity</Label><Input id="detection_sensitivity" value={formData.detection_sensitivity} onChange={(e) => setFormData({ ...formData, detection_sensitivity: e.target.value })} placeholder="Nanogram level" /></div><div className="space-y-2"><Label htmlFor="battery_life">Battery Life</Label><Input id="battery_life" value={formData.battery_life} onChange={(e) => setFormData({ ...formData, battery_life: e.target.value })} placeholder="2 hours" /></div></div>
-          )}
-          <div className="space-y-2"><Label>Certifications</Label>{formData.certifications.map((cert: string, index: number) => (<div key={index} className="flex items-center gap-2"><Input value={cert} onChange={(e) => handleCertificationChange(index, e.target.value)} placeholder="e.g., TSA Certified" /><Button type="button" variant="ghost" size="icon" onClick={() => removeCertification(index)}><Trash2 className="h-4 w-4" /></Button></div>))}<Button type="button" variant="outline" size="sm" onClick={addCertification}><Plus className="mr-2 h-4 w-4" /> Add Certification</Button></div>
-          <div className="space-y-4 border-t pt-4"><h3 className="font-semibold">API Integration</h3><div className="flex items-center space-x-2"><Switch id="api_enabled" checked={formData.api_enabled} onCheckedChange={(checked) => setFormData({ ...formData, api_enabled: checked })} /><Label htmlFor="api_enabled">Enable API Integration</Label></div>{formData.api_enabled && (<div className="grid grid-cols-2 gap-4"><div className="space-y-2"><Label htmlFor="api_endpoint">API Endpoint</Label><Input id="api_endpoint" value={formData.api_endpoint} onChange={(e) => setFormData({ ...formData, api_endpoint: e.target.value })} placeholder="https://api.rapiscan.com/v1/screening" /></div><div className="space-y-2"><Label htmlFor="api_key_name">API Key Name</Label><Input id="api_key_name" value={formData.api_key_name} onChange={(e) => setFormData({ ...formData, api_key_name: e.target.value })} placeholder="RAPISCAN_API_KEY" /></div></div>)}</div>
-          <div className="space-y-4 border-t pt-4"><h3 className="font-semibold">IoT Configuration</h3><div className="grid grid-cols-2 gap-4"><div className="space-y-2"><Label htmlFor="iot_device_id">IoT Device ID</Label><Input id="iot_device_id" value={formData.iot_device_id} onChange={(e) => setFormData({ ...formData, iot_device_id: e.target.value })} placeholder="device-001" /></div><div className="space-y-2"><Label htmlFor="iot_protocol">IoT Protocol</Label><Select value={formData.iot_protocol} onValueChange={(value) => setFormData({ ...formData, iot_protocol: value })}><SelectTrigger><SelectValue placeholder="Select protocol" /></SelectTrigger><SelectContent><SelectItem value="MQTT">MQTT</SelectItem><SelectItem value="HTTP">HTTP</SelectItem><SelectItem value="WebSocket">WebSocket</SelectItem></SelectContent></Select></div></div></div>
-          <div className="space-y-2"><Label htmlFor="notes">Notes</Label><Textarea id="notes" value={formData.notes} onChange={(e) => setFormData({ ...formData, notes: e.target.value })} placeholder="Additional notes..." rows={3} /></div>
+        {viewMode === 'grid' ? renderGrid() : renderList()}
+      </main>
 
-          <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
-            <Button type="submit">Save Device</Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+      <DeviceDialog
+        open={dialogOpen}
+        onOpenChange={setDialogOpen}
+        device={selectedDevice}
+      />
+      
+       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This action cannot be undone. This will permanently delete the 
+              <span className="font-semibold"> {deviceToDelete?.name} </span> 
+              device.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmDelete} className="bg-destructive hover:bg-destructive/90">Delete</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
   );
 }

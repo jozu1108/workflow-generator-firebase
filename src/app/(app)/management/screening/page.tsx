@@ -1,207 +1,259 @@
+'use client';
 
-"use client"
+import { useState, useMemo } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { Plus, MoreHorizontal, Search, HardDrive, LayoutGrid, List, Printer, Tablet, Forklift, ScanSearch, Scan } from 'lucide-react';
+import { Header } from '@/components/common/Header';
+import { Button } from '@/components/ui/button';
+import {
+  Table,
+  TableHeader,
+  TableRow,
+  TableHead,
+  TableBody,
+  TableCell,
+} from '@/components/ui/table';
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+} from '@/components/ui/dropdown-menu';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
+import { collection, query, where, doc, deleteDoc } from 'firebase/firestore';
+import type { Device, DeviceType } from '@/lib/definitions';
+import { DeviceDialog } from './DeviceDialog';
+import { useToast } from '@/hooks/use-toast';
+import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
+import { Card, CardHeader, CardTitle, CardContent, CardDescription, CardFooter } from '@/components/ui/card';
 
-import { useState, useEffect } from "react"
-import { useFirestore, useCollection, useMemoFirebase } from "@/firebase"
-import { collection, writeBatch, doc, deleteDoc } from "firebase/firestore"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Badge } from "@/components/ui/badge"
-import { Plus, Edit, Trash2, Wifi, WifiOff, Copy, Search, LayoutGrid, List } from "lucide-react"
-import { useToast } from "@/hooks/use-toast"
-import { Header } from "@/components/common/Header"
-import { DeviceDialog } from "./DeviceDialog"
-import { CalibrationDialog } from "./CalibrationDialog"
-import { MaintenanceDialog } from "./MaintenanceDialog"
-import type { ScreeningDevice, Warehouse, ScreeningDeviceCalibration, ScreeningDeviceMaintenance, ScreeningDeviceScan } from "@/lib/definitions"
-import { Input } from "@/components/ui/input"
+const deviceTypeTabs: { value: string, label: string, icon: React.ReactNode, types: DeviceType[] }[] = [
+    { value: 'all', label: 'All', icon: <HardDrive className="mr-2 h-4 w-4" />, types: [] },
+    { value: 'printers', label: 'Printers', icon: <Printer className="mr-2 h-4 w-4" />, types: ['printer'] },
+    { value: 'scanners', label: 'Scanners/Mobile', icon: <Tablet className="mr-2 h-4 w-4" />, types: ['mobile'] },
+    { value: 'forklifts', label: 'Forklifts', icon: <Forklift className="mr-2 h-4 w-4" />, types: ['forklift'] },
+    { value: 'dimensioning', label: 'Dimensioning', icon: <ScanSearch className="mr-2 h-4 w-4" />, types: ['dimensioner'] },
+    { value: 'screening', label: 'Screening', icon: <Scan className="mr-2 h-4 w-4" />, types: ['etd', 'xray'] },
+];
 
-export default function ScreeningDevicesPage() {
-  const { toast } = useToast()
-  const firestore = useFirestore()
+export default function DevicesPage() {
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [selectedDevice, setSelectedDevice] = useState<Device | null>(null);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [deviceToDelete, setDeviceToDelete] = useState<Device | null>(null);
+  const { toast } = useToast();
+  const searchParams = useSearchParams();
+  const warehouseId = searchParams.get('warehouseId');
+  const branchId = searchParams.get('branchId');
+  const deviceType = searchParams.get('type');
+  const deviceId = searchParams.get('deviceId');
 
-  const [isDeviceDialogOpen, setIsDeviceDialogOpen] = useState(false)
-  const [isCalibrationDialogOpen, setIsCalibrationDialogOpen] = useState(false)
-  const [isMaintenanceDialogOpen, setIsMaintenanceDialogOpen] = useState(false)
-  const [editingDevice, setEditingDevice] = useState<ScreeningDevice | null>(null)
-  
   const [searchQuery, setSearchQuery] = useState('');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+  const [typeFilter, setTypeFilter] = useState('all');
   
-  const devicesQuery = useMemoFirebase(() => collection(firestore, "screening_devices"), [firestore]);
-  const warehousesQuery = useMemoFirebase(() => collection(firestore, "warehouses"), [firestore]);
-  const calibrationsQuery = useMemoFirebase(() => collection(firestore, "screening_device_calibrations"), [firestore]);
-  const maintenanceQuery = useMemoFirebase(() => collection(firestore, "screening_device_maintenance"), [firestore]);
-  const scansQuery = useMemoFirebase(() => collection(firestore, "screening_device_scans"), [firestore]);
-
-  const { data: allDevices, isLoading: devicesLoading } = useCollection<ScreeningDevice>(devicesQuery);
-  const { data: warehouses } = useCollection<Warehouse>(warehousesQuery);
-  const { data: calibrations } = useCollection<ScreeningDeviceCalibration>(calibrationsQuery);
-  const { data: maintenance } = useCollection<ScreeningDeviceMaintenance>(maintenanceQuery);
-  const { data: scans } = useCollection<ScreeningDeviceScan>(scansQuery);
+  const firestore = useFirestore();
   
-  const devices = allDevices?.filter(device => 
-    device.device_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    device.device_type.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    device.manufacturer.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const devicesQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return collection(firestore, 'devices');
+  }, [firestore]);
   
-  const getWarehouseName = (warehouseId: string) => {
-    return warehouses?.find(w => w.id === warehouseId)?.name || "N/A";
-  }
+  const { data: allDevices, isLoading } = useCollection<Device>(devicesQuery);
 
-  const handleSaveDevice = async (deviceData: any) => {
-    try {
-      const batch = writeBatch(firestore);
-      let docRef;
+  const devices = useMemo(() => {
+      if (!allDevices) return [];
+      
+      let filtered = allDevices;
 
-      if (editingDevice && deviceData.id) {
-        docRef = doc(firestore, "screening_devices", deviceData.id);
-        batch.update(docRef, deviceData);
-      } else {
-        const {id, ...newData} = deviceData;
-        docRef = doc(collection(firestore, "screening_devices"));
-        batch.set(docRef, { ...newData, id: docRef.id });
+      // Filter by URL params first
+      if (warehouseId) {
+        filtered = filtered.filter(d => d.warehouseId === warehouseId);
+      }
+      if (branchId) {
+        filtered = filtered.filter(d => d.branchId === branchId);
+      }
+      if (deviceId) {
+        filtered = filtered.filter(d => d.id === deviceId);
+      }
+      if (deviceType) {
+        const types = deviceType.split(',');
+        filtered = filtered.filter(d => types.includes(d.type));
       }
 
-      await batch.commit();
-      toast({ title: `Device ${editingDevice ? 'updated' : 'created'} successfully` });
-      setIsDeviceDialogOpen(false);
-      setEditingDevice(null);
-    } catch(error: any) {
-       toast({ title: "Error saving device", description: error.message, variant: "destructive" });
-    }
-  }
+      // Then apply UI filters
+      if (searchQuery) {
+        filtered = filtered.filter(device => 
+            device.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            device.type.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            (device.status && device.status.toLowerCase().includes(searchQuery.toLowerCase()))
+        );
+      }
+      
+      if (typeFilter !== 'all') {
+          const tab = deviceTypeTabs.find(t => t.value === typeFilter);
+          if (tab) {
+              filtered = filtered.filter(d => tab.types.includes(d.type));
+          }
+      }
+      
+      return filtered;
+  }, [allDevices, warehouseId, branchId, deviceId, deviceType, searchQuery, typeFilter]);
 
-  const handleDuplicateDevice = (device: ScreeningDevice) => {
+  const handleEdit = (device: Device) => {
+    setSelectedDevice(device);
+    setDialogOpen(true);
+  };
+
+  const handleAddNew = () => {
+    setSelectedDevice(null);
+    setDialogOpen(true);
+  };
+
+  const handleDuplicate = (device: Device) => {
     const { id, ...deviceData } = device;
-    setEditingDevice({ ...deviceData, device_name: `${deviceData.device_name} (Copy)` } as ScreeningDevice);
-    setIsDeviceDialogOpen(true);
-  }
+    setSelectedDevice({ ...deviceData, name: `${deviceData.name} (Copy)` } as Device);
+    setDialogOpen(true);
+  };
 
-  const handleDeleteDevice = async (id: string) => {
-    if (!confirm("Are you sure you want to delete this device?")) return
+  const handleDelete = (device: Device) => {
+    setDeviceToDelete(device);
+    setDeleteDialogOpen(true);
+  };
 
-    try {
-        const batch = writeBatch(firestore);
-        const docRef = doc(firestore, "screening_devices", id);
-        batch.delete(docRef);
-        await batch.commit();
-        toast({ title: "Device deleted successfully" });
-    } catch(error: any) {
-        toast({ title: "Error deleting device", description: error.message, variant: "destructive" });
+  const confirmDelete = async () => {
+    if (deviceToDelete) {
+      try {
+        await deleteDoc(doc(firestore, 'devices', deviceToDelete.id));
+        toast({
+          title: "Success",
+          description: "Device deleted successfully.",
+        });
+      } catch (e: any) {
+         toast({
+          variant: "destructive",
+          title: "Error",
+          description: e.message || 'An unknown error occurred.',
+        });
+      }
+      setDeleteDialogOpen(false);
+      setDeviceToDelete(null);
     }
-  }
-  
-  const handleSaveRecord = async (type: 'calibration' | 'maintenance', data: any) => {
-    const collectionName = type === 'calibration' ? 'screening_device_calibrations' : 'screening_device_maintenance';
-    try {
-        const batch = writeBatch(firestore);
-        const docRef = doc(collection(firestore, collectionName));
-        batch.set(docRef, { ...data, id: docRef.id });
-        await batch.commit();
-        toast({ title: `${type.charAt(0).toUpperCase() + type.slice(1)} record added successfully` });
-        if (type === 'calibration') setIsCalibrationDialogOpen(false);
-        if (type === 'maintenance') setIsMaintenanceDialogOpen(false);
-    } catch(error: any) {
-        toast({ title: `Error adding ${type} record`, description: error.message, variant: "destructive" });
-    }
-  }
+  };
 
-  const openEditDialog = (device: ScreeningDevice) => {
-    setEditingDevice(device)
-    setIsDeviceDialogOpen(true)
-  }
-
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case "active":
-        return "bg-green-500/20 text-green-700"
-      case "maintenance":
-        return "bg-yellow-500/20 text-yellow-700"
-      case "inactive":
-        return "bg-gray-500/20 text-gray-700"
-      case "decommissioned":
-        return "bg-red-500/20 text-red-700"
-      default:
-        return "bg-gray-500/20 text-gray-700"
-    }
-  }
-
-  const getDeviceTypeColor = (type: string) => {
-    return type === "ETD" ? "bg-blue-500/20 text-blue-700" : "bg-purple-500/20 text-purple-700"
-  }
-  
-  const getDeviceName = (deviceId: string) => devices?.find(d => d.id === deviceId)?.device_name || 'Unknown Device';
-
-  if (devicesLoading) {
-    return <div className="flex items-center justify-center min-h-screen">Loading...</div>
-  }
-  
-  const renderDevicesGrid = () => (
-    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-      {devices?.map((device) => (
+  const renderGrid = () => (
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+      {devices?.map(device => (
         <Card key={device.id}>
           <CardHeader>
-            <div className="flex items-start justify-between">
-              <div className="space-y-1">
-                <CardTitle className="flex items-center gap-2">
-                  {device.device_name}
-                  {device.api_enabled &&
-                    (device.integration_status === "connected" ? (
-                      <Wifi className="h-4 w-4 text-green-500" />
-                    ) : (
-                      <WifiOff className="h-4 w-4 text-red-500" />
-                    ))}
-                </CardTitle>
-                <CardDescription>
-                  {getWarehouseName(device.warehouse_id) && <div className="text-xs">{getWarehouseName(device.warehouse_id)}</div>}
-                  {device.manufacturer} - {device.model}
-                </CardDescription>
+             <div className="flex justify-between items-start">
+              <div className="p-3 bg-primary/10 rounded-lg text-primary">
+                <HardDrive className="h-6 w-6" />
               </div>
-              <div className="flex gap-2">
-                <Button variant="ghost" size="icon" onClick={() => openEditDialog(device)}>
-                  <Edit className="h-4 w-4" />
-                </Button>
-                 <Button variant="ghost" size="icon" onClick={() => handleDuplicateDevice(device)}>
-                  <Copy className="h-4 w-4" />
-                </Button>
-                <Button variant="ghost" size="icon" onClick={() => handleDeleteDevice(device.id)}>
-                  <Trash2 className="h-4 w-4" />
-                </Button>
-              </div>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" className="h-8 w-8 p-0">
+                    <span className="sr-only">Open menu</span>
+                    <MoreHorizontal className="h-4 w-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem onClick={() => handleEdit(device)}>Edit</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => handleDuplicate(device)}>Duplicate</DropdownMenuItem>
+                  <DropdownMenuItem className="text-destructive" onClick={() => handleDelete(device)}>Delete</DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
           </CardHeader>
-          <CardContent className="space-y-3">
-            <div className="flex gap-2">
-              <Badge className={getDeviceTypeColor(device.device_type)}>{device.device_type}</Badge>
-              <Badge className={getStatusColor(device.status)}>{device.status}</Badge>
+          <CardContent>
+            <CardTitle>{device.name}</CardTitle>
+            <div className="mt-2 flex flex-wrap gap-2">
+              <Badge variant="secondary">{device.type}</Badge>
+              <Badge variant={device.status === 'active' ? 'default' : 'outline'}>{device.status}</Badge>
             </div>
-
-            <div className="space-y-1 text-sm">
-              <p><strong>Serial:</strong> {device.serial_number}</p>
-              <p><strong>Location:</strong> {device.location}</p>
-            </div>
-
-            {device.certifications && device.certifications.length > 0 && (
-              <div className="flex flex-wrap gap-1">
-                {device.certifications.map((cert: string, idx: number) => (
-                  <Badge key={idx} variant="outline" className="text-xs">{cert}</Badge>
-                ))}
-              </div>
-            )}
+            <CardDescription className="mt-2 text-xs">
+              Location: {device.warehouseId || device.branchId || 'N/A'}
+            </CardDescription>
           </CardContent>
         </Card>
       ))}
     </div>
   );
 
+  const renderList = () => (
+    <div className="border rounded-lg">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Name</TableHead>
+            <TableHead>Type</TableHead>
+            <TableHead>Status</TableHead>
+            <TableHead>Location</TableHead>
+            <TableHead className="text-right">Actions</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {isLoading && (
+            <TableRow>
+              <TableCell colSpan={5} className="text-center">
+                Loading...
+              </TableCell>
+            </TableRow>
+          )}
+          {!isLoading && devices?.map((device) => (
+            <TableRow key={device.id}>
+              <TableCell className="font-medium">{device.name}</TableCell>
+              <TableCell><Badge variant="secondary">{device.type}</Badge></TableCell>
+              <TableCell><Badge variant={device.status === 'active' ? 'default' : 'outline'}>{device.status}</Badge></TableCell>
+              <TableCell className="text-muted-foreground">{device.warehouseId || device.branchId}</TableCell>
+              <TableCell className="text-right">
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" className="h-8 w-8 p-0">
+                      <span className="sr-only">Open menu</span>
+                      <MoreHorizontal className="h-4 w-4" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem onClick={() => handleEdit(device)}>
+                      Edit
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => handleDuplicate(device)}>
+                      Duplicate
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      className="text-destructive"
+                      onClick={() => handleDelete(device)}
+                    >
+                      Delete
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
+  );
+
   return (
     <div className="flex flex-col h-full">
       <Header
-          title="Screening Devices"
-          description="Manage ETD and X-Ray screening equipment"
+        title="Devices"
+        description="Manage your warehouse devices."
       >
         <div className="ml-auto flex items-center gap-2">
             <div className="relative">
@@ -213,120 +265,50 @@ export default function ScreeningDevicesPage() {
                 className="pl-9 h-9"
               />
             </div>
+            <div className="flex items-center gap-1 bg-muted p-1 rounded-lg">
+              <Button variant={viewMode === 'grid' ? 'secondary' : 'ghost'} size="icon" className="h-7 w-7" onClick={() => setViewMode('grid')}><LayoutGrid className="h-4 w-4"/></Button>
+              <Button variant={viewMode === 'list' ? 'secondary' : 'ghost'} size="icon" className="h-7 w-7" onClick={() => setViewMode('list')}><List className="h-4 w-4"/></Button>
+            </div>
+            <Button onClick={handleAddNew}>
+              <Plus className="mr-2 h-4 w-4" />
+              Add Device
+            </Button>
         </div>
       </Header>
-      <main className="flex-1 p-4 md:p-6 bg-secondary/50">
-        <Tabs defaultValue="devices" className="space-y-4 max-w-7xl mx-auto">
-          <TabsList>
-            <TabsTrigger value="devices">Devices</TabsTrigger>
-            <TabsTrigger value="calibrations">Calibrations</TabsTrigger>
-            <TabsTrigger value="maintenance">Maintenance</TabsTrigger>
-            <TabsTrigger value="scans">Scan History</TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="devices" className="space-y-4">
-            <div className="flex justify-between items-center">
-              <h2 className="text-2xl font-semibold">Devices</h2>
-              <Button
-                onClick={() => {
-                  setEditingDevice(null)
-                  setIsDeviceDialogOpen(true)
-                }}
-              >
-                <Plus className="mr-2 h-4 w-4" /> Add Device
-              </Button>
-            </div>
-
-            {renderDevicesGrid()}
-          </TabsContent>
-
-          <TabsContent value="calibrations" className="space-y-4">
-             <div className="flex justify-between items-center">
-                <h2 className="text-2xl font-semibold">Calibration History</h2>
-                <Button onClick={() => setIsCalibrationDialogOpen(true)}>
-                    <Plus className="mr-2 h-4 w-4" /> Add Calibration
-                </Button>
-            </div>
-            <div className="space-y-2">
-              {calibrations?.map((cal) => (
-                <Card key={cal.id}>
-                  <CardContent className="flex items-center justify-between p-4">
-                    <div className="space-y-1">
-                      <p className="font-semibold">{getDeviceName(cal.device_id)}</p>
-                      <p className="text-sm text-muted-foreground">{new Date(cal.calibration_date).toLocaleDateString()} - {cal.calibration_type}</p>
-                    </div>
-                    <Badge className={cal.passed ? "bg-green-500/20 text-green-700" : "bg-red-500/20 text-red-700"}>{cal.passed ? "Passed" : "Failed"}</Badge>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          </TabsContent>
-
-          <TabsContent value="maintenance" className="space-y-4">
-             <div className="flex justify-between items-center">
-                <h2 className="text-2xl font-semibold">Maintenance History</h2>
-                <Button onClick={() => setIsMaintenanceDialogOpen(true)}>
-                    <Plus className="mr-2 h-4 w-4" /> Add Maintenance
-                </Button>
-            </div>
-             <div className="space-y-2">
-              {maintenance?.map((maint) => (
-                <Card key={maint.id}>
-                  <CardContent className="p-4 space-y-2">
-                    <div className="flex items-start justify-between">
-                      <div className="space-y-1">
-                        <p className="font-semibold">{getDeviceName(maint.device_id)}</p>
-                        <p className="text-sm text-muted-foreground">{new Date(maint.maintenance_date).toLocaleDateString()} - {maint.maintenance_type}</p>
-                      </div>
-                      <Badge>{maint.status}</Badge>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          </TabsContent>
-
-          <TabsContent value="scans" className="space-y-4">
-            <h2 className="text-2xl font-semibold">Recent Scans</h2>
-            <div className="space-y-2">
-              {scans?.map((scan) => (
-                <Card key={scan.id}>
-                  <CardContent className="flex items-center justify-between p-4">
-                    <div className="space-y-1">
-                      <p className="font-semibold">{getDeviceName(scan.device_id)}</p>
-                      <p className="text-sm text-muted-foreground">{new Date(scan.scan_timestamp).toLocaleString()} - {scan.scan_type}</p>
-                    </div>
-                    <div className="flex gap-2">
-                      {scan.alarm_triggered && <Badge variant="destructive">Alarm: {scan.alarm_type}</Badge>}
-                      <Badge>{scan.resolution || "pending"}</Badge>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          </TabsContent>
+      <main className="flex-1 p-4 md:p-6">
+        <Tabs value={typeFilter} onValueChange={setTypeFilter} className="mb-4">
+            <TabsList>
+                {deviceTypeTabs.map(tab => (
+                    <TabsTrigger key={tab.value} value={tab.value}>{tab.icon}{tab.label}</TabsTrigger>
+                ))}
+            </TabsList>
         </Tabs>
+
+        {viewMode === 'grid' ? renderGrid() : renderList()}
       </main>
 
       <DeviceDialog
-        open={isDeviceDialogOpen}
-        onOpenChange={setIsDeviceDialogOpen}
-        device={editingDevice}
-        warehouses={warehouses || []}
-        onSave={handleSaveDevice}
+        open={dialogOpen}
+        onOpenChange={setDialogOpen}
+        device={selectedDevice}
       />
-      <CalibrationDialog
-        open={isCalibrationDialogOpen}
-        onOpenChange={setIsCalibrationDialogOpen}
-        devices={allDevices || []}
-        onSave={(data) => handleSaveRecord('calibration', data)}
-      />
-      <MaintenanceDialog
-        open={isMaintenanceDialogOpen}
-        onOpenChange={setIsMaintenanceDialogOpen}
-        devices={allDevices || []}
-        onSave={(data) => handleSaveRecord('maintenance', data)}
-      />
+      
+       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This action cannot be undone. This will permanently delete the 
+              <span className="font-semibold"> {deviceToDelete?.name} </span> 
+              device.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmDelete} className="bg-destructive hover:bg-destructive/90">Delete</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
-  )
+  );
 }

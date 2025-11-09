@@ -1,5 +1,4 @@
 
-
 "use client"
 
 import { useState } from "react"
@@ -7,13 +6,15 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Badge } from "@/components/ui/badge"
-import { Truck, Search, Plus, Check } from "lucide-react"
+import { Truck, Search, Plus, Check, FileScan } from "lucide-react"
 import type { Carrier } from "@/lib/definitions"
 import { SelectorWrapper } from "./selector-wrapper"
 import { useCollection } from "@/firebase/firestore/use-collection"
 import { useFirestore, useMemoFirebase } from "@/firebase"
 import { collection, query } from "firebase/firestore"
 import { addDocumentNonBlocking } from "@/firebase/non-blocking-updates"
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog"
+import { DeliveryOrderCaptureWidget } from "./DeliveryOrderCaptureWidget"
 
 interface CarrierSelectorProps {
   value?: Carrier
@@ -26,11 +27,13 @@ interface CarrierSelectorProps {
       allowAddNew?: boolean,
       requirePlateNumber?: boolean,
       requireTrailerNumber?: boolean,
+      enableDeliveryOrderScan?: boolean,
   }
 }
 
 export function CarrierSelector({ value, onChange, label = "Carrier", required, settings }: CarrierSelectorProps) {
   const [open, setOpen] = useState(false)
+  const [deliveryOrderDialogOpen, setDeliveryOrderDialogOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("")
   const [filterType, setFilterType] = useState<string>("all")
   
@@ -57,6 +60,16 @@ export function CarrierSelector({ value, onChange, label = "Carrier", required, 
     onChange({ ...carrier, plateNumber: value?.plateNumber, trailerNumber: value?.trailerNumber });
     setOpen(false)
     setSearchQuery("")
+  }
+
+  const handleDeliveryOrderData = (data: any) => {
+    if (data && data.carrierName) {
+      const foundCarrier = carriers?.find(c => c.name.toLowerCase() === data.carrierName.toLowerCase());
+      if (foundCarrier) {
+        onChange(foundCarrier);
+      }
+    }
+    setDeliveryOrderDialogOpen(false);
   }
 
   const handleAddNew = () => {
@@ -230,22 +243,29 @@ export function CarrierSelector({ value, onChange, label = "Carrier", required, 
 
       {value?.id ? (
           <div className="space-y-3">
-            <button className="w-full text-left" onClick={() => setOpen(true)}>
-              <div className="flex items-center gap-3 p-3 rounded-lg border-2 bg-card hover:border-primary/40 transition-colors cursor-pointer">
-                {isComplete ? (
-                    <Check className="h-5 w-5 text-green-500 flex-shrink-0" />
-                ) : (
-                    <Truck className="h-5 w-5 text-primary flex-shrink-0" />
-                )}
-                <div className="flex-1 min-w-0">
-                  <div className="font-semibold text-base">{value.name}</div>
-                  <div className="text-xs text-muted-foreground">ID: {value.id}</div>
-                </div>
-                <Badge className={`${getTypeColor(value.type)} flex-shrink-0`} variant="outline">
-                  {value.type.toUpperCase()}
-                </Badge>
-              </div>
-            </button>
+            <div className="flex items-center gap-2">
+                 <button className="flex-1 text-left" onClick={() => setOpen(true)}>
+                    <div className="flex items-center gap-3 p-3 rounded-lg border-2 bg-card hover:border-primary/40 transition-colors cursor-pointer">
+                        {isComplete ? (
+                            <Check className="h-5 w-5 text-green-500 flex-shrink-0" />
+                        ) : (
+                            <Truck className="h-5 w-5 text-primary flex-shrink-0" />
+                        )}
+                        <div className="flex-1 min-w-0">
+                        <div className="font-semibold text-base">{value.name}</div>
+                        <div className="text-xs text-muted-foreground">ID: {value.id}</div>
+                        </div>
+                        <Badge className={`${getTypeColor(value.type)} flex-shrink-0`} variant="outline">
+                        {value.type.toUpperCase()}
+                        </Badge>
+                    </div>
+                 </button>
+                 {settings?.enableDeliveryOrderScan && (
+                    <Button variant="outline" size="icon" className="h-12 w-12 flex-shrink-0" onClick={() => setDeliveryOrderDialogOpen(true)}>
+                        <FileScan className="h-5 w-5" />
+                    </Button>
+                 )}
+            </div>
              <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                     <Label htmlFor="plateNumber">
@@ -294,6 +314,16 @@ export function CarrierSelector({ value, onChange, label = "Carrier", required, 
       >
           {dialogContent}
       </SelectorWrapper>
+
+        <Dialog open={deliveryOrderDialogOpen} onOpenChange={setDeliveryOrderDialogOpen}>
+            <DialogContent className="max-w-4xl">
+                <DialogHeader>
+                    <DialogTitle>Scan Delivery Order</DialogTitle>
+                    <DialogDescription>Scan the delivery order to automatically populate carrier information.</DialogDescription>
+                </DialogHeader>
+                <DeliveryOrderCaptureWidget value={null} onChange={handleDeliveryOrderData} />
+            </DialogContent>
+        </Dialog>
     </div>
   )
 }

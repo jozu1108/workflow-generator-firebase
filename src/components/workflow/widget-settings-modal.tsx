@@ -503,6 +503,16 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave }: Widg
                     Require Trailer Number
                 </Label>
              </div>
+             <div className="flex items-center gap-2">
+                <Checkbox
+                    id="enable-delivery-order-scan"
+                    checked={settings.enableDeliveryOrderScan || false}
+                    onCheckedChange={(checked) => setSettings({ ...settings, enableDeliveryOrderScan: checked })}
+                />
+                <Label htmlFor="enable-delivery-order-scan" className="text-sm cursor-pointer">
+                    Enable Delivery Order Capture
+                </Label>
+             </div>
           </div>
         )
 
@@ -691,7 +701,9 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave }: Widg
               <Textarea
                 value={settings.items?.join("\n") || ""}
                 onChange={(e) => setSettings({ ...settings, items: e.target.value.split("\n").filter(Boolean) })}
-                placeholder="Item 1&#10;Item 2&#10;Item 3"
+                placeholder="Item 1
+Item 2
+Item 3"
                 rows={5}
               />
             </div>

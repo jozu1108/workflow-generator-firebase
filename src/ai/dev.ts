@@ -4,3 +4,4 @@ config();
 
 import '@/ai/flows/suggest-data-fields-from-image.ts';
 import '@/ai/flows/extract-license-data.ts';
+import '@/ai/flows/extract-delivery-order-data.ts';

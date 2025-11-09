@@ -1,8 +1,8 @@
 'use client';
 
 import { processDeliveryOrder, type DeliveryOrderState } from '@/app/(app)/delivery-order/actions';
-import { useFormState, useFormStatus } from 'react-dom';
-import { useEffect, useRef, useState, useId } from 'react';
+import { useActionState, useEffect, useRef, useState, useId } from 'react';
+import { useFormStatus } from 'react-dom';
 import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Button } from '@/components/ui/button';
@@ -51,7 +51,7 @@ function SubmitButton({ hasImage }: { hasImage: boolean }) {
 const formSchema = z.object({}); // Dynamic schema
 
 export function DeliveryOrderCaptureWidget({ value, onChange, label }: { value: any, onChange: (v: any) => void, label?: string }) {
-  const [state, formAction] = useFormState(processDeliveryOrder, initialState);
+  const [state, formAction] = useActionState(processDeliveryOrder, initialState);
   const { toast } = useToast();
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -182,7 +182,7 @@ export function DeliveryOrderCaptureWidget({ value, onChange, label }: { value: 
                                     key={key}
                                     control={form.control}
                                     name={key}
-                                    defaultValue={value}
+                                    defaultValue={value as string}
                                     render={({ field }) => (
                                     <FormItem className={isTextArea ? 'md:col-span-2' : ''}>
                                         <FormLabel>{label}</FormLabel>

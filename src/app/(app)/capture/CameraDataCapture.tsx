@@ -1,8 +1,8 @@
 'use client';
 
 import { suggestFields, type SuggestionState } from './actions';
-import { useFormState, useFormStatus } from 'react-dom';
-import { useEffect, useRef, useState } from 'react';
+import { useActionState, useEffect, useRef, useState } from 'react';
+import { useFormStatus } from 'react-dom';
 import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Button } from '@/components/ui/button';
@@ -51,7 +51,7 @@ function SubmitButton({ hasImage }: { hasImage: boolean }) {
 const formSchema = z.object({}); // Dynamic schema
 
 export default function CameraDataCapture() {
-  const [state, formAction] = useFormState(suggestFields, initialState);
+  const [state, formAction] = useActionState(suggestFields, initialState);
   const { toast } = useToast();
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);

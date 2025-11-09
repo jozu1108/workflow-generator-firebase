@@ -30,7 +30,6 @@ import {
   Atom,
   Radiation,
   ChevronRight,
-  FileText,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -204,14 +203,6 @@ export function Nav() {
             <Link href="/capture">
               <Camera />
               <span className="whitespace-nowrap">AI Capture</span>
-            </Link>
-          </SidebarMenuButton>
-        </SidebarMenuItem>
-        <SidebarMenuItem>
-          <SidebarMenuButton asChild isActive={pathname === '/delivery-order'} tooltip="Delivery Order">
-            <Link href="/delivery-order">
-              <FileText />
-              <span className="whitespace-nowrap">Delivery Order</span>
             </Link>
           </SidebarMenuButton>
         </SidebarMenuItem>

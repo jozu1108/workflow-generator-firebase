@@ -1,9 +1,8 @@
-
 'use client';
 
-import { processDeliveryOrder, type DeliveryOrderState } from './actions';
+import { processDeliveryOrder, type DeliveryOrderState } from '@/app/(app)/delivery-order/actions';
 import { useFormState, useFormStatus } from 'react-dom';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useId } from 'react';
 import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Button } from '@/components/ui/button';
@@ -25,7 +24,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 
-const deliveryOrderImage = PlaceHolderImages.find(img => img.id === 'packing-slip'); // Re-using for demo
+const deliveryOrderImage = PlaceHolderImages.find(img => img.id === 'packing-slip');
 
 const initialState: DeliveryOrderState = {};
 
@@ -51,15 +50,24 @@ function SubmitButton({ hasImage }: { hasImage: boolean }) {
 
 const formSchema = z.object({}); // Dynamic schema
 
-export default function DeliveryOrderCapture() {
+export function DeliveryOrderCaptureWidget({ value, onChange, label }: { value: any, onChange: (v: any) => void, label?: string }) {
   const [state, formAction] = useFormState(processDeliveryOrder, initialState);
   const { toast } = useToast();
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const formId = useId();
   
   const form = useForm({
     resolver: zodResolver(formSchema),
   });
+  
+  useEffect(() => {
+    if (state?.fields) {
+        onChange(state.fields);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state]);
+
 
   useEffect(() => {
     if (state?.error) {
@@ -96,6 +104,7 @@ export default function DeliveryOrderCapture() {
 
   const onSubmit = (values: z.infer<typeof formSchema>) => {
     console.log(values);
+    onChange(values);
     toast({
       title: "Shipment Entry Created",
       description: "The new shipment has been added to the system.",
@@ -105,12 +114,13 @@ export default function DeliveryOrderCapture() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>New Shipment Entry</CardTitle>
+        <CardTitle>{label || 'New Shipment Entry'}</CardTitle>
         <CardDescription>Upload a delivery order to automatically populate shipment details.</CardDescription>
       </CardHeader>
       {!state.fields ? (
         <form action={formAction}>
            <input
+            id={`${formId}-file`}
             type="file"
             name="imageFile"
             accept="image/*"

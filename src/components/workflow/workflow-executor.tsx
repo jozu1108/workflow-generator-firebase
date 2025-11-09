@@ -270,6 +270,7 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel }: WorkflowExe
             label={widget.label || "Select Driver"}
             required={widget.required}
             selectedCarrier={selectedCarrier}
+            settings={widget.settings}
           />
         )
 

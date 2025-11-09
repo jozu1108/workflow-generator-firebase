@@ -180,7 +180,7 @@ export function Nav() {
                           {org.branches.map(branch => (
                               <SidebarMenuItem key={branch.id}>
                                   <SidebarMenuSubButton asChild isActive={pathname.includes(branch.id)}>
-                                      <Link href={`/management/branches?branchId=${branch.id}`} className="flex items-center gap-2">
+                                      <Link href={`/management/branches?branchId=${branch.id}`} className="flex items-center gap-2 whitespace-nowrap">
                                         <GitBranch className="h-4 w-4" />
                                         {branch.name}
                                       </Link>
@@ -213,27 +213,21 @@ export function Nav() {
                                                         </SidebarMenuSubButton>
                                                     </Link>
                                                     <SidebarMenuSub>
-                                                        {Object.entries(warehouse.devicesByCategory).map(([category, deviceList]) => (
-                                                            <SidebarMenuItem key={category}>
-                                                                <SidebarMenuSubButton asChild>
-                                                                    <Link href={`/management/devices?warehouseId=${warehouse.id}&type=${category}`} className="flex items-center justify-between w-full">
-                                                                        <span className="flex items-center gap-2 whitespace-nowrap">{getDeviceIcon(category as DeviceType)} {category}</span>
-                                                                        <span className="text-xs">({deviceList.length})</span>
-                                                                    </Link>
-                                                                </SidebarMenuSubButton>
-                                                                <SidebarMenuSub>
-                                                                    {deviceList.map(device => (
-                                                                        <SidebarMenuItem key={device.id}>
-                                                                            <SidebarMenuSubButton asChild isActive={pathname === `/management/devices?deviceId=${device.id}`}>
-                                                                                <Link href={`/management/devices?deviceId=${device.id}`} className="flex items-center justify-between w-full">
-                                                                                     <span className="flex items-center gap-2 whitespace-nowrap">{device.name}</span>
-                                                                                </Link>
-                                                                            </SidebarMenuSubButton>
-                                                                        </SidebarMenuItem>
-                                                                    ))}
-                                                                </SidebarMenuSub>
-                                                            </SidebarMenuItem>
-                                                        ))}
+                                                      <SidebarMenuItem>
+                                                          <SidebarMenuSubButton asChild><Link href={`/management/devices?warehouseId=${warehouse.id}&type=forklift`}><Forklift className="mr-2" />Forklifts</Link></SidebarMenuSubButton>
+                                                      </SidebarMenuItem>
+                                                      <SidebarMenuItem>
+                                                          <SidebarMenuSubButton asChild><Link href={`/management/devices?warehouseId=${warehouse.id}&type=printer`}><Printer className="mr-2" />Printers</Link></SidebarMenuSubButton>
+                                                      </SidebarMenuItem>
+                                                      <SidebarMenuItem>
+                                                          <SidebarMenuSubButton asChild><Link href={`/management/dimensioning?warehouseId=${warehouse.id}`}><ScanSearch className="mr-2" />Dimensioning</Link></SidebarMenuSubButton>
+                                                      </SidebarMenuItem>
+                                                      <SidebarMenuItem>
+                                                          <SidebarMenuSubButton asChild><Link href={`/management/screening?warehouseId=${warehouse.id}`}><Scan className="mr-2" />Screening</Link></SidebarMenuSubButton>
+                                                      </SidebarMenuItem>
+                                                      <SidebarMenuItem>
+                                                          <SidebarMenuSubButton asChild><Link href={`/management/devices?warehouseId=${warehouse.id}&type=mobile`}><Tablet className="mr-2" />Mobile Devices</Link></SidebarMenuSubButton>
+                                                      </SidebarMenuItem>
                                                     </SidebarMenuSub>
                                                 </SidebarMenuItem>
                                             </SidebarMenuSub>

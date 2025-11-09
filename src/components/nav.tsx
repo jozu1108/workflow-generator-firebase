@@ -54,30 +54,6 @@ export function Nav() {
             </Link>
           </SidebarMenuButton>
         </SidebarMenuItem>
-        <SidebarMenuItem>
-          <SidebarMenuButton asChild isActive={pathname === '/capture'} tooltip="AI Capture">
-            <Link href="/capture">
-              <Camera />
-              <span className="whitespace-nowrap">AI Capture</span>
-            </Link>
-          </SidebarMenuButton>
-        </SidebarMenuItem>
-        <SidebarMenuItem>
-          <SidebarMenuButton asChild isActive={pathname === '/widgets'} tooltip="Widgets">
-            <Link href="/widgets">
-              <Library />
-              <span className="whitespace-nowrap">Widgets</span>
-            </Link>
-          </SidebarMenuButton>
-        </SidebarMenuItem>
-        <SidebarMenuItem>
-          <SidebarMenuButton asChild isActive={pathname === '/templates'} tooltip="Templates">
-            <Link href="/templates">
-              <LayoutTemplate />
-              <span className="whitespace-nowrap">Templates</span>
-            </Link>
-          </SidebarMenuButton>
-        </SidebarMenuItem>
         
         <SidebarGroup>
           <SidebarGroupLabel>Management</SidebarGroupLabel>

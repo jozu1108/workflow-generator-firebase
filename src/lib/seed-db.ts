@@ -34,8 +34,9 @@ export async function seedDatabase(db: Firestore) {
     batch.set(docRef, { ...driver, id: docId });
   });
 
-  // Seed Forklifts (as general devices)
+  // Seed Devices (Forklifts, Printers, Mobile Scanners)
   const devicesCollection = collection(db, 'devices');
+  
   sampleForklifts.forEach(forklift => {
     const docId = createId(forklift.name);
     const docRef = doc(devicesCollection, docId);
@@ -44,17 +45,17 @@ export async function seedDatabase(db: Firestore) {
       name: forklift.name,
       type: 'forklift',
       status: forklift.status,
-      warehouseId: 'default-warehouse', // Assuming a default warehouse
-      manufacturer: 'Toyota', // Example data
-      model: forklift.type, // Example data
+      warehouseId: 'default-warehouse',
+      manufacturer: 'Toyota', 
+      model: forklift.type, 
       properties: {
         capacity: parseFloat(forklift.capacity),
-        capacityUnit: 'lbs'
+        capacityUnit: 'lbs',
+        fuelType: forklift.type.toLowerCase(),
       }
     });
   });
 
-  // Seed other devices (Printers, Mobile Scanners)
   sampleDevices.forEach(device => {
     const docId = createId(device.name);
     const docRef = doc(devicesCollection, docId);

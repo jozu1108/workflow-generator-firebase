@@ -98,6 +98,35 @@ export function Nav() {
               </SidebarMenuButton>
             </SidebarMenuItem>
         </SidebarGroup>
+        
+        <SidebarGroup>
+            <SidebarGroupLabel>Library</SidebarGroupLabel>
+            <SidebarMenuItem>
+                <SidebarMenuButton asChild isActive={pathname.startsWith('/capture')}>
+                    <Link href="/capture">
+                        <Camera />
+                        <span className="whitespace-nowrap">AI Capture</span>
+                    </Link>
+                </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+                <SidebarMenuButton asChild isActive={pathname.startsWith('/widgets')}>
+                    <Link href="/widgets">
+                        <LayoutTemplate />
+                        <span className="whitespace-nowrap">Widgets</span>
+                    </Link>
+                </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+                <SidebarMenuButton asChild isActive={pathname.startsWith('/templates')}>
+                    <Link href="/templates">
+                        <Library />
+                        <span className="whitespace-nowrap">Templates</span>
+                    </Link>
+                </SidebarMenuButton>
+            </SidebarMenuItem>
+        </SidebarGroup>
+
       </SidebarMenu>
     </div>
   );

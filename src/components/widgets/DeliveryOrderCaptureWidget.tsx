@@ -2,7 +2,6 @@
 
 import { processDeliveryOrder, type DeliveryOrderState } from '@/app/(app)/delivery-order/actions';
 import { useActionState, useEffect, useRef, useState, useId } from 'react';
-import { useFormStatus } from 'react-dom';
 import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Button } from '@/components/ui/button';
@@ -50,7 +49,7 @@ function SubmitButton({ hasImage }: { hasImage: boolean }) {
 
 const formSchema = z.object({}); // Dynamic schema
 
-export function DeliveryOrderCaptureWidget({ value, onChange, label }: { value: any, onChange: (v: any) => void, label?: string }) {
+export default function DeliveryOrderCaptureWidget({ value, onChange, label }: { value: any, onChange: (v: any) => void, label?: string }) {
   const [state, formAction] = useActionState(processDeliveryOrder, initialState);
   const { toast } = useToast();
   const [imagePreview, setImagePreview] = useState<string | null>(null);

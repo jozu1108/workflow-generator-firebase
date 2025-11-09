@@ -34,6 +34,8 @@ const SuggestedFieldSchema = z.object({
 });
 
 const SuggestDataFieldsFromImageOutputSchema = z.object({
+  templateName: z.string().describe("A concise and descriptive name for the template, based on the document type (e.g., 'UPS Shipping Label', 'Delta Air Waybill')."),
+  templateDescription: z.string().describe("A brief, one-sentence description of the document's purpose."),
   suggestedFields: z.record(z.string(), SuggestedFieldSchema).describe(
     'A map where the key is the system data field (e.g., "itemNumber") and the value contains the detailed extraction result.'
   ),
@@ -123,10 +125,17 @@ const prompt = ai.definePrompt({
    }) 
   },
   output: { schema: z.object({
+    templateName: z.string(),
+    templateDescription: z.string(),
     suggestedFields: z.record(z.string(), SuggestedFieldSchema)
   }) },
   tools: [ocrTool, findMatchingTemplate, translateAndDetectLanguage],
-  prompt: `You are an AI assistant for a warehouse logistics app. Your task is to analyze text from a document (like a packing slip) and map extracted information to a list of available system fields.
+  prompt: `You are an AI assistant for a warehouse logistics app. Your task is to analyze text from a document (like a packing slip, courier label, or airway bill) and perform three actions:
+  1.  **Identify the document and generate a template name and description.** Based on the content, determine the most likely document type (e.g., "UPS Shipping Label", "Delta Air Waybill", "Uline Packing Slip"). Create a concise \`templateName\` and a one-sentence \`templateDescription\` for it.
+  2.  **Map extracted information to a list of available system fields.**
+  3.  **Add standard fields based on document type.**
+      - If it is a **courier label** (from UPS, FedEx, USPS, DHL, etc.), you MUST include the \`trackingNumber\` field in your response.
+      - If it is an **air waybill**, you MUST include \`airWaybillNumber\` and \`houseWaybillNumber\` in your response.
 
   **Context:**
   - **Document Language:** {{language}}
@@ -146,30 +155,32 @@ const prompt = ai.definePrompt({
   \`\`\`
 
   **Instructions:**
-  1.  Analyze the "Document Text" provided above.
-  2.  For each available system field, find the corresponding piece of information in the text.
-  3.  Construct a JSON response object. The keys of this object should be the system field names (e.g., "itemNumber", "quantity").
-  4.  The value for each key must be an object with the following structure:
-      - \`value\`: The clean, extracted data point (e.g., "12345", "10").
+  1.  Analyze the "Document Text" to identify the document type.
+  2.  Generate a \`templateName\` (e.g., "FedEx Express Label") and a \`templateDescription\` (e.g., "Template for extracting data from FedEx domestic shipping labels.").
+  3.  For each available system field, find the corresponding piece of information in the text.
+  4.  Construct a JSON response object. The top-level keys must be \`templateName\`, \`templateDescription\`, and \`suggestedFields\`.
+  5.  The value for each key within \`suggestedFields\` must be an object with the following structure:
+      - \`value\`: The clean, extracted data point (e.g., "1Z9999999999999999", "10").
       - \`sourceText\`: The original text chunk from the document that this value was extracted from. Be concise.
       - \`reasoning\`: A very brief explanation for your mapping.
       - \`translatedFrom\`: If the text was translated, include the original language code ('{{language}}').
       - \`usedTemplate\`: If a template was used, include its name ('{{templateUsed}}').
-  5.  **CRITICAL:** Only include fields for which you can confidently extract data. If a field is not present in the document, omit it from your response.
+  6.  **CRITICAL:** Only include fields for which you can confidently extract data. If a field is not present in the document, omit it from your response, UNLESS it's a required standard field (like \`trackingNumber\` for a courier label).
 
-  **Example Response:**
+  **Example Response for a Courier Label:**
   {
+    "templateName": "UPS Shipping Label",
+    "templateDescription": "Template for extracting data from standard UPS shipping labels.",
     "suggestedFields": {
+      "trackingNumber": {
+        "value": "1ZXXXXXXXXXXXXXXXX",
+        "sourceText": "TRACKING #: 1ZXXXXXXXXXXXXXXXX",
+        "reasoning": "Identified the standard UPS tracking number format."
+      },
       "poNumber": {
         "value": "PO-789123",
         "sourceText": "Purchase Order: PO-789123",
-        "reasoning": "Found text 'Purchase Order' followed by the value.",
-        "usedTemplate": "Uline Packing Slip v2"
-      },
-      "quantity": {
-        "value": "50",
-        "sourceText": "Qty: 50",
-        "reasoning": "Identified 'Qty' label next to the number 50."
+        "reasoning": "Found text 'Purchase Order' followed by the value."
       }
     }
   }
@@ -190,7 +201,12 @@ const suggestDataFieldsFromImageFlow = ai.defineFlow(
     const ocrText = typeof ocrResult === 'string' ? ocrResult : '';
 
     if (!ocrText) {
-      return { suggestedFields: {}, language: 'en' };
+      return { 
+        templateName: '',
+        templateDescription: '',
+        suggestedFields: {}, 
+        language: 'en' 
+      };
     }
 
     // 2. Detect language and translate if necessary
@@ -210,6 +226,8 @@ const suggestDataFieldsFromImageFlow = ai.defineFlow(
     
     // 5. Return the final structured output
     return {
+      templateName: output?.templateName || 'New Template',
+      templateDescription: output?.templateDescription || '',
       suggestedFields: output?.suggestedFields || {},
       language,
       templateUsed: templateUsed || undefined,

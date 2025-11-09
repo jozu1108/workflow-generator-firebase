@@ -100,6 +100,14 @@ export function TemplateForm({ template, onSuccess }: TemplateFormProps) {
       }
       
       if (result.suggestedFields) {
+        // Set template name and description
+        if (result.templateName) {
+            form.setValue('name', result.templateName);
+        }
+        if (result.templateDescription) {
+            form.setValue('description', result.templateDescription);
+        }
+
         const newFields = Object.entries(result.suggestedFields).map(([fieldName, details]) => ({
             id: uuidv4(),
             name: fieldName,

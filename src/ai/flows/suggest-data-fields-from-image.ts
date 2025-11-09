@@ -131,11 +131,12 @@ const prompt = ai.definePrompt({
   }) },
   tools: [ocrTool, findMatchingTemplate, translateAndDetectLanguage],
   prompt: `You are an AI assistant for a warehouse logistics app. Your task is to analyze text from a document (like a packing slip, courier label, or airway bill) and perform three actions:
-  1.  **Identify the document and generate a template name and description.** Based on the content, determine the most likely document type (e.g., "UPS Shipping Label", "Delta Air Waybill", "Uline Packing Slip"). Create a concise \`templateName\` and a one-sentence \`templateDescription\` for it.
+  1.  **Identify the document and generate a template name and description.** Based on the content, determine the most likely document type (e.g., "Dayton Freight Delivery Receipt", "Delta Air Waybill"). Create a concise \`templateName\` and a one-sentence \`templateDescription\` for it.
   2.  **Map extracted information to a list of available system fields.**
   3.  **Add standard fields based on document type.**
       - If it is a **courier label** (from UPS, FedEx, USPS, DHL, etc.), you MUST include the \`trackingNumber\` field in your response.
       - If it is an **air waybill**, you MUST include \`airWaybillNumber\` and \`houseWaybillNumber\` in your response.
+      - If it is a **delivery receipt** or **bill of lading**, you MUST include \`proNumber\` and \`bolNumber\`.
 
   **Context:**
   - **Document Language:** {{language}}
@@ -165,22 +166,27 @@ const prompt = ai.definePrompt({
       - \`reasoning\`: A very brief explanation for your mapping.
       - \`translatedFrom\`: If the text was translated, include the original language code ('{{language}}').
       - \`usedTemplate\`: If a template was used, include its name ('{{templateUsed}}').
-  6.  **CRITICAL:** Only include fields for which you can confidently extract data. If a field is not present in the document, omit it from your response, UNLESS it's a required standard field (like \`trackingNumber\` for a courier label).
+  6.  **CRITICAL:** Only include fields for which you can confidently extract data. If a field is not present in the document, omit it from your response, UNLESS it's a required standard field (like \`proNumber\` for a delivery receipt).
 
-  **Example Response for a Courier Label:**
+  **Example Response for a Freight Document:**
   {
-    "templateName": "UPS Shipping Label",
-    "templateDescription": "Template for extracting data from standard UPS shipping labels.",
+    "templateName": "Dayton Freight Delivery Receipt",
+    "templateDescription": "Template for extracting data from Dayton Freight delivery receipts.",
     "suggestedFields": {
-      "trackingNumber": {
-        "value": "1ZXXXXXXXXXXXXXXXX",
-        "sourceText": "TRACKING #: 1ZXXXXXXXXXXXXXXXX",
-        "reasoning": "Identified the standard UPS tracking number format."
+      "proNumber": {
+        "value": "688682824",
+        "sourceText": "Pro 688682824",
+        "reasoning": "Identified the PRO number, a key freight tracking identifier."
       },
-      "poNumber": {
-        "value": "PO-789123",
-        "sourceText": "Purchase Order: PO-789123",
-        "reasoning": "Found text 'Purchase Order' followed by the value."
+      "shipperName": {
+        "value": "ZF OFF-HWY SOL MN INC",
+        "sourceText": "Shipper ZF OFF-HWY SOL MN INC",
+        "reasoning": "Found the shipper's name and address block."
+      },
+       "consigneeName": {
+        "value": "JAS FORWARDING",
+        "sourceText": "Consignee JAS FORWARDING",
+        "reasoning": "Found the consignee's name and address block."
       }
     }
   }

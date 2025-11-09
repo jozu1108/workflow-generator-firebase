@@ -27,24 +27,6 @@ const deliveryOrderImage = PlaceHolderImages.find(img => img.id === 'packing-sli
 
 const initialState: DeliveryOrderState = {};
 
-function SubmitButton({ hasImage, isPending }: { hasImage: boolean, isPending: boolean }) {
-  return (
-    <Button type="button" disabled={!hasImage || isPending} className="w-full">
-      {isPending ? (
-        <>
-          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-          Analyzing Document...
-        </>
-      ) : (
-        <>
-          <Wand2 className="mr-2" />
-          Extract Data with AI
-        </>
-      )}
-    </Button>
-  );
-}
-
 const formSchema = z.object({}); // Dynamic schema
 
 export function DeliveryOrderCaptureWidget({ value, onChange, label }: { value: any, onChange: (v: any) => void, label?: string }) {
@@ -63,6 +45,10 @@ export function DeliveryOrderCaptureWidget({ value, onChange, label }: { value: 
     if (state) {
         if (state.fields) {
             onChange(state.fields);
+            // Pre-fill the form with extracted data
+            Object.entries(state.fields).forEach(([key, value]) => {
+              form.setValue(key as any, value);
+            });
         }
         if (state.error) {
           toast({

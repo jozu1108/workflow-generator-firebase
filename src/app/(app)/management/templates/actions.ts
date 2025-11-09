@@ -24,6 +24,8 @@ const availableFields = [
   'packageCount',
   'totalWeight',
   'goodsDescription',
+  'airWaybillNumber',
+  'houseWaybillNumber',
 ];
 
 export type SuggestionState = Partial<SuggestDataFieldsFromImageOutput> & {

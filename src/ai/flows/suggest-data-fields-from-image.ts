@@ -29,7 +29,7 @@ const SuggestedFieldSchema = z.object({
   value: z.string().describe('The extracted value from the document (e.g., "12345", "10").'),
   sourceText: z.string().describe('The original text chunk from which the value was extracted (e.g., "Item Number: 12345").'),
   reasoning: z.string().describe('A brief explanation of why this field was suggested.'),
-  translatedFrom: z.string().optional().describe('If the text was translated, the original language code (e.g., "es", "fr").'),
+  translatedFrom: z.string().optional().describe('If the original text was translated, the original language code (e.g., "es", "fr").'),
   usedTemplate: z.string().optional().describe('If a template was used for extraction, the name of the template.'),
 });
 
@@ -96,6 +96,10 @@ const translateAndDetectLanguage = ai.defineTool({
       wasTranslated: z.boolean().describe('True if translation was performed, false otherwise.'),
     }),
 }, async (text) => {
+  if (!text) {
+    return { language: 'en', translatedText: '', wasTranslated: false };
+  }
+  
   const { output } = await ai.generate({
     prompt: `Detect the language of the following text. If it is not English, translate it to English.
 

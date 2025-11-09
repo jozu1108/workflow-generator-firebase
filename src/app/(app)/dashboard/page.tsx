@@ -1,9 +1,10 @@
+
 'use client';
 
 import { Header } from "@/components/common/Header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { ArrowRight, Camera, FolderCog, PencilRuler, PlayCircle, Database } from "lucide-react";
+import { ArrowRight, Camera, FolderCog, PencilRuler, PlayCircle, Database, RotateCw } from "lucide-react";
 import Link from "next/link";
 import { useFirestore } from "@/firebase";
 import { seedDatabase } from "@/lib/seed-db";
@@ -76,25 +77,28 @@ export default function DashboardPage() {
       <main className="flex-1 p-4 md:p-6 bg-secondary/50">
         <div className="max-w-7xl mx-auto">
           
-          {!seedingDone && (
-             <section className="mb-8">
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Seed Your Database</CardTitle>
-                    <CardDescription>Your database is currently empty. Click the button below to populate it with sample data for forklifts, locations, carriers, and more. This will allow you to test all the application's features.</CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <Button onClick={handleSeedDatabase} disabled={isSeeding}>
-                      <Database className="mr-2" />
-                      {isSeeding ? "Seeding..." : "Seed Database"}
-                    </Button>
-                  </CardContent>
-                </Card>
-            </section>
-          )}
+           <section className="mb-8">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Get Started with Sample Data</CardTitle>
+                  <CardDescription>
+                    {seedingDone 
+                      ? "You can re-seed your database at any time to repopulate it with the latest sample data. This will overwrite existing sample data."
+                      : "Your database is currently empty. Click the button below to populate it with sample data for organizations, warehouses, devices, and more. This will allow you to test all the application's features."
+                    }
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <Button onClick={handleSeedDatabase} disabled={isSeeding}>
+                    {seedingDone ? <RotateCw className="mr-2" /> : <Database className="mr-2" />}
+                    {isSeeding ? "Seeding..." : (seedingDone ? "Re-seed Database" : "Seed Database")}
+                  </Button>
+                </CardContent>
+              </Card>
+          </section>
 
           <section className="mb-8">
-            <h2 className="text-xl font-semibold mb-4">Get Started</h2>
+            <h2 className="text-xl font-semibold mb-4">Features</h2>
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {features.map((feature) => (
                 <Card key={feature.title} className="flex flex-col">

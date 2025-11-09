@@ -64,7 +64,7 @@ export function LicenseScanner({ open, onOpenChange, onScanComplete }: LicenseSc
       setHasCameraPermission(false);
       onOpenChange(false);
     }
-  }, [onOpenChange, toast, stopCamera]);
+  }, [onOpenChange, toast]);
 
 
   useEffect(() => {

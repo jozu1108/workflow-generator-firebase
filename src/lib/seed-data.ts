@@ -1,4 +1,5 @@
-import type { WarehouseLocation, Carrier, Driver, Forklift, UserProfile } from './definitions';
+
+import type { WarehouseLocation, Carrier, Driver, Forklift, UserProfile, Device, DimensioningDevice, ScreeningDevice } from './definitions';
 
 export const sampleLocations: Omit<WarehouseLocation, 'id'>[] = [
     { name: 'Receiving Door 1', code: 'REC-01', type: 'door', status: 'active', qrCode: 'QR-REC-01', location: 'North Wall' },
@@ -39,7 +40,109 @@ export const sampleForklifts: Omit<Forklift, 'id'>[] = [
 ];
 
 export const sampleUsers: Omit<UserProfile, 'id' | 'orgId' | 'branchId' | 'warehouseId'>[] = [
-    { full_name: "Alice Johnson", avatar_url: "https://picsum.photos/seed/alice/40/40", job_title: "Warehouse Manager", department: "Operations", email: "alice.j@example.com", roles: ['manager'] },
-    { full_name: "Bob Williams", avatar_url: "https://picsum.photos/seed/bob/40/40", job_title: "Forklift Operator", department: "Operations", email: "bob.w@example.com", roles: ['agent'] },
-    { full_name: "Charlie Brown", avatar_url: "https://picsum.photos/seed/charlie/40/40", job_title: "Dock Worker", department: "Receiving", email: "charlie.b@example.com", roles: ['agent'] },
+    { full_name: "Alice Johnson", avatar_url: "https://picsum.photos/seed/alice/40/40", job_title: "Warehouse Manager", department: "Operations", email: "alice.j@example.com", roles: [{name: 'manager'}] },
+    { full_name: "Bob Williams", avatar_url: "https://picsum.photos/seed/bob/40/40", job_title: "Forklift Operator", department: "Operations", email: "bob.w@example.com", roles: [{name: 'agent'}] },
+    { full_name: "Charlie Brown", avatar_url: "https://picsum.photos/seed/charlie/40/40", job_title: "Dock Worker", department: "Receiving", email: "charlie.b@example.com", roles: [{name: 'agent'}] },
+];
+
+export const sampleDimensioningDevices: Omit<DimensioningDevice, 'id'>[] = [
+    {
+        warehouse_id: "default-warehouse",
+        device_name: "Pallet Dimensioner 1",
+        vendor: "CubiScan",
+        model: "1200-AKL",
+        serial_number: "CS1200-001",
+        device_type: "Pallet",
+        status: "active",
+        max_length_inches: 120, max_width_inches: 96, max_height_inches: 96,
+        min_length_inches: 6, min_width_inches: 6, min_height_inches: 6,
+        accuracy_inches: 0.5,
+        max_weight_lbs: 5000,
+        features: ["In-motion scanning", "Barcode reading"],
+        certifications: ["NTEP"],
+        installation_date: "2023-01-15",
+        installation_location: "Receiving Dock 3",
+        api_enabled: true,
+        api_type: "REST API",
+        api_endpoint: "https://api.cubiscan.com/v1/devices/CS1200-001",
+        iot_device_id: "IOT-CS-001",
+        iot_connection_type: "Ethernet",
+        iot_ip_address: "192.168.1.101",
+        notes: "Primary dimensioner for large freight.",
+        next_calibration_due: "2025-01-15",
+    }
+];
+
+export const sampleScreeningDevices: Omit<ScreeningDevice, 'id'>[] = [
+    {
+        warehouse_id: "default-warehouse",
+        device_name: "ETD Station 1",
+        device_type: "ETD",
+        manufacturer: "Smiths Detection",
+        model: "IONSCAN 600",
+        serial_number: "SD-IS600-001",
+        location: "Cargo Screening Area A",
+        status: "active",
+        detection_time: "< 8 seconds",
+        detection_sensitivity: "Nanogram level",
+        api_enabled: false,
+        certifications: ["TSA Certified"],
+        notes: "Used for primary screening of small parcels."
+    },
+    {
+        warehouse_id: "default-warehouse",
+        device_name: "X-Ray Bay 1",
+        device_type: "XRAY",
+        manufacturer: "Rapiscan Systems",
+        model: "620XR",
+        serial_number: "RP-620XR-005",
+        location: "Cargo Screening Area B",
+        status: "maintenance",
+        tunnel_size: "620mm x 420mm",
+        api_enabled: true,
+        api_endpoint: "https://api.rapiscan.com/v2/scanners/RP-620XR-005",
+        certifications: ["TSA Certified", "ECAC"],
+        notes: "Generator requires servicing."
+    }
+];
+
+export const sampleDevices: Omit<Device, 'id'>[] = [
+    {
+        name: "Label Printer - Dock A",
+        warehouseId: "default-warehouse",
+        type: "printer",
+        manufacturer: "Zebra",
+        model: "ZT411",
+        status: 'active',
+        properties: {
+            networkConnection: 'ethernet',
+            ipAddress: '192.168.1.201',
+            supportedPaperSizes: ['4x6']
+        }
+    },
+    {
+        name: "Document Printer - Office",
+        branchId: "default-branch",
+        type: "printer",
+        manufacturer: "HP",
+        model: "LaserJet Pro M404dn",
+        status: 'active',
+        properties: {
+            networkConnection: 'ethernet',
+            ipAddress: '192.168.1.200',
+            supportedPaperSizes: ['letter', 'legal', 'a4']
+        }
+    },
+    {
+        name: "Zebra TC57 - Handheld 1",
+        warehouseId: "default-warehouse",
+        type: "mobile",
+        manufacturer: "Zebra",
+        model: "TC57",
+        status: "active",
+        properties: {
+            os: "Android",
+            hasDimensioning: true,
+        }
+    }
 ];

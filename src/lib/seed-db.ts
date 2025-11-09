@@ -1,5 +1,6 @@
+
 import { collection, doc, writeBatch, type Firestore } from 'firebase/firestore';
-import { sampleLocations, sampleCarriers, sampleDrivers, sampleForklifts, sampleUsers } from './seed-data';
+import { sampleLocations, sampleCarriers, sampleDrivers, sampleForklifts, sampleUsers, sampleDimensioningDevices, sampleScreeningDevices, sampleDevices } from './seed-data';
 
 // Helper to generate a URL-friendly ID from a name
 function createId(name: string): string {
@@ -33,12 +34,47 @@ export async function seedDatabase(db: Firestore) {
     batch.set(docRef, { ...driver, id: docId });
   });
 
-  // Seed Forklifts
-  const forkliftsCollection = collection(db, 'forklifts');
+  // Seed Forklifts (as general devices)
+  const devicesCollection = collection(db, 'devices');
   sampleForklifts.forEach(forklift => {
     const docId = createId(forklift.name);
-    const docRef = doc(forkliftsCollection, docId);
-    batch.set(docRef, { ...forklift, id: docId });
+    const docRef = doc(devicesCollection, docId);
+    batch.set(docRef, { 
+      id: docId,
+      name: forklift.name,
+      type: 'forklift',
+      status: forklift.status,
+      warehouseId: 'default-warehouse', // Assuming a default warehouse
+      manufacturer: 'Toyota', // Example data
+      model: forklift.type, // Example data
+      properties: {
+        capacity: parseFloat(forklift.capacity),
+        capacityUnit: 'lbs'
+      }
+    });
+  });
+
+  // Seed other devices (Printers, Mobile Scanners)
+  sampleDevices.forEach(device => {
+    const docId = createId(device.name);
+    const docRef = doc(devicesCollection, docId);
+    batch.set(docRef, { ...device, id: docId });
+  });
+
+  // Seed Dimensioning Devices
+  const dimensioningDevicesCollection = collection(db, 'dimensioning_devices');
+  sampleDimensioningDevices.forEach(device => {
+    const docId = createId(device.device_name);
+    const docRef = doc(dimensioningDevicesCollection, docId);
+    batch.set(docRef, { ...device, id: docId });
+  });
+
+  // Seed Screening Devices
+  const screeningDevicesCollection = collection(db, 'screening_devices');
+  sampleScreeningDevices.forEach(device => {
+    const docId = createId(device.device_name);
+    const docRef = doc(screeningDevicesCollection, docId);
+    batch.set(docRef, { ...device, id: docId });
   });
 
   // Seed Users - Assuming a default org/branch/warehouse for now

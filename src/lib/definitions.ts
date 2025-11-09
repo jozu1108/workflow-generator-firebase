@@ -504,3 +504,17 @@ export interface ScreeningDeviceScan {
   alarm_type?: string;
   resolution?: string;
 }
+
+// Document Templates for AI Extraction
+export interface DocumentTemplateField {
+    id: string;
+    name: string; // e.g. "trackingNumber"
+    label: string; // e.g. "Tracking Number"
+}
+
+export interface DocumentTemplate {
+    id: string;
+    name: string;
+    description?: string;
+    fields: DocumentTemplateField[];
+}

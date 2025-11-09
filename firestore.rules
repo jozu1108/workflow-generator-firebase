@@ -13,6 +13,11 @@ service cloud.firestore {
       allow read, write: if isSignedIn();
     }
     
+    // Document Templates: Allow read/write for any signed-in user for now.
+    match /document_templates/{templateId} {
+        allow read, write: if isSignedIn();
+    }
+    
     // Locations: Allow read/write for any signed in user for now.
     match /locations/{locationId} {
         allow read, write: if isSignedIn();
@@ -38,43 +43,6 @@ service cloud.firestore {
        allow read, write: if isSignedIn();
     }
     
-    // Dimensioning Devices: Allow read/write for any signed-in user for now.
-    match /dimensioning_devices/{deviceId} {
-      allow read, write: if isSignedIn();
-      
-      match /device_calibration_logs/{logId} {
-        allow read, write: if isSignedIn();
-      }
-      
-      match /device_maintenance_logs/{logId} {
-        allow read, write: if isSignedIn();
-      }
-    }
-    
-    // Standalone logs for dimensioning devices
-    match /device_calibration_logs/{logId} {
-        allow read, write: if isSignedIn();
-    }
-    match /device_maintenance_logs/{logId} {
-        allow read, write: if isSignedIn();
-    }
-
-    // Screening Devices: Allow read/write for any signed-in user for now.
-    match /screening_devices/{deviceId} {
-      allow read, write: if isSignedIn();
-    }
-    
-    // Standalone logs for screening devices
-    match /screening_device_calibrations/{logId} {
-        allow read, write: if isSignedIn();
-    }
-    match /screening_device_maintenance/{logId} {
-        allow read, write: if isSignedIn();
-    }
-    match /screening_device_scans/{logId} {
-        allow read, write: if isSignedIn();
-    }
-
     // Organizations and their nested sub-collections
     match /organizations/{orgId} {
       allow read, write: if isSignedIn(); // Simplified for now

@@ -1,3 +1,4 @@
+
 'use client';
 
 import {
@@ -96,6 +97,14 @@ export function Nav() {
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
+             <SidebarMenuItem>
+                <SidebarMenuButton asChild isActive={pathname.startsWith('/management/templates')}>
+                    <Link href="/templates">
+                        <Library />
+                        <span className="whitespace-nowrap">Templates</span>
+                    </Link>
+                </SidebarMenuButton>
+            </SidebarMenuItem>
         </SidebarGroup>
         
         <SidebarGroup>
@@ -113,14 +122,6 @@ export function Nav() {
                     <Link href="/widgets">
                         <LayoutTemplate />
                         <span className="whitespace-nowrap">Widgets</span>
-                    </Link>
-                </SidebarMenuButton>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-                <SidebarMenuButton asChild isActive={pathname.startsWith('/templates')}>
-                    <Link href="/templates">
-                        <Library />
-                        <span className="whitespace-nowrap">Templates</span>
                     </Link>
                 </SidebarMenuButton>
             </SidebarMenuItem>

@@ -1,6 +1,30 @@
 
 {
   "entities": {
+    "DocumentTemplate": {
+      "title": "Document Template",
+      "type": "object",
+      "description": "Defines a template for AI data extraction from a document image.",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string", "description": "The name of the template, e.g., 'UPS Shipping Label'." },
+        "description": { "type": "string", "description": "A brief description of the document type." },
+        "fields": {
+          "type": "array",
+          "description": "A list of fields to be extracted from the document.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "name": { "type": "string", "description": "The programmatic name of the field, e.g., 'trackingNumber'." },
+              "label": { "type": "string", "description": "The human-readable label for the field, e.g., 'Tracking Number'." }
+            },
+            "required": ["id", "name", "label"]
+          }
+        }
+      },
+      "required": ["name", "fields"]
+    },
     "Organization": {
       "title": "Organization",
       "type": "object",
@@ -61,6 +85,8 @@
       "properties": {
         "id": { "type": "string" },
         "workflowId": { "type": "string" },
+        "workflowName": { "type": "string" },
+        "workflowType": { "type": "string" },
         "orgId": { "type": "string" },
         "branchId": { "type": "string" },
         "warehouseId": { "type": "string" },
@@ -152,157 +178,6 @@
         "status": { "type": "string", "enum": ["active", "inactive", "maintenance"] },
         "properties": { "type": "object", "description": "Type-specific properties for the device." }
       }
-    },
-     "DimensioningDevice": {
-      "title": "DimensioningDevice",
-      "type": "object",
-      "description": "Warehouse dimensioning equipment.",
-      "properties": {
-        "id": { "type": "string" },
-        "warehouse_id": { "type": "string" },
-        "device_name": { "type": "string" },
-        "vendor": { "type": "string" },
-        "model": { "type": "string" },
-        "serial_number": { "type": "string" },
-        "device_type": { "type": "string" },
-        "status": { "type": "string", "enum": ["active", "inactive", "maintenance", "calibration"] },
-        "max_length_inches": { "type": "number" },
-        "max_width_inches": { "type": "number" },
-        "max_height_inches": { "type": "number" },
-        "min_length_inches": { "type": "number" },
-        "min_width_inches": { "type": "number" },
-        "min_height_inches": { "type": "number" },
-        "accuracy_inches": { "type": "number" },
-        "max_weight_lbs": { "type": "number" },
-        "features": { "type": "array", "items": { "type": "string" } },
-        "certifications": { "type": "array", "items": { "type": "string" } },
-        "installation_date": { "type": "string", "format": "date" },
-        "installation_location": { "type": "string" },
-        "api_enabled": { "type": "boolean" },
-        "api_type": { "type": "string" },
-        "api_endpoint": { "type": "string" },
-        "iot_device_id": { "type": "string" },
-        "iot_connection_type": { "type": "string" },
-        "iot_ip_address": { "type": "string" },
-        "notes": { "type": "string" },
-        "next_calibration_due": { "type": "string", "format": "date" },
-        "next_maintenance_due": { "type": "string", "format": "date" },
-        "last_calibration_date": { "type": "string", "format": "date" },
-        "last_maintenance_date": { "type": "string", "format": "date" }
-      }
-    },
-    "DeviceCalibrationLog": {
-      "title": "DeviceCalibrationLog",
-      "type": "object",
-      "description": "Log entry for a device calibration event.",
-      "properties": {
-        "id": { "type": "string" },
-        "device_id": { "type": "string" },
-        "calibration_date": { "type": "string", "format": "date-time" },
-        "performed_by": { "type": "string" },
-        "calibration_type": { "type": "string" },
-        "passed": { "type": "boolean" },
-        "notes": { "type": "string" },
-        "next_calibration_due": { "type": "string", "format": "date" }
-      }
-    },
-    "DeviceMaintenanceLog": {
-      "title": "DeviceMaintenanceLog",
-      "type": "object",
-      "description": "Log entry for a device maintenance event.",
-      "properties": {
-        "id": { "type": "string" },
-        "device_id": { "type": "string" },
-        "maintenance_date": { "type": "string", "format": "date-time" },
-        "performed_by": { "type": "string" },
-        "maintenance_type": { "type": "string" },
-        "description": { "type": "string" },
-        "service_company": { "type": "string" },
-        "labor_hours": { "type": "number" },
-        "cost": { "type": "number" },
-        "invoice_number": { "type": "string" },
-        "next_maintenance_due": { "type": "string", "format": "date" }
-      }
-    },
-    "ScreeningDevice": {
-      "title": "ScreeningDevice",
-      "type": "object",
-      "description": "ETD or X-Ray screening equipment.",
-      "properties": {
-        "id": { "type": "string" },
-        "warehouse_id": { "type": "string" },
-        "device_name": { "type": "string" },
-        "device_type": { "type": "string", "enum": ["ETD", "XRAY"] },
-        "manufacturer": { "type": "string" },
-        "model": { "type": "string" },
-        "serial_number": { "type": "string" },
-        "location": { "type": "string" },
-        "status": { "type": "string", "enum": ["active", "maintenance", "inactive", "decommissioned"] },
-        "tunnel_size": { "type": "string" },
-        "penetration_capacity": { "type": "string" },
-        "generator_voltage": { "type": "string" },
-        "scan_speed": { "type": "string" },
-        "detection_time": { "type": "string" },
-        "detection_sensitivity": { "type": "string" },
-        "battery_life": { "type": "string" },
-        "api_enabled": { "type": "boolean" },
-        "api_endpoint": { "type": "string" },
-        "api_key_name": { "type": "string" },
-        "iot_device_id": { "type": "string" },
-        "iot_protocol": { "type": "string" },
-        "certifications": { "type": "array", "items": { "type": "string" } },
-        "notes": { "type": "string" }
-      }
-    },
-    "ScreeningDeviceCalibration": {
-      "title": "ScreeningDeviceCalibration",
-      "type": "object",
-      "description": "Calibration log for a screening device.",
-      "properties": {
-        "id": { "type": "string" },
-        "device_id": { "type": "string" },
-        "calibration_date": { "type": "string", "format": "date" },
-        "performed_by": { "type": "string" },
-        "technician_company": { "type": "string" },
-        "calibration_type": { "type": "string", "enum": ["routine", "post-repair", "certification"] },
-        "passed": { "type": "boolean" },
-        "certificate_number": { "type": "string" },
-        "notes": { "type": "string" }
-      }
-    },
-    "ScreeningDeviceMaintenance": {
-      "title": "ScreeningDeviceMaintenance",
-      "type": "object",
-      "description": "Maintenance log for a screening device.",
-      "properties": {
-        "id": { "type": "string" },
-        "device_id": { "type": "string" },
-        "maintenance_date": { "type": "string", "format": "date" },
-        "maintenance_type": { "type": "string", "enum": ["preventive", "corrective", "emergency"] },
-        "performed_by": { "type": "string" },
-        "service_company": { "type": "string" },
-        "description": { "type": "string" },
-        "cost": { "type": "number" },
-        "invoice_number": { "type": "string" },
-        "downtime_hours": { "type": "number" },
-        "status": { "type": "string", "enum": ["scheduled", "in-progress", "completed"] },
-        "notes": { "type": "string" }
-      }
-    },
-    "ScreeningDeviceScan": {
-      "title": "ScreeningDeviceScan",
-      "type": "object",
-      "description": "A single scan event from a screening device.",
-      "properties": {
-        "id": { "type": "string" },
-        "device_id": { "type": "string" },
-        "scan_timestamp": { "type": "string", "format": "date-time" },
-        "scan_type": { "type": "string" },
-        "scan_reference": { "type": "string" },
-        "alarm_triggered": { "type": "boolean" },
-        "alarm_type": { "type": "string" },
-        "resolution": { "type": "string" }
-      }
     }
   },
   "auth": {
@@ -313,6 +188,13 @@
   },
   "firestore": {
     "structure": [
+      {
+        "path": "/document_templates/{templateId}",
+        "definition": {
+          "schema": { "$ref": "#/entities/DocumentTemplate" },
+          "description": "Stores user-defined document templates for AI data extraction."
+        }
+      },
       {
         "path": "/organizations/{orgId}",
         "definition": {
@@ -377,57 +259,6 @@
             "$ref": "#/entities/Device"
           },
           "description": "Global list of all devices across all warehouses."
-        }
-      },
-      {
-        "path": "/dimensioning_devices/{deviceId}",
-        "definition": {
-          "schema": { "$ref": "#/entities/DimensioningDevice" },
-          "description": "Collection for all dimensioning devices.",
-          "collections": [
-            {
-              "path": "/device_calibration_logs/{logId}",
-              "definition": {
-                "schema": { "$ref": "#/entities/DeviceCalibrationLog" },
-                "description": "Calibration logs for a specific dimensioning device."
-              }
-            },
-            {
-              "path": "/device_maintenance_logs/{logId}",
-              "definition": {
-                "schema": { "$ref": "#/entities/DeviceMaintenanceLog" },
-                "description": "Maintenance logs for a specific dimensioning device."
-              }
-            }
-          ]
-        }
-      },
-      {
-        "path": "/screening_devices/{deviceId}",
-        "definition": {
-          "schema": { "$ref": "#/entities/ScreeningDevice" },
-          "description": "Collection for all screening devices (ETD, X-Ray)."
-        }
-      },
-      {
-        "path": "/screening_device_calibrations/{calibrationId}",
-        "definition": {
-          "schema": { "$ref": "#/entities/ScreeningDeviceCalibration" },
-          "description": "Calibration logs for a specific screening device."
-        }
-      },
-      {
-        "path": "/screening_device_maintenance/{maintenanceId}",
-        "definition": {
-          "schema": { "$ref": "#/entities/ScreeningDeviceMaintenance" },
-          "description": "Maintenance logs for a specific screening device."
-        }
-      },
-      {
-        "path": "/screening_device_scans/{scanId}",
-        "definition": {
-          "schema": { "$ref": "#/entities/ScreeningDeviceScan" },
-          "description": "Scan history for a specific screening device."
         }
       }
     ]

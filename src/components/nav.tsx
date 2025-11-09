@@ -31,6 +31,7 @@ import {
   Radiation,
   ChevronRight,
   LayoutTemplate,
+  ListChecks,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -196,6 +197,14 @@ export function Nav() {
             <Link href="/workflows">
               <FolderCog />
               <span className="whitespace-nowrap">Workflows</span>
+            </Link>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+        <SidebarMenuItem>
+          <SidebarMenuButton asChild isActive={pathname.startsWith('/tasks')} tooltip="Tasks">
+            <Link href="/tasks">
+              <ListChecks />
+              <span className="whitespace-nowrap">Tasks</span>
             </Link>
           </SidebarMenuButton>
         </SidebarMenuItem>

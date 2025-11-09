@@ -30,6 +30,7 @@ import {
   Atom,
   Radiation,
   ChevronRight,
+  LayoutTemplate,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -211,6 +212,14 @@ export function Nav() {
             <Link href="/widgets">
               <Library />
               <span className="whitespace-nowrap">Widgets</span>
+            </Link>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+        <SidebarMenuItem>
+          <SidebarMenuButton asChild isActive={pathname === '/templates'} tooltip="Templates">
+            <Link href="/templates">
+              <LayoutTemplate />
+              <span className="whitespace-nowrap">Templates</span>
             </Link>
           </SidebarMenuButton>
         </SidebarMenuItem>

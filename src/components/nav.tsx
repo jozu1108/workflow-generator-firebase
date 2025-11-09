@@ -9,7 +9,6 @@ import {
   SidebarGroupLabel,
   SidebarMenuSub,
   SidebarMenuSubButton,
-  SidebarMenuAction,
 } from '@/components/ui/sidebar';
 import {
   Camera,
@@ -114,87 +113,58 @@ export function Nav() {
 
   const hierarchy = (orgsLoading || branchesLoading || warehousesLoading || usersLoading || devicesLoading || dimDevicesLoading || screenDevicesLoading) ? [] : buildHierarchy();
 
-  const deviceCategories: { type: DeviceType | string; name: string; icon: JSX.Element }[] = [
+  const deviceCategories: { type: string; name: string; icon: JSX.Element }[] = [
     { type: 'forklift', name: 'Forklifts', icon: <Forklift className="mr-2 h-4 w-4" /> },
     { type: 'printer', name: 'Printers', icon: <Printer className="mr-2 h-4 w-4" /> },
     { type: 'dimensioner', name: 'Dimensioning', icon: <ScanSearch className="mr-2 h-4 w-4" /> },
-    { type: 'etd', name: 'Screening (ETD)', icon: <Scan className="mr-2 h-4 w-4" /> },
-    { type: 'xray', name: 'Screening (X-Ray)', icon: <Radiation className="mr-2 h-4 w-4" /> },
+    { type: 'screening', name: 'Screening', icon: <Scan className="mr-2 h-4 w-4" /> },
     { type: 'mobile', name: 'Mobile Devices', icon: <Tablet className="mr-2 h-4 w-4" /> },
   ];
-
+  
   const renderWarehouseSubMenu = (warehouse: any) => (
      <SidebarMenuSub>
       <SidebarMenuItem>
-        <Collapsible open={openItems[`users-${warehouse.id}`]} onOpenChange={() => toggleItem(`users-${warehouse.id}`)} className="w-full">
-          <CollapsibleTrigger asChild>
-            <div className="flex items-center w-full">
-              <Link href={`/management/users?warehouseId=${warehouse.id}`} className="flex-1 min-w-0">
-                <SidebarMenuSubButton isActive={pathname === `/management/users` && pathname.includes(warehouse.id)} asChild>
-                  <div className="flex items-center justify-between w-full whitespace-nowrap">
-                    <span className="flex items-center gap-2"><Users className="h-4 w-4" /> Users</span>
-                    {warehouse.users.length > 0 && <span className="text-xs">({warehouse.users.length})</span>}
-                  </div>
-                </SidebarMenuSubButton>
-              </Link>
+         <Link href={`/management/users?warehouseId=${warehouse.id}`}>
+          <SidebarMenuSubButton isActive={pathname === `/management/users` && pathname.includes(warehouse.id)} asChild>
+            <div className="flex items-center justify-between w-full whitespace-nowrap">
+              <span className="flex items-center gap-2"><Users className="h-4 w-4" /> Users</span>
+              {warehouse.users.length > 0 && <span className="text-xs">({warehouse.users.length})</span>}
             </div>
-          </CollapsibleTrigger>
-        </Collapsible>
+          </SidebarMenuSubButton>
+        </Link>
       </SidebarMenuItem>
       <SidebarMenuItem>
         <Collapsible open={openItems[`devices-${warehouse.id}`]} onOpenChange={() => toggleItem(`devices-${warehouse.id}`)} className="w-full">
-          <CollapsibleTrigger asChild>
-            <div className="flex items-center w-full">
-               <Link href={`/management/devices?warehouseId=${warehouse.id}`} className="flex-1 min-w-0">
-                  <SidebarMenuSubButton isActive={pathname === `/management/devices` && pathname.includes(warehouse.id)} asChild>
-                      <div className="flex items-center justify-between w-full whitespace-nowrap">
-                        <span className="flex items-center gap-2"><HardDrive className="h-4 w-4" /> Devices</span>
-                        {warehouse.devices.length > 0 && <span className="text-xs">({warehouse.devices.length})</span>}
-                      </div>
-                  </SidebarMenuSubButton>
-               </Link>
-               <SidebarMenuAction>
-                <ChevronRight className={cn("h-4 w-4 transition-transform", openItems[`devices-${warehouse.id}`] && "rotate-90")} />
-              </SidebarMenuAction>
-            </div>
-          </CollapsibleTrigger>
+          <div className="flex items-center w-full">
+             <Link href={`/management/devices?warehouseId=${warehouse.id}`} className="flex-1 min-w-0">
+                <SidebarMenuSubButton isActive={pathname === `/management/devices` && pathname.includes(warehouse.id)} asChild>
+                    <div className="flex items-center justify-between w-full whitespace-nowrap">
+                      <span className="flex items-center gap-2"><HardDrive className="h-4 w-4" /> Devices</span>
+                      {warehouse.devices.length > 0 && <span className="text-xs">({warehouse.devices.length})</span>}
+                    </div>
+                </SidebarMenuSubButton>
+             </Link>
+             <CollapsibleTrigger asChild>
+                <div className="p-1 cursor-pointer hover:bg-sidebar-accent rounded-md">
+                    <ChevronRight className={cn("h-4 w-4 transition-transform", openItems[`devices-${warehouse.id}`] && "rotate-90")} />
+                </div>
+             </CollapsibleTrigger>
+          </div>
           <CollapsibleContent>
               <SidebarMenuSub>
                 {deviceCategories.map(category => {
-                  const categoryDevices = warehouse.devices.filter((d: Device) => d.type === category.type);
+                  const categoryDevices = warehouse.devices.filter((d: Device) => d.type === category.type || (category.type === 'screening' && (d.type === 'etd' || d.type === 'xray')));
                   if (categoryDevices.length > 0) {
                     return (
                        <SidebarMenuItem key={category.type}>
-                         <Collapsible open={openItems[`devices-${warehouse.id}-${category.type}`]} onOpenChange={() => toggleItem(`devices-${warehouse.id}-${category.type}`)} className="w-full">
-                            <CollapsibleTrigger asChild>
-                                <div className="flex items-center w-full">
-                                    <Link href={`/management/devices?warehouseId=${warehouse.id}&type=${category.type}`} className="flex-1 min-w-0">
-                                        <SidebarMenuSubButton isActive={pathname.includes(`type=${category.type}`)} asChild>
-                                            <div className="flex items-center justify-between w-full whitespace-nowrap">
-                                                <span className="flex items-center gap-2">{category.icon} {category.name}</span>
-                                                <span className="text-xs">({categoryDevices.length})</span>
-                                            </div>
-                                        </SidebarMenuSubButton>
-                                    </Link>
-                                    <SidebarMenuAction>
-                                      <ChevronRight className={cn("h-4 w-4 transition-transform", openItems[`devices-${warehouse.id}-${category.type}`] && "rotate-90")} />
-                                    </SidebarMenuAction>
-                                </div>
-                            </CollapsibleTrigger>
-                             <CollapsibleContent>
-                                <SidebarMenuSub>
-                                  {categoryDevices.map((device: Device) => (
-                                    <SidebarMenuItem key={device.id}>
-                                      <Link href={`/management/devices?warehouseId=${warehouse.id}&deviceId=${device.id}`}>
-                                        <SidebarMenuSubButton isActive={pathname.includes(`deviceId=${device.id}`)}>
-                                            <span className="truncate">{device.name}</span>
-                                        </SidebarMenuSubButton>
-                                      </Link>
-                                    </SidebarMenuItem>
-                                  ))}
-                                </SidebarMenuSub>
-                             </CollapsibleContent>
-                         </Collapsible>
+                         <Link href={`/management/devices?warehouseId=${warehouse.id}&type=${category.type}`}>
+                          <SidebarMenuSubButton isActive={pathname.includes(`type=${category.type}`)} asChild>
+                              <div className="flex items-center justify-between w-full whitespace-nowrap">
+                                  <span className="flex items-center gap-2">{category.icon} {category.name}</span>
+                                  <span className="text-xs">({categoryDevices.length})</span>
+                              </div>
+                          </SidebarMenuSubButton>
+                         </Link>
                        </SidebarMenuItem>
                     );
                   }
@@ -211,11 +181,7 @@ export function Nav() {
     <div className="w-full">
       <SidebarMenu>
         <SidebarMenuItem>
-          <SidebarMenuButton
-            asChild
-            isActive={pathname === '/dashboard'}
-            tooltip="Dashboard"
-          >
+          <SidebarMenuButton asChild isActive={pathname === '/dashboard'} tooltip="Dashboard">
             <Link href="/dashboard">
               <LayoutGrid />
               <span className="whitespace-nowrap">Dashboard</span>
@@ -223,11 +189,7 @@ export function Nav() {
           </SidebarMenuButton>
         </SidebarMenuItem>
          <SidebarMenuItem>
-          <SidebarMenuButton
-            asChild
-            isActive={pathname.startsWith('/workflows')}
-            tooltip="Workflows"
-          >
+          <SidebarMenuButton asChild isActive={pathname.startsWith('/workflows')} tooltip="Workflows">
             <Link href="/workflows">
               <FolderCog />
               <span className="whitespace-nowrap">Workflows</span>
@@ -235,11 +197,7 @@ export function Nav() {
           </SidebarMenuButton>
         </SidebarMenuItem>
         <SidebarMenuItem>
-          <SidebarMenuButton
-            asChild
-            isActive={pathname === '/capture'}
-            tooltip="AI Capture"
-          >
+          <SidebarMenuButton asChild isActive={pathname === '/capture'} tooltip="AI Capture">
             <Link href="/capture">
               <Camera />
               <span className="whitespace-nowrap">AI Capture</span>
@@ -247,11 +205,7 @@ export function Nav() {
           </SidebarMenuButton>
         </SidebarMenuItem>
         <SidebarMenuItem>
-          <SidebarMenuButton
-            asChild
-            isActive={pathname === '/widgets'}
-            tooltip="Widgets"
-          >
+          <SidebarMenuButton asChild isActive={pathname === '/widgets'} tooltip="Widgets">
             <Link href="/widgets">
               <Library />
               <span className="whitespace-nowrap">Widgets</span>
@@ -278,17 +232,17 @@ export function Nav() {
                 <Collapsible open={openItems[org.id]} onOpenChange={() => toggleItem(org.id)} className="w-full">
                   <div className="flex items-center w-full">
                     <Link href={`/management/organizations?orgId=${org.id}`} className="flex-1 min-w-0">
-                        <SidebarMenuButton isActive={pathname.includes(org.id)} asChild>
+                      <SidebarMenuButton isActive={pathname.includes(org.id)} asChild>
                           <div className="flex items-center gap-2">
                            <Building />
                             <span className="whitespace-nowrap">{org.name}</span>
                           </div>
-                        </SidebarMenuButton>
+                      </SidebarMenuButton>
                     </Link>
                     <CollapsibleTrigger asChild>
-                      <SidebarMenuAction>
-                        <ChevronRight className={cn("h-4 w-4 transition-transform", openItems[org.id] && "rotate-90")} />
-                      </SidebarMenuAction>
+                        <div className="p-1 cursor-pointer hover:bg-sidebar-accent rounded-md" onClick={(e) => { e.preventDefault(); toggleItem(org.id); }}>
+                            <ChevronRight className={cn("h-4 w-4 transition-transform", openItems[org.id] && "rotate-90")} />
+                        </div>
                     </CollapsibleTrigger>
                   </div>
                   <CollapsibleContent>
@@ -306,9 +260,9 @@ export function Nav() {
                                     </SidebarMenuSubButton>
                                 </Link>
                                 <CollapsibleTrigger asChild>
-                                  <SidebarMenuAction>
-                                    <ChevronRight className={cn("h-4 w-4 transition-transform", openItems[branch.id] && "rotate-90")} />
-                                  </SidebarMenuAction>
+                                    <div className="p-1 cursor-pointer hover:bg-sidebar-accent rounded-md" onClick={(e) => { e.preventDefault(); toggleItem(branch.id); }}>
+                                        <ChevronRight className={cn("h-4 w-4 transition-transform", openItems[branch.id] && "rotate-90")} />
+                                    </div>
                                 </CollapsibleTrigger>
                             </div>
                             <CollapsibleContent>
@@ -326,9 +280,9 @@ export function Nav() {
                                                 </SidebarMenuSubButton>
                                             </Link>
                                             <CollapsibleTrigger asChild>
-                                              <SidebarMenuAction>
-                                                <ChevronRight className={cn("h-4 w-4 transition-transform", openItems[warehouse.id] && "rotate-90")} />
-                                              </SidebarMenuAction>
+                                                <div className="p-1 cursor-pointer hover:bg-sidebar-accent rounded-md" onClick={(e) => { e.preventDefault(); toggleItem(warehouse.id); }}>
+                                                    <ChevronRight className={cn("h-4 w-4 transition-transform", openItems[warehouse.id] && "rotate-90")} />
+                                                </div>
                                             </CollapsibleTrigger>
                                         </div>
                                         <CollapsibleContent>
@@ -353,9 +307,3 @@ export function Nav() {
     </div>
   );
 }
-
-    
-
-    
-
-    

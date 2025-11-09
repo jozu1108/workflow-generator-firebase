@@ -184,9 +184,12 @@ const suggestDataFieldsFromImageFlow = ai.defineFlow(
   },
   async (input) => {
     // 1. Extract raw text using OCR
-    const ocrText = await ocrTool.run({ photoDataUri: input.photoDataUri });
+    const ocrResult = await ocrTool.run({ photoDataUri: input.photoDataUri });
 
-    if (!ocrText || ocrText === 'No text extracted.') {
+    // Robustness check: Ensure ocrResult is a string. If not, it's likely an error object from Genkit.
+    const ocrText = typeof ocrResult === 'string' ? ocrResult : '';
+
+    if (!ocrText) {
       return { suggestedFields: {}, language: 'en' };
     }
 

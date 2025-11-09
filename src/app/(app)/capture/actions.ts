@@ -1,6 +1,6 @@
 "use server";
 
-import { suggestDataFieldsFromImage } from "@/ai/flows/suggest-data-fields-from-image";
+import { suggestDataFieldsFromImage, SuggestDataFieldsFromImageOutput } from "@/ai/flows/suggest-data-fields-from-image";
 import { z } from "zod";
 
 const availableFields = [
@@ -12,11 +12,11 @@ const availableFields = [
   'expirationDate'
 ];
 
-export type SuggestionState = {
-  fields?: Record<string, string>;
+export type SuggestionState = Partial<SuggestDataFieldsFromImageOutput> & {
   error?: string;
   message?: string;
 };
+
 
 const schema = z.object({
   image: z.string(),
@@ -70,10 +70,10 @@ export async function suggestFields(
     });
     
     if (Object.keys(result.suggestedFields).length === 0) {
-      return { message: "AI could not find any matching fields. Please enter data manually." };
+      return { ...result, message: "AI could not find any matching fields. Please enter data manually." };
     }
 
-    return { fields: result.suggestedFields };
+    return result;
   } catch (e) {
     console.error(e);
     const errorMessage = e instanceof Error ? e.message : "An unknown error occurred.";

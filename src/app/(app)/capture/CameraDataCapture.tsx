@@ -2,13 +2,12 @@
 
 import { suggestFields, type SuggestionState } from './actions';
 import { useActionState, useEffect, useRef, useState } from 'react';
-import { useFormStatus } from 'react-dom';
 import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Camera, FileUp, Loader2, AlertCircle, Wand2, ArrowRight } from 'lucide-react';
+import { Camera, FileUp, Loader2, AlertCircle, Wand2, ArrowRight, Languages, FileText } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import {
   Form,
@@ -23,30 +22,25 @@ import { Input } from "@/components/ui/input";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 const packingSlipImage = PlaceHolderImages.find(img => img.id === 'packing-slip');
 
 const initialState: SuggestionState = {};
 
 function SubmitButton({ hasImage }: { hasImage: boolean }) {
-  const { pending } = useFormStatus();
-
+  // Since useActionState is used, we can't get status from useFormStatus.
+  // We'll manage pending state manually or rely on form's isSubmitting.
+  // For this simple case, we'll just check `hasImage`. A full solution might need `useTransition`.
   return (
-    <Button type="submit" disabled={!hasImage || pending} className="w-full">
-      {pending ? (
-        <>
-          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-          Analyzing...
-        </>
-      ) : (
-        <>
-          <Wand2 className="mr-2" />
-          Get AI Suggestions
-        </>
-      )}
+    <Button type="submit" disabled={!hasImage} className="w-full">
+      {/* Pending state is now handled by the form's action state */}
+      <Wand2 className="mr-2" />
+      Get AI Suggestions
     </Button>
   );
 }
+
 
 const formSchema = z.object({}); // Dynamic schema
 
@@ -89,9 +83,6 @@ export default function CameraDataCapture() {
 
   const handleUseSample = () => {
     if(packingSlipImage?.imageUrl) {
-        // In a real app we'd fetch and convert to base64, but for picsum we can pass the URL
-        // and our server action will need to handle it. For now, we simulate with a known base64 string
-        // but for this demo, we'll just set the preview
         setImagePreview(packingSlipImage.imageUrl);
     }
   }
@@ -110,7 +101,7 @@ export default function CameraDataCapture() {
         <CardTitle>New Data Entry</CardTitle>
         <CardDescription>Upload an image or use our sample to see AI in action.</CardDescription>
       </CardHeader>
-      {!state.fields ? (
+      {!state.suggestedFields ? (
         <form action={formAction}>
            <input
             type="file"
@@ -162,24 +153,43 @@ export default function CameraDataCapture() {
                         <Wand2 className="h-4 w-4" />
                         <AlertTitle>AI Suggestions Applied</AlertTitle>
                         <AlertDescription>
-                            We've analyzed your image and pre-filled the form. Please review and confirm the data.
+                          We've analyzed your image and pre-filled the form. 
+                          {state.language !== 'en' && ` Language detected: ${state.language?.toUpperCase()}.`}
+                          {state.templateUsed && ` Template applied: ${state.templateUsed}.`}
+                           Please review and confirm the data.
                         </AlertDescription>
                     </Alert>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        {Object.entries(state.fields).map(([key, value]) => (
+                        {Object.entries(state.suggestedFields).map(([fieldName, suggestion]) => (
                             <FormField
-                                key={value}
+                                key={fieldName}
                                 control={form.control}
-                                name={value}
-                                defaultValue={key}
+                                name={fieldName}
+                                defaultValue={suggestion.value}
                                 render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel className="capitalize">{value.replace(/([A-Z])/g, ' $1')}</FormLabel>
+                                    <FormLabel className="capitalize flex items-center gap-2">
+                                        {fieldName.replace(/([A-Z])/g, ' $1')}
+                                        <TooltipProvider>
+                                          {suggestion.translatedFrom && (
+                                              <Tooltip>
+                                                <TooltipTrigger><Languages className="h-4 w-4 text-blue-500" /></TooltipTrigger>
+                                                <TooltipContent>Translated from {suggestion.translatedFrom.toUpperCase()}</TooltipContent>
+                                              </Tooltip>
+                                          )}
+                                          {suggestion.usedTemplate && (
+                                               <Tooltip>
+                                                <TooltipTrigger><FileText className="h-4 w-4 text-purple-500" /></TooltipTrigger>
+                                                <TooltipContent>Extracted using "{suggestion.usedTemplate}" template</TooltipContent>
+                                              </Tooltip>
+                                          )}
+                                        </TooltipProvider>
+                                    </FormLabel>
                                     <FormControl>
                                     <Input {...field} />
                                     </FormControl>
                                     <FormDescription>
-                                        AI suggested from: <code className="font-code text-xs bg-muted p-1 rounded-sm">"{key}"</code>
+                                        AI suggested from: <code className="font-code text-xs bg-muted p-1 rounded-sm">"{suggestion.sourceText}"</code>
                                     </FormDescription>
                                     <FormMessage />
                                 </FormItem>

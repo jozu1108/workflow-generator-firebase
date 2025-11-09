@@ -25,10 +25,20 @@ export type SuggestDataFieldsFromImageInput = z.infer<
   typeof SuggestDataFieldsFromImageInputSchema
 >;
 
+const SuggestedFieldSchema = z.object({
+  value: z.string().describe('The extracted value from the document (e.g., "12345", "10").'),
+  sourceText: z.string().describe('The original text chunk from which the value was extracted (e.g., "Item Number: 12345").'),
+  reasoning: z.string().describe('A brief explanation of why this field was suggested.'),
+  translatedFrom: z.string().optional().describe('If the text was translated, the original language code (e.g., "es", "fr").'),
+  usedTemplate: z.string().optional().describe('If a template was used for extraction, the name of the template.'),
+});
+
 const SuggestDataFieldsFromImageOutputSchema = z.object({
-  suggestedFields: z.record(z.string(), z.string()).describe(
-    'A map of data extracted from the image to the available data fields. The key is the data extracted from the image, and the value is the suggested data field.'
+  suggestedFields: z.record(z.string(), SuggestedFieldSchema).describe(
+    'A map where the key is the system data field (e.g., "itemNumber") and the value contains the detailed extraction result.'
   ),
+  language: z.string().describe('The detected language of the document (e.g., "en", "es").'),
+  templateUsed: z.string().optional().describe('The name of the document template used for extraction, if any.'),
 });
 
 export type SuggestDataFieldsFromImageOutput = z.infer<
@@ -43,56 +53,125 @@ export async function suggestDataFieldsFromImage(
 
 const ocrTool = ai.defineTool({
   name: 'ocrTool',
-  description: 'Extracts text from an image of a document.',
+  description: 'Extracts all raw text content from an image of a document.',
   inputSchema: z.object({
-    photoDataUri: z
-      .string()
-      .describe(
-        "A photo of a document, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
-      ),
+    photoDataUri: z.string(),
   }),
   outputSchema: z.string().describe('The extracted text from the image.'),
-},
-async (input) => {
-  const { media } = await ai.generate({
+}, async (input) => {
+  const { output } = await ai.generate({
     model: 'googleai/gemini-2.5-flash-image-preview',
-    prompt: [
-      { media: { url: input.photoDataUri } },
-      { text: 'Extract all the text from this image.' },
-    ],
-    config: {
-      responseModalities: ['TEXT'],
-    },
+    prompt: `Extract all text from this image.
+    Image: {{media url=photoDataUri}}`,
+    config: { responseModalities: ['TEXT'] },
   });
-  return media?.text ?? 'No text extracted.';
+  return output?.text ?? 'No text extracted.';
 });
+
+const findMatchingTemplate = ai.defineTool({
+  name: 'findMatchingTemplate',
+  description: 'Analyzes text to identify if it matches a known document template (e.g., from a specific vendor like Uline or Grainger).',
+  inputSchema: z.string().describe('The raw text extracted from the document.'),
+  outputSchema: z.string().optional().describe('The name of the matching template (e.g., "Uline Packing Slip v2"), or null if no match is found.'),
+}, async (text) => {
+  // Mock implementation: In a real app, this would query a database of templates.
+  if (text.toLowerCase().includes('uline')) {
+    return 'Uline Packing Slip v2';
+  }
+  if (text.toLowerCase().includes('grainger')) {
+    return 'Grainger Invoice';
+  }
+  return null;
+});
+
+const translateAndDetectLanguage = ai.defineTool({
+    name: 'translateAndDetectLanguage',
+    description: 'Detects the language of a given text and translates it to English if it is not already English.',
+    inputSchema: z.string().describe('The text to analyze and translate.'),
+    outputSchema: z.object({
+      language: z.string().describe('The detected language code (e.g., "en", "es", "fr").'),
+      translatedText: z.string().describe('The English translation of the text. If the original was English, this will be the same as the input text.'),
+      wasTranslated: z.boolean().describe('True if translation was performed, false otherwise.'),
+    }),
+}, async (text) => {
+  const { output } = await ai.generate({
+    prompt: `Detect the language of the following text. If it is not English, translate it to English.
+
+Text: "${text}"
+
+Respond in JSON format with "language", "translatedText", and "wasTranslated" fields.`,
+  });
+
+  try {
+    const parsed = JSON.parse(output!.text!);
+    return parsed;
+  } catch (e) {
+    // If parsing fails, assume English
+    return { language: 'en', translatedText: text, wasTranslated: false };
+  }
+});
+
 
 const prompt = ai.definePrompt({
   name: 'suggestDataFieldsFromImagePrompt',
-  input: { schema: SuggestDataFieldsFromImageInputSchema },
-  output: { schema: SuggestDataFieldsFromImageOutputSchema },
-  tools: [ocrTool],
-  prompt: `You are an AI assistant that helps warehouse workers quickly input data from packing slips or labels into the system.
+  input: { schema: z.object({ 
+    availableFields: z.array(z.string()),
+    documentText: z.string(),
+    language: z.string(),
+    wasTranslated: z.boolean(),
+    templateUsed: z.string().optional(),
+   }) 
+  },
+  output: { schema: z.object({
+    suggestedFields: z.record(z.string(), SuggestedFieldSchema)
+  }) },
+  tools: [ocrTool, findMatchingTemplate, translateAndDetectLanguage],
+  prompt: `You are an AI assistant for a warehouse logistics app. Your task is to analyze text from a document (like a packing slip) and map extracted information to a list of available system fields.
 
-  First, use the ocrTool to extract the text from the image of the packing slip or label.
-  Then, analyze the extracted text and suggest which available data fields best correspond to the information in the image.
+  **Context:**
+  - **Document Language:** {{language}}
+  {{#if wasTranslated}}
+  - **Important:** The original document was not in English and has been translated. The 'sourceText' in your response MUST come from the original, untranslated text provided to you.
+  {{/if}}
+  - **Template Applied:** {{#if templateUsed}}"{{templateUsed}}" - Use knowledge of this template's structure to improve accuracy.{{else}}None{{/if}}
 
-  Available Data Fields:
+  **Available System Fields:**
   {{#each availableFields}}
-  - {{this}}
+  - \`{{this}}\`
   {{/each}}
+  
+  **Document Text (after translation, if any):**
+  \`\`\`
+  {{documentText}}
+  \`\`\`
 
-  Extracted Text:
-  {{extractedText}}
+  **Instructions:**
+  1.  Analyze the "Document Text" provided above.
+  2.  For each available system field, find the corresponding piece of information in the text.
+  3.  Construct a JSON response object. The keys of this object should be the system field names (e.g., "itemNumber", "quantity").
+  4.  The value for each key must be an object with the following structure:
+      - \`value\`: The clean, extracted data point (e.g., "12345", "10").
+      - \`sourceText\`: The original text chunk from the document that this value was extracted from. Be concise.
+      - \`reasoning\`: A very brief explanation for your mapping.
+      - \`translatedFrom\`: If the text was translated, include the original language code ('{{language}}').
+      - \`usedTemplate\`: If a template was used, include its name ('{{templateUsed}}').
+  5.  **CRITICAL:** Only include fields for which you can confidently extract data. If a field is not present in the document, omit it from your response.
 
-  Based on the extracted text and available data fields, suggest the most appropriate data field for each piece of information extracted from the image.
-
-  Return a JSON object where each key is a piece of extracted data and the value is the suggested data field. Only include keys for which you are reasonably confident of a match.
-  For example:
+  **Example Response:**
   {
-  "Item Number: 12345": "itemNumber",
-  "Quantity: 10": "quantity",
-  "Expiration Date: 2024-12-31": "expirationDate"
+    "suggestedFields": {
+      "poNumber": {
+        "value": "PO-789123",
+        "sourceText": "Purchase Order: PO-789123",
+        "reasoning": "Found text 'Purchase Order' followed by the value.",
+        "usedTemplate": "Uline Packing Slip v2"
+      },
+      "quantity": {
+        "value": "50",
+        "sourceText": "Qty: 50",
+        "reasoning": "Identified 'Qty' label next to the number 50."
+      }
+    }
   }
   `,
 });
@@ -103,17 +182,34 @@ const suggestDataFieldsFromImageFlow = ai.defineFlow(
     inputSchema: SuggestDataFieldsFromImageInputSchema,
     outputSchema: SuggestDataFieldsFromImageOutputSchema,
   },
-  async input => {
-    const { output: extractedText } = await ocrTool.run({
-      photoDataUri: input.photoDataUri,
-    });
+  async (input) => {
+    // 1. Extract raw text using OCR
+    const ocrText = await ocrTool.run({ photoDataUri: input.photoDataUri });
 
+    if (!ocrText || ocrText === 'No text extracted.') {
+      return { suggestedFields: {}, language: 'en' };
+    }
+
+    // 2. Detect language and translate if necessary
+    const { language, translatedText, wasTranslated } = await translateAndDetectLanguage.run(ocrText);
+    
+    // 3. Find if a known template matches
+    const templateUsed = await findMatchingTemplate.run(ocrText);
+
+    // 4. Call the main prompt with all the context
     const { output } = await prompt({
-      ...input,
-      extractedText,
+      availableFields: input.availableFields,
+      documentText: translatedText,
+      language,
+      wasTranslated,
+      templateUsed: templateUsed || undefined,
     });
-
-    // Ensure we always return a valid object, even if AI returns null
-    return output || { suggestedFields: {} };
+    
+    // 5. Return the final structured output
+    return {
+      suggestedFields: output?.suggestedFields || {},
+      language,
+      templateUsed: templateUsed || undefined,
+    };
   }
 );

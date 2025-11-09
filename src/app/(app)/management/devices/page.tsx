@@ -46,19 +46,29 @@ export default function DevicesPage() {
   const searchParams = useSearchParams();
   const warehouseId = searchParams.get('warehouseId');
   const branchId = searchParams.get('branchId');
+  const deviceType = searchParams.get('type');
   
   const firestore = useFirestore();
   const devicesQuery = useMemoFirebase(() => {
     if (!firestore) return null;
     const coll = collection(firestore, 'devices');
+    const conditions = [];
     if (warehouseId) {
-        return query(coll, where('warehouseId', '==', warehouseId));
+        conditions.push(where('warehouseId', '==', warehouseId));
     }
     if (branchId) {
-        return query(coll, where('branchId', '==', branchId));
+        conditions.push(where('branchId', '==', branchId));
     }
+    if (deviceType) {
+        conditions.push(where('type', '==', deviceType));
+    }
+    
+    if(conditions.length > 0) {
+        return query(coll, ...conditions);
+    }
+    
     return coll;
-  }, [firestore, warehouseId, branchId]);
+  }, [firestore, warehouseId, branchId, deviceType]);
   
   const { data: devices, isLoading } = useCollection<Device>(devicesQuery);
 

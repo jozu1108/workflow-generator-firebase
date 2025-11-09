@@ -180,8 +180,8 @@ export function Nav() {
                           {org.branches.map(branch => (
                               <SidebarMenuItem key={branch.id}>
                                   <SidebarMenuSubButton asChild isActive={pathname.includes(branch.id)}>
-                                      <Link href={`/management/branches?branchId=${branch.id}`}>
-                                        <GitBranch className="mr-2 h-4 w-4" />
+                                      <Link href={`/management/branches?branchId=${branch.id}`} className="flex items-center gap-2">
+                                        <GitBranch className="h-4 w-4" />
                                         {branch.name}
                                       </Link>
                                   </SidebarMenuSubButton>
@@ -189,7 +189,7 @@ export function Nav() {
                                     {branch.warehouses.map(warehouse => (
                                        <SidebarMenuItem key={warehouse.id}>
                                             <SidebarMenuSubButton asChild isActive={pathname.includes(warehouse.id)}>
-                                                <Link href={`/management/warehouses?warehouseId=${warehouse.id}`} className="flex items-center gap-2">
+                                                 <Link href={`/management/warehouses?warehouseId=${warehouse.id}`} className="flex items-center gap-2 whitespace-nowrap">
                                                     <Warehouse className="h-4 w-4" />
                                                     <span className="font-semibold">{warehouse.code}</span>
                                                 </Link>
@@ -204,20 +204,22 @@ export function Nav() {
                                                     </SidebarMenuSubButton>
                                                 </SidebarMenuItem>
                                                 <SidebarMenuItem>
-                                                    <SidebarMenuSubButton asChild isActive={pathname === `/management/devices` && pathname.includes(warehouse.id)}>
-                                                        <Link href={`/management/devices?warehouseId=${warehouse.id}`} className="flex items-center justify-between w-full">
-                                                            <span className="flex items-center gap-2 whitespace-nowrap"><HardDrive className="h-4 w-4" /> Devices</span>
-                                                            <span className="text-xs">({warehouse.devices.length})</span>
-                                                        </Link>
-                                                    </SidebarMenuSubButton>
+                                                    <Link href={`/management/devices?warehouseId=${warehouse.id}`} className="w-full">
+                                                        <SidebarMenuSubButton asChild isActive={pathname === `/management/devices` && pathname.includes(warehouse.id)}>
+                                                            <div className="flex items-center justify-between w-full">
+                                                                <span className="flex items-center gap-2 whitespace-nowrap"><HardDrive className="h-4 w-4" /> Devices</span>
+                                                                <span className="text-xs">({warehouse.devices.length})</span>
+                                                            </div>
+                                                        </SidebarMenuSubButton>
+                                                    </Link>
                                                     <SidebarMenuSub>
                                                         {Object.entries(warehouse.devicesByCategory).map(([category, deviceList]) => (
                                                             <SidebarMenuItem key={category}>
                                                                 <SidebarMenuSubButton asChild>
-                                                                    <span className="flex items-center justify-between w-full">
+                                                                    <Link href={`/management/devices?warehouseId=${warehouse.id}&type=${category}`} className="flex items-center justify-between w-full">
                                                                         <span className="flex items-center gap-2 whitespace-nowrap">{getDeviceIcon(category as DeviceType)} {category}</span>
                                                                         <span className="text-xs">({deviceList.length})</span>
-                                                                    </span>
+                                                                    </Link>
                                                                 </SidebarMenuSubButton>
                                                                 <SidebarMenuSub>
                                                                     {deviceList.map(device => (

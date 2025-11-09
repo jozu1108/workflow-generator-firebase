@@ -1,3 +1,4 @@
+
 "use client"
 
 import type React from "react"
@@ -13,7 +14,15 @@ interface StepHeaderProps {
 export function StepHeader({ title, description, icon }: StepHeaderProps) {
   return (
     <div className="flex items-start gap-4">
-      {icon && <div className="p-3 bg-primary/10 rounded-lg text-primary mt-1">{icon}</div>}
+      {icon && (
+        <div className="p-3 bg-primary/10 rounded-lg text-primary mt-1">
+          {typeof icon === 'string' && icon.startsWith('data:image') ? (
+            <img src={icon} alt="icon" className="h-6 w-6 object-contain" />
+          ) : (
+            icon
+          )}
+        </div>
+      )}
       <div>
         <h2 className="text-2xl font-bold tracking-tight">{title}</h2>
         {description && <p className="text-muted-foreground mt-1">{description}</p>}

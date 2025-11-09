@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { Header } from "@/components/common/Header";
@@ -135,7 +136,7 @@ export default function WorkflowsPage() {
                                         {flow.icon && flow.icon.startsWith('data:image') ? (
                                           <img src={flow.icon} alt={flow.name} className="size-8 object-contain" />
                                         ) : (
-                                          flow.icon
+                                          <span className="text-2xl">{flow.icon}</span>
                                         )}
                                     </div>
                                     <div>

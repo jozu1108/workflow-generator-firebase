@@ -133,7 +133,11 @@ function SortableStepCard({
         </div>
         <div className="text-2xl">
           {step.icon ? (
-            <span className="text-2xl">{step.icon}</span>
+            step.icon.startsWith("data:image") ? (
+              <img src={step.icon} alt="step icon" className="h-8 w-8 object-contain" />
+            ) : (
+              <span className="text-2xl">{step.icon}</span>
+            )
           ) : (
             <span className="text-2xl">📝</span>
           )}
@@ -205,6 +209,9 @@ function SortableWidgetCard({
     const getStepHeaderIcon = () => {
       const stepIcon = widget.settings?.icon || step.icon;
 
+      if (stepIcon && stepIcon.startsWith("data:image")) {
+        return <img src={stepIcon} alt="icon" className="h-6 w-6 object-contain" />;
+      }
       if (stepIcon) {
         return <span className="text-2xl">{stepIcon}</span>;
       }
@@ -546,6 +553,18 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
     }
   }, [workflow]);
 
+  const handleIconUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file && file.type.startsWith("image/")) {
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const dataUrl = event.target?.result as string;
+        setIcon(dataUrl);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
   const sensors = useSensors(
     useSensor(PointerSensor),
     useSensor(KeyboardSensor, {
@@ -793,11 +812,15 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
   }
 
   const renderStepWidgets = (step: WorkflowStep) => {
-    const dummyOnChange = () => {}
-
     const renderStepIcon = (icon: string) => {
-      return <span className="text-2xl">{icon}</span>;
-    }
+      if (icon && icon.startsWith("data:image")) {
+        return <img src={icon} alt="icon" className="h-6 w-6 object-contain" />;
+      }
+      if (icon) {
+        return <span className="text-2xl">{icon}</span>;
+      }
+      return null;
+    };
 
     return (
       <div className="space-y-4 p-6">
@@ -835,20 +858,20 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
               )
 
             case "camera":
-              return <CameraCapture key={widget.id} value={[]} onChange={dummyOnChange} settings={{label: widget.label || "Take Photo"}} />
+              return <CameraCapture key={widget.id} value={[]} onChange={() => {}} settings={{label: widget.label || "Take Photo"}} />
 
             case "barcodeScanner":
-              return <BarcodeScanner key={widget.id} onScan={dummyOnChange} />
+              return <BarcodeScanner key={widget.id} onScan={() => {}} />
 
             case "ocr":
-              return <LabelOCR key={widget.id} value={null} onChange={dummyOnChange} settings={{}} />
+              return <LabelOCR key={widget.id} value={null} onChange={() => {}} settings={{}} />
 
             case "forklift-selector":
               return (
                 <ForkliftSelector
                   key={widget.id}
                   value={undefined}
-                  onChange={dummyOnChange as any}
+                  onChange={() => {}}
                   label={widget.label || "Select Forklift"}
                   required={widget.required}
                   settings={widget.settings}
@@ -860,7 +883,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
                 <DoorSelector
                   key={widget.id}
                   value={undefined}
-                  onChange={dummyOnChange as any}
+                  onChange={() => {}}
                   label={widget.label || "Select Door"}
                   required={widget.required}
                   settings={widget.settings}
@@ -872,7 +895,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
                 <CarrierSelector
                   key={widget.id}
                   value={undefined}
-                  onChange={dummyOnChange}
+                  onChange={() => {}}
                   label={widget.label || "Select Carrier"}
                   required={widget.required}
                   settings={widget.settings}
@@ -884,7 +907,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
                 <DriverSelector
                   key={widget.id}
                   value={undefined}
-                  onChange={dummyOnChange}
+                  onChange={() => {}}
                   label={widget.label || "Select Driver"}
                   required={widget.required}
                 />
@@ -895,7 +918,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
                 <AssigneeSelector
                   key={widget.id}
                   value={[]}
-                  onChange={dummyOnChange}
+                  onChange={() => {}}
                   label={widget.label || "Assignees"}
                   required={widget.required}
                   maxAssignees={widget.settings?.maxAssignees}
@@ -907,7 +930,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
                 <PhotoIDVerification
                   key={widget.id}
                   value={null}
-                  onChange={dummyOnChange}
+                  onChange={() => {}}
                   settings={{}}
                 />
               )
@@ -917,7 +940,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
                 <TasksList
                   key={widget.id}
                   value={[]}
-                  onChange={dummyOnChange}
+                  onChange={() => {}}
                   label={widget.label || "Tasks"}
                   onTaskSelect={() => {}}
                 />
@@ -928,7 +951,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
                 <UserProfile
                   key={widget.id}
                   value={null}
-                  onChange={dummyOnChange}
+                  onChange={() => {}}
                   settings={{}}
                 />
               )
@@ -938,7 +961,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
                 <HandlingCodesSelector
                   key={widget.id}
                   value={[]}
-                  onChange={dummyOnChange}
+                  onChange={() => {}}
                   label={widget.label || "Handling Codes"}
                   required={widget.required}
                 />
@@ -949,7 +972,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
                 <LocationSelector
                   key={widget.id}
                   value={undefined}
-                  onChange={dummyOnChange as any}
+                  onChange={() => {}}
                   label={widget.label || "Select Location"}
                   required={widget.required}
                   settings={widget.settings}
@@ -1008,14 +1031,32 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
               </h3>
               <div className="space-y-4">
                 <div className="space-y-2">
-                  <Label>Icon (Emoji)</Label>
-                    <Input 
-                      value={icon}
-                      onChange={(e) => setIcon(e.target.value)}
-                      placeholder="e.g., 📦, ✨, 🚚"
-                      maxLength={2}
-                    />
-                  <p className="text-xs text-muted-foreground">Use an emoji as a visual identifier</p>
+                  <Label>Icon</Label>
+                  <div className="flex items-center gap-3">
+                    <div className="flex-1">
+                      <label htmlFor="workflow-icon-upload" className="flex items-center justify-center gap-2 h-20 border-2 border-dashed border-border rounded-lg cursor-pointer hover:border-primary/50 hover:bg-accent/50 transition-colors">
+                        {icon ? (
+                            icon.startsWith("data:image") ? (
+                                <img src={icon} alt="Workflow icon" className="h-12 w-12 object-contain" />
+                            ) : (
+                                <span className="text-4xl">{icon}</span>
+                            )
+                        ) : (
+                          <div className="text-center">
+                            <ImageIcon className="h-5 w-5 mx-auto mb-1 text-muted-foreground" />
+                            <span className="text-xs text-muted-foreground">Upload Icon</span>
+                          </div>
+                        )}
+                      </label>
+                      <input id="workflow-icon-upload" type="file" accept="image/*" onChange={handleIconUpload} className="hidden" />
+                    </div>
+                     {icon && (
+                        <Button variant="ghost" size="icon" onClick={() => setIcon("")} className="h-8 w-8 text-destructive">
+                            <Trash2 className="h-4 w-4" />
+                        </Button>
+                    )}
+                  </div>
+                  <p className="text-xs text-muted-foreground">Upload a custom icon or enter an emoji.</p>
                 </div>
                 <div className="space-y-2">
                   <Label>Name</Label>
@@ -1190,7 +1231,11 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
                               <div className="flex items-center gap-2">
                                 <div className="text-2xl">
                                   {step.icon ? (
-                                    <span className="text-2xl">{step.icon}</span>
+                                    step.icon.startsWith("data:image") ? (
+                                      <img src={step.icon} alt="step icon" className="h-8 w-8 object-contain" />
+                                    ) : (
+                                      <span className="text-2xl">{step.icon}</span>
+                                    )
                                   ) : (
                                     <span className="text-2xl">📝</span>
                                   )}
@@ -1349,12 +1394,50 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
                   <h3 className="text-sm font-semibold mb-4">Step Settings</h3>
                   <div className="space-y-4">
                     <div className="space-y-2">
-                      <Label>Step Icon (Emoji)</Label>
-                      <Input
-                        value={selectedStep.icon}
-                        onChange={(e) => handleUpdateStep(selectedStepIndex!, { icon: e.target.value })}
-                        maxLength={2}
-                      />
+                      <Label>Step Icon</Label>
+                       <div className="flex items-center gap-3">
+                        <div className="flex-1">
+                            <label
+                                htmlFor="step-icon-upload"
+                                className="flex items-center justify-center gap-2 h-20 border-2 border-dashed border-border rounded-lg cursor-pointer hover:border-primary/50 hover:bg-accent/50 transition-colors"
+                            >
+                                {selectedStep.icon ? (
+                                    selectedStep.icon.startsWith("data:image") ? (
+                                        <img src={selectedStep.icon} alt="Step icon" className="h-12 w-12 object-contain" />
+                                    ) : (
+                                        <span className="text-4xl">{selectedStep.icon}</span>
+                                    )
+                                ) : (
+                                    <div className="text-center">
+                                    <ImageIcon className="h-5 w-5 mx-auto mb-1 text-muted-foreground" />
+                                    <span className="text-xs text-muted-foreground">Upload Icon</span>
+                                    </div>
+                                )}
+                            </label>
+                            <input
+                                id="step-icon-upload"
+                                type="file"
+                                accept="image/*"
+                                onChange={(e) => {
+                                    const file = e.target.files?.[0];
+                                    if (file && file.type.startsWith("image/")) {
+                                        const reader = new FileReader();
+                                        reader.onload = (event) => {
+                                            handleUpdateStep(selectedStepIndex!, { icon: event.target?.result as string });
+                                        };
+                                        reader.readAsDataURL(file);
+                                    }
+                                }}
+                                className="hidden"
+                            />
+                        </div>
+                        {selectedStep.icon && (
+                            <Button variant="ghost" size="icon" onClick={() => handleUpdateStep(selectedStepIndex!, { icon: "" })} className="h-8 w-8 text-destructive">
+                                <Trash2 className="h-4 w-4" />
+                            </Button>
+                        )}
+                        </div>
+                      <p className="text-xs text-muted-foreground">Upload a custom icon for this step.</p>
                     </div>
                     <div className="space-y-2">
                       <Label>Step Name</Label>
@@ -1413,5 +1496,3 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
     </DndContext>
   )
 }
-
-    

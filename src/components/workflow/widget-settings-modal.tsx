@@ -91,17 +91,6 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave }: Widg
                 Override the step description displayed in the header.
               </p>
             </div>
-             <div className="space-y-2">
-              <Label>Custom Icon (Emoji)</Label>
-              <Input
-                value={settings.icon || ""}
-                onChange={(e) => setSettings({ ...settings, icon: e.target.value })}
-                placeholder="Defaults to step icon (e.g., 📦)"
-              />
-               <p className="text-xs text-muted-foreground">
-                Override the step icon.
-              </p>
-            </div>
           </div>
         )
       case "progress-bar":

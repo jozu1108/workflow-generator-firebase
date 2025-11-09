@@ -28,12 +28,10 @@ const deliveryOrderImage = PlaceHolderImages.find(img => img.id === 'packing-sli
 
 const initialState: DeliveryOrderState = {};
 
-function SubmitButton({ hasImage }: { hasImage: boolean }) {
-  const { pending } = useFormStatus();
-
+function SubmitButton({ hasImage, isPending }: { hasImage: boolean, isPending: boolean }) {
   return (
-    <Button type="submit" disabled={!hasImage || pending} className="w-full">
-      {pending ? (
+    <Button type="button" disabled={!hasImage || isPending} className="w-full">
+      {isPending ? (
         <>
           <Loader2 className="mr-2 h-4 w-4 animate-spin" />
           Analyzing Document...
@@ -56,35 +54,36 @@ export function DeliveryOrderCaptureWidget({ value, onChange, label }: { value: 
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const formId = useId();
+  const [isPending, setIsPending] = useState(false);
   
   const form = useForm({
     resolver: zodResolver(formSchema),
   });
   
   useEffect(() => {
-    if (state?.fields) {
-        onChange(state.fields);
+    if (state) {
+        setIsPending(false);
+        if (state.fields) {
+            onChange(state.fields);
+        }
+        if (state.error) {
+          toast({
+            variant: 'destructive',
+            title: 'Error',
+            description: state.error,
+          });
+        }
+         if (state.message) {
+          toast({
+            title: 'Info',
+            description: state.message,
+          });
+        }
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state]);
 
 
-  useEffect(() => {
-    if (state?.error) {
-      toast({
-        variant: 'destructive',
-        title: 'Error',
-        description: state.error,
-      });
-    }
-     if (state?.message) {
-      toast({
-        title: 'Info',
-        description: state.message,
-      });
-    }
-  }, [state, toast]);
-  
   const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
@@ -100,6 +99,14 @@ export function DeliveryOrderCaptureWidget({ value, onChange, label }: { value: 
     if(deliveryOrderImage?.imageUrl) {
         setImagePreview(deliveryOrderImage.imageUrl);
     }
+  }
+
+  const handleExtract = () => {
+    if (!imagePreview) return;
+    setIsPending(true);
+    const formData = new FormData();
+    formData.append('image', imagePreview);
+    formAction(formData);
   }
 
   const onSubmit = (values: z.infer<typeof formSchema>) => {
@@ -118,7 +125,7 @@ export function DeliveryOrderCaptureWidget({ value, onChange, label }: { value: 
         <CardDescription>Upload a delivery order to automatically populate shipment details.</CardDescription>
       </CardHeader>
       {!state.fields ? (
-        <form action={formAction}>
+        <div>
            <input
             id={`${formId}-file`}
             type="file"
@@ -129,7 +136,6 @@ export function DeliveryOrderCaptureWidget({ value, onChange, label }: { value: 
             onChange={handleImageChange}
             className="hidden"
           />
-          {imagePreview && <input type="hidden" name="image" value={imagePreview} />}
           <CardContent className="space-y-4">
             <div className="relative aspect-[4/3] w-full bg-secondary rounded-lg border-2 border-dashed flex items-center justify-center overflow-hidden">
                 {imagePreview ? (
@@ -159,9 +165,21 @@ export function DeliveryOrderCaptureWidget({ value, onChange, label }: { value: 
             )}
           </CardContent>
           <CardFooter>
-            <SubmitButton hasImage={!!imagePreview} />
+             <Button onClick={handleExtract} disabled={!imagePreview || isPending} className="w-full">
+              {isPending ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Analyzing Document...
+                </>
+              ) : (
+                <>
+                  <Wand2 className="mr-2" />
+                  Extract Data with AI
+                </>
+              )}
+            </Button>
           </CardFooter>
-        </form>
+        </div>
       ) : (
         <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)}>

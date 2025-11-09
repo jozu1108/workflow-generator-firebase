@@ -97,6 +97,8 @@ export type Carrier = {
   contact?: string;
   phone?: string;
   email?: string;
+  plateNumber?: string;
+  trailerNumber?: string;
 };
 
 export type Driver = {
@@ -179,7 +181,7 @@ export type Task = {
   warehouseId: string;
   createdAt: Date;
   updatedAt: Date;
-  data?: Record<string, any>; // Stores all collected data
+  data?: Record<string, any>;
 };
 
 export interface NoteAttachment {

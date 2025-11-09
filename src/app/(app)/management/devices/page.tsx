@@ -3,7 +3,7 @@
 
 import { useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { Plus, MoreHorizontal, Search, HardDrive, LayoutGrid, List } from 'lucide-react';
+import { Plus, MoreHorizontal, Search, HardDrive, LayoutGrid, List, Printer, Tablet, Forklift, ScanSearch, Scan } from 'lucide-react';
 import { Header } from '@/components/common/Header';
 import { Button } from '@/components/ui/button';
 import {
@@ -30,14 +30,24 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection, query, where, doc, deleteDoc } from 'firebase/firestore';
-import type { Device } from '@/lib/definitions';
+import type { Device, DeviceType } from '@/lib/definitions';
 import { DeviceDialog } from './DeviceDialog';
 import { useToast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Card, CardHeader, CardTitle, CardContent, CardDescription, CardFooter } from '@/components/ui/card';
+
+const deviceTypeTabs: { value: string, label: string, icon: React.ReactNode, types: DeviceType[] }[] = [
+    { value: 'all', label: 'All', icon: <HardDrive className="mr-2 h-4 w-4" />, types: [] },
+    { value: 'printers', label: 'Printers', icon: <Printer className="mr-2 h-4 w-4" />, types: ['printer'] },
+    { value: 'scanners', label: 'Scanners/Mobile', icon: <Tablet className="mr-2 h-4 w-4" />, types: ['mobile'] },
+    { value: 'forklifts', label: 'Forklifts', icon: <Forklift className="mr-2 h-4 w-4" />, types: ['forklift'] },
+    { value: 'dimensioning', label: 'Dimensioning', icon: <ScanSearch className="mr-2 h-4 w-4" />, types: ['dimensioner'] },
+    { value: 'screening', label: 'Screening', icon: <Scan className="mr-2 h-4 w-4" />, types: ['etd', 'xray'] },
+];
 
 export default function DevicesPage() {
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -53,49 +63,67 @@ export default function DevicesPage() {
 
   const [searchQuery, setSearchQuery] = useState('');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+  const [typeFilter, setTypeFilter] = useState('all');
   
   const firestore = useFirestore();
-  const devicesQuery = useMemoFirebase(() => {
-    if (!firestore) return null;
-    let collRef;
-    // Determine the base collection based on deviceType
-    if (deviceType === 'dimensioner') {
-      collRef = collection(firestore, 'dimensioning_devices');
-    } else if (deviceType === 'etd' || deviceType === 'xray') {
-      collRef = collection(firestore, 'screening_devices');
-    } else {
-      collRef = collection(firestore, 'devices');
-    }
-
-    const conditions = [];
-    if (warehouseId) {
-        conditions.push(where('warehouseId', '==', warehouseId));
-    }
-    if (branchId) {
-        conditions.push(where('branchId', '==', branchId));
-    }
-    if (deviceType && ['forklift', 'printer', 'mobile', 'k9'].includes(deviceType)) {
-        conditions.push(where('type', '==', deviceType));
-    }
-    if (deviceId) {
-      // Firestore __name__ is the document ID
-      conditions.push(where('__name__', '==', deviceId));
-    }
-    
-    if(conditions.length > 0) {
-        return query(collRef, ...conditions);
-    }
-    
-    return collRef;
-  }, [firestore, warehouseId, branchId, deviceType, deviceId]);
   
-  const { data, isLoading } = useCollection<Device>(devicesQuery);
+  // Queries for all device collections
+  const devicesQuery = useMemoFirebase(() => collection(firestore, 'devices'), [firestore]);
+  const dimDevicesQuery = useMemoFirebase(() => collection(firestore, 'dimensioning_devices'), [firestore]);
+  const screenDevicesQuery = useMemoFirebase(() => collection(firestore, 'screening_devices'), [firestore]);
+  
+  const { data: baseDevices, isLoading: baseLoading } = useCollection<Device>(devicesQuery);
+  const { data: dimDevices, isLoading: dimLoading } = useCollection<any>(dimDevicesQuery);
+  const { data: screenDevices, isLoading: screenLoading } = useCollection<any>(screenDevicesQuery);
 
-  const devices = data?.filter(device => 
-    device.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    device.type.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    device.status.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const allDevices: Device[] = useMemoFirebase(() => {
+    const devicesList = baseDevices || [];
+    const dimensioning = (dimDevices || []).map(d => ({ ...d, type: 'dimensioner', name: d.device_name, warehouseId: d.warehouse_id }));
+    const screening = (screenDevices || []).map(d => ({ ...d, type: d.device_type?.toLowerCase() || 'screening', name: d.device_name, warehouseId: d.warehouse_id }));
+    return [...devicesList, ...dimensioning, ...screening];
+  }, [baseDevices, dimDevices, screenDevices]);
+
+
+  const isLoading = baseLoading || dimLoading || screenLoading;
+
+  const devices = useMemoFirebase(() => {
+      if (!allDevices) return [];
+      
+      let filtered = allDevices;
+
+      // Filter by URL params first
+      if (warehouseId) {
+        filtered = filtered.filter(d => d.warehouseId === warehouseId);
+      }
+      if (branchId) {
+        filtered = filtered.filter(d => d.branchId === branchId);
+      }
+      if (deviceId) {
+        filtered = filtered.filter(d => d.id === deviceId);
+      }
+      if (deviceType) {
+        const types = deviceType.split(',');
+        filtered = filtered.filter(d => types.includes(d.type));
+      }
+
+      // Then apply UI filters
+      if (searchQuery) {
+        filtered = filtered.filter(device => 
+            device.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            device.type.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            (device.status && device.status.toLowerCase().includes(searchQuery.toLowerCase()))
+        );
+      }
+      
+      if (typeFilter !== 'all') {
+          const tab = deviceTypeTabs.find(t => t.value === typeFilter);
+          if (tab) {
+              filtered = filtered.filter(d => tab.types.includes(d.type));
+          }
+      }
+      
+      return filtered;
+  }, [allDevices, warehouseId, branchId, deviceId, deviceType, searchQuery, typeFilter]);
 
   const handleEdit = (device: Device) => {
     setSelectedDevice(device);
@@ -121,7 +149,11 @@ export default function DevicesPage() {
   const confirmDelete = async () => {
     if (deviceToDelete) {
       try {
-        await deleteDoc(doc(firestore, 'devices', deviceToDelete.id));
+        let collectionName = 'devices';
+        if (deviceToDelete.type === 'dimensioner') collectionName = 'dimensioning_devices';
+        if (['etd', 'xray'].includes(deviceToDelete.type)) collectionName = 'screening_devices';
+
+        await deleteDoc(doc(firestore, collectionName, deviceToDelete.id));
         toast({
           title: "Success",
           description: "Device deleted successfully.",
@@ -261,6 +293,14 @@ export default function DevicesPage() {
         </div>
       </Header>
       <main className="flex-1 p-4 md:p-6">
+        <Tabs value={typeFilter} onValueChange={setTypeFilter} className="mb-4">
+            <TabsList>
+                {deviceTypeTabs.map(tab => (
+                    <TabsTrigger key={tab.value} value={tab.value}>{tab.icon}{tab.label}</TabsTrigger>
+                ))}
+            </TabsList>
+        </Tabs>
+
         {viewMode === 'grid' ? renderGrid() : renderList()}
       </main>
 

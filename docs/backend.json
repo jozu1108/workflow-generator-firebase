@@ -66,11 +66,36 @@
         "warehouseId": { "type": "string" },
         "status": { "type": "string", "enum": ["pending", "in-progress", "completed", "denied"] },
         "priority": { "type": "string", "enum": ["low", "medium", "high", "urgent"] },
-        "data": { "type": "object" },
+        "data": { "$ref": "#/entities/TaskPayload" },
         "assignedTo": { "type": "string" },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
       }
+    },
+    "TaskPayload": {
+        "title": "TaskPayload",
+        "type": "object",
+        "description": "The collected data payload from a completed workflow task.",
+        "properties": {
+            "version": { "type": "string", "description": "Schema version for this payload." },
+            "completedAt": { "type": "string", "format": "date-time" },
+            "steps": {
+                "type": "object",
+                "description": "An object where keys are step IDs and values are the collected data for that step.",
+                "patternProperties": {
+                    "^[a-zA-Z0-9_-]+$": {
+                        "type": "object",
+                        "description": "An object where keys are widget IDs and values are the widget's output.",
+                        "patternProperties": {
+                            "^[a-zA-Z0-9_-]+$": {
+                                "type": "object",
+                                "description": "The data collected by a single widget."
+                            }
+                        }
+                    }
+                }
+            }
+        }
     },
     "Workflow": {
       "$schema": "http://json-schema.org/draft-07/schema#",

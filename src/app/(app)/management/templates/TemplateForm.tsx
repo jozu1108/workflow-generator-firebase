@@ -367,5 +367,3 @@ export function TemplateForm({ template, onSuccess, onSaveRedirect }: TemplateFo
     </Form>
   );
 }
-
-    

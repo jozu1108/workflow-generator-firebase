@@ -104,6 +104,11 @@ export function DeviceForm({ device, onSuccess }: DeviceFormProps) {
     try {
       const { id, name, assignmentType, warehouseId, branchId, type, manufacturer, model, qrCode, status, ...properties } = values;
 
+      // This is the fix: explicitly delete both keys from the properties object
+      // to avoid sending `undefined` to Firestore.
+      delete (properties as any).warehouseId;
+      delete (properties as any).branchId;
+      
       const deviceData: Partial<Device> = {
         name,
         type,
@@ -114,9 +119,9 @@ export function DeviceForm({ device, onSuccess }: DeviceFormProps) {
         properties: properties,
       };
 
-      if (assignmentType === 'warehouse') {
+      if (assignmentType === 'warehouse' && warehouseId) {
         deviceData.warehouseId = warehouseId;
-      } else {
+      } else if (assignmentType === 'branch' && branchId) {
         deviceData.branchId = branchId;
       }
 

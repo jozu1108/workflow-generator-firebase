@@ -24,7 +24,7 @@ export function TemplateDialog({
 }: TemplateDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl">
+      <DialogContent className="max-w-5xl">
         <DialogHeader>
           <DialogTitle>
             {template ? 'Edit Template' : 'Add New Template'}

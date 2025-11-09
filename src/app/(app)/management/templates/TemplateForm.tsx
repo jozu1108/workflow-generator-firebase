@@ -26,6 +26,7 @@ import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { suggestFields } from './actions';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Separator } from '@/components/ui/separator';
 
 const packingSlipImage = PlaceHolderImages.find(img => img.id === 'packing-slip');
 
@@ -149,138 +150,143 @@ export function TemplateForm({ template, onSuccess }: TemplateFormProps) {
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
         
-        {/* Step 1: Image Upload */}
-        <div className="space-y-2">
-            <h4 className="font-semibold text-muted-foreground">Step 1: Provide a Document Image</h4>
-             <input
-              type="file"
-              name="imageFile"
-              accept="image/*"
-              capture="environment"
-              ref={fileInputRef}
-              onChange={handleImageChange}
-              className="hidden"
-            />
-            <div className="relative aspect-[4/3] w-full bg-secondary rounded-lg border-2 border-dashed flex items-center justify-center overflow-hidden">
-                {imagePreview ? (
-                    <Image src={imagePreview} alt="Packing slip preview" layout="fill" objectFit="contain" />
-                ) : (
-                    <div className="text-center text-muted-foreground p-4">
-                        <Camera className="mx-auto h-12 w-12 mb-2" />
-                        <p>Upload or take a photo of your document</p>
-                    </div>
-                )}
-            </div>
-             <div className="flex gap-2">
-                <Button variant="outline" type="button" className="w-full" onClick={() => fileInputRef.current?.click()}>
-                    <FileUp className="mr-2" />
-                    Upload Image
-                </Button>
-                 <Button variant="secondary" type="button" className="w-full" onClick={handleUseSample}>
-                    Use Sample
-                </Button>
-            </div>
-        </div>
-
-        {/* Step 2: AI Suggestion */}
-        <div className="space-y-2">
-            <h4 className="font-semibold text-muted-foreground">Step 2: Get AI Suggestions</h4>
-            <Button type="button" disabled={!imagePreview || isSuggesting} className="w-full" onClick={handleSuggestFields}>
-              {isSuggesting ? (
-                <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Suggesting...</>
-              ) : (
-                <><Wand2 className="mr-2" /> Suggest Fields with AI</>
-              )}
-            </Button>
-             {suggestionError && (
-              <Alert variant="destructive">
-                <AlertCircle className="h-4 w-4" />
-                <AlertTitle>Suggestion Failed</AlertTitle>
-                <AlertDescription>{suggestionError}</AlertDescription>
-              </Alert>
-            )}
-        </div>
-
-
-        {/* Step 3: Review & Save */}
-        <div className="space-y-2">
-           <h4 className="font-semibold text-muted-foreground">Step 3: Review and Save Template</h4>
-            <FormField
-              control={form.control}
-              name="name"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Template Name</FormLabel>
-                  <FormControl>
-                    <Input placeholder="e.g., UPS Shipping Label" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="description"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Description</FormLabel>
-                  <FormControl>
-                    <Textarea placeholder="Describe what this template is for..." {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            
-            <div>
-                <FormLabel>Fields to Extract</FormLabel>
-                <p className="text-sm text-muted-foreground mb-2">Define the data fields the AI should find on the document.</p>
-                <div className="space-y-3">
-                    {fields.map((field, index) => (
-                        <div key={field.id} className="flex items-start gap-2 p-2 border rounded-md">
-                            <div className="grid grid-cols-2 gap-2 flex-1">
-                                <FormField
-                                    control={form.control}
-                                    name={`fields.${index}.name`}
-                                    render={({ field }) => (
-                                        <FormItem>
-                                        <FormLabel className="text-xs">Field Name (camelCase)</FormLabel>
-                                        <FormControl>
-                                            <Input placeholder="e.g., trackingNumber" {...field} />
-                                        </FormControl>
-                                        <FormMessage />
-                                        </FormItem>
-                                    )}
-                                />
-                                <FormField
-                                    control={form.control}
-                                    name={`fields.${index}.label`}
-                                    render={({ field }) => (
-                                        <FormItem>
-                                        <FormLabel className="text-xs">Display Label</FormLabel>
-                                        <FormControl>
-                                            <Input placeholder="e.g., Tracking Number" {...field} />
-                                        </FormControl>
-                                        <FormMessage />
-                                        </FormItem>
-                                    )}
-                                />
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            {/* Left Column */}
+            <div className="space-y-6">
+                 {/* Step 1: Image Upload */}
+                <div className="space-y-2">
+                    <h4 className="font-semibold text-muted-foreground">Step 1: Provide a Document Image</h4>
+                    <input
+                    type="file"
+                    name="imageFile"
+                    accept="image/*"
+                    capture="environment"
+                    ref={fileInputRef}
+                    onChange={handleImageChange}
+                    className="hidden"
+                    />
+                    <div className="relative aspect-[4/3] w-full bg-secondary rounded-lg border-2 border-dashed flex items-center justify-center overflow-hidden">
+                        {imagePreview ? (
+                            <Image src={imagePreview} alt="Packing slip preview" layout="fill" objectFit="contain" />
+                        ) : (
+                            <div className="text-center text-muted-foreground p-4">
+                                <Camera className="mx-auto h-12 w-12 mb-2" />
+                                <p>Upload or take a photo of your document</p>
                             </div>
-                            <Button variant="ghost" size="icon" onClick={() => remove(index)} className="mt-7 text-muted-foreground hover:text-destructive">
-                                <Trash2 className="h-4 w-4" />
-                            </Button>
-                        </div>
-                    ))}
+                        )}
+                    </div>
+                    <div className="flex gap-2">
+                        <Button variant="outline" type="button" className="w-full" onClick={() => fileInputRef.current?.click()}>
+                            <FileUp className="mr-2" />
+                            Upload Image
+                        </Button>
+                        <Button variant="secondary" type="button" className="w-full" onClick={handleUseSample}>
+                            Use Sample
+                        </Button>
+                    </div>
                 </div>
-                 <FormMessage>{form.formState.errors.fields?.root?.message}</FormMessage>
-                <Button type="button" variant="outline" size="sm" className="mt-3" onClick={() => append({ id: uuidv4(), name: '', label: '' })}>
-                    <PlusCircle className="h-4 w-4 mr-2" />
-                    Add Field Manually
-                </Button>
+                 {/* Step 2: AI Suggestion */}
+                <div className="space-y-2">
+                    <h4 className="font-semibold text-muted-foreground">Step 2: Get AI Suggestions</h4>
+                    <Button type="button" disabled={!imagePreview || isSuggesting} className="w-full" onClick={handleSuggestFields}>
+                    {isSuggesting ? (
+                        <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Suggesting...</>
+                    ) : (
+                        <><Wand2 className="mr-2" /> Suggest Fields with AI</>
+                    )}
+                    </Button>
+                    {suggestionError && (
+                    <Alert variant="destructive">
+                        <AlertCircle className="h-4 w-4" />
+                        <AlertTitle>Suggestion Failed</AlertTitle>
+                        <AlertDescription>{suggestionError}</AlertDescription>
+                    </Alert>
+                    )}
+                </div>
+            </div>
+
+            {/* Right Column */}
+             <div className="space-y-6">
+                <div className="space-y-2">
+                    <h4 className="font-semibold text-muted-foreground">Step 3: Review and Save Template</h4>
+                    <FormField
+                        control={form.control}
+                        name="name"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>Template Name</FormLabel>
+                            <FormControl>
+                                <Input placeholder="e.g., UPS Shipping Label" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                        />
+                    <FormField
+                        control={form.control}
+                        name="description"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>Description</FormLabel>
+                            <FormControl>
+                                <Textarea placeholder="Describe what this template is for..." {...field} />
+                            </FormControl>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                </div>
+                <Separator />
+                <div>
+                    <FormLabel>Fields to Extract</FormLabel>
+                    <p className="text-sm text-muted-foreground mb-2">Define the data fields the AI should find on the document.</p>
+                    <div className="space-y-3 max-h-[300px] overflow-y-auto pr-2">
+                        {fields.map((field, index) => (
+                            <div key={field.id} className="flex items-start gap-2 p-3 border rounded-md bg-secondary/50">
+                                <div className="grid grid-cols-2 gap-2 flex-1">
+                                    <FormField
+                                        control={form.control}
+                                        name={`fields.${index}.name`}
+                                        render={({ field }) => (
+                                            <FormItem>
+                                            <FormLabel className="text-xs">Field Name (camelCase)</FormLabel>
+                                            <FormControl>
+                                                <Input placeholder="e.g., trackingNumber" {...field} />
+                                            </FormControl>
+                                            <FormMessage />
+                                            </FormItem>
+                                        )}
+                                    />
+                                    <FormField
+                                        control={form.control}
+                                        name={`fields.${index}.label`}
+                                        render={({ field }) => (
+                                            <FormItem>
+                                            <FormLabel className="text-xs">Display Label</FormLabel>
+                                            <FormControl>
+                                                <Input placeholder="e.g., Tracking Number" {...field} />
+                                            </FormControl>
+                                            <FormMessage />
+                                            </FormItem>
+                                        )}
+                                    />
+                                </div>
+                                <Button variant="ghost" size="icon" onClick={() => remove(index)} className="mt-7 text-muted-foreground hover:text-destructive">
+                                    <Trash2 className="h-4 w-4" />
+                                </Button>
+                            </div>
+                        ))}
+                    </div>
+                    <FormMessage>{form.formState.errors.fields?.root?.message}</FormMessage>
+                    <Button type="button" variant="outline" size="sm" className="mt-3" onClick={() => append({ id: uuidv4(), name: '', label: '' })}>
+                        <PlusCircle className="h-4 w-4 mr-2" />
+                        Add Field Manually
+                    </Button>
+                </div>
             </div>
         </div>
-        
-        <div className="flex justify-end pt-4 border-t">
+
+        <div className="flex justify-end pt-6 border-t">
             <Button type="submit">Save Template</Button>
         </div>
       </form>

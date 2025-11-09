@@ -8,13 +8,14 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Badge } from "@/components/ui/badge"
-import { Plus, Edit, Trash2, Wifi, WifiOff, Copy } from "lucide-react"
+import { Plus, Edit, Trash2, Wifi, WifiOff, Copy, Search, LayoutGrid, List } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import { Header } from "@/components/common/Header"
 import { DeviceDialog } from "./DeviceDialog"
 import { CalibrationDialog } from "./CalibrationDialog"
 import { MaintenanceDialog } from "./MaintenanceDialog"
 import type { ScreeningDevice, Warehouse, ScreeningDeviceCalibration, ScreeningDeviceMaintenance, ScreeningDeviceScan } from "@/lib/definitions"
+import { Input } from "@/components/ui/input"
 
 export default function ScreeningDevicesPage() {
   const { toast } = useToast()
@@ -25,17 +26,26 @@ export default function ScreeningDevicesPage() {
   const [isMaintenanceDialogOpen, setIsMaintenanceDialogOpen] = useState(false)
   const [editingDevice, setEditingDevice] = useState<ScreeningDevice | null>(null)
   
+  const [searchQuery, setSearchQuery] = useState('');
+  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+  
   const devicesQuery = useMemoFirebase(() => collection(firestore, "screening_devices"), [firestore]);
   const warehousesQuery = useMemoFirebase(() => collection(firestore, "warehouses"), [firestore]);
   const calibrationsQuery = useMemoFirebase(() => collection(firestore, "screening_device_calibrations"), [firestore]);
   const maintenanceQuery = useMemoFirebase(() => collection(firestore, "screening_device_maintenance"), [firestore]);
   const scansQuery = useMemoFirebase(() => collection(firestore, "screening_device_scans"), [firestore]);
 
-  const { data: devices, isLoading: devicesLoading } = useCollection<ScreeningDevice>(devicesQuery);
+  const { data: allDevices, isLoading: devicesLoading } = useCollection<ScreeningDevice>(devicesQuery);
   const { data: warehouses } = useCollection<Warehouse>(warehousesQuery);
   const { data: calibrations } = useCollection<ScreeningDeviceCalibration>(calibrationsQuery);
   const { data: maintenance } = useCollection<ScreeningDeviceMaintenance>(maintenanceQuery);
   const { data: scans } = useCollection<ScreeningDeviceScan>(scansQuery);
+  
+  const devices = allDevices?.filter(device => 
+    device.device_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    device.device_type.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    device.manufacturer.toLowerCase().includes(searchQuery.toLowerCase())
+  );
   
   const getWarehouseName = (warehouseId: string) => {
     return warehouses?.find(w => w.id === warehouseId)?.name || "N/A";
@@ -128,13 +138,83 @@ export default function ScreeningDevicesPage() {
   if (devicesLoading) {
     return <div className="flex items-center justify-center min-h-screen">Loading...</div>
   }
+  
+  const renderDevicesGrid = () => (
+    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      {devices?.map((device) => (
+        <Card key={device.id}>
+          <CardHeader>
+            <div className="flex items-start justify-between">
+              <div className="space-y-1">
+                <CardTitle className="flex items-center gap-2">
+                  {device.device_name}
+                  {device.api_enabled &&
+                    (device.integration_status === "connected" ? (
+                      <Wifi className="h-4 w-4 text-green-500" />
+                    ) : (
+                      <WifiOff className="h-4 w-4 text-red-500" />
+                    ))}
+                </CardTitle>
+                <CardDescription>
+                  {getWarehouseName(device.warehouse_id) && <div className="text-xs">{getWarehouseName(device.warehouse_id)}</div>}
+                  {device.manufacturer} - {device.model}
+                </CardDescription>
+              </div>
+              <div className="flex gap-2">
+                <Button variant="ghost" size="icon" onClick={() => openEditDialog(device)}>
+                  <Edit className="h-4 w-4" />
+                </Button>
+                 <Button variant="ghost" size="icon" onClick={() => handleDuplicateDevice(device)}>
+                  <Copy className="h-4 w-4" />
+                </Button>
+                <Button variant="ghost" size="icon" onClick={() => handleDeleteDevice(device.id)}>
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <div className="flex gap-2">
+              <Badge className={getDeviceTypeColor(device.device_type)}>{device.device_type}</Badge>
+              <Badge className={getStatusColor(device.status)}>{device.status}</Badge>
+            </div>
+
+            <div className="space-y-1 text-sm">
+              <p><strong>Serial:</strong> {device.serial_number}</p>
+              <p><strong>Location:</strong> {device.location}</p>
+            </div>
+
+            {device.certifications && device.certifications.length > 0 && (
+              <div className="flex flex-wrap gap-1">
+                {device.certifications.map((cert: string, idx: number) => (
+                  <Badge key={idx} variant="outline" className="text-xs">{cert}</Badge>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      ))}
+    </div>
+  );
 
   return (
     <div className="flex flex-col h-full">
       <Header
           title="Screening Devices"
           description="Manage ETD and X-Ray screening equipment"
-      />
+      >
+        <div className="ml-auto flex items-center gap-2">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                placeholder="Search..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-9 h-9"
+              />
+            </div>
+        </div>
+      </Header>
       <main className="flex-1 p-4 md:p-6 bg-secondary/50">
         <Tabs defaultValue="devices" className="space-y-4 max-w-7xl mx-auto">
           <TabsList>
@@ -157,61 +237,7 @@ export default function ScreeningDevicesPage() {
               </Button>
             </div>
 
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {devices?.map((device) => (
-                <Card key={device.id}>
-                  <CardHeader>
-                    <div className="flex items-start justify-between">
-                      <div className="space-y-1">
-                        <CardTitle className="flex items-center gap-2">
-                          {device.device_name}
-                          {device.api_enabled &&
-                            (device.integration_status === "connected" ? (
-                              <Wifi className="h-4 w-4 text-green-500" />
-                            ) : (
-                              <WifiOff className="h-4 w-4 text-red-500" />
-                            ))}
-                        </CardTitle>
-                        <CardDescription>
-                          {getWarehouseName(device.warehouse_id) && <div className="text-xs">{getWarehouseName(device.warehouse_id)}</div>}
-                          {device.manufacturer} - {device.model}
-                        </CardDescription>
-                      </div>
-                      <div className="flex gap-2">
-                        <Button variant="ghost" size="icon" onClick={() => openEditDialog(device)}>
-                          <Edit className="h-4 w-4" />
-                        </Button>
-                         <Button variant="ghost" size="icon" onClick={() => handleDuplicateDevice(device)}>
-                          <Copy className="h-4 w-4" />
-                        </Button>
-                        <Button variant="ghost" size="icon" onClick={() => handleDeleteDevice(device.id)}>
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      </div>
-                    </div>
-                  </CardHeader>
-                  <CardContent className="space-y-3">
-                    <div className="flex gap-2">
-                      <Badge className={getDeviceTypeColor(device.device_type)}>{device.device_type}</Badge>
-                      <Badge className={getStatusColor(device.status)}>{device.status}</Badge>
-                    </div>
-
-                    <div className="space-y-1 text-sm">
-                      <p><strong>Serial:</strong> {device.serial_number}</p>
-                      <p><strong>Location:</strong> {device.location}</p>
-                    </div>
-
-                    {device.certifications && device.certifications.length > 0 && (
-                      <div className="flex flex-wrap gap-1">
-                        {device.certifications.map((cert: string, idx: number) => (
-                          <Badge key={idx} variant="outline" className="text-xs">{cert}</Badge>
-                        ))}
-                      </div>
-                    )}
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
+            {renderDevicesGrid()}
           </TabsContent>
 
           <TabsContent value="calibrations" className="space-y-4">
@@ -292,13 +318,13 @@ export default function ScreeningDevicesPage() {
       <CalibrationDialog
         open={isCalibrationDialogOpen}
         onOpenChange={setIsCalibrationDialogOpen}
-        devices={devices || []}
+        devices={allDevices || []}
         onSave={(data) => handleSaveRecord('calibration', data)}
       />
       <MaintenanceDialog
         open={isMaintenanceDialogOpen}
         onOpenChange={setIsMaintenanceDialogOpen}
-        devices={devices || []}
+        devices={allDevices || []}
         onSave={(data) => handleSaveRecord('maintenance', data)}
       />
     </div>

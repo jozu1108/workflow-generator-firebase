@@ -7,26 +7,35 @@ import { useState, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { Plus, Edit, Trash2, Activity, Calendar, Wrench, ArrowLeft, MoreVertical, Copy } from "lucide-react"
+import { Plus, Edit, Trash2, Activity, Calendar, Wrench, MoreVertical, Copy, Search, LayoutGrid, List } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useCollection, useFirestore, useMemoFirebase } from "@/firebase"
 import { collection, deleteDoc, doc } from "firebase/firestore"
-import type { DimensioningDevice, DeviceCalibrationLog, DeviceMaintenanceLog, Warehouse } from "@/lib/definitions"
+import type { DimensioningDevice, Warehouse } from "@/lib/definitions"
 import { LogsDialog } from "./LogsDialog"
 import { DeviceDialog } from "./DeviceDialog"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Header } from "@/components/common/Header"
-
+import { Input } from "@/components/ui/input"
 
 export default function DimensioningDevicesPage() {
   const router = useRouter()
   const firestore = useFirestore()
 
+  const [searchQuery, setSearchQuery] = useState('');
+  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+
   const devicesQuery = useMemoFirebase(() => collection(firestore, "dimensioning_devices"), [firestore]);
   const warehousesQuery = useMemoFirebase(() => collection(firestore, "warehouses"), [firestore]);
 
-  const { data: devices, isLoading: devicesLoading } = useCollection<DimensioningDevice>(devicesQuery)
+  const { data, isLoading: devicesLoading } = useCollection<DimensioningDevice>(devicesQuery)
   const { data: warehouses, isLoading: warehousesLoading } = useCollection<Warehouse>(warehousesQuery)
+
+  const devices = data?.filter(device =>
+    device.device_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    device.vendor.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    device.model.toLowerCase().includes(searchQuery.toLowerCase())
+  );
 
   const [selectedDevice, setSelectedDevice] = useState<DimensioningDevice | null>(null)
   const [isDeviceDialogOpen, setIsDeviceDialogOpen] = useState(false)
@@ -52,7 +61,6 @@ export default function DimensioningDevicesPage() {
   const handleDeleteDevice = async (id: string) => {
     if (confirm("Are you sure you want to delete this device?")) {
       await deleteDoc(doc(firestore, "dimensioning_devices", id))
-      // The useCollection hook will automatically update the UI
     }
   }
 
@@ -92,10 +100,25 @@ export default function DimensioningDevicesPage() {
         title="Dimensioning Devices"
         description="Manage warehouse dimensioning equipment and calibration"
       >
-          <Button onClick={handleAddDevice} className="ml-auto">
-            <Plus className="mr-2 h-4 w-4" />
-            Add Device
-          </Button>
+          <div className="ml-auto flex items-center gap-2">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                placeholder="Search..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-9 h-9"
+              />
+            </div>
+            <div className="flex items-center gap-1 bg-muted p-1 rounded-lg">
+              <Button variant={viewMode === 'grid' ? 'secondary' : 'ghost'} size="icon" className="h-7 w-7" onClick={() => setViewMode('grid')}><LayoutGrid className="h-4 w-4"/></Button>
+              <Button variant={viewMode === 'list' ? 'secondary' : 'ghost'} size="icon" className="h-7 w-7" onClick={() => setViewMode('list')}><List className="h-4 w-4"/></Button>
+            </div>
+            <Button onClick={handleAddDevice} className="">
+              <Plus className="mr-2 h-4 w-4" />
+              Add Device
+            </Button>
+        </div>
       </Header>
       <main className="flex-1 p-4 md:p-6 bg-secondary/50">
         <div className="max-w-7xl mx-auto">

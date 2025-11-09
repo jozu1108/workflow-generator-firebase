@@ -9,6 +9,7 @@ import {
   SidebarGroupLabel,
   SidebarMenuSub,
   SidebarMenuSubButton,
+  SidebarMenuAction,
 } from '@/components/ui/sidebar';
 import {
   Camera,
@@ -103,17 +104,32 @@ export function Nav() {
 
   const hierarchy = (orgsLoading || branchesLoading || warehousesLoading || usersLoading || devicesLoading) ? [] : buildHierarchy();
 
+  const deviceCategories: { type: DeviceType; name: string; icon: JSX.Element }[] = [
+    { type: 'forklift', name: 'Forklifts', icon: <Forklift className="mr-2 h-4 w-4" /> },
+    { type: 'printer', name: 'Printers', icon: <Printer className="mr-2 h-4 w-4" /> },
+    { type: 'dimensioner', name: 'Dimensioning', icon: <ScanSearch className="mr-2 h-4 w-4" /> },
+    { type: 'mobile', name: 'Mobile Devices', icon: <Tablet className="mr-2 h-4 w-4" /> },
+    { type: 'etd', name: 'Screening (ETD)', icon: <Scan className="mr-2 h-4 w-4" /> },
+    { type: 'xray', name: 'Screening (X-Ray)', icon: <Radiation className="mr-2 h-4 w-4" /> },
+  ];
+
   const renderWarehouseSubMenu = (warehouse: any) => (
-    <SidebarMenuSub>
+     <SidebarMenuSub>
       <SidebarMenuItem>
-        <Link href={`/management/users?warehouseId=${warehouse.id}`} className="w-full">
-          <SidebarMenuSubButton isActive={pathname === `/management/users` && pathname.includes(warehouse.id)}>
-              <div className="flex items-center justify-between w-full whitespace-nowrap">
-                <span className="flex items-center gap-2"><Users className="h-4 w-4" /> Users</span>
-                {warehouse.users.length > 0 && <span className="text-xs">({warehouse.users.length})</span>}
-              </div>
-          </SidebarMenuSubButton>
-        </Link>
+        <Collapsible open={openItems[`users-${warehouse.id}`]} onOpenChange={() => toggleItem(`users-${warehouse.id}`)} className="w-full">
+          <CollapsibleTrigger asChild>
+            <div className="flex items-center w-full">
+              <Link href={`/management/users?warehouseId=${warehouse.id}`} className="flex-1 min-w-0">
+                <SidebarMenuSubButton isActive={pathname === `/management/users` && pathname.includes(warehouse.id)}>
+                    <div className="flex items-center justify-between w-full whitespace-nowrap">
+                      <span className="flex items-center gap-2"><Users className="h-4 w-4" /> Users</span>
+                      {warehouse.users.length > 0 && <span className="text-xs">({warehouse.users.length})</span>}
+                    </div>
+                </SidebarMenuSubButton>
+              </Link>
+            </div>
+          </CollapsibleTrigger>
+        </Collapsible>
       </SidebarMenuItem>
       <SidebarMenuItem>
         <Collapsible open={openItems[`devices-${warehouse.id}`]} onOpenChange={() => toggleItem(`devices-${warehouse.id}`)} className="w-full">
@@ -134,21 +150,30 @@ export function Nav() {
           </CollapsibleTrigger>
           <CollapsibleContent>
               <SidebarMenuSub>
-                <SidebarMenuItem>
-                    <SidebarMenuSubButton asChild><Link href={`/management/devices?warehouseId=${warehouse.id}&type=forklift`} className="whitespace-nowrap"><Forklift className="mr-2 h-4 w-4" />Forklifts</Link></SidebarMenuSubButton>
-                </SidebarMenuItem>
-                <SidebarMenuItem>
-                    <SidebarMenuSubButton asChild><Link href={`/management/devices?warehouseId=${warehouse.id}&type=printer`} className="whitespace-nowrap"><Printer className="mr-2 h-4 w-4" />Printers</Link></SidebarMenuSubButton>
-                </SidebarMenuItem>
-                <SidebarMenuItem>
-                    <SidebarMenuSubButton asChild><Link href={`/management/dimensioning?warehouseId=${warehouse.id}`} className="whitespace-nowrap"><ScanSearch className="mr-2 h-4 w-4" />Dimensioning</Link></SidebarMenuSubButton>
-                </SidebarMenuItem>
-                <SidebarMenuItem>
-                    <SidebarMenuSubButton asChild><Link href={`/management/screening?warehouseId=${warehouse.id}`} className="whitespace-nowrap"><Scan className="mr-2 h-4 w-4" />Screening</Link></SidebarMenuSubButton>
-                </SidebarMenuItem>
-                <SidebarMenuItem>
-                    <SidebarMenuSubButton asChild><Link href={`/management/devices?warehouseId=${warehouse.id}&type=mobile`} className="whitespace-nowrap"><Tablet className="mr-2 h-4 w-4" />Mobile Devices</Link></SidebarMenuSubButton>
-                </SidebarMenuItem>
+                {deviceCategories.map(category => {
+                  const categoryDevices = warehouse.devices.filter((d: Device) => d.type === category.type);
+                  if (categoryDevices.length > 0) {
+                    return (
+                       <SidebarMenuItem key={category.type}>
+                         <Collapsible open={openItems[`devices-${warehouse.id}-${category.type}`]} onOpenChange={() => toggleItem(`devices-${warehouse.id}-${category.type}`)} className="w-full">
+                            <CollapsibleTrigger asChild>
+                                <div className="flex items-center w-full">
+                                    <Link href={`/management/devices?warehouseId=${warehouse.id}&type=${category.type}`} className="flex-1 min-w-0">
+                                        <SidebarMenuSubButton isActive={pathname.includes(`type=${category.type}`)}>
+                                            <div className="flex items-center justify-between w-full whitespace-nowrap">
+                                                <span className="flex items-center gap-2">{category.icon} {category.name}</span>
+                                                <span className="text-xs">({categoryDevices.length})</span>
+                                            </div>
+                                        </SidebarMenuSubButton>
+                                    </Link>
+                                </div>
+                            </CollapsibleTrigger>
+                         </Collapsible>
+                       </SidebarMenuItem>
+                    );
+                  }
+                  return null;
+                })}
               </SidebarMenuSub>
           </CollapsibleContent>
         </Collapsible>
@@ -167,7 +192,7 @@ export function Nav() {
           >
             <Link href="/dashboard">
               <LayoutGrid />
-              <span>Dashboard</span>
+              <span className="whitespace-nowrap">Dashboard</span>
             </Link>
           </SidebarMenuButton>
         </SidebarMenuItem>
@@ -179,7 +204,7 @@ export function Nav() {
           >
             <Link href="/workflows">
               <FolderCog />
-              <span>Workflows</span>
+              <span className="whitespace-nowrap">Workflows</span>
             </Link>
           </SidebarMenuButton>
         </SidebarMenuItem>
@@ -191,7 +216,7 @@ export function Nav() {
           >
             <Link href="/capture">
               <Camera />
-              <span>AI Capture</span>
+              <span className="whitespace-nowrap">AI Capture</span>
             </Link>
           </SidebarMenuButton>
         </SidebarMenuItem>
@@ -203,7 +228,7 @@ export function Nav() {
           >
             <Link href="/widgets">
               <Library />
-              <span>Widgets</span>
+              <span className="whitespace-nowrap">Widgets</span>
             </Link>
           </SidebarMenuButton>
         </SidebarMenuItem>
@@ -213,7 +238,7 @@ export function Nav() {
               <SidebarMenuButton asChild isActive={pathname.startsWith('/management/organizations')}>
                 <Link href="/management/organizations">
                   <Building />
-                  <span>Organizations</span>
+                  <span className="whitespace-nowrap">Organizations</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
@@ -222,7 +247,7 @@ export function Nav() {
               <SidebarMenuButton asChild isActive={pathname.startsWith('/management/branches')}>
                 <Link href="/management/branches">
                   <GitBranch />
-                  <span>Branches</span>
+                  <span className="whitespace-nowrap">Branches</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
@@ -231,7 +256,7 @@ export function Nav() {
               <SidebarMenuButton asChild isActive={pathname.startsWith('/management/warehouses')}>
                 <Link href="/management/warehouses">
                   <Warehouse />
-                  <span>Warehouses</span>
+                  <span className="whitespace-nowrap">Warehouses</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
@@ -298,30 +323,6 @@ export function Nav() {
                                       </Collapsible>
                                     </SidebarMenuItem>
                                   ))}
-                                  {branch.users && branch.users.length > 0 && (
-                                    <SidebarMenuItem>
-                                      <Link href={`/management/users?branchId=${branch.id}`} className="w-full">
-                                        <SidebarMenuSubButton isActive={pathname === `/management/users` && pathname.includes(branch.id)}>
-                                          <div className="flex items-center justify-between w-full whitespace-nowrap">
-                                            <span className="flex items-center gap-2"><Users className="h-4 w-4" /> Users</span>
-                                            <span className="text-xs">({branch.users.length})</span>
-                                          </div>
-                                        </SidebarMenuSubButton>
-                                      </Link>
-                                    </SidebarMenuItem>
-                                  )}
-                                  {branch.devices && branch.devices.length > 0 && (
-                                    <SidebarMenuItem>
-                                      <Link href={`/management/devices?branchId=${branch.id}`} className="w-full">
-                                        <SidebarMenuSubButton isActive={pathname === `/management/devices` && pathname.includes(branch.id)}>
-                                          <div className="flex items-center justify-between w-full whitespace-nowrap">
-                                            <span className="flex items-center gap-2"><HardDrive className="h-4 w-4" /> Devices</span>
-                                            <span className="text-xs">({branch.devices.length})</span>
-                                          </div>
-                                        </SidebarMenuSubButton>
-                                      </Link>
-                                    </SidebarMenuItem>
-                                  )}
                                 </SidebarMenuSub>
                             </CollapsibleContent>
                           </Collapsible>
@@ -338,5 +339,7 @@ export function Nav() {
     </div>
   );
 }
+
+    
 
     

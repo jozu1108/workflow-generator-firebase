@@ -99,7 +99,7 @@ export function Nav() {
             </SidebarMenuItem>
              <SidebarMenuItem>
                 <SidebarMenuButton asChild isActive={pathname.startsWith('/management/templates')}>
-                    <Link href="/templates">
+                    <Link href="/management/templates">
                         <Library />
                         <span className="whitespace-nowrap">Templates</span>
                     </Link>

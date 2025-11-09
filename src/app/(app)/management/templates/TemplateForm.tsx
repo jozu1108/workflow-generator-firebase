@@ -193,8 +193,13 @@ export function TemplateForm({ template, onSuccess, onSaveRedirect }: TemplateFo
             name: fieldName,
             label: details.label || fieldName.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase())
         }));
-        replace(newFields);
-        toast({ title: "Fields Suggested", description: "Review and edit the AI-suggested fields below." });
+        
+        if (newFields.length > 0) {
+            replace(newFields);
+            toast({ title: "Fields Suggested", description: "Review and edit the AI-suggested fields below." });
+        } else {
+             toast({ variant: 'destructive', title: "No Fields Found", description: "The AI could not identify any fields in the document." });
+        }
       }
 
     } catch (e: any) {
@@ -366,3 +371,6 @@ export function TemplateForm({ template, onSuccess, onSaveRedirect }: TemplateFo
     </Form>
   );
 }
+
+
+    

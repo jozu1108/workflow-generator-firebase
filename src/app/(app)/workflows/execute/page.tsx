@@ -6,14 +6,16 @@ import { useSearchParams } from "next/navigation";
 import { Header } from "@/components/common/Header";
 import { WorkflowExecutor } from "@/components/workflow/workflow-executor";
 import { getWorkflow } from "@/lib/workflow-storage";
-import type { Workflow } from "@/lib/definitions";
+import type { Workflow, Task } from "@/lib/definitions";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { AlertTriangle, Loader2, Smartphone, Tablet, Monitor } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { useFirestore } from "@/firebase";
+import { useFirestore, useUser } from "@/firebase";
+import { collection, addDoc, serverTimestamp } from "firebase/firestore";
+import { useToast } from "@/hooks/use-toast";
 
 
 export default function ExecutePage() {
@@ -23,6 +25,8 @@ export default function ExecutePage() {
   const workflowId = searchParams.get("id");
   const [device, setDevice] = useState<"mobile" | "tablet" | "desktop">("mobile");
   const firestore = useFirestore();
+  const { toast } = useToast();
+  const { user } = useUser();
 
 
   useEffect(() => {
@@ -35,10 +39,58 @@ export default function ExecutePage() {
     }
   }, [workflowId, firestore]);
 
-  const handleComplete = (data: Record<string, any>) => {
-    console.log("Workflow completed with data:", data);
-    alert("Workflow Completed!");
-    router.push("/workflows");
+  const handleComplete = async (data: Record<string, any>) => {
+    if (!workflow || !user) {
+        toast({ variant: 'destructive', title: 'Error', description: 'Cannot save task. Workflow or user not found.' });
+        return;
+    }
+    
+    // In a real app, you would dynamically get the org/branch/warehouse IDs.
+    // For this demo, we'll use placeholder IDs.
+    const placeholderOrgId = "logiCore-dynamics";
+    const placeholderBranchId = "north-america-division";
+    const placeholderWarehouseId = "jfk-international-hub";
+
+    const newTask: Omit<Task, 'id' | 'createdAt' | 'updatedAt'> = {
+        workflowId: workflow.id,
+        workflowName: workflow.name,
+        workflowType: workflow.category.toLowerCase() as any, // This is an assumption
+        status: 'completed',
+        priority: 'medium', // Default priority
+        assignedTo: user.uid,
+        orgId: placeholderOrgId,
+        branchId: placeholderBranchId,
+        warehouseId: placeholderWarehouseId,
+        data: {
+            version: '1.0',
+            completedAt: new Date().toISOString(),
+            steps: data,
+        }
+    };
+
+    try {
+        const tasksCollectionRef = collection(db, `organizations/${placeholderOrgId}/branches/${placeholderBranchId}/warehouses/${placeholderWarehouseId}/tasks`);
+        
+        await addDoc(tasksCollectionRef, {
+            ...newTask,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+        });
+        
+        toast({
+            title: "Workflow Completed!",
+            description: "The task has been saved to the log."
+        });
+        router.push("/tasks");
+
+    } catch (error: any) {
+        toast({
+            variant: 'destructive',
+            title: "Error saving task",
+            description: error.message || "An unknown error occurred."
+        });
+        console.error("Error saving task:", error);
+    }
   };
 
   const handleCancel = () => {

@@ -174,7 +174,7 @@ export type Task = {
   id: string;
   workflowId: string;
   workflowName: string;
-  workflowType: 'unload' | 'receive' | 'putaway' | 'pick' | 'load' | 'inspect';
+  workflowType: 'unload' | 'receive' | 'putaway' | 'pick' | 'load' | 'inspect' | 'inbound' | 'outbound' | 'quality';
   status: 'pending' | 'in-progress' | 'completed' | 'denied' | 'cancelled';
   priority: 'low' | 'medium' | 'high' | 'urgent';
   assignedTo?: string; // Should be userId

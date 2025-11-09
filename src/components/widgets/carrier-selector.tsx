@@ -66,10 +66,26 @@ export function CarrierSelector({ value, onChange, label = "Carrier", required, 
     if (data && data.carrierName) {
       const foundCarrier = carriers?.find(c => c.name.toLowerCase() === data.carrierName.toLowerCase());
       if (foundCarrier) {
-        onChange(foundCarrier);
+        onChange({
+          ...foundCarrier,
+          plateNumber: data.proNumber || value?.plateNumber, // Use PRO as a plate guess
+          trailerNumber: data.bolNumber || value?.trailerNumber // Use BOL as a trailer guess
+        });
+      } else {
+        // If carrier not found, we can pre-fill a new one
+        const newCarrier: Carrier = {
+            id: `new-${Date.now()}`, // Temporary ID
+            name: data.carrierName,
+            type: 'freight',
+            status: 'active',
+            plateNumber: data.proNumber,
+            trailerNumber: data.bolNumber,
+        }
+        onChange(newCarrier);
       }
     }
-    setDeliveryOrderDialogOpen(false);
+    // We keep the dialog open for confirmation by the user in DeliveryOrderCaptureWidget
+    // setDeliveryOrderDialogOpen(false); 
   }
 
   const handleAddNew = () => {
@@ -253,11 +269,11 @@ export function CarrierSelector({ value, onChange, label = "Carrier", required, 
                         )}
                         <div className="flex-1 min-w-0">
                         <div className="font-semibold text-base">{value.name}</div>
-                        <div className="text-xs text-muted-foreground">ID: {value.id}</div>
+                        <div className="text-xs text-muted-foreground">ID: {value.id.startsWith('new-') ? 'New Carrier' : value.id}</div>
                         </div>
-                        <Badge className={`${getTypeColor(value.type)} flex-shrink-0`} variant="outline">
-                        {value.type.toUpperCase()}
-                        </Badge>
+                        {value.type && <Badge className={`${getTypeColor(value.type)} flex-shrink-0`} variant="outline">
+                          {value.type.toUpperCase()}
+                        </Badge>}
                     </div>
                  </button>
                  {settings?.enableDeliveryOrderScan && (
@@ -294,14 +310,21 @@ export function CarrierSelector({ value, onChange, label = "Carrier", required, 
             </div>
           </div>
       ) : (
+        <div className="flex gap-2">
           <Button
             variant="outline"
-            className="w-full justify-start h-12 border-2 border-dashed hover:border-primary/50 hover:bg-primary/5 transition-all bg-transparent"
+            className="flex-1 justify-start h-12 border-2 border-dashed hover:border-primary/50 hover:bg-primary/5 transition-all bg-transparent"
              onClick={() => setOpen(true)}
           >
             <Truck className="h-5 w-5 mr-2 text-muted-foreground" />
             <span className="text-sm">Select Carrier</span>
           </Button>
+           {settings?.enableDeliveryOrderScan && (
+              <Button variant="outline" size="icon" className="h-12 w-12 flex-shrink-0 bg-transparent" onClick={() => setDeliveryOrderDialogOpen(true)}>
+                  <FileScan className="h-5 w-5" />
+              </Button>
+            )}
+        </div>
       )}
       <SelectorWrapper
           open={open}
@@ -321,7 +344,7 @@ export function CarrierSelector({ value, onChange, label = "Carrier", required, 
                     <DialogTitle>Scan Delivery Order</DialogTitle>
                     <DialogDescription>Scan the delivery order to automatically populate carrier information.</DialogDescription>
                 </DialogHeader>
-                <DeliveryOrderCaptureWidget value={null} onChange={handleDeliveryOrderData} />
+                <DeliveryOrderCaptureWidget value={null} onChange={handleDeliveryOrderData} onConfirm={() => setDeliveryOrderDialogOpen(false)} />
             </DialogContent>
         </Dialog>
     </div>

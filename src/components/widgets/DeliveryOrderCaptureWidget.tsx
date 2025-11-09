@@ -1,3 +1,4 @@
+
 'use client';
 
 import { processDeliveryOrder, type DeliveryOrderState } from '@/app/(app)/delivery-order/actions';
@@ -29,13 +30,12 @@ const initialState: DeliveryOrderState = {};
 
 const formSchema = z.object({}); // Dynamic schema
 
-export function DeliveryOrderCaptureWidget({ value, onChange, label }: { value: any, onChange: (v: any) => void, label?: string }) {
+export function DeliveryOrderCaptureWidget({ value, onChange, label, onConfirm }: { value: any, onChange: (v: any) => void, label?: string, onConfirm?: () => void }) {
   const [state, formAction] = useActionState(processDeliveryOrder, initialState);
   const [isPending, startTransition] = useTransition();
   const { toast } = useToast();
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const formId = useId();
   
   const form = useForm({
     resolver: zodResolver(formSchema),
@@ -97,10 +97,26 @@ export function DeliveryOrderCaptureWidget({ value, onChange, label }: { value: 
   const onSubmit = (values: z.infer<typeof formSchema>) => {
     console.log(values);
     onChange(values);
-    toast({
-      title: "Shipment Entry Created",
-      description: "The new shipment has been added to the system.",
-    });
+    if(onConfirm) {
+      onConfirm();
+    } else {
+      toast({
+        title: "Shipment Entry Created",
+        description: "The new shipment has been added to the system.",
+      });
+    }
+  }
+  
+  const handleStartOver = () => {
+    setImagePreview(null);
+    form.reset();
+    onChange(null); // Clear parent state
+    // This is tricky with useActionState, a full reset might require another state variable
+    // For now, we just reset the visual parts.
+    // A better way would be to lift the `useActionState` to a parent component that can be fully reset.
+    // To reset `state`, we can't do it directly. The component needs to be re-keyed or unmounted.
+    // For simplicity, we'll just reload if it's not embedded.
+    window.location.reload();
   }
 
   return (
@@ -112,7 +128,6 @@ export function DeliveryOrderCaptureWidget({ value, onChange, label }: { value: 
       {!state.fields ? (
         <div>
            <input
-            id={`${formId}-file`}
             type="file"
             name="imageFile"
             accept="image/*"
@@ -205,9 +220,9 @@ export function DeliveryOrderCaptureWidget({ value, onChange, label }: { value: 
                     </div>
                 </CardContent>
                 <CardFooter className="flex justify-end gap-2">
-                    <Button variant="ghost" type="button" onClick={() => window.location.reload()}>Start Over</Button>
+                    <Button variant="ghost" type="button" onClick={handleStartOver}>Start Over</Button>
                     <Button type="submit">
-                        Create Shipment Entry <ArrowRight className="ml-2" />
+                        {onConfirm ? 'Confirm Details' : 'Create Shipment Entry'} <ArrowRight className="ml-2" />
                     </Button>
                 </CardFooter>
             </form>

@@ -113,5 +113,11 @@ service cloud.firestore {
        allow read: if isSignedIn();
        allow write: if isSignedIn() && request.auth.uid == userId;
     }
+    
+    // === Collection Group Rules ===
+    // This rule is required for the Task Log page to query all tasks across all warehouses.
+    match /{path=**}/tasks/{taskId} {
+        allow read, write: if isSignedIn();
+    }
   }
 }

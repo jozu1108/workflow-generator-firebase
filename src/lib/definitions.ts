@@ -1,4 +1,5 @@
 
+
 import type { LucideIcon } from 'lucide-react';
 
 export type WidgetType = 
@@ -25,7 +26,8 @@ export type WidgetType =
   | 'step-header'
   | 'progress-bar'
   | 'step-footer'
-  | 'user-selector';
+  | 'user-selector'
+  | 'delivery-order-capture';
 
 export interface StepWidget {
   id: string;

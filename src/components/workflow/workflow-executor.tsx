@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState } from "react"
@@ -40,6 +41,7 @@ import { PackageCounter } from "@/components/widgets/package-counter"
 import { LocationSelector } from "@/components/widgets/LocationSelector"
 import { ProgressBar } from "../widgets/progress-bar"
 import { StepHeader, StepFooter } from "../widgets/layout-widgets"
+import { DeliveryOrderCaptureWidget } from "../widgets/DeliveryOrderCaptureWidget"
 
 interface WorkflowExecutorProps {
   workflow: Workflow
@@ -176,17 +178,6 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel }: WorkflowExe
               totalSteps={workflow.steps.length}
               stepName={step.name}
           />
-        )
-
-      case "step-footer":
-        return (
-            <StepFooter
-                onNext={handleNext}
-                onBack={handlePrevious}
-                isFirstStep={isFirstStep}
-                isLastStep={isLastStep}
-                isNextDisabled={!canProceed()}
-            />
         )
 
       case "camera":
@@ -354,6 +345,15 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel }: WorkflowExe
             }}
           />
         )
+      
+      case "delivery-order-capture":
+        return (
+          <DeliveryOrderCaptureWidget
+            value={stepData[step.id]?.[widget.id]}
+            onChange={(data: any) => handleFieldChange(widget.id, data)}
+            label={widget.label}
+          />
+        )
 
       default:
         return null
@@ -361,14 +361,14 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel }: WorkflowExe
   }
 
   const renderStepContent = (step: WorkflowStep) => {
-    const hasWidgets = step.widgets && step.widgets.length > 0
+    const widgetsToRender = step.widgets?.filter(w => w.type !== 'step-footer') || [];
     const hasFields = step.fields && step.fields.length > 0
 
     return (
       <div className="space-y-4">
-        {hasWidgets && (
+        {widgetsToRender.length > 0 && (
           <div className="space-y-4">
-            {step.widgets!.map((widget, index) => (
+            {widgetsToRender.map((widget, index) => (
               <div
                 key={widget.id}
                 id={widget.id}
@@ -388,7 +388,7 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel }: WorkflowExe
                 key={field.id}
                 className="animate-in fade-in slide-in-from-bottom-4"
                 style={{
-                  animationDelay: `${(hasWidgets ? step.widgets!.length : 0) * 50 + index * 50}ms`,
+                  animationDelay: `${(widgetsToRender.length > 0 ? widgetsToRender.length : 0) * 50 + index * 50}ms`,
                   animationFillMode: "backwards",
                 }}
               >
@@ -452,14 +452,14 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel }: WorkflowExe
           </div>
         )}
 
-        {!hasWidgets && !hasFields && step.widgetType && (
+        {!widgetsToRender.length && !hasFields && step.widgetType && (
           <div>{renderWidget({ id: "legacy", type: step.widgetType, label: "" }, step)}</div>
         )}
       </div>
     )
   }
 
-  const hasStepFooter = currentStep.widgets?.some(w => w.type === 'step-footer');
+  const footerWidget = currentStep.widgets?.find(w => w.type === 'step-footer');
 
   return (
     <div className="h-full flex flex-col bg-background max-w-md mx-auto overflow-hidden">
@@ -509,35 +509,44 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel }: WorkflowExe
         </div>
       )}
 
-      {!hasStepFooter && (
-        <div className="sticky bottom-0 bg-background border-t p-3 z-20 shadow-lg">
-            <div className="flex items-center gap-3">
-            <Button
-                variant="outline"
-                onClick={handlePrevious}
-                disabled={isFirstStep}
-                className="flex-1 h-10 bg-transparent"
-                size="sm"
-            >
-                <ChevronLeft className="h-4 w-4 mr-1" />
-                Previous
-            </Button>
-            <Button onClick={handleNext} className="flex-1 h-10" disabled={!canProceed()} size="sm">
-                {isLastStep ? (
-                <>
-                    <Check className="h-4 w-4 mr-1" />
-                    Complete
-                </>
-                ) : (
-                <>
-                    Next
-                    <ChevronRight className="h-4 w-4 ml-1" />
-                </>
-                )}
-            </Button>
+      
+      <div className="sticky bottom-0 bg-background border-t p-3 z-20 shadow-lg">
+          {footerWidget ? (
+               <StepFooter
+                    onNext={handleNext}
+                    onBack={handlePrevious}
+                    isFirstStep={isFirstStep}
+                    isLastStep={isLastStep}
+                    isNextDisabled={!canProceed()}
+                />
+          ) : (
+             <div className="flex items-center gap-3">
+                <Button
+                    variant="outline"
+                    onClick={handlePrevious}
+                    disabled={isFirstStep}
+                    className="flex-1 h-10 bg-transparent"
+                    size="sm"
+                >
+                    <ChevronLeft className="h-4 w-4 mr-1" />
+                    Previous
+                </Button>
+                <Button onClick={handleNext} className="flex-1 h-10" disabled={!canProceed()} size="sm">
+                    {isLastStep ? (
+                    <>
+                        <Check className="h-4 w-4 mr-1" />
+                        Complete
+                    </>
+                    ) : (
+                    <>
+                        Next
+                        <ChevronRight className="h-4 w-4 ml-1" />
+                    </>
+                    )}
+                </Button>
             </div>
-        </div>
-      )}
+          )}
+      </div>
     </div>
   )
 }

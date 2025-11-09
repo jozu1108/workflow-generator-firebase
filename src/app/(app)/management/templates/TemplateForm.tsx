@@ -181,7 +181,6 @@ export function TemplateForm({ template, onSuccess, onSaveRedirect }: TemplateFo
       }
       
       if (result.suggestedFields) {
-        // Set template name and description
         if (result.templateName) {
             form.setValue('name', result.templateName);
         }
@@ -192,7 +191,7 @@ export function TemplateForm({ template, onSuccess, onSaveRedirect }: TemplateFo
         const newFields = Object.entries(result.suggestedFields).map(([fieldName, details]) => ({
             id: uuidv4(),
             name: fieldName,
-            label: fieldName.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase())
+            label: details.label || fieldName.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase())
         }));
         replace(newFields);
         toast({ title: "Fields Suggested", description: "Review and edit the AI-suggested fields below." });

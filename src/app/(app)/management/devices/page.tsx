@@ -47,11 +47,21 @@ export default function DevicesPage() {
   const warehouseId = searchParams.get('warehouseId');
   const branchId = searchParams.get('branchId');
   const deviceType = searchParams.get('type');
+  const deviceId = searchParams.get('deviceId');
   
   const firestore = useFirestore();
   const devicesQuery = useMemoFirebase(() => {
     if (!firestore) return null;
-    const coll = collection(firestore, 'devices');
+    let collRef;
+    // Determine the base collection based on deviceType
+    if (deviceType === 'dimensioner') {
+      collRef = collection(firestore, 'dimensioning_devices');
+    } else if (deviceType === 'etd' || deviceType === 'xray') {
+      collRef = collection(firestore, 'screening_devices');
+    } else {
+      collRef = collection(firestore, 'devices');
+    }
+
     const conditions = [];
     if (warehouseId) {
         conditions.push(where('warehouseId', '==', warehouseId));
@@ -59,16 +69,20 @@ export default function DevicesPage() {
     if (branchId) {
         conditions.push(where('branchId', '==', branchId));
     }
-    if (deviceType) {
+    if (deviceType && ['forklift', 'printer', 'mobile', 'k9'].includes(deviceType)) {
         conditions.push(where('type', '==', deviceType));
+    }
+    if (deviceId) {
+      // Firestore __name__ is the document ID
+      conditions.push(where('__name__', '==', deviceId));
     }
     
     if(conditions.length > 0) {
-        return query(coll, ...conditions);
+        return query(collRef, ...conditions);
     }
     
-    return coll;
-  }, [firestore, warehouseId, branchId, deviceType]);
+    return collRef;
+  }, [firestore, warehouseId, branchId, deviceType, deviceId]);
   
   const { data: devices, isLoading } = useCollection<Device>(devicesQuery);
 
@@ -208,3 +222,5 @@ export default function DevicesPage() {
     </div>
   );
 }
+
+    

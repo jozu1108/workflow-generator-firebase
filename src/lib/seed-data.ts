@@ -45,9 +45,8 @@ export const sampleUsers: Omit<UserProfile, 'id' | 'orgId' | 'branchId' | 'wareh
     { full_name: "Charlie Brown", avatar_url: "https://picsum.photos/seed/charlie/40/40", job_title: "Dock Worker", department: "Receiving", email: "charlie.b@example.com", roles: [{name: 'agent'}] },
 ];
 
-export const sampleDimensioningDevices: Omit<DimensioningDevice, 'id'>[] = [
+export const sampleDimensioningDevices: Omit<DimensioningDevice, 'id' | 'warehouse_id'>[] = [
     {
-        warehouse_id: "default-warehouse",
         device_name: "Pallet Dimensioner 1",
         vendor: "CubiScan",
         model: "1200-AKL",
@@ -73,9 +72,8 @@ export const sampleDimensioningDevices: Omit<DimensioningDevice, 'id'>[] = [
     }
 ];
 
-export const sampleScreeningDevices: Omit<ScreeningDevice, 'id'>[] = [
+export const sampleScreeningDevices: Omit<ScreeningDevice, 'id' | 'warehouse_id'>[] = [
     {
-        warehouse_id: "default-warehouse",
         device_name: "ETD Station 1",
         device_type: "ETD",
         manufacturer: "Smiths Detection",
@@ -90,7 +88,6 @@ export const sampleScreeningDevices: Omit<ScreeningDevice, 'id'>[] = [
         notes: "Used for primary screening of small parcels."
     },
     {
-        warehouse_id: "default-warehouse",
         device_name: "X-Ray Bay 1",
         device_type: "XRAY",
         manufacturer: "Rapiscan Systems",
@@ -109,7 +106,6 @@ export const sampleScreeningDevices: Omit<ScreeningDevice, 'id'>[] = [
 export const sampleDevices: Omit<Device, 'id'>[] = [
     {
         name: "Label Printer - Dock A",
-        warehouseId: "default-warehouse",
         type: "printer",
         manufacturer: "Zebra",
         model: "ZT411",
@@ -122,7 +118,6 @@ export const sampleDevices: Omit<Device, 'id'>[] = [
     },
     {
         name: "Document Printer - Office",
-        branchId: "default-branch",
         type: "printer",
         manufacturer: "HP",
         model: "LaserJet Pro M404dn",
@@ -135,7 +130,6 @@ export const sampleDevices: Omit<Device, 'id'>[] = [
     },
     {
         name: "Zebra TC57 - Handheld 1",
-        warehouseId: "default-warehouse",
         type: "mobile",
         manufacturer: "Zebra",
         model: "TC57",

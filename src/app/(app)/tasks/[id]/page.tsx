@@ -1,0 +1,191 @@
+
+'use client';
+
+import { useMemo } from 'react';
+import { useParams } from 'next/navigation';
+import { useDoc, useFirestore, useMemoFirebase } from '@/firebase';
+import { doc } from 'firebase/firestore';
+import type { Task } from '@/lib/definitions';
+import { Header } from '@/components/common/Header';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Loader2, ServerCrash, FileQuestion } from 'lucide-react';
+import Image from 'next/image';
+
+function getStatusColor(status: Task["status"] | undefined) {
+    if (!status) return "";
+    switch (status) {
+      case "completed": return "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400";
+      case "in-progress": return "bg-blue-500/10 text-blue-700 dark:text-blue-400";
+      case "denied":
+      case "cancelled": return "bg-red-500/10 text-red-700 dark:text-red-400";
+      default: return "bg-amber-500/10 text-amber-700 dark:text-amber-400";
+    }
+}
+
+function getPriorityColor(priority: Task["priority"] | undefined) {
+    if (!priority) return "";
+    switch (priority) {
+      case "urgent": return "bg-red-500/10 text-red-700 dark:text-red-400 border-red-500/20";
+      case "high": return "bg-orange-500/10 text-orange-700 dark:text-orange-400 border-orange-500/20";
+      case "medium": return "bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-500/20";
+      default: return "bg-slate-500/10 text-slate-700 dark:text-slate-400 border-slate-500/20";
+    }
+}
+
+function renderValue(value: any) {
+  if (value === null || value === undefined) {
+    return <span className="text-muted-foreground">N/A</span>;
+  }
+  if (typeof value === 'boolean') {
+    return <Badge variant={value ? 'default' : 'destructive'}>{value ? 'Yes' : 'No'}</Badge>;
+  }
+  if (typeof value === 'string' && (value.startsWith('data:image'))) {
+    return <Image src={value} alt="Captured image" width={100} height={100} className="rounded-md object-cover" />;
+  }
+  if (Array.isArray(value)) {
+    if (value.every(item => typeof item === 'string' && item.startsWith('data:image'))) {
+      return (
+        <div className="flex gap-2 flex-wrap">
+          {value.map((item, index) => (
+            <Image key={index} src={item} alt={`Captured image ${index + 1}`} width={64} height={64} className="rounded-md object-cover" />
+          ))}
+        </div>
+      );
+    }
+    return value.map(item => String(item)).join(', ');
+  }
+  if (typeof value === 'object') {
+    return (
+      <pre className="text-xs bg-muted p-2 rounded-md overflow-x-auto">
+        {JSON.stringify(value, null, 2)}
+      </pre>
+    );
+  }
+  return String(value);
+}
+
+
+export default function TaskDetailPage() {
+  const params = useParams();
+  const firestore = useFirestore();
+  
+  const encodedPath = params.id as string;
+  const decodedPath = useMemo(() => {
+    try {
+      return decodeURIComponent(encodedPath);
+    } catch (e) {
+      return null;
+    }
+  }, [encodedPath]);
+  
+  const taskRef = useMemoFirebase(() => {
+    if (!firestore || !decodedPath) return null;
+    try {
+      return doc(firestore, decodedPath);
+    } catch (e) {
+      console.error("Error creating doc ref:", e);
+      return null;
+    }
+  }, [firestore, decodedPath]);
+
+  const { data: task, isLoading, error } = useDoc<Task>(taskRef);
+
+  if (isLoading) {
+    return <div className="flex justify-center items-center h-full"><Loader2 className="h-8 w-8 animate-spin" /></div>;
+  }
+
+  if (error || !decodedPath) {
+    return (
+        <div className="p-8 text-center">
+            <ServerCrash className="h-12 w-12 mx-auto text-destructive mb-4" />
+            <h2 className="text-xl font-semibold text-destructive">Error Loading Task</h2>
+            <p className="text-muted-foreground mt-2">{error?.message || "The document path is invalid."}</p>
+        </div>
+    );
+  }
+
+  if (!task) {
+    return (
+      <div className="p-8 text-center">
+          <FileQuestion className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
+          <h2 className="text-xl font-semibold">Task Not Found</h2>
+          <p className="text-muted-foreground mt-2">The requested task could not be found.</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col h-full">
+      <Header
+        title={task.workflowName || 'Task Details'}
+        description={`Task ID: ${task.id}`}
+      >
+        <div className="ml-auto flex items-center gap-2">
+            <Badge className={getStatusColor(task.status)}>{task.status}</Badge>
+            <Badge className={getPriorityColor(task.priority)} variant="outline">{task.priority}</Badge>
+        </div>
+      </Header>
+      <main className="flex-1 p-4 md:p-6 overflow-y-auto">
+        <div className="max-w-4xl mx-auto space-y-6">
+            <Card>
+                <CardHeader>
+                    <CardTitle>Task Summary</CardTitle>
+                </CardHeader>
+                <CardContent className="grid grid-cols-2 md:grid-cols-3 gap-4 text-sm">
+                    <div>
+                        <p className="text-muted-foreground">Workflow</p>
+                        <p className="font-medium">{task.workflowName}</p>
+                    </div>
+                     <div>
+                        <p className="text-muted-foreground">Type</p>
+                        <p className="font-medium capitalize">{task.workflowType}</p>
+                    </div>
+                     <div>
+                        <p className="text-muted-foreground">Assigned To</p>
+                        <p className="font-medium">{task.assignedTo || 'N/A'}</p>
+                    </div>
+                    <div>
+                        <p className="text-muted-foreground">Created At</p>
+                        <p className="font-medium">{new Date(task.createdAt).toLocaleString()}</p>
+                    </div>
+                    <div>
+                        <p className="text-muted-foreground">Last Updated</p>
+                        <p className="font-medium">{new Date(task.updatedAt).toLocaleString()}</p>
+                    </div>
+                     <div>
+                        <p className="text-muted-foreground">Warehouse ID</p>
+                        <p className="font-medium text-xs">{task.warehouseId}</p>
+                    </div>
+                </CardContent>
+            </Card>
+
+            <Card>
+                <CardHeader>
+                    <CardTitle>Captured Data</CardTitle>
+                    <CardDescription>
+                        This is the data collected during the execution of the workflow.
+                    </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                    {task.data?.steps && Object.entries(task.data.steps).map(([stepId, widgets]) => (
+                        <div key={stepId} className="border p-4 rounded-lg">
+                            <h3 className="font-semibold mb-2">Step: {stepId}</h3>
+                            <div className="space-y-2">
+                                {Object.entries(widgets).map(([widgetId, widgetValue]) => (
+                                    <div key={widgetId} className="grid grid-cols-3 gap-4 text-sm">
+                                        <div className="font-medium text-muted-foreground capitalize">{widgetId.replace(/([A-Z])/g, ' $1')}</div>
+                                        <div className="col-span-2">{renderValue(widgetValue)}</div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    ))}
+                     {!task.data?.steps && <p className="text-muted-foreground text-center">No data captured for this task.</p>}
+                </CardContent>
+            </Card>
+        </div>
+      </main>
+    </div>
+  );
+}

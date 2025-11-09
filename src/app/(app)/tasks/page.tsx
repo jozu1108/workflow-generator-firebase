@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -72,18 +73,15 @@ export default function TasksPage() {
     setDeleteDialogOpen(true);
   };
   
-  const handleEdit = (task: Task) => {
-    // TODO: Implement edit functionality, maybe a dialog with task details
-    toast({ title: 'Edit clicked', description: `Editing task ${task.id}` });
+  const handleView = (task: Task) => {
+    const fullPath = `organizations/${task.orgId}/branches/${task.branchId}/warehouses/${task.warehouseId}/tasks/${task.id}`;
+    const encodedPath = encodeURIComponent(fullPath);
+    router.push(`/tasks/${encodedPath}`);
   };
 
   const confirmDelete = async () => {
     if (taskToDelete) {
       try {
-        // This is tricky because collectionGroup query doesn't give us the full path
-        // For a real app, we would need to store the full path or query differently.
-        // For now, we assume we can construct the path if we have enough info.
-        // This will likely fail if the structure is not as assumed.
         if (taskToDelete.orgId && taskToDelete.branchId && taskToDelete.warehouseId) {
              const docPath = `organizations/${taskToDelete.orgId}/branches/${taskToDelete.branchId}/warehouses/${taskToDelete.warehouseId}/tasks/${taskToDelete.id}`;
              await deleteDoc(doc(firestore, docPath));
@@ -150,7 +148,7 @@ export default function TasksPage() {
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
-                  <DropdownMenuItem onClick={() => handleEdit(task)}>View/Edit</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => handleView(task)}>View Details</DropdownMenuItem>
                   <DropdownMenuItem className="text-destructive" onClick={() => handleDelete(task)}>Delete</DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -209,7 +207,7 @@ export default function TasksPage() {
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
-                    <DropdownMenuItem onClick={() => handleEdit(task)}>View/Edit</DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => handleView(task)}>View Details</DropdownMenuItem>
                     <DropdownMenuItem className="text-destructive" onClick={() => handleDelete(task)}>Delete</DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>

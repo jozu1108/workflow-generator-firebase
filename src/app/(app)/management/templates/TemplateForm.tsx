@@ -19,7 +19,7 @@ import { useToast } from '@/hooks/use-toast';
 import type { DocumentTemplate } from '@/lib/definitions';
 import { useFirestore } from '@/firebase';
 import { collection, doc, addDoc, setDoc } from 'firebase/firestore';
-import { PlusCircle, Trash2, Camera, FileUp, Wand2, Loader2, AlertCircle } from 'lucide-react';
+import { PlusCircle, Trash2, Camera, FileUp, Wand2, Loader2, AlertCircle, ArrowLeft } from 'lucide-react';
 import { v4 as uuidv4 } from 'uuid';
 import { useState, useRef } from 'react';
 import Image from 'next/image';
@@ -27,6 +27,8 @@ import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { suggestFields } from './actions';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Separator } from '@/components/ui/separator';
+import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 
 const packingSlipImage = PlaceHolderImages.find(img => img.id === 'packing-slip');
 
@@ -43,12 +45,14 @@ const formSchema = z.object({
 
 interface TemplateFormProps {
   template: DocumentTemplate | null;
-  onSuccess: () => void;
+  onSaveRedirect?: string; // URL to redirect to on successful save
+  onSuccess?: () => void; // Callback for dialog success
 }
 
-export function TemplateForm({ template, onSuccess }: TemplateFormProps) {
+export function TemplateForm({ template, onSuccess, onSaveRedirect }: TemplateFormProps) {
   const { toast } = useToast();
   const firestore = useFirestore();
+  const router = useRouter();
 
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -143,7 +147,13 @@ export function TemplateForm({ template, onSuccess }: TemplateFormProps) {
         title: 'Success!',
         description: `Template "${values.name}" has been saved.`,
       });
-      onSuccess();
+      
+      if (onSuccess) {
+        onSuccess();
+      }
+      if (onSaveRedirect) {
+        router.push(onSaveRedirect);
+      }
 
     } catch (e: any) {
       toast({
@@ -294,7 +304,14 @@ export function TemplateForm({ template, onSuccess }: TemplateFormProps) {
             </div>
         </div>
 
-        <div className="flex justify-end pt-6 border-t">
+        <div className="flex justify-end gap-2 pt-6 border-t">
+            {onSaveRedirect && (
+                 <Button type="button" variant="ghost" asChild>
+                    <Link href={onSaveRedirect}>
+                        Cancel
+                    </Link>
+                </Button>
+            )}
             <Button type="submit">Save Template</Button>
         </div>
       </form>

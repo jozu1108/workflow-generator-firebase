@@ -27,7 +27,7 @@ export function TemplateDialog({
       <DialogContent className="max-w-5xl">
         <DialogHeader>
           <DialogTitle>
-            {template ? 'Edit Template' : 'Add New Template'}
+            {template ? 'Edit Template' : 'Edit Template'}
           </DialogTitle>
           <DialogDescription>
             {template

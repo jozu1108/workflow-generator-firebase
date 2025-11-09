@@ -2,7 +2,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Plus, MoreHorizontal, Search, FileText, ClipboardList, Package, FilePlus } from 'lucide-react';
+import { Plus, MoreHorizontal, Search, FileText, FilePlus } from 'lucide-react';
 import { Header } from '@/components/common/Header';
 import { Button } from '@/components/ui/button';
 import {
@@ -29,6 +29,9 @@ import { useToast } from '@/hooks/use-toast';
 import { Input } from '@/components/ui/input';
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+
 
 export default function TemplatesPage() {
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -37,6 +40,7 @@ export default function TemplatesPage() {
   const [templateToDelete, setTemplateToDelete] = useState<DocumentTemplate | null>(null);
   const { toast } = useToast();
   const [searchQuery, setSearchQuery] = useState('');
+  const router = useRouter();
   
   const firestore = useFirestore();
   const templatesQuery = useMemoFirebase(() => 
@@ -57,8 +61,7 @@ export default function TemplatesPage() {
   };
 
   const handleAddNew = () => {
-    setSelectedTemplate(null);
-    setDialogOpen(true);
+    router.push('/management/templates/new');
   };
 
   const handleDelete = (template: DocumentTemplate) => {
@@ -102,9 +105,11 @@ export default function TemplatesPage() {
                 className="pl-9 h-9"
               />
             </div>
-            <Button onClick={handleAddNew}>
-              <Plus className="mr-2 h-4 w-4" />
-              Add Template
+            <Button asChild>
+                <Link href="/management/templates/new" target="_blank">
+                    <Plus className="mr-2 h-4 w-4" />
+                    Add Template
+                </Link>
             </Button>
         </div>
       </Header>
@@ -157,9 +162,11 @@ export default function TemplatesPage() {
                 </div>
                 <h3 className="text-xl font-semibold">No Templates Yet</h3>
                 <p className="text-muted-foreground mt-2">Create your first document template to start extracting data with AI.</p>
-                <Button className="mt-4" onClick={handleAddNew}>
-                    <Plus className="mr-2 h-4 w-4" />
-                    Create Template
+                <Button asChild className="mt-4">
+                    <Link href="/management/templates/new" target="_blank">
+                        <Plus className="mr-2 h-4 w-4" />
+                        Create Template
+                    </Link>
                 </Button>
              </div>
         )}

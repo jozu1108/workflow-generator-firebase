@@ -66,6 +66,7 @@ export function Nav() {
   const branchesQuery = useMemoFirebase(() => collection(firestore, 'branches'), [firestore]);
   const warehousesQuery = useMemoFirebase(() => collection(firestore, 'warehouses'), [firestore]);
   const usersQuery = useMemoFirebase(() => collection(firestore, 'users'), [firestore]);
+  
   const devicesQuery = useMemoFirebase(() => collection(firestore, 'devices'), [firestore]);
   const dimensioningDevicesQuery = useMemoFirebase(() => collection(firestore, 'dimensioning_devices'), [firestore]);
   const screeningDevicesQuery = useMemoFirebase(() => collection(firestore, 'screening_devices'), [firestore]);
@@ -74,6 +75,7 @@ export function Nav() {
   const { data: branches, isLoading: branchesLoading } = useCollection<Branch>(branchesQuery);
   const { data: warehouses, isLoading: warehousesLoading } = useCollection<WarehouseType>(warehousesQuery);
   const { data: users, isLoading: usersLoading } = useCollection<UserProfile>(usersQuery);
+  
   const { data: devices, isLoading: devicesLoading } = useCollection<Device>(devicesQuery);
   const { data: dimensioningDevices, isLoading: dimDevicesLoading } = useCollection<any>(dimensioningDevicesQuery);
   const { data: screeningDevices, isLoading: screenDevicesLoading } = useCollection<any>(screeningDevicesQuery);
@@ -113,12 +115,12 @@ export function Nav() {
 
   const hierarchy = (orgsLoading || branchesLoading || warehousesLoading || usersLoading || devicesLoading || dimDevicesLoading || screenDevicesLoading) ? [] : buildHierarchy();
 
-  const deviceCategories: { type: string; name: string; icon: JSX.Element }[] = [
-    { type: 'forklift', name: 'Forklifts', icon: <Forklift className="mr-2 h-4 w-4" /> },
-    { type: 'printer', name: 'Printers', icon: <Printer className="mr-2 h-4 w-4" /> },
-    { type: 'dimensioner', name: 'Dimensioning', icon: <ScanSearch className="mr-2 h-4 w-4" /> },
-    { type: 'screening', name: 'Screening', icon: <Scan className="mr-2 h-4 w-4" /> },
-    { type: 'mobile', name: 'Mobile Devices', icon: <Tablet className="mr-2 h-4 w-4" /> },
+  const deviceCategories: { type: string; name: string; icon: JSX.Element; deviceTypes: DeviceType[] }[] = [
+    { type: 'forklifts', name: 'Forklifts', icon: <Forklift className="mr-2 h-4 w-4" />, deviceTypes: ['forklift'] },
+    { type: 'printers', name: 'Printers', icon: <Printer className="mr-2 h-4 w-4" />, deviceTypes: ['printer'] },
+    { type: 'dimensioning', name: 'Dimensioning', icon: <ScanSearch className="mr-2 h-4 w-4" />, deviceTypes: ['dimensioner'] },
+    { type: 'screening', name: 'Screening', icon: <Scan className="mr-2 h-4 w-4" />, deviceTypes: ['etd', 'xray'] },
+    { type: 'mobile', name: 'Mobile Devices', icon: <Tablet className="mr-2 h-4 w-4" />, deviceTypes: ['mobile'] },
   ];
   
   const renderWarehouseSubMenu = (warehouse: any) => (
@@ -153,7 +155,7 @@ export function Nav() {
           <CollapsibleContent>
               <SidebarMenuSub>
                 {deviceCategories.map(category => {
-                  const categoryDevices = warehouse.devices.filter((d: Device) => d.type === category.type || (category.type === 'screening' && (d.type === 'etd' || d.type === 'xray')));
+                  const categoryDevices = warehouse.devices.filter((d: Device) => category.deviceTypes.includes(d.type));
                   if (categoryDevices.length > 0) {
                     return (
                        <SidebarMenuItem key={category.type}>
@@ -212,6 +214,7 @@ export function Nav() {
             </Link>
           </SidebarMenuButton>
         </SidebarMenuItem>
+        
         <SidebarGroup>
           <SidebarGroupLabel>Management</SidebarGroupLabel>
             <SidebarMenuItem>
@@ -219,6 +222,38 @@ export function Nav() {
                 <Link href="/management/organizations">
                   <Building />
                   <span className="whitespace-nowrap">Organizations</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild isActive={pathname.startsWith('/management/branches')}>
+                <Link href="/management/branches">
+                  <GitBranch />
+                  <span className="whitespace-nowrap">Branches</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+             <SidebarMenuItem>
+              <SidebarMenuButton asChild isActive={pathname.startsWith('/management/warehouses')}>
+                <Link href="/management/warehouses">
+                  <Warehouse />
+                  <span className="whitespace-nowrap">Warehouses</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+             <SidebarMenuItem>
+              <SidebarMenuButton asChild isActive={pathname.startsWith('/management/users')}>
+                <Link href="/management/users">
+                  <Users />
+                  <span className="whitespace-nowrap">Users</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+             <SidebarMenuItem>
+              <SidebarMenuButton asChild isActive={pathname.startsWith('/management/devices')}>
+                <Link href="/management/devices">
+                  <HardDrive />
+                  <span className="whitespace-nowrap">Devices</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
@@ -307,3 +342,5 @@ export function Nav() {
     </div>
   );
 }
+
+    

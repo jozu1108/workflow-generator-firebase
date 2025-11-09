@@ -48,6 +48,7 @@ export async function seedDatabase(db: Firestore) {
       warehouseId: 'default-warehouse',
       manufacturer: 'Toyota', 
       model: forklift.type, 
+      qrCode: forklift.qrCode,
       properties: {
         capacity: parseFloat(forklift.capacity),
         capacityUnit: 'lbs',

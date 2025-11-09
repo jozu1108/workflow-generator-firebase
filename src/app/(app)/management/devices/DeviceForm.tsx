@@ -104,10 +104,8 @@ export function DeviceForm({ device, onSuccess }: DeviceFormProps) {
     try {
       const { id, name, assignmentType, warehouseId, branchId, type, manufacturer, model, qrCode, status, ...properties } = values;
 
-      const deviceData: Omit<Device, 'id'> = {
+      const deviceData: Partial<Device> = {
         name,
-        warehouseId: assignmentType === 'warehouse' ? warehouseId : undefined,
-        branchId: assignmentType === 'branch' ? branchId : undefined,
         type,
         manufacturer: manufacturer || '',
         model: model || '',
@@ -115,6 +113,12 @@ export function DeviceForm({ device, onSuccess }: DeviceFormProps) {
         status,
         properties: properties,
       };
+
+      if (assignmentType === 'warehouse') {
+        deviceData.warehouseId = warehouseId;
+      } else {
+        deviceData.branchId = branchId;
+      }
 
       if (id) {
         await setDoc(doc(firestore, 'devices', id), deviceData, { merge: true });

@@ -102,13 +102,50 @@ export function DeviceForm({ device, onSuccess }: DeviceFormProps) {
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     try {
-      const { id, name, assignmentType, warehouseId, branchId, type, manufacturer, model, qrCode, status, ...properties } = values;
+      const { id, name, assignmentType, warehouseId, branchId, type, manufacturer, model, qrCode, status, ...allProperties } = values;
 
-      // This is the fix: explicitly delete both keys from the properties object
-      // to avoid sending `undefined` to Firestore.
-      delete (properties as any).warehouseId;
-      delete (properties as any).branchId;
+      let specificProperties: any = {};
+
+      switch (type) {
+        case 'forklift':
+          specificProperties = {
+            capacity: allProperties.capacity,
+            capacityUnit: allProperties.capacityUnit,
+            fuelType: allProperties.fuelType,
+          };
+          break;
+        case 'mobile':
+          specificProperties = {
+            os: allProperties.os,
+            hasDimensioning: allProperties.hasDimensioning,
+          };
+          break;
+        case 'etd':
+        case 'xray':
+          specificProperties = {
+            lastCalibration: allProperties.lastCalibration,
+            tunnelSize: type === 'xray' ? allProperties.tunnelSize : undefined,
+          };
+          break;
+        case 'k9':
+          specificProperties = {
+            handlerName: allProperties.handlerName,
+            dogName: allProperties.dogName,
+            dogBreed: allProperties.dogBreed,
+          };
+          break;
+        case 'printer':
+          specificProperties = {
+            networkConnection: allProperties.networkConnection,
+            ipAddress: allProperties.ipAddress,
+            supportedPaperSizes: allProperties.supportedPaperSizes,
+          };
+          break;
+      }
       
+      // Remove undefined keys from specificProperties
+      Object.keys(specificProperties).forEach(key => specificProperties[key] === undefined && delete specificProperties[key]);
+
       const deviceData: Partial<Device> = {
         name,
         type,
@@ -116,11 +153,15 @@ export function DeviceForm({ device, onSuccess }: DeviceFormProps) {
         model: model || '',
         qrCode: qrCode || '',
         status,
-        properties: properties,
+        properties: specificProperties,
       };
 
       if (assignmentType === 'warehouse' && warehouseId) {
         deviceData.warehouseId = warehouseId;
+        const selectedWarehouse = warehouses?.find(w => w.id === warehouseId);
+        if (selectedWarehouse) {
+          deviceData.branchId = selectedWarehouse.branchId;
+        }
       } else if (assignmentType === 'branch' && branchId) {
         deviceData.branchId = branchId;
       }

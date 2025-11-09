@@ -21,6 +21,9 @@ const availableFields = [
   'proNumber',
   'invoiceNumber',
   'totalAmount',
+  'packageCount',
+  'totalWeight',
+  'goodsDescription',
 ];
 
 export type SuggestionState = Partial<SuggestDataFieldsFromImageOutput> & {

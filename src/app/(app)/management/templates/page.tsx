@@ -105,11 +105,9 @@ export default function TemplatesPage() {
                 className="pl-9 h-9"
               />
             </div>
-            <Button asChild>
-                <Link href="/management/templates/new" target="_blank">
-                    <Plus className="mr-2 h-4 w-4" />
-                    Add Template
-                </Link>
+            <Button onClick={handleAddNew}>
+                <Plus className="mr-2 h-4 w-4" />
+                Add Template
             </Button>
         </div>
       </Header>
@@ -162,11 +160,9 @@ export default function TemplatesPage() {
                 </div>
                 <h3 className="text-xl font-semibold">No Templates Yet</h3>
                 <p className="text-muted-foreground mt-2">Create your first document template to start extracting data with AI.</p>
-                <Button asChild className="mt-4">
-                    <Link href="/management/templates/new" target="_blank">
-                        <Plus className="mr-2 h-4 w-4" />
-                        Create Template
-                    </Link>
+                <Button onClick={handleAddNew} className="mt-4">
+                    <Plus className="mr-2 h-4 w-4" />
+                    Create Template
                 </Button>
              </div>
         )}

@@ -1,4 +1,5 @@
 
+
 "use client"
 
 import {
@@ -72,6 +73,13 @@ const widgets: WidgetInfo[] = [
     name: "Label OCR",
     description: "Extract text from labels.",
     icon: "ScanText",
+    category: "Capture",
+  },
+  {
+    type: "delivery-order-capture",
+    name: "Delivery Order Capture",
+    description: "Scan and extract data from trucker delivery orders using AI.",
+    icon: "FileScan",
     category: "Capture",
   },
   {

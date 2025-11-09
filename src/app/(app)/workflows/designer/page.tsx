@@ -271,7 +271,11 @@ function SortableWidgetCard({
             onChange={dummyOnChange}
             label={widget.label || "Select Carrier"}
             required={widget.required}
-            settings={widget.settings}
+            settings={{
+                ...widget.settings,
+                requirePlateNumber: widget.settings?.requirePlateNumber,
+                requireTrailerNumber: widget.settings?.requireTrailerNumber,
+            }}
           />
         )
 
@@ -811,7 +815,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
     }
   }
 
-  const renderStepWidgets = (step: WorkflowStep) => {
+  const renderStepWidgets = (step: WorkflowStep, inPreview: boolean = false) => {
     const renderStepIcon = (icon: string) => {
       if (icon && icon.startsWith("data:image")) {
         return <img src={icon} alt="icon" className="h-6 w-6 object-contain" />;
@@ -1179,7 +1183,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
                       >
                         {steps.map((step, index) => (
                           <div key={step.id} className="flex-shrink-0" style={{ width: `${100 / steps.length}%` }}>
-                            {renderStepWidgets(step)}
+                            {renderStepWidgets(step, true)}
                           </div>
                         ))}
                       </div>

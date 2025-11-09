@@ -65,7 +65,7 @@ const ocrTool = ai.defineTool({
     Image: {{media url=photoDataUri}}`,
     config: { responseModalities: ['TEXT'] },
   });
-  return output?.text ?? 'No text extracted.';
+  return output?.text ?? '';
 });
 
 const findMatchingTemplate = ai.defineTool({

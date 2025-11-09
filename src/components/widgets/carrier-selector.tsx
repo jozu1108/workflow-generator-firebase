@@ -57,7 +57,14 @@ export function CarrierSelector({ value, onChange, label = "Carrier", required, 
   const hasExactMatch = filteredCarriers.some((carrier) => carrier.name.toLowerCase() === searchQuery.toLowerCase())
 
   const handleSelect = (carrier: Carrier) => {
-    onChange({ ...carrier, plateNumber: value?.plateNumber, trailerNumber: value?.trailerNumber });
+    // Preserve existing numbers when changing carrier
+    onChange({ 
+        ...carrier, 
+        plateNumber: value?.plateNumber, 
+        trailerNumber: value?.trailerNumber,
+        proNumber: value?.proNumber,
+        bolNumber: value?.bolNumber
+    });
     setOpen(false)
     setSearchQuery("")
   }
@@ -68,24 +75,24 @@ export function CarrierSelector({ value, onChange, label = "Carrier", required, 
       if (foundCarrier) {
         onChange({
           ...foundCarrier,
-          plateNumber: data.proNumber || value?.plateNumber, // Use PRO as a plate guess
-          trailerNumber: data.bolNumber || value?.trailerNumber // Use BOL as a trailer guess
+          proNumber: data.proNumber || value?.proNumber,
+          bolNumber: data.bolNumber || value?.bolNumber,
+          plateNumber: value?.plateNumber,
+          trailerNumber: value?.trailerNumber,
         });
       } else {
-        // If carrier not found, we can pre-fill a new one
         const newCarrier: Carrier = {
             id: `new-${Date.now()}`, // Temporary ID
             name: data.carrierName,
             type: 'freight',
             status: 'active',
-            plateNumber: data.proNumber,
-            trailerNumber: data.bolNumber,
+            proNumber: data.proNumber,
+            bolNumber: data.bolNumber,
         }
         onChange(newCarrier);
       }
     }
-    // We keep the dialog open for confirmation by the user in DeliveryOrderCaptureWidget
-    // setDeliveryOrderDialogOpen(false); 
+    // Dialog will be closed by the onConfirm in the capture widget
   }
 
   const handleAddNew = () => {
@@ -283,6 +290,24 @@ export function CarrierSelector({ value, onChange, label = "Carrier", required, 
                  )}
             </div>
              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                    <Label htmlFor="proNumber">PRO Number</Label>
+                    <Input 
+                        id="proNumber"
+                        value={value.proNumber || ''}
+                        onChange={(e) => onChange({ ...value, proNumber: e.target.value })}
+                        placeholder="e.g. 123456789"
+                    />
+                </div>
+                 <div className="space-y-2">
+                    <Label htmlFor="bolNumber">BOL Number</Label>
+                    <Input 
+                        id="bolNumber"
+                        value={value.bolNumber || ''}
+                        onChange={(e) => onChange({ ...value, bolNumber: e.target.value })}
+                        placeholder="e.g. 987654321"
+                    />
+                </div>
                 <div className="space-y-2">
                     <Label htmlFor="plateNumber">
                         Plate Number

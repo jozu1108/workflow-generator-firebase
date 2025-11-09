@@ -99,6 +99,8 @@ export type Carrier = {
   email?: string;
   plateNumber?: string;
   trailerNumber?: string;
+  proNumber?: string;
+  bolNumber?: string;
 };
 
 export type Driver = {
@@ -181,8 +183,18 @@ export type Task = {
   warehouseId: string;
   createdAt: Date;
   updatedAt: Date;
-  data?: Record<string, any>;
+  data?: TaskPayload;
 };
+
+export interface TaskPayload {
+  version: string;
+  completedAt: string; // ISO 8601 format
+  steps: {
+    [stepId: string]: {
+      [widgetId: string]: any;
+    };
+  };
+}
 
 export interface NoteAttachment {
   id: string;

@@ -1,4 +1,5 @@
 
+
 "use client"
 
 import type React from "react"
@@ -436,7 +437,7 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave }: Widg
             </div>
 
             <Separator className="md:col-span-2" />
-
+            
             <div className="space-y-2">
               <Label>Carrier Type Filter</Label>
               <Select
@@ -456,26 +457,52 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave }: Widg
                 </SelectContent>
               </Select>
             </div>
-            <div className="flex items-center gap-2">
-              <Checkbox
-                id="allow-add-new"
-                checked={settings.allowAddNew !== false}
-                onCheckedChange={(checked) => setSettings({ ...settings, allowAddNew: checked })}
-              />
-              <Label htmlFor="allow-add-new" className="text-sm cursor-pointer">
-                Allow Adding New Carriers
-              </Label>
+
+            <div className="flex flex-col gap-2">
+               <div className="flex items-center gap-2">
+                <Checkbox
+                    id="allow-add-new"
+                    checked={settings.allowAddNew !== false}
+                    onCheckedChange={(checked) => setSettings({ ...settings, allowAddNew: checked })}
+                />
+                <Label htmlFor="allow-add-new" className="text-sm cursor-pointer">
+                    Allow Adding New Carriers
+                </Label>
+               </div>
+               <div className="flex items-center gap-2">
+                <Checkbox
+                    id="show-contact-info"
+                    checked={settings.showContactInfo !== false}
+                    onCheckedChange={(checked) => setSettings({ ...settings, showContactInfo: checked })}
+                />
+                <Label htmlFor="show-contact-info" className="text-sm cursor-pointer">
+                    Show Contact Information
+                </Label>
+              </div>
             </div>
-            <div className="flex items-center gap-2">
-              <Checkbox
-                id="show-contact-info"
-                checked={settings.showContactInfo !== false}
-                onCheckedChange={(checked) => setSettings({ ...settings, showContactInfo: checked })}
-              />
-              <Label htmlFor="show-contact-info" className="text-sm cursor-pointer">
-                Show Contact Information
-              </Label>
-            </div>
+
+             <Separator className="md:col-span-2" />
+
+             <div className="flex items-center gap-2">
+                <Checkbox
+                    id="require-plate-number"
+                    checked={settings.requirePlateNumber || false}
+                    onCheckedChange={(checked) => setSettings({ ...settings, requirePlateNumber: checked })}
+                />
+                <Label htmlFor="require-plate-number" className="text-sm cursor-pointer">
+                    Require Plate Number
+                </Label>
+             </div>
+             <div className="flex items-center gap-2">
+                <Checkbox
+                    id="require-trailer-number"
+                    checked={settings.requireTrailerNumber || false}
+                    onCheckedChange={(checked) => setSettings({ ...settings, requireTrailerNumber: checked })}
+                />
+                <Label htmlFor="require-trailer-number" className="text-sm cursor-pointer">
+                    Require Trailer Number
+                </Label>
+             </div>
           </div>
         )
 

@@ -90,35 +90,55 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel }: WorkflowExe
   }
 
   const canProceed = () => {
-    const step = currentStep
-
-    const NON_INPUT_WIDGETS = ["step-header", "step-footer", "progress-bar", "switch-panel"]
+    const step = currentStep;
+    const NON_INPUT_WIDGETS = ["step-header", "step-footer", "progress-bar", "switch-panel"];
 
     if (step.widgets) {
-      const requiredWidgets = step.widgets.filter((w) => w.required && !NON_INPUT_WIDGETS.includes(w.type))
-      
-      for (const widget of requiredWidgets) {
-        const value = stepData[step.id]?.[widget.id]
-        const isFilled = isValueFilled(value)
-        if (!isFilled) {
-          return false
+        for (const widget of step.widgets) {
+            if (!widget.required || NON_INPUT_WIDGETS.includes(widget.type)) {
+                continue;
+            }
+
+            const value = stepData[step.id]?.[widget.id];
+            
+            // Handle special validation for carrier-selector
+            if (widget.type === 'carrier-selector') {
+                const carrierValue = value as Carrier;
+                // Base requirement: a carrier must be selected
+                if (!carrierValue?.id) return false;
+                
+                // Check plate number if required
+                if (widget.settings?.requirePlateNumber && !carrierValue.plateNumber?.trim()) {
+                    return false;
+                }
+                
+                // Check trailer number if required
+                if (widget.settings?.requireTrailerNumber && !carrierValue.trailerNumber?.trim()) {
+                    return false;
+                }
+                continue; // Move to the next widget
+            }
+
+            // General validation for other widget types
+            if (!isValueFilled(value)) {
+                return false;
+            }
         }
-      }
     }
 
     if (step.fields) {
-      const requiredFields = step.fields.filter((f) => f.required)
-      for (const field of requiredFields) {
-        const value = stepData[step.id]?.[field.id]
-        const isFilled = isValueFilled(value)
-
-        if (!isFilled) {
-          return false
+        for (const field of step.fields) {
+            if (field.required) {
+                const value = stepData[step.id]?.[field.id];
+                if (!isValueFilled(value)) {
+                    return false;
+                }
+            }
         }
-      }
     }
-    return true
-  }
+
+    return true;
+};
 
   const handleNext = () => {
     if (!canProceed()) {

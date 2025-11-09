@@ -113,6 +113,7 @@ const suggestDataFieldsFromImageFlow = ai.defineFlow(
       extractedText,
     });
 
-    return output!;
+    // Ensure we always return a valid object, even if AI returns null
+    return output || { suggestedFields: {} };
   }
 );

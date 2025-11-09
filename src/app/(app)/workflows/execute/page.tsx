@@ -69,7 +69,7 @@ export default function ExecutePage() {
     };
 
     try {
-        const tasksCollectionRef = collection(db, `organizations/${placeholderOrgId}/branches/${placeholderBranchId}/warehouses/${placeholderWarehouseId}/tasks`);
+        const tasksCollectionRef = collection(firestore, `organizations/${placeholderOrgId}/branches/${placeholderBranchId}/warehouses/${placeholderWarehouseId}/tasks`);
         
         await addDoc(tasksCollectionRef, {
             ...newTask,

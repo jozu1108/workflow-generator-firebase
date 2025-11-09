@@ -1460,34 +1460,6 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
                     )}
                   </div>
                 </SortableContext>
-                
-                <Separator />
-                
-                <div>
-                  <div className="flex items-center justify-between mb-4">
-                    <h3 className="text-sm font-semibold">Form Fields</h3>
-                    <Button onClick={handleAddField} size="sm" variant="outline" className="gap-1.5 bg-transparent">
-                      <Plus className="h-3.5 w-3.5" />
-                      Add Field
-                    </Button>
-                  </div>
-                   <div className="space-y-3">
-                      {selectedStep.fields?.map((field, fieldIndex) => (
-                          <FieldCard 
-                              key={field.id}
-                              field={field}
-                              onDelete={() => handleDeleteField(fieldIndex)}
-                              onUpdate={updates => handleUpdateField(fieldIndex, updates)}
-                          />
-                      ))}
-                      {(!selectedStep.fields || selectedStep.fields.length === 0) && (
-                          <div className="text-center py-8 text-sm text-muted-foreground">
-                              <p>No fields configured</p>
-                              <p className="text-xs mt-1">Add fields to build your form</p>
-                          </div>
-                      )}
-                   </div>
-                </div>
               </TabsContent>
 
               <TabsContent value="settings" className="p-6 space-y-6 mt-0">

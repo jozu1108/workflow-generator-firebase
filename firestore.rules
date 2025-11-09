@@ -10,7 +10,7 @@ service cloud.firestore {
 
     // Workflows: Global read for authenticated users, write is restricted (for now).
     match /workflows/{workflowId} {
-      allow read, write: if isSignedIn(); // Simplified for dev, would be admin-only in prod.
+      allow read, write: if isSignedIn();
     }
     
     // Locations: Allow read/write for any signed in user for now.
@@ -62,18 +62,6 @@ service cloud.firestore {
     // Screening Devices: Allow read/write for any signed-in user for now.
     match /screening_devices/{deviceId} {
       allow read, write: if isSignedIn();
-      
-      match /calibrations/{calibrationId} {
-        allow read, write: if isSignedIn();
-      }
-      
-      match /maintenance/{maintenanceId} {
-        allow read, write: if isSignedIn();
-      }
-
-      match /scans/{scanId} {
-        allow read, write: if isSignedIn();
-      }
     }
     
     // Standalone logs for screening devices
@@ -91,30 +79,19 @@ service cloud.firestore {
     match /organizations/{orgId} {
       allow read, write: if isSignedIn(); // Simplified for now
 
-      // Branches within an organization
       match /branches/{branchId} {
-        allow read, write: if isSignedIn(); // Simplified
+        // Only allow read/write in context of organization
+        allow read, write: if isSignedIn();
 
-        // Warehouses within a branch
         match /warehouses/{warehouseId} {
-          allow read, write: if isSignedIn(); // Simplified
+          // Only allow read/write in context of branch
+          allow read, write: if isSignedIn();
 
-          // Users within a warehouse
-          match /users/{userId} {
-            // Allow users to read/write their own profile.
-            // Allow other signed-in users to read profiles (e.g., for assignee selectors).
-            allow read: if isSignedIn();
-            allow write: if isSignedIn() && request.auth.uid == userId;
-          }
-
-          // Tasks within a warehouse
           match /tasks/{taskId} {
             // Any authenticated user can create, read, update, or delete tasks for now.
-            // In production, this would be restricted by role (e.g., only manager can delete).
             allow read, write: if isSignedIn();
           }
 
-          // Devices specific to a warehouse
           match /devices/{deviceId} {
              allow read, write: if isSignedIn();
           }
@@ -123,6 +100,7 @@ service cloud.firestore {
     }
     
     // Standalone collections for easier management UI
+    // Allow any signed-in user to read lists of these for dropdowns, etc.
     match /branches/{branchId} {
       allow read, write: if isSignedIn();
     }
@@ -130,7 +108,10 @@ service cloud.firestore {
       allow read, write: if isSignedIn();
     }
     match /users/{userId} {
-      allow read, write: if isSignedIn();
+       // Allow users to read/write their own profile.
+       // Allow other signed-in users to read profiles (e.g., for assignee selectors).
+       allow read: if isSignedIn();
+       allow write: if isSignedIn() && request.auth.uid == userId;
     }
   }
 }

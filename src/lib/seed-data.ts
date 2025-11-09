@@ -1,5 +1,24 @@
 
-import type { WarehouseLocation, Carrier, Driver, Forklift, UserProfile, Device, DimensioningDevice, ScreeningDevice } from './definitions';
+import type { WarehouseLocation, Carrier, Driver, Forklift, UserProfile, Device, DimensioningDevice, ScreeningDevice, Organization, Branch, Warehouse } from './definitions';
+
+export const sampleOrganizations: Omit<Organization, 'id'>[] = [
+    { name: 'LogiCore Dynamics' },
+    { name: 'SwiftHaul Logistics' },
+    { name: 'Apex Global Freight' },
+];
+
+export const sampleBranches: Omit<Branch, 'id' | 'orgId'>[] = [
+    { name: 'North America Division', region: 'NA' },
+    { name: 'European Operations', region: 'EMEA' },
+    { name: 'Asia-Pacific Forwarding', region: 'APAC' },
+];
+
+export const sampleWarehouses: Omit<Warehouse, 'id' | 'branchId'>[] = [
+    { name: 'JFK International Hub', code: 'JFK01', capabilities: ['Temp Control', 'Hazmat', 'Cross-docking'] },
+    { name: 'LAX West Coast Gateway', code: 'LAX01', capabilities: ['Order Fulfillment', 'Cross-docking'] },
+    { name: 'ORD Midwest Hub', code: 'ORD01', capabilities: ['Temp Control', 'Order Fulfillment'] },
+];
+
 
 export const sampleLocations: Omit<WarehouseLocation, 'id'>[] = [
     { name: 'Receiving Door 1', code: 'REC-01', type: 'door', status: 'active', qrCode: 'QR-REC-01', location: 'North Wall' },
@@ -33,12 +52,6 @@ export const sampleDrivers: Omit<Driver, 'id'>[] = [
     { name: 'Mike Williams', licenseNumber: 'W54321678', phone: '555-0103', email: 'mike.w@driver.com', employmentType: 'company', carriers: ['xpo-logistics'], status: 'on-duty', cdlClass: 'B' },
 ];
 
-export const sampleForklifts: Omit<Forklift, 'id'>[] = [
-    { name: 'Forklift #1', type: 'Electric', capacity: '5000 lbs', status: 'available', location: 'Zone A', qrCode: 'FL-001' },
-    { name: 'Forklift #2', type: 'Propane', capacity: '3000 lbs', status: 'in-use', location: 'Zone B', qrCode: 'FL-002' },
-    { name: 'Forklift #3', type: 'Diesel', capacity: '10000 lbs', status: 'maintenance', location: 'Maintenance Bay', qrCode: 'FL-003' },
-];
-
 export const sampleUsers: Omit<UserProfile, 'id' | 'orgId' | 'branchId' | 'warehouseId'>[] = [
     { full_name: "Alice Johnson", avatar_url: "https://picsum.photos/seed/alice/40/40", job_title: "Warehouse Manager", department: "Operations", email: "alice.j@example.com", roles: [{name: 'manager'}] },
     { full_name: "Bob Williams", avatar_url: "https://picsum.photos/seed/bob/40/40", job_title: "Forklift Operator", department: "Operations", email: "bob.w@example.com", roles: [{name: 'agent'}] },
@@ -69,6 +82,30 @@ export const sampleDimensioningDevices: Omit<DimensioningDevice, 'id' | 'warehou
         iot_ip_address: "192.168.1.101",
         notes: "Primary dimensioner for large freight.",
         next_calibration_due: "2025-01-15",
+    },
+    {
+        device_name: "Parcel Scanner 1",
+        vendor: "Mettler Toledo",
+        model: "TLD970",
+        serial_number: "MT-TLD970-002",
+        device_type: "Parcel",
+        status: "active",
+        max_length_inches: 40, max_width_inches: 30, max_height_inches: 25,
+        min_length_inches: 2, min_width_inches: 2, min_height_inches: 2,
+        accuracy_inches: 0.1,
+        max_weight_lbs: 150,
+        features: ["Dynamic capture", "Weight integration"],
+        certifications: ["OIML R129", "NTEP"],
+        installation_date: "2023-05-20",
+        installation_location: "Conveyor Line 1",
+        api_enabled: true,
+        api_type: "REST API",
+        api_endpoint: "https://api.mt.com/v1/devices/MT-TLD970-002",
+        iot_device_id: "IOT-MT-002",
+        iot_connection_type: "WiFi",
+        iot_ip_address: "192.168.1.102",
+        notes: "High-speed parcel dimensioning.",
+        next_calibration_due: "2024-11-20",
     }
 ];
 
@@ -100,10 +137,65 @@ export const sampleScreeningDevices: Omit<ScreeningDevice, 'id' | 'warehouse_id'
         api_endpoint: "https://api.rapiscan.com/v2/scanners/RP-620XR-005",
         certifications: ["TSA Certified", "ECAC"],
         notes: "Generator requires servicing."
+    },
+    {
+        device_name: "ETD Station 2 (Mobile)",
+        device_type: "ETD",
+        manufacturer: "DSA Detection",
+        model: "ITEMISER 4DX",
+        serial_number: "DSA-IT4DX-011",
+        location: "Mobile Unit 1",
+        status: "active",
+        detection_time: "< 10 seconds",
+        detection_sensitivity: "Picogram level",
+        battery_life: "4 hours",
+        api_enabled: true,
+        iot_protocol: "MQTT",
+        certifications: ["TSA Certified"],
+        notes: "Mobile unit for random screening."
     }
 ];
 
 export const sampleDevices: Omit<Device, 'id'>[] = [
+    {
+        name: "FL01 - Crown",
+        type: "forklift",
+        status: 'available',
+        manufacturer: 'Crown', 
+        model: 'SC Series', 
+        qrCode: 'FL-001',
+        properties: {
+            capacity: 4000,
+            capacityUnit: 'lbs',
+            fuelType: 'electric',
+        }
+    },
+     {
+        name: "FL02 - Hyster",
+        type: "forklift",
+        status: 'in-use',
+        manufacturer: 'Hyster', 
+        model: 'H50XT', 
+        qrCode: 'FL-002',
+        properties: {
+            capacity: 5000,
+            capacityUnit: 'lbs',
+            fuelType: 'propane',
+        }
+    },
+     {
+        name: "FL03 - Toyota",
+        type: "forklift",
+        status: 'maintenance',
+        manufacturer: 'Toyota', 
+        model: '8-Series', 
+        qrCode: 'FL-003',
+        properties: {
+            capacity: 8000,
+            capacityUnit: 'lbs',
+            fuelType: 'diesel',
+        }
+    },
     {
         name: "Label Printer - Dock A",
         type: "printer",
@@ -138,5 +230,33 @@ export const sampleDevices: Omit<Device, 'id'>[] = [
             os: "Android",
             hasDimensioning: true,
         }
+    },
+     {
+        name: "Honeywell CT40 - Handheld 2",
+        type: "mobile",
+        manufacturer: "Honeywell",
+        model: "CT40",
+        status: "active",
+        properties: {
+            os: "Android",
+            hasDimensioning: false,
+        }
+    },
+    {
+        name: "K9 Unit - Rex",
+        type: "k9",
+        manufacturer: "N/A",
+        model: "German Shepherd",
+        status: 'active',
+        properties: {
+            handlerName: 'Officer Smith',
+            dogName: 'Rex',
+            dogBreed: 'German Shepherd',
+        }
     }
 ];
+
+// Note: Forklifts are part of the 'devices' collection now
+export const sampleForklifts: Omit<Forklift, 'id'>[] = [];
+
+    

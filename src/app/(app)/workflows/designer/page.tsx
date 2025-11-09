@@ -144,7 +144,6 @@ function SortableStepCard({
             <Badge variant="secondary" className="text-xs">
               {step.widgets?.length || 0} widgets
             </Badge>
-            {step.fields && step.fields.length > 0 && <span>{step.fields.length} fields</span>}
           </div>
         </div>
         <Button
@@ -172,62 +171,6 @@ function SortableStepCard({
       </div>
     </Card>
   )
-}
-
-function FieldCard({
-    field,
-    onDelete,
-    onUpdate
-} : {
-    field: WorkflowField;
-    onDelete: () => void;
-    onUpdate: (updates: Partial<WorkflowField>) => void;
-}) {
-    return (
-        <Card className="p-4 bg-secondary/30">
-            <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                    <Input 
-                        value={field.label}
-                        onChange={e => onUpdate({label: e.target.value})}
-                        placeholder="Field label"
-                        className="flex-1 mr-2 font-medium"
-                    />
-                    <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={onDelete}>
-                        <Trash2 className="h-4 w-4" />
-                    </Button>
-                </div>
-                <Select
-                    value={field.type}
-                    onValueChange={(value: WorkflowField['type']) => onUpdate({ type: value })}
-                >
-                    <SelectTrigger className="h-9">
-                        <SelectValue/>
-                    </SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="text">Text</SelectItem>
-                        <SelectItem value="number">Number</SelectItem>
-                        <SelectItem value="email">Email</SelectItem>
-                        <SelectItem value="tel">Phone</SelectItem>
-                        <SelectItem value="date">Date</SelectItem>
-                        <SelectItem value="datetime-local">Date & Time</SelectItem>
-                        <SelectItem value="time">Time</SelectItem>
-                        <SelectItem value="textarea">Text Area</SelectItem>
-                        <SelectItem value="select">Select</SelectItem>
-                        <SelectItem value="checkbox">Checkbox</SelectItem>
-                    </SelectContent>
-                </Select>
-                <div className="flex items-center gap-2">
-                    <Checkbox 
-                        id={`required-${field.id}`} 
-                        checked={field.required}
-                        onCheckedChange={checked => onUpdate({ required: checked as boolean })}
-                    />
-                    <Label htmlFor={`required-${field.id}`} className="text-xs cursor-pointer">Required</Label>
-                </div>
-            </div>
-        </Card>
-    )
 }
 
 function SortableWidgetCard({
@@ -676,36 +619,6 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
     });
   }, []);
 
-  const handleAddField = () => {
-    if (selectedStepIndex === null) return
-    const newField: WorkflowField = {
-      id: uuidv4(),
-      label: "New Field",
-      type: "text",
-      required: false,
-    }
-    const newSteps = [...steps]
-    const step = newSteps[selectedStepIndex];
-    step.fields = [...(step.fields || []), newField]
-    setSteps(newSteps)
-  }
-
-  const handleUpdateField = (fieldIndex: number, updates: Partial<WorkflowField>) => {
-    if (selectedStepIndex === null) return
-    const newSteps = [...steps]
-    const fields = [...(newSteps[selectedStepIndex].fields || [])]
-    fields[fieldIndex] = { ...fields[fieldIndex], ...updates }
-    newSteps[selectedStepIndex].fields = fields
-    setSteps(newSteps)
-  }
-
-  const handleDeleteField = (fieldIndex: number) => {
-    if (selectedStepIndex === null) return
-    const newSteps = [...steps]
-    newSteps[selectedStepIndex].fields = newSteps[selectedStepIndex].fields?.filter((_, i) => i !== fieldIndex)
-    setSteps(newSteps)
-  }
-  
   const handleMoveWidget = (widgetIndex: number, targetStepId: string) => {
     if (selectedStepIndex === null) return;
     
@@ -1051,41 +964,6 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
               )
           }
         })}
-
-        {step.fields && step.fields.length > 0 && (
-          <div className="space-y-3">
-            {step.fields.map((field) => (
-              <div key={field.id} className="space-y-2">
-                <Label>
-                  {field.label}
-                  {field.required && <span className="text-destructive ml-1">*</span>}
-                </Label>
-                {field.type === "textarea" ? (
-                  <Textarea placeholder={`Enter ${field.label.toLowerCase()}`} />
-                ) : field.type === "select" ? (
-                  <Select>
-                    <SelectTrigger>
-                      <SelectValue placeholder={`Select ${field.label.toLowerCase()}`} />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="option1">Option 1</SelectItem>
-                      <SelectItem value="option2">Option 2</SelectItem>
-                    </SelectContent>
-                  </Select>
-                ) : field.type === "checkbox" ? (
-                  <div className="flex items-center gap-2">
-                    <Checkbox id={field.id} />
-                    <Label htmlFor={field.id} className="text-sm font-normal">
-                      {field.label}
-                    </Label>
-                  </div>
-                ) : (
-                  <Input type={field.type} placeholder={`Enter ${field.label.toLowerCase()}`} />
-                )}
-              </div>
-            ))}
-          </div>
-        )}
       </div>
     )
   }
@@ -1397,11 +1275,15 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
           </div>
 
           {previewMode ? (
-            <div className="h-[calc(100vh-73px-57px)] overflow-auto">
+            <div className="flex items-center justify-center h-full">
               {steps.length > 0 ? (
-                <MobileDeviceFrame>
-                  <WorkflowExecutor workflow={previewWorkflow} onComplete={() => {}} onCancel={() => {}} />
-                </MobileDeviceFrame>
+                <div className="w-full max-w-sm">
+                    <div className="relative border-gray-800 dark:border-gray-800 bg-gray-800 border-[14px] rounded-[2.5rem] h-[600px] w-[300px] shadow-xl">
+                      <div className="rounded-[2rem] overflow-hidden w-full h-full bg-background">
+                         <WorkflowExecutor workflow={previewWorkflow} onComplete={() => {}} onCancel={() => {}} />
+                      </div>
+                   </div>
+                </div>
               ) : (
                 <div className="flex items-center justify-center h-full text-center py-12 text-muted-foreground text-sm">
                   <div>
@@ -1531,3 +1413,5 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
     </DndContext>
   )
 }
+
+    

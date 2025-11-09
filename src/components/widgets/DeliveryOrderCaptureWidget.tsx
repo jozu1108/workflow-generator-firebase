@@ -1,7 +1,7 @@
 'use client';
 
 import { processDeliveryOrder, type DeliveryOrderState } from '@/app/(app)/delivery-order/actions';
-import { useActionState, useEffect, useRef, useState, useId } from 'react';
+import { useActionState, useEffect, useRef, useState, useId, useTransition } from 'react';
 import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Button } from '@/components/ui/button';
@@ -20,7 +20,6 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useForm } from "react-hook-form";
-import { useFormStatus } from 'react-dom';
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 
@@ -50,11 +49,11 @@ const formSchema = z.object({}); // Dynamic schema
 
 export function DeliveryOrderCaptureWidget({ value, onChange, label }: { value: any, onChange: (v: any) => void, label?: string }) {
   const [state, formAction] = useActionState(processDeliveryOrder, initialState);
+  const [isPending, startTransition] = useTransition();
   const { toast } = useToast();
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const formId = useId();
-  const [isPending, setIsPending] = useState(false);
   
   const form = useForm({
     resolver: zodResolver(formSchema),
@@ -62,7 +61,6 @@ export function DeliveryOrderCaptureWidget({ value, onChange, label }: { value: 
   
   useEffect(() => {
     if (state) {
-        setIsPending(false);
         if (state.fields) {
             onChange(state.fields);
         }
@@ -103,10 +101,11 @@ export function DeliveryOrderCaptureWidget({ value, onChange, label }: { value: 
 
   const handleExtract = () => {
     if (!imagePreview) return;
-    setIsPending(true);
     const formData = new FormData();
     formData.append('image', imagePreview);
-    formAction(formData);
+    startTransition(() => {
+      formAction(formData);
+    });
   }
 
   const onSubmit = (values: z.infer<typeof formSchema>) => {

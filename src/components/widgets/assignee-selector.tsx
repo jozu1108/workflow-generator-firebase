@@ -3,7 +3,7 @@
 
 import type React from "react"
 import { SelectorWrapper, type SelectorDisplayMode } from "./selector-wrapper"
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -99,6 +99,7 @@ interface AssigneeSelectorProps {
     displayMode?: SelectorDisplayMode
     fullScreen?: boolean
     inline?: boolean
+    autoOpen?: boolean
   }
 }
 
@@ -115,6 +116,12 @@ export function AssigneeSelector({
   const [searchQuery, setSearchQuery] = useState("")
   const [filterRole, setFilterRole] = useState<string>("all")
   const [assignees] = useState<Assignee[]>(initialAssignees)
+
+  useEffect(() => {
+    if (settings?.autoOpen) {
+      setOpen(true)
+    }
+  }, [settings?.autoOpen])
 
   const selectedAssignees = value || []
 

@@ -3,7 +3,7 @@
 
 import type React from "react"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -44,6 +44,7 @@ interface HandlingCodesSelectorProps {
     allowWrap?: boolean
     visibleTagsCount?: number
     inline?: boolean
+    autoOpen?: boolean
     [key: string]: any
   }
 }
@@ -395,6 +396,12 @@ export function HandlingCodesSelector({
   const [filterCategory, setFilterCategory] = useState<HandlingCodeCategory | "all">("all")
 
   const selectedCodes = value || []
+
+  useEffect(() => {
+    if (settings?.autoOpen) {
+      setOpen(true)
+    }
+  }, [settings?.autoOpen])
 
   const displayMode = settings.displayMode || "list"
   const allowWrap = settings.allowWrap || false

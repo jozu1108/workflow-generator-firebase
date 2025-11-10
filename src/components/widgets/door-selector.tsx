@@ -1,7 +1,7 @@
 
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -25,6 +25,7 @@ interface DoorSelectorProps {
     displayMode?: "bottom-sheet" | "modal" | "side-sheet"
     fullScreen?: boolean
     inline?: boolean
+    autoOpen?: boolean
   }
 }
 
@@ -38,6 +39,12 @@ export function DoorSelector({ value, onChange, label = "Warehouse Door", requir
   const { allowQRScan = true } = settings || {};
 
   const firestore = useFirestore();
+
+  useEffect(() => {
+    if (settings?.autoOpen) {
+      setOpen(true)
+    }
+  }, [settings?.autoOpen])
 
   const doorsQuery = useMemoFirebase(() => {
     let q = collection(firestore, 'locations');

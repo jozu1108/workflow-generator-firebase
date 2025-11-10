@@ -1,7 +1,7 @@
 
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -29,6 +29,7 @@ interface CarrierSelectorProps {
       requireTrailerNumber?: boolean,
       enableDeliveryOrderScan?: boolean,
       inline?: boolean
+      autoOpen?: boolean
   }
 }
 
@@ -39,6 +40,12 @@ export function CarrierSelector({ value, onChange, label = "Carrier", required, 
   const [filterType, setFilterType] = useState<string>("all")
   
   const firestore = useFirestore();
+
+  useEffect(() => {
+    if (settings?.autoOpen) {
+      setOpen(true)
+    }
+  }, [settings?.autoOpen])
 
   const carriersQuery = useMemoFirebase(() => {
     return query(collection(firestore, 'carriers'));

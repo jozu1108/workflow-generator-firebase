@@ -1,7 +1,7 @@
 
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -26,6 +26,7 @@ interface ForkliftSelectorProps {
     displayMode?: "bottom-sheet" | "modal" | "side-sheet"
     fullScreen?: boolean
     inline?: boolean
+    autoOpen?: boolean
   };
   forceOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -39,6 +40,13 @@ export function ForkliftSelector({ value, onChange, label = "Forklift", required
   const { allowQRScan = true } = settings || {};
 
   const firestore = useFirestore();
+
+  useEffect(() => {
+    if (settings?.autoOpen) {
+      setOpen(true)
+    }
+  }, [settings?.autoOpen])
+  
   const forkliftsQuery = useMemoFirebase(() => query(collection(firestore, 'forklifts')), [firestore]);
   const { data: forklifts } = useCollection<Forklift>(forkliftsQuery);
 

@@ -31,6 +31,7 @@ interface UserSelectorProps {
     roleFilter?: string
     departmentFilter?: string
     allowMultiple?: boolean
+    autoOpen?: boolean
   }
 }
 
@@ -39,6 +40,12 @@ export function UserSelector({ value, onChange, settings, label = "User" }: User
   const [isOpen, setIsOpen] = useState(false)
   
   const firestore = useFirestore();
+
+  useEffect(() => {
+    if (settings?.autoOpen) {
+      setIsOpen(true)
+    }
+  }, [settings?.autoOpen])
 
   const usersQuery = useMemoFirebase(() => {
     const q = collection(firestore, 'users');

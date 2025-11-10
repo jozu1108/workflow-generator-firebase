@@ -1,5 +1,4 @@
 
-
 "use client"
 
 import type React from "react"
@@ -291,6 +290,16 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave }: Widg
                 Allow QR Code Scanning
               </Label>
             </div>
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id="auto-open"
+                checked={settings.autoOpen || false}
+                onCheckedChange={(checked) => setSettings({ ...settings, autoOpen: checked })}
+              />
+              <Label htmlFor="auto-open" className="text-sm cursor-pointer">
+                Open selector automatically
+              </Label>
+            </div>
           </div>
         )
 
@@ -364,6 +373,16 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave }: Widg
               />
               <Label htmlFor="allow-qr-scan-door" className="text-sm cursor-pointer">
                 Allow QR Code Scanning
+              </Label>
+            </div>
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id="auto-open"
+                checked={settings.autoOpen || false}
+                onCheckedChange={(checked) => setSettings({ ...settings, autoOpen: checked })}
+              />
+              <Label htmlFor="auto-open" className="text-sm cursor-pointer">
+                Open selector automatically
               </Label>
             </div>
           </div>
@@ -462,7 +481,17 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave }: Widg
               <Label htmlFor="allow-qr-scan-location" className="cursor-pointer">
                 Enable QR/Barcode Scanning
               </Label>
-              <p className="text-xs text-muted-foreground">Allow scanning location codes</p>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id="auto-open"
+                checked={settings.autoOpen || false}
+                onCheckedChange={(checked) => setSettings({ ...settings, autoOpen: checked })}
+              />
+              <Label htmlFor="auto-open" className="text-sm cursor-pointer">
+                Open selector automatically
+              </Label>
             </div>
           </div>
         )
@@ -585,6 +614,16 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave }: Widg
                     Enable Delivery Order Capture
                 </Label>
              </div>
+             <div className="flex items-center gap-2">
+              <Checkbox
+                id="auto-open"
+                checked={settings.autoOpen || false}
+                onCheckedChange={(checked) => setSettings({ ...settings, autoOpen: checked })}
+              />
+              <Label htmlFor="auto-open" className="text-sm cursor-pointer">
+                Open selector automatically
+              </Label>
+            </div>
           </div>
         )
 
@@ -935,6 +974,16 @@ Item 3"
               />
               <Label htmlFor="fullScreen" className="cursor-pointer">
                 Full Screen Mode
+              </Label>
+            </div>
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id="auto-open"
+                checked={settings.autoOpen || false}
+                onCheckedChange={(checked) => setSettings({ ...settings, autoOpen: checked })}
+              />
+              <Label htmlFor="auto-open" className="text-sm cursor-pointer">
+                Open selector automatically
               </Label>
             </div>
             <p className="text-xs text-muted-foreground md:col-span-2">

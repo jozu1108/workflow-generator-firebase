@@ -9,8 +9,9 @@ import { doc, Timestamp } from 'firebase/firestore';
 import type { Task, Workflow, TriggeredMilestone } from '@/lib/definitions';
 import { Header } from '@/components/common/Header';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
-import { Loader2, ServerCrash, FileQuestion, Milestone } from 'lucide-react';
+import { Loader2, ServerCrash, FileQuestion, Milestone, List, Timeline as TimelineIcon } from 'lucide-react';
 import Image from 'next/image';
 import { UserDisplay } from '@/components/common/UserDisplay';
 
@@ -162,7 +163,7 @@ export default function TaskDetailPage() {
     );
   }
 
-  const sortedMilestones = task.milestoneHistory?.sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime()) || [];
+  const sortedMilestones = task.milestoneHistory?.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()) || [];
 
 
   return (
@@ -210,68 +211,86 @@ export default function TaskDetailPage() {
                 </CardContent>
             </Card>
 
-             {sortedMilestones.length > 0 && (
-              <Card>
+            <Tabs defaultValue="details">
+              <TabsList>
+                <TabsTrigger value="details"><List className="mr-2"/>Details</TabsTrigger>
+                <TabsTrigger value="timeline"><TimelineIcon className="mr-2"/>Timeline</TabsTrigger>
+              </TabsList>
+              <TabsContent value="details">
+                 <Card>
+                    <CardHeader>
+                        <CardTitle>Captured Data</CardTitle>
+                        <CardDescription>
+                            This is the data collected during the execution of the workflow.
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                        {workflow && workflow.steps.map(step => {
+                            const stepData = task.data?.steps[step.id];
+                            if (!stepData) return null;
+
+                            return (
+                                <div key={step.id} className="border p-4 rounded-lg">
+                                    <h3 className="font-semibold mb-3 border-b pb-2">{step.name}</h3>
+                                    <div className="space-y-3">
+                                        {step.widgets
+                                            .filter(widget => widget.type !== 'step-header' && widget.type !== 'step-footer' && widget.type !== 'progress-bar')
+                                            .map(widget => {
+                                            const widgetValue = stepData[widget.id];
+                                            if (widgetValue === undefined) return null;
+                                            
+                                            return (
+                                                <div key={widget.id} className="grid grid-cols-3 gap-4 text-sm items-start">
+                                                    <div className="font-medium text-muted-foreground">{widget.label || widget.type}</div>
+                                                    <div className="col-span-2">{renderValue(widgetValue)}</div>
+                                                </div>
+                                            )
+                                        })}
+                                    </div>
+                                </div>
+                            )
+                        })}
+                        {!workflow && <p className="text-muted-foreground text-center">Could not load workflow definition to display formatted data.</p>}
+                        {workflow && (!task.data?.steps || Object.keys(task.data.steps).length === 0) && <p className="text-muted-foreground text-center">No data captured for this task.</p>}
+                    </CardContent>
+                  </Card>
+              </TabsContent>
+              <TabsContent value="timeline">
+                 <Card>
                   <CardHeader>
                       <CardTitle>Milestone Timeline</CardTitle>
+                      <CardDescription>A chronological log of all events and milestones for this task.</CardDescription>
                   </CardHeader>
                   <CardContent>
-                      <div className="relative pl-6">
-                           <div className="absolute left-9 top-0 bottom-0 w-0.5 bg-border -translate-x-1/2"></div>
-                           {sortedMilestones.map((milestone, index) => (
-                                <div key={milestone.id} className="relative mb-8 pl-8">
-                                    <div className="absolute left-0 top-0.5 flex h-6 w-6 items-center justify-center rounded-full bg-background ring-4 ring-background text-primary">
-                                        <span className="text-lg">{milestone.icon || '🚩'}</span>
-                                    </div>
-                                    <p className="font-semibold">{milestone.name}</p>
-                                    <p className="text-sm text-muted-foreground">{milestone.description}</p>
-                                    <div className="mt-1 text-xs text-muted-foreground">
-                                       {formatTaskDate(milestone.timestamp)} {milestone.userId && <>by <UserDisplay userId={milestone.userId} /></>}
-                                    </div>
-                                </div>
-                            ))}
-                      </div>
+                      {sortedMilestones.length > 0 ? (
+                          <div className="relative pl-6">
+                              <div className="absolute left-9 top-0 bottom-0 w-0.5 bg-border -translate-x-1/2"></div>
+                              {sortedMilestones.map((milestone, index) => (
+                                  <div key={milestone.id} className="relative mb-8 pl-8">
+                                      <div className="absolute left-0 top-0.5 flex h-6 w-6 items-center justify-center rounded-full bg-background ring-4 ring-background text-primary">
+                                          <span className="text-lg">{milestone.icon || '🚩'}</span>
+                                      </div>
+                                      <p className="font-semibold">{milestone.name}</p>
+                                      <p className="text-sm text-muted-foreground">{milestone.description}</p>
+                                      <div className="mt-1 text-xs text-muted-foreground">
+                                        {formatTaskDate(milestone.timestamp)} {milestone.userId && <>by <UserDisplay userId={milestone.userId} /></>}
+                                      </div>
+                                       {milestone.updatesTaskStatus && (
+                                        <Badge variant="outline" className="mt-2">Status set to: {milestone.updatesTaskStatus}</Badge>
+                                      )}
+                                  </div>
+                              ))}
+                          </div>
+                      ) : (
+                        <div className="text-center text-muted-foreground py-8">
+                          <Milestone className="mx-auto h-8 w-8 mb-2" />
+                          <p>No milestones have been recorded for this task yet.</p>
+                        </div>
+                      )}
                   </CardContent>
-              </Card>
-            )}
-
-            <Card>
-                <CardHeader>
-                    <CardTitle>Captured Data</CardTitle>
-                    <CardDescription>
-                        This is the data collected during the execution of the workflow.
-                    </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                    {workflow && workflow.steps.map(step => {
-                        const stepData = task.data?.steps[step.id];
-                        if (!stepData) return null;
-
-                        return (
-                            <div key={step.id} className="border p-4 rounded-lg">
-                                <h3 className="font-semibold mb-3 border-b pb-2">{step.name}</h3>
-                                <div className="space-y-3">
-                                    {step.widgets
-                                        .filter(widget => widget.type !== 'step-header' && widget.type !== 'step-footer' && widget.type !== 'progress-bar')
-                                        .map(widget => {
-                                        const widgetValue = stepData[widget.id];
-                                        if (widgetValue === undefined) return null;
-                                        
-                                        return (
-                                            <div key={widget.id} className="grid grid-cols-3 gap-4 text-sm items-start">
-                                                <div className="font-medium text-muted-foreground">{widget.label || widget.type}</div>
-                                                <div className="col-span-2">{renderValue(widgetValue)}</div>
-                                            </div>
-                                        )
-                                    })}
-                                </div>
-                            </div>
-                        )
-                    })}
-                     {!workflow && <p className="text-muted-foreground text-center">Could not load workflow definition to display formatted data.</p>}
-                     {workflow && (!task.data?.steps || Object.keys(task.data.steps).length === 0) && <p className="text-muted-foreground text-center">No data captured for this task.</p>}
-                </CardContent>
-            </Card>
+                </Card>
+              </TabsContent>
+            </Tabs>
         </div>
       </main>
     </div>

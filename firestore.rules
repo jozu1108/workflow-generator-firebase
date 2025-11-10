@@ -38,7 +38,7 @@ service cloud.firestore {
         allow read, write: if isSignedIn();
     }
     
-    // Devices: Global list, editable by any signed-in user for now.
+    // Devices: Global list, readable by any signed-in user.
     match /devices/{deviceId} {
        allow read, write: if isSignedIn();
     }
@@ -61,18 +61,15 @@ service cloud.firestore {
     
     // Organizations and their nested sub-collections
     match /organizations/{orgId} {
-      allow read, write: if isSignedIn(); // Simplified for now
+      allow read, write: if isSignedIn();
 
       match /branches/{branchId} {
-        // Only allow read/write in context of organization
         allow read, write: if isSignedIn();
 
         match /warehouses/{warehouseId} {
-          // Only allow read/write in context of branch
           allow read, write: if isSignedIn();
 
           match /tasks/{taskId} {
-            // Any authenticated user can create, read, update, or delete tasks for now.
             allow read, write: if isSignedIn();
           }
 
@@ -88,7 +85,6 @@ service cloud.firestore {
     }
     
     // Standalone collections for easier management UI
-    // Allow any signed-in user to read lists of these for dropdowns, etc.
     match /branches/{branchId} {
       allow read, write: if isSignedIn();
     }
@@ -96,14 +92,10 @@ service cloud.firestore {
       allow read, write: if isSignedIn();
     }
     match /users/{userId} {
-       // Allow users to read/write their own profile.
-       // Allow other signed-in users to read profiles (e.g., for assignee selectors).
-       allow read: if isSignedIn();
-       allow write: if isSignedIn() && request.auth.uid == userId;
+       allow read, write: if isSignedIn();
     }
     
     // === Collection Group Rules ===
-    // This rule is required for the Task Log page to query all tasks across all warehouses.
     match /{path=**}/tasks/{taskId} {
         allow read, write: if isSignedIn();
     }

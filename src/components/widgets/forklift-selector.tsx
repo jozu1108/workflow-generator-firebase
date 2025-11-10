@@ -6,17 +6,17 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Badge } from "@/components/ui/badge"
-import type { Forklift } from "@/lib/definitions"
+import type { Device, ForkliftDevice } from "@/lib/definitions"
 import { Forklift as ForkliftIcon, QrCode, Search } from "lucide-react"
 import { BarcodeScanner } from "./barcode-scanner"
 import { SelectorWrapper } from "./selector-wrapper"
 import { useCollection } from "@/firebase/firestore/use-collection"
 import { useFirestore, useMemoFirebase } from "@/firebase"
-import { collection, query } from "firebase/firestore"
+import { collection, query, where } from "firebase/firestore"
 
 interface ForkliftSelectorProps {
-  value?: Forklift
-  onChange: (forklift: Forklift | undefined) => void
+  value?: ForkliftDevice
+  onChange: (forklift: ForkliftDevice | undefined) => void
   label?: string
   required?: boolean;
   settings?: {
@@ -48,20 +48,20 @@ export function ForkliftSelector({ value, onChange, label = "Forklift", required
     }
   }, [settings?.autoOpen, settings?.isDesignerPreview])
   
-  const forkliftsQuery = useMemoFirebase(() => query(collection(firestore, 'forklifts')), [firestore]);
-  const { data: forklifts } = useCollection<Forklift>(forkliftsQuery);
+  const devicesQuery = useMemoFirebase(() => query(collection(firestore, 'devices'), where('type', '==', 'forklift')), [firestore]);
+  const { data: forklifts } = useCollection<Device>(devicesQuery);
 
   const filteredForklifts = (forklifts || []).filter((forklift) => {
     const matchesSearch =
       forklift.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       forklift.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      forklift.type.toLowerCase().includes(searchQuery.toLowerCase())
+      forklift.model.toLowerCase().includes(searchQuery.toLowerCase())
     const matchesStatus = filterStatus === "all" || forklift.status === filterStatus
     return matchesSearch && matchesStatus
   })
 
   const handleQrCodeScan = (code: string) => {
-    const forklift = (forklifts || []).find((f) => f.qrCode === code || f.id === code)
+    const forklift = (forklifts || []).find((f) => f.qrCode === code || f.id === code) as ForkliftDevice | undefined;
     if (forklift) {
       onChange(forklift)
       setQrScannerOpen(false)
@@ -70,8 +70,8 @@ export function ForkliftSelector({ value, onChange, label = "Forklift", required
     }
   }
 
-  const handleSelect = (forklift: Forklift) => {
-    onChange(forklift)
+  const handleSelect = (forklift: Device) => {
+    onChange(forklift as ForkliftDevice)
     setOpen(false)
   }
 
@@ -149,13 +149,13 @@ export function ForkliftSelector({ value, onChange, label = "Forklift", required
                         <span className="font-medium">ID:</span> {forklift.id}
                         </div>
                         <div>
-                        <span className="font-medium">Type:</span> {forklift.type}
+                        <span className="font-medium">Type:</span> {forklift.properties?.fuelType}
                         </div>
                         <div>
-                        <span className="font-medium">Capacity:</span> {forklift.capacity}
+                        <span className="font-medium">Capacity:</span> {forklift.properties?.capacity} {forklift.properties?.capacityUnit}
                         </div>
                         <div>
-                        <span className="font-medium">Location:</span> {forklift.location}
+                        <span className="font-medium">Location:</span> {forklift.warehouseId}
                         </div>
                     </div>
                     </div>

@@ -11,7 +11,7 @@ import { Header } from '@/components/common/Header';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
-import { Loader2, ServerCrash, FileQuestion, Milestone, List, Timeline as TimelineIcon } from 'lucide-react';
+import { Loader2, ServerCrash, FileQuestion, Milestone, List, Activity as TimelineIcon } from 'lucide-react';
 import Image from 'next/image';
 import { UserDisplay } from '@/components/common/UserDisplay';
 

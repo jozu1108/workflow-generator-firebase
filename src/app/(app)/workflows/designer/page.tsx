@@ -57,7 +57,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { WorkflowExecutor } from "@/components/workflow/workflow-executor"
 import { MobileDeviceFrame } from "@/components/mobile-device-frame"
 import { saveWorkflow, getWorkflow } from "@/lib/workflow-storage"
-import type { Workflow, WorkflowStep, StepWidget, WorkflowField, WidgetType, MilestoneDefinition, Task } from "@/lib/definitions"
+import type { Workflow, WorkflowStep, StepWidget, WorkflowField, MilestoneDefinition, Task, Milestone as GlobalMilestone } from "@/lib/definitions"
 import { WidgetSelectorModal } from "@/components/workflow/widget-selector-modal"
 import { WidgetSettingsModal } from "@/components/workflow/widget-settings-modal"
 import { CameraCapture } from "@/components/widgets/camera-capture"
@@ -83,7 +83,8 @@ import { StepHeader, StepFooter } from "@/components/widgets/layout-widgets"
 import { ProgressBar } from "@/components/widgets/progress-bar"
 import { Notes } from "@/components/widgets/notes"
 import { UserSelector } from "@/components/widgets/user-selector"
-import { useFirestore } from "@/firebase"
+import { useCollection, useFirestore, useMemoFirebase } from "@/firebase"
+import { collection } from 'firebase/firestore'
 import { SignaturePad } from "@/components/widgets/SignaturePad"
 
 interface WorkflowBuilderProps {
@@ -568,6 +569,12 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
   const [saving, setSaving] = useState(false)
   const firestore = useFirestore();
 
+  const milestonesQuery = useMemoFirebase(() =>
+    firestore ? collection(firestore, 'milestones') : null,
+    [firestore]
+  );
+  const { data: globalMilestones } = useCollection<GlobalMilestone>(milestonesQuery);
+
   const selectedStep = selectedStepIndex !== null ? steps[selectedStepIndex] : null
 
   useEffect(() => {
@@ -1030,17 +1037,34 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
     const handleAddMilestone = () => {
         const newMilestone: MilestoneDefinition = {
             id: uuidv4(),
-            code: `MS-${Math.floor(Math.random() * 1000)}`,
+            code: '',
             name: 'New Milestone',
             description: '',
             icon: '🚩',
         };
         handleUpdateStep(selectedStepIndex, { milestones: [...milestones, newMilestone] });
     };
-    
-    const handleUpdateMilestone = (index: number, updates: Partial<MilestoneDefinition>) => {
+
+    const handleUpdateMilestone = (index: number, milestoneId: string) => {
+        const selectedGlobalMilestone = globalMilestones?.find(m => m.id === milestoneId);
+        if (!selectedGlobalMilestone) return;
+
         const newMilestones = [...milestones];
-        newMilestones[index] = { ...newMilestones[index], ...updates };
+        const currentMilestone = newMilestones[index];
+
+        newMilestones[index] = {
+            ...currentMilestone, // keep existing id and updatesTaskStatus
+            code: selectedGlobalMilestone.code,
+            name: selectedGlobalMilestone.name,
+            description: selectedGlobalMilestone.descriptionTemplate || '',
+            icon: selectedGlobalMilestone.icon || '🚩',
+        };
+        handleUpdateStep(selectedStepIndex, { milestones: newMilestones });
+    };
+    
+    const handleUpdateMilestoneStatus = (index: number, status?: Task['status']) => {
+        const newMilestones = [...milestones];
+        newMilestones[index].updatesTaskStatus = status;
         handleUpdateStep(selectedStepIndex, { milestones: newMilestones });
     };
 
@@ -1064,32 +1088,48 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
                 ) : (
                     milestones.map((milestone, index) => (
                         <Card key={milestone.id} className="p-3 bg-secondary/50">
-                            <div className="space-y-2">
-                                <div className="grid grid-cols-[auto_1fr_1fr] gap-2 items-center">
-                                    <Input placeholder="🚩" value={milestone.icon || ''} onChange={e => handleUpdateMilestone(index, { icon: e.target.value })} className="w-14 text-center" />
-                                     <Input placeholder="Code" value={milestone.code} onChange={e => handleUpdateMilestone(index, { code: e.target.value })} />
-                                     <Input placeholder="Name" value={milestone.name} onChange={e => handleUpdateMilestone(index, { name: e.target.value })} />
-                                </div>
-                                <Textarea placeholder="Description..." value={milestone.description} onChange={e => handleUpdateMilestone(index, { description: e.target.value })} rows={2} />
-                                <div className="space-y-1">
-                                  <Label className="text-xs">Set Task Status (Optional)</Label>
-                                  <Select 
-                                      value={milestone.updatesTaskStatus || 'none'} 
-                                      onValueChange={value => handleUpdateMilestone(index, { updatesTaskStatus: value === 'none' ? undefined : (value as Task['status']) })}
-                                  >
-                                      <SelectTrigger><SelectValue placeholder="Don't change status" /></SelectTrigger>
-                                      <SelectContent>
-                                        <SelectItem value="none">Don't change status</SelectItem>
-                                        {taskStatuses.map(status => (
-                                          <SelectItem key={status} value={status}>{status.charAt(0).toUpperCase() + status.slice(1)}</SelectItem>
-                                        ))}
-                                      </SelectContent>
-                                  </Select>
+                             <div className="space-y-2">
+                                <div className="flex items-start gap-2">
+                                    <div className="flex-1 space-y-2">
+                                        <Select value={milestone.code} onValueChange={(value) => handleUpdateMilestone(index, value)}>
+                                            <SelectTrigger>
+                                                <SelectValue placeholder="Select a milestone..." />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                {globalMilestones?.map(m => (
+                                                    <SelectItem key={m.id} value={m.id}>
+                                                        <div className="flex items-center gap-2">
+                                                            <span>{m.icon}</span>
+                                                            <span>{m.name} ({m.code})</span>
+                                                        </div>
+                                                    </SelectItem>
+                                                ))}
+                                                <SelectItem value="new-milestone" className="text-primary">
+                                                    + Create New Milestone...
+                                                </SelectItem>
+                                            </SelectContent>
+                                        </Select>
+                                        <div className="space-y-1">
+                                            <Label className="text-xs">Set Task Status (Optional)</Label>
+                                            <Select
+                                                value={milestone.updatesTaskStatus || 'none'}
+                                                onValueChange={value => handleUpdateMilestoneStatus(index, value === 'none' ? undefined : (value as Task['status']))}
+                                            >
+                                                <SelectTrigger><SelectValue placeholder="Don't change status" /></SelectTrigger>
+                                                <SelectContent>
+                                                    <SelectItem value="none">Don't change status</SelectItem>
+                                                    {taskStatuses.map(status => (
+                                                    <SelectItem key={status} value={status}>{status.charAt(0).toUpperCase() + status.slice(1)}</SelectItem>
+                                                    ))}
+                                                </SelectContent>
+                                            </Select>
+                                        </div>
+                                    </div>
+                                    <Button variant="ghost" size="icon" className="mt-1" onClick={() => handleDeleteMilestone(index)}>
+                                        <Trash2 className="h-4 w-4 text-destructive" />
+                                    </Button>
                                 </div>
                             </div>
-                             <Button variant="ghost" size="icon" className="mt-2 text-muted-foreground hover:text-destructive" onClick={() => handleDeleteMilestone(index)}>
-                                <Trash2 className="h-4 w-4" />
-                            </Button>
                         </Card>
                     ))
                 )}
@@ -1097,6 +1137,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
         </div>
     )
   }
+
 
   return (
     <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>

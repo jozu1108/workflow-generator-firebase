@@ -159,6 +159,13 @@ const widgets: WidgetInfo[] = [
     icon: "PanelBottom",
     category: "Layout",
   },
+  {
+    type: "toolbar",
+    name: "Toolbar",
+    description: "A floating action bar for common actions.",
+    icon: "Grab",
+    category: "Layout",
+  },
 ]
 
 interface WidgetSelectorModalProps {

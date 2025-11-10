@@ -27,7 +27,8 @@ export type WidgetType =
   | 'progress-bar'
   | 'step-footer'
   | 'user-selector'
-  | 'delivery-order-capture';
+  | 'delivery-order-capture'
+  | 'toolbar';
 
 export interface StepWidget {
   id: string;
@@ -58,7 +59,7 @@ export interface WorkflowStep {
 }
 
 export interface Workflow {
-  id: string;
+  id:string;
   name: string;
   description: string;
   icon: string;

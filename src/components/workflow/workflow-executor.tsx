@@ -40,6 +40,8 @@ import { ProgressBar } from "../widgets/progress-bar"
 import { StepHeader, StepFooter } from "../widgets/layout-widgets"
 import { DeliveryOrderCaptureWidget } from "../widgets/DeliveryOrderCaptureWidget"
 import { Checklist } from "../widgets/Checklist"
+import { Toolbar } from "../widgets/Toolbar"
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog"
 
 interface WorkflowExecutorProps {
   workflow: Workflow
@@ -51,6 +53,7 @@ interface WorkflowExecutorProps {
 export function WorkflowExecutor({ workflow, onComplete, onCancel, inlineSelectors = false }: WorkflowExecutorProps) {
   const [currentStepIndex, setCurrentStepIndex] = useState(0)
   const [stepData, setStepData] = useState<Record<string, any>>({})
+  const [dialogWidget, setDialogWidget] = useState<StepWidget | null>(null);
 
   const currentStep = workflow.steps[currentStepIndex]
   const isLastStep = currentStepIndex === workflow.steps.length - 1
@@ -78,7 +81,7 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, inlineSelecto
 
   const canProceed = () => {
     const step = currentStep;
-    const NON_INPUT_WIDGETS = ["step-header", "step-footer", "progress-bar"];
+    const NON_INPUT_WIDGETS = ["step-header", "step-footer", "progress-bar", "toolbar"];
 
     if (step.widgets) {
         for (const widget of step.widgets) {
@@ -145,7 +148,28 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, inlineSelecto
     })
   }
 
-  const renderWidget = (widget: StepWidget, step: WorkflowStep) => {
+  const handleToolbarAction = (widgetType: WidgetType) => {
+    // Create a temporary widget definition to open in the dialog
+    const widget: StepWidget = {
+      id: `dialog-${widgetType}-${Date.now()}`,
+      type: widgetType,
+      label: widgetType.charAt(0).toUpperCase() + widgetType.slice(1),
+    };
+    setDialogWidget(widget);
+  };
+  
+  const handleDialogWidgetChange = (value: any) => {
+    if (dialogWidget) {
+      // Find the associated main widget in the step to store the data
+      const mainWidget = currentStep.widgets.find(w => w.type === dialogWidget.type);
+      const fieldId = mainWidget ? mainWidget.id : dialogWidget.id;
+      
+      handleFieldChange(fieldId, value);
+      setDialogWidget(null);
+    }
+  };
+
+  const renderWidget = (widget: StepWidget, step: WorkflowStep, isDialog = false) => {
     const getStepHeaderIcon = () => {
       const icon = widget.settings?.icon || step.icon;
       if (icon && icon.startsWith("data:")) {
@@ -156,7 +180,9 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, inlineSelecto
       }
       return null;
     }
-
+    
+    const widgetValue = stepData[step.id]?.[widget.id];
+    const onChangeHandler = isDialog ? handleDialogWidgetChange : (value: any) => handleFieldChange(widget.id, value);
 
     switch (widget.type) {
       case "step-header":
@@ -183,46 +209,48 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, inlineSelecto
               isNextDisabled={!canProceed()}
           />
         )
+      case "toolbar":
+        return <Toolbar onActionClick={handleToolbarAction} settings={widget.settings} />;
       case "camera":
         return (
           <CameraCapture
-            value={stepData[step.id]?.[widget.id] || []}
-            onChange={(photos) => handleFieldChange(widget.id, photos)}
+            value={widgetValue || []}
+            onChange={onChangeHandler}
             settings={{...widget.settings, label: widget.label}}
           />
         )
       case "barcodeScanner":
-        return <BarcodeScanner onScan={(code) => handleFieldChange(widget.id, code)} label={widget.label} />
+        return <BarcodeScanner onScan={onChangeHandler} label={widget.label} />
       case "ocr":
-        return <LabelOCR value={stepData[step.id]?.[widget.id]} onChange={(data) => handleFieldChange(widget.id, data)} settings={{...widget.settings, label: widget.label }} />
+        return <LabelOCR value={widgetValue} onChange={onChangeHandler} settings={{...widget.settings, label: widget.label }} />
       case "forklift-selector":
         return (
           <ForkliftSelector
-            value={stepData[step.id]?.[widget.id]}
-            onChange={(forklift: Forklift | undefined) => handleFieldChange(widget.id, forklift)}
+            value={widgetValue}
+            onChange={(forklift: Forklift | undefined) => onChangeHandler(forklift)}
             label={widget.label}
             required={widget.required}
-            settings={{...widget.settings, inline: inlineSelectors}}
+            settings={{...widget.settings, inline: inlineSelectors || isDialog}}
           />
         )
       case "door-selector":
         return (
           <DoorSelector
-            value={stepData[step.id]?.[widget.id]}
-            onChange={(door: WarehouseDoor | undefined) => handleFieldChange(widget.id, door)}
+            value={widgetValue}
+            onChange={(door: WarehouseDoor | undefined) => onChangeHandler(door)}
             label={widget.label}
             required={widget.required}
-            settings={{...widget.settings, inline: inlineSelectors}}
+            settings={{...widget.settings, inline: inlineSelectors || isDialog}}
           />
         )
       case "carrier-selector":
         return (
           <CarrierSelector
-            value={stepData[step.id]?.[widget.id]}
-            onChange={(carrier: Carrier | undefined) => handleFieldChange(widget.id, carrier)}
+            value={widgetValue}
+            onChange={(carrier: Carrier | undefined) => onChangeHandler(carrier)}
             label={widget.label}
             required={widget.required}
-            settings={{...widget.settings, inline: inlineSelectors}}
+            settings={{...widget.settings, inline: inlineSelectors || isDialog}}
           />
         )
       case "driver-selector":
@@ -230,65 +258,65 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, inlineSelecto
         const selectedCarrier = carrierWidget ? stepData[step.id]?.[carrierWidget.id] : undefined
         return (
           <DriverSelector
-            value={stepData[step.id]?.[widget.id]}
-            onChange={(driver: Driver | undefined) => handleFieldChange(widget.id, driver)}
+            value={widgetValue}
+            onChange={(driver: Driver | undefined) => onChangeHandler(driver)}
             label={widget.label}
             required={widget.required}
             selectedCarrier={selectedCarrier}
-            settings={{...widget.settings, inline: inlineSelectors}}
+            settings={{...widget.settings, inline: inlineSelectors || isDialog}}
           />
         )
       case "assignee-selector":
         return (
           <AssigneeSelector
-            value={stepData[step.id]?.[widget.id]}
-            onChange={(assignees: Assignee[]) => handleFieldChange(widget.id, assignees)}
+            value={widgetValue}
+            onChange={(assignees: Assignee[]) => onChangeHandler(assignees)}
             label={widget.label}
             required={widget.required}
             maxAssignees={widget.settings?.maxAssignees}
-            settings={{...widget.settings, inline: inlineSelectors}}
+            settings={{...widget.settings, inline: inlineSelectors || isDialog}}
           />
         )
       case "photo-id-verification":
         return (
           <PhotoIDVerification
-            value={stepData[step.id]?.[widget.id]}
-            onChange={(data: any) => handleFieldChange(widget.id, data)}
+            value={widgetValue}
+            onChange={(data: any) => onChangeHandler(data)}
             settings={{...widget.settings, label: widget.label }}
           />
         )
       case "tasks-list":
-        return <TasksList value={stepData[step.id]?.[widget.id]} onChange={(data: any) => handleFieldChange(widget.id, data)} label={widget.label} />
+        return <TasksList value={widgetValue} onChange={(data: any) => onChangeHandler(data)} label={widget.label} />
       case "user-profile":
-        return <UserProfile value={stepData[step.id]?.[widget.id]} onChange={(data: any) => handleFieldChange(widget.id, data)} label={widget.label} required={widget.required} />
+        return <UserProfile value={widgetValue} onChange={(data: any) => onChangeHandler(data)} label={widget.label} required={widget.required} />
       case "handling-codes-selector":
         return (
           <HandlingCodesSelector
-            value={stepData[step.id]?.[widget.id]}
-            onChange={(codes: SelectedHandlingCode[]) => handleFieldChange(widget.id, codes)}
+            value={widgetValue}
+            onChange={(codes: SelectedHandlingCode[]) => onChangeHandler(codes)}
             label={widget.label}
             required={widget.required}
-            settings={{...widget.settings, inline: inlineSelectors}}
+            settings={{...widget.settings, inline: inlineSelectors || isDialog}}
           />
         )
       case "location":
         return (
           <LocationSelector
-            value={stepData[step.id]?.[widget.id]}
-            onChange={(location: any) => handleFieldChange(widget.id, location)}
+            value={widgetValue}
+            onChange={(location: any) => onChangeHandler(location)}
             label={widget.label}
             required={widget.required}
-            settings={{...widget.settings, inline: inlineSelectors}}
+            settings={{...widget.settings, inline: inlineSelectors || isDialog}}
           />
         )
       case "notes":
-        return <Notes value={stepData[step.id]?.[widget.id]} onChange={(notes: Note[]) => handleFieldChange(widget.id, notes)} label={widget.label} required={widget.required} settings={widget.settings} />
+        return <Notes value={widgetValue} onChange={(notes: Note[]) => onChangeHandler(notes)} label={widget.label} required={widget.required} settings={widget.settings} />
       case "package-counter":
-        return <PackageCounter value={stepData[step.id]?.[widget.id]} onChange={(count: number) => handleFieldChange(widget.id, count)} label={widget.label} required={widget.required} settings={widget.settings} />
+        return <PackageCounter value={widgetValue} onChange={(count: number) => onChangeHandler(count)} label={widget.label} required={widget.required} settings={widget.settings} />
       case "delivery-order-capture":
-        return <DeliveryOrderCaptureWidget value={stepData[step.id]?.[widget.id]} onChange={(data: any) => handleFieldChange(widget.id, data)} label={widget.label} />
+        return <DeliveryOrderCaptureWidget value={widgetValue} onChange={(data: any) => onChangeHandler(data)} label={widget.label} />
       case "checklist":
-        return <Checklist value={stepData[step.id]?.[widget.id] || {}} onChange={(data: any) => handleFieldChange(widget.id, data)} label={widget.label} settings={widget.settings || { items: [] }} />;
+        return <Checklist value={widgetValue || {}} onChange={(data: any) => onChangeHandler(data)} label={widget.label} settings={widget.settings || { items: [] }} />;
       default:
         return null
     }
@@ -366,6 +394,22 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, inlineSelecto
             Cancel Workflow
           </Button>
       </div>
+
+      <Dialog open={!!dialogWidget} onOpenChange={(open) => !open && setDialogWidget(null)}>
+        <DialogContent className="max-w-4xl max-h-[90vh] flex flex-col">
+            {dialogWidget && (
+                <>
+                <DialogHeader>
+                    <DialogTitle>{dialogWidget.label}</DialogTitle>
+                    <DialogDescription>Complete the action below.</DialogDescription>
+                </DialogHeader>
+                <div className="flex-1 overflow-auto -mx-6 px-6">
+                    {renderWidget(dialogWidget, currentStep, true)}
+                </div>
+                </>
+            )}
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

@@ -20,6 +20,7 @@ import {
   HardDrive,
   LayoutTemplate,
   ListChecks,
+  Milestone,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -102,6 +103,14 @@ export function Nav() {
                     <Link href="/management/templates">
                         <Library />
                         <span className="whitespace-nowrap">Templates</span>
+                    </Link>
+                </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+                <SidebarMenuButton asChild isActive={pathname.startsWith('/management/milestones')}>
+                    <Link href="/management/milestones">
+                        <Milestone />
+                        <span className="whitespace-nowrap">Milestones</span>
                     </Link>
                 </SidebarMenuButton>
             </SidebarMenuItem>

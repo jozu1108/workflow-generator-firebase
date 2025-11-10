@@ -540,3 +540,13 @@ export interface DocumentTemplate {
     description?: string;
     fields: DocumentTemplateField[];
 }
+
+export interface Milestone {
+  id: string;
+  code: string;
+  name: string;
+  event?: string;
+  descriptionTemplate?: string;
+  icon?: string;
+  updatesTaskStatus?: Task['status'];
+}

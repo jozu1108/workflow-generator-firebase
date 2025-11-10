@@ -178,6 +178,21 @@
         "status": { "type": "string", "enum": ["active", "inactive", "maintenance"] },
         "properties": { "type": "object", "description": "Type-specific properties for the device." }
       }
+    },
+    "Milestone": {
+      "title": "Milestone",
+      "type": "object",
+      "description": "A global definition for a business milestone that can be triggered during a workflow.",
+      "properties": {
+        "id": { "type": "string" },
+        "code": { "type": "string", "description": "A short, unique code for the milestone (e.g., RLS, RCV)." },
+        "name": { "type": "string", "description": "The human-readable name of the milestone (e.g., Released, Received)." },
+        "event": { "type": "string", "description": "The system event associated with this milestone." },
+        "descriptionTemplate": { "type": "string", "description": "A template for the milestone description, with placeholders." },
+        "icon": { "type": "string", "description": "An icon representing the milestone." },
+        "updatesTaskStatus": { "type": "string", "enum": ["pending", "in-progress", "completed", "denied", "cancelled"] }
+      },
+      "required": ["code", "name"]
     }
   },
   "auth": {
@@ -250,6 +265,13 @@
             "$ref": "#/entities/Workflow"
           },
           "description": "Global workflow definitions, can be assigned to organizations."
+        }
+      },
+      {
+        "path": "/milestones/{milestoneId}",
+        "definition": {
+          "schema": { "$ref": "#/entities/Milestone" },
+          "description": "Global definitions for business milestones."
         }
       },
        {

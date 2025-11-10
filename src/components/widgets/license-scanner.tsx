@@ -6,10 +6,12 @@ import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Badge } from "@/components/ui/badge"
 import { Card } from "@/components/ui/card"
-import { Loader2, Camera, X, Check, ScanLine } from "lucide-react"
+import { Loader2, Camera, X, Check, ScanLine, AlertCircle } from "lucide-react"
 import { Alert, AlertDescription, AlertTitle } from "../ui/alert"
 import { useToast } from "@/hooks/use-toast"
 import { extractLicenseData } from "@/ai/flows/extract-license-data"
+import { Label } from "../ui/label"
+import { Input } from "../ui/input"
 
 interface LicenseScannerProps {
   open: boolean
@@ -26,6 +28,9 @@ export function LicenseScanner({ open, onOpenChange, onScanComplete }: LicenseSc
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
   const streamRef = useRef<MediaStream | null>(null)
+  
+  const [manualData, setManualData] = useState({ fullName: '', licenseNumber: '' });
+
 
   const stopCamera = useCallback(() => {
     if (streamRef.current) {
@@ -56,15 +61,9 @@ export function LicenseScanner({ open, onOpenChange, onScanComplete }: LicenseSc
       }
     } catch (error) {
       console.error("Error accessing camera:", error);
-       toast({
-        variant: "destructive",
-        title: "Camera Access Denied",
-        description: "Please enable camera permissions in your browser settings to use this feature.",
-      });
       setHasCameraPermission(false);
-      onOpenChange(false);
     }
-  }, [onOpenChange, toast]);
+  }, []);
 
 
   useEffect(() => {
@@ -120,6 +119,19 @@ export function LicenseScanner({ open, onOpenChange, onScanComplete }: LicenseSc
     closeScanner();
   }
 
+  const handleManualSubmit = () => {
+    if (manualData.fullName && manualData.licenseNumber) {
+      onScanComplete(manualData);
+      closeScanner();
+    } else {
+      toast({
+        variant: 'destructive',
+        title: 'Missing Information',
+        description: 'Please provide both a name and license number.'
+      });
+    }
+  };
+
   const closeScanner = () => {
     stopCamera()
     setLicensePreview(null)
@@ -145,14 +157,28 @@ export function LicenseScanner({ open, onOpenChange, onScanComplete }: LicenseSc
                <video ref={videoRef} className={`absolute inset-0 h-full w-full object-cover ${ isCapturing && !licensePreview && !extractedLicenseData ? "block" : "hidden" }`} autoPlay playsInline muted />
               
                {hasCameraPermission === false && (
-                    <div className="absolute inset-0 flex items-center justify-center">
-                        <Alert variant="destructive">
-                            <AlertTitle>Camera Access Required</AlertTitle>
-                            <AlertDescription>
-                            Please allow camera access to use this feature.
-                            </AlertDescription>
-                        </Alert>
-                    </div>
+                  <div className="absolute inset-0 flex flex-col items-center justify-center p-4">
+                      <Alert variant="destructive">
+                          <AlertCircle className="h-4 w-4" />
+                          <AlertTitle>Camera Access Denied</AlertTitle>
+                          <AlertDescription>
+                          Please enable camera permissions in your browser settings, or enter the information manually below.
+                          </AlertDescription>
+                      </Alert>
+                      <Separator className="my-4" />
+                      <div className="w-full space-y-4">
+                        <h4 className="font-semibold text-center">Manual Entry</h4>
+                        <div className="space-y-2">
+                          <Label htmlFor="manual-name">Full Name</Label>
+                          <Input id="manual-name" value={manualData.fullName} onChange={e => setManualData(d => ({...d, fullName: e.target.value}))} placeholder="John Doe" />
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="manual-license">License Number</Label>
+                          <Input id="manual-license" value={manualData.licenseNumber} onChange={e => setManualData(d => ({...d, licenseNumber: e.target.value}))} placeholder="S12345678" />
+                        </div>
+                        <Button className="w-full" onClick={handleManualSubmit}>Submit Manually</Button>
+                      </div>
+                  </div>
                 )}
               
               {isCapturing && !licensePreview && !extractedLicenseData && hasCameraPermission && (

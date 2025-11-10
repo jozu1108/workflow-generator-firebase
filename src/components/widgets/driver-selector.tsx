@@ -360,7 +360,7 @@ export function DriverSelector({ value, onChange, label = "Driver", required, se
       <Label className="text-sm font-medium flex items-center gap-2">
         <User className="h-4 w-4 text-primary" />
         {label}
-        {required && <span className="text-destructive">*</span>}
+        {required && <span className="text-destructive ml-1">*</span>}
         {selectedCarrier && <span className="text-xs text-muted-foreground">(for {selectedCarrier.name})</span>}
       </Label>
 

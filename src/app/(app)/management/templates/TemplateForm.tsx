@@ -191,7 +191,7 @@ export function TemplateForm({ template, onSuccess, onSaveRedirect }: TemplateFo
         const newFields = Object.entries(result.suggestedFields).map(([fieldName, details]) => ({
             id: uuidv4(),
             name: fieldName,
-            label: details.label || fieldName.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase())
+            label: (details as any).label || fieldName.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase())
         }));
         
         if (newFields.length > 0) {
@@ -371,6 +371,3 @@ export function TemplateForm({ template, onSuccess, onSaveRedirect }: TemplateFo
     </Form>
   );
 }
-
-
-    

@@ -503,7 +503,11 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, inlineSelecto
             <div className="flex items-center gap-2 flex-1 min-w-0">
               {currentStep.icon && (
                 <div className="w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center overflow-hidden flex-shrink-0">
-                    <span className="text-lg">{currentStep.icon}</span>
+                    {currentStep.icon.startsWith("data:image") ? (
+                        <img src={currentStep.icon} alt="step icon" className="h-6 w-6 object-contain" />
+                    ) : (
+                        <span className="text-lg">{currentStep.icon}</span>
+                    )}
                 </div>
               )}
               <div className="flex-1 min-w-0">

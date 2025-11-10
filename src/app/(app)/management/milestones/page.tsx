@@ -1,8 +1,8 @@
 
 'use client';
 
-import { useState } from 'react';
-import { Plus, MoreHorizontal, Search, Milestone as MilestoneIcon, LayoutGrid, List } from 'lucide-react';
+import { useState, useMemo } from 'react';
+import { Plus, MoreHorizontal, Search, Milestone as MilestoneIcon, LayoutGrid, List, Filter } from 'lucide-react';
 import { Header } from '@/components/common/Header';
 import { Button } from '@/components/ui/button';
 import {
@@ -29,6 +29,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection, doc, deleteDoc } from 'firebase/firestore';
 import type { Milestone } from '@/lib/definitions';
@@ -45,6 +46,7 @@ export default function MilestonesPage() {
   const { toast } = useToast();
   const [searchQuery, setSearchQuery] = useState('');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('list');
+  const [eventFilter, setEventFilter] = useState('all');
   
   const firestore = useFirestore();
   const milestonesQuery = useMemoFirebase(() => 
@@ -54,11 +56,24 @@ export default function MilestonesPage() {
   
   const { data: milestones, isLoading } = useCollection<Milestone>(milestonesQuery);
 
-  const filteredMilestones = milestones?.filter(milestone => 
-    milestone.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    milestone.code.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    (milestone.event || '').toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const eventTypes = useMemo(() => {
+    if (!milestones) return [];
+    const events = new Set(milestones.map(m => m.event).filter(Boolean) as string[]);
+    return ['all', ...Array.from(events)];
+  }, [milestones]);
+
+  const filteredMilestones = useMemo(() => {
+    return milestones?.filter(milestone => {
+      const matchesSearch = 
+        milestone.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        milestone.code.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (milestone.event || '').toLowerCase().includes(searchQuery.toLowerCase());
+      
+      const matchesFilter = eventFilter === 'all' || milestone.event === eventFilter;
+
+      return matchesSearch && matchesFilter;
+    });
+  }, [milestones, searchQuery, eventFilter]);
 
   const handleEdit = (milestone: Milestone) => {
     setSelectedMilestone(milestone);
@@ -207,6 +222,17 @@ export default function MilestonesPage() {
         </div>
       </Header>
       <main className="flex-1 p-4 md:p-6">
+        <Tabs value={eventFilter} onValueChange={setEventFilter} className="mb-4">
+            <TabsList>
+                {eventTypes.map(type => (
+                    <TabsTrigger key={type} value={type} className="capitalize">
+                      {type === 'all' && <Filter className="mr-2 h-4 w-4" />}
+                      {type.replace(/-/g, ' ')}
+                    </TabsTrigger>
+                ))}
+            </TabsList>
+        </Tabs>
+        
         {viewMode === 'grid' ? renderGrid() : renderList()}
       </main>
 

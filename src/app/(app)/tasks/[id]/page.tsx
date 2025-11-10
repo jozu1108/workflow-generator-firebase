@@ -56,6 +56,17 @@ function renderValue(value: any) {
     return value.map(item => String(item)).join(', ');
   }
   if (typeof value === 'object') {
+    // Handling for Photo ID Verification
+    if (value.idType && value.status) {
+        const idTypeLabel = value.idType.replace(/-/g, ' ').replace(/\b\w/g, (l: string) => l.toUpperCase());
+        return (
+            <div className="flex flex-col gap-2">
+                <span className="font-medium">{idTypeLabel}</span>
+                <Badge variant={value.status === 'verified' ? 'default' : 'destructive'}>{value.status}</Badge>
+            </div>
+        );
+    }
+
      // Special handling for user/location/carrier selectors that store objects
     if (value.name) return <span className="font-medium">{value.name}</span>;
     if (value.userName) return <span className="font-medium">{value.userName}</span>;

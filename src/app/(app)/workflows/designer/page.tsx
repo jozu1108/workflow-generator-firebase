@@ -1014,6 +1014,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
             code: `MS-${Math.floor(Math.random() * 1000)}`,
             name: 'New Milestone',
             description: '',
+            icon: '🚩',
         };
         handleUpdateStep(selectedStepIndex, { milestones: [...milestones, newMilestone] });
     };
@@ -1045,7 +1046,8 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
                     milestones.map((milestone, index) => (
                         <Card key={milestone.id} className="p-3 bg-secondary/50">
                             <div className="space-y-2">
-                                <div className="grid grid-cols-2 gap-2">
+                                <div className="grid grid-cols-[auto_1fr_1fr] gap-2 items-center">
+                                    <Input placeholder="🚩" value={milestone.icon || ''} onChange={e => handleUpdateMilestone(index, { icon: e.target.value })} className="w-14 text-center" />
                                      <Input placeholder="Code" value={milestone.code} onChange={e => handleUpdateMilestone(index, { code: e.target.value })} />
                                      <Input placeholder="Name" value={milestone.name} onChange={e => handleUpdateMilestone(index, { name: e.target.value })} />
                                 </div>

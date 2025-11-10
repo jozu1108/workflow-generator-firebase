@@ -217,11 +217,11 @@ export default function TaskDetailPage() {
                   </CardHeader>
                   <CardContent>
                       <div className="relative pl-6">
-                           <div className="absolute left-6 top-0 bottom-0 w-0.5 bg-border"></div>
+                           <div className="absolute left-9 top-0 bottom-0 w-0.5 bg-border -translate-x-1/2"></div>
                            {sortedMilestones.map((milestone, index) => (
                                 <div key={milestone.id} className="relative mb-8 pl-8">
-                                    <div className="absolute -left-3 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-primary text-primary-foreground">
-                                        <Milestone className="h-4 w-4" />
+                                    <div className="absolute left-0 top-0.5 flex h-6 w-6 items-center justify-center rounded-full bg-background ring-4 ring-background text-primary">
+                                        <span className="text-lg">{milestone.icon || '🚩'}</span>
                                     </div>
                                     <p className="font-semibold">{milestone.name}</p>
                                     <p className="text-sm text-muted-foreground">{milestone.description}</p>

@@ -53,6 +53,7 @@ export interface MilestoneDefinition {
   code: string;
   name: string;
   description: string;
+  icon?: string;
 }
 
 export interface WorkflowStep {
@@ -185,6 +186,7 @@ export interface TriggeredMilestone {
   code: string;
   name: string;
   description: string;
+  icon?: string;
   timestamp: string; // ISO 8601 string
   stepId: string;
   userId?: string;

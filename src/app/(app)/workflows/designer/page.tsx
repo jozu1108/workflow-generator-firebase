@@ -1581,6 +1581,18 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
                         Full Screen Mode
                       </Label>
                     </div>
+                     <div className="flex items-center gap-2">
+                      <Checkbox
+                        id="autoAdvance"
+                        checked={selectedStep.autoAdvance || false}
+                        onCheckedChange={(checked) =>
+                          handleUpdateStep(selectedStepIndex!, { autoAdvance: checked as boolean })
+                        }
+                      />
+                      <Label htmlFor="autoAdvance" className="text-sm cursor-pointer">
+                        Auto-Advance When Valid
+                      </Label>
+                    </div>
                   </div>
                 </div>
               </TabsContent>

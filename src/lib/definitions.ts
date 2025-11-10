@@ -63,6 +63,7 @@ export interface WorkflowStep {
   description: string;
   icon: string;
   fullScreen: boolean;
+  autoAdvance?: boolean;
   widgets: StepWidget[];
   fields?: WorkflowField[];
   milestones?: MilestoneDefinition[];

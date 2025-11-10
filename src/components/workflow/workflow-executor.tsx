@@ -2,7 +2,7 @@
 
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import type {
   Workflow,
   WorkflowStep,
@@ -168,14 +168,26 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, inlineSelecto
   }
 
   const handleFieldChange = (fieldId: string, value: any) => {
-    setStepData({
+    const newStepData = {
       ...stepData,
       [currentStep.id]: {
         ...stepData[currentStep.id],
         [fieldId]: value,
       },
-    })
+    }
+    setStepData(newStepData);
   }
+
+   useEffect(() => {
+    if (currentStep?.autoAdvance && canProceed() && !isLastStep) {
+      // Use a timeout to allow the UI to update with the final valid value before advancing.
+      const timer = setTimeout(() => {
+        handleNext();
+      }, 100); // A small delay
+      return () => clearTimeout(timer);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stepData, currentStep?.autoAdvance]);
 
   const handleToolbarAction = (widgetType: WidgetType) => {
     // Create a temporary widget definition to open in the dialog

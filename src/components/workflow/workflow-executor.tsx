@@ -374,26 +374,30 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, inlineSelecto
       </div>
     )
   }
+
+  const hasStepFooter = currentStep.widgets?.some(w => w.type === 'step-footer');
   
   return (
     <div className="h-full flex flex-col bg-background">
       <div className="flex-1 overflow-y-auto p-4">
         {renderStepContent(currentStep)}
       </div>
-      <div className="p-4 border-t bg-background">
-        <div className="flex items-center gap-4">
-          <Button variant="outline" onClick={handlePrevious} disabled={isFirstStep} className="flex-1">
-            <ChevronLeft className="h-4 w-4 mr-1" />
-            Previous
-          </Button>
-          <Button onClick={handleNext} className="flex-1" disabled={!canProceed()}>
-            {isLastStep ? (<><Check className="h-4 w-4 mr-1" /> Complete</>) : (<>Next <ChevronRight className="h-4 w-4 ml-1" /></>)}
-          </Button>
+      {!hasStepFooter && (
+        <div className="p-4 border-t bg-background">
+            <div className="flex items-center gap-4">
+            <Button variant="outline" onClick={handlePrevious} disabled={isFirstStep} className="flex-1">
+                <ChevronLeft className="h-4 w-4 mr-1" />
+                Previous
+            </Button>
+            <Button onClick={handleNext} className="flex-1" disabled={!canProceed()}>
+                {isLastStep ? (<><Check className="h-4 w-4 mr-1" /> Complete</>) : (<>Next <ChevronRight className="h-4 w-4 ml-1" /></>)}
+            </Button>
+            </div>
+            <Button variant="ghost" onClick={onCancel} className="w-full mt-2 text-muted-foreground">
+                Cancel Workflow
+            </Button>
         </div>
-         <Button variant="ghost" onClick={onCancel} className="w-full mt-2 text-muted-foreground">
-            Cancel Workflow
-          </Button>
-      </div>
+      )}
 
       <Dialog open={!!dialogWidget} onOpenChange={(open) => !open && setDialogWidget(null)}>
         <DialogContent className="max-w-4xl max-h-[90vh] flex flex-col">
@@ -413,3 +417,5 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, inlineSelecto
     </div>
   )
 }
+
+    

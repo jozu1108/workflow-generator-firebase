@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useForm } from 'react-hook-form';
@@ -19,6 +18,7 @@ import type { Milestone } from '@/lib/definitions';
 import { useFirestore } from '@/firebase';
 import { collection, doc, addDoc, setDoc } from 'firebase/firestore';
 import { Textarea } from '@/components/ui/textarea';
+import { ImageIcon, Trash2 } from 'lucide-react';
 
 const formSchema = z.object({
   id: z.string().optional(),
@@ -48,6 +48,20 @@ export function MilestoneForm({ milestone, onSuccess }: MilestoneFormProps) {
       icon: '',
     },
   });
+  
+  const icon = form.watch('icon');
+
+  const handleIconUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file && file.type.startsWith("image/")) {
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const dataUrl = event.target?.result as string;
+        form.setValue('icon', dataUrl);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     try {
@@ -127,15 +141,42 @@ export function MilestoneForm({ milestone, onSuccess }: MilestoneFormProps) {
             </FormItem>
           )}
         />
-         <FormField
+        <FormField
           control={form.control}
           name="icon"
           render={({ field }) => (
             <FormItem>
               <FormLabel>Icon</FormLabel>
-              <FormControl>
-                <Input placeholder="Enter an emoji or icon URL" {...field} />
-              </FormControl>
+              <div className="flex items-center gap-3">
+                <div className="flex-1">
+                  <label htmlFor="milestone-icon-upload" className="flex items-center justify-center gap-2 h-20 border-2 border-dashed border-border rounded-lg cursor-pointer hover:border-primary/50 hover:bg-accent/50 transition-colors">
+                    {icon ? (
+                      icon.startsWith("data:image") ? (
+                        <img src={icon} alt="Milestone icon" className="h-12 w-12 object-contain" />
+                      ) : (
+                        <span className="text-4xl">{icon}</span>
+                      )
+                    ) : (
+                      <div className="text-center">
+                        <ImageIcon className="h-5 w-5 mx-auto mb-1 text-muted-foreground" />
+                        <span className="text-xs text-muted-foreground">Upload Icon or enter emoji</span>
+                      </div>
+                    )}
+                  </label>
+                  <input id="milestone-icon-upload" type="file" accept="image/*" onChange={handleIconUpload} className="hidden" />
+                </div>
+                <Input
+                  placeholder="Or enter an emoji"
+                  value={field.value || ''}
+                  onChange={field.onChange}
+                  className="w-48"
+                />
+                {icon && (
+                  <Button variant="ghost" size="icon" onClick={() => form.setValue('icon', '')} className="h-8 w-8 text-destructive">
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                )}
+              </div>
               <FormMessage />
             </FormItem>
           )}

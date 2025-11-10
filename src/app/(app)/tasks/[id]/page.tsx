@@ -5,7 +5,7 @@ import { useMemo } from 'react';
 import { useParams } from 'next/navigation';
 import { useDoc, useFirestore, useMemoFirebase } from '@/firebase';
 import { doc, Timestamp } from 'firebase/firestore';
-import type { Task } from '@/lib/definitions';
+import type { Task, Workflow } from '@/lib/definitions';
 import { Header } from '@/components/common/Header';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -56,6 +56,10 @@ function renderValue(value: any) {
     return value.map(item => String(item)).join(', ');
   }
   if (typeof value === 'object') {
+     // Special handling for user/location/carrier selectors that store objects
+    if (value.name) return <span className="font-medium">{value.name}</span>;
+    if (value.userName) return <span className="font-medium">{value.userName}</span>;
+
     return (
       <pre className="text-xs bg-muted p-2 rounded-md overflow-x-auto">
         {JSON.stringify(value, null, 2)}
@@ -110,18 +114,27 @@ export default function TaskDetailPage() {
     }
   }, [firestore, decodedPath]);
 
-  const { data: task, isLoading, error } = useDoc<Task>(taskRef);
+  const { data: task, isLoading: isLoadingTask, error: taskError } = useDoc<Task>(taskRef);
+
+  const workflowRef = useMemoFirebase(() => {
+    if (!firestore || !task?.workflowId) return null;
+    return doc(firestore, 'workflows', task.workflowId);
+  }, [firestore, task?.workflowId]);
+
+  const { data: workflow, isLoading: isLoadingWorkflow } = useDoc<Workflow>(workflowRef);
+
+  const isLoading = isLoadingTask || isLoadingWorkflow;
 
   if (isLoading) {
     return <div className="flex justify-center items-center h-full"><Loader2 className="h-8 w-8 animate-spin" /></div>;
   }
 
-  if (error || !decodedPath) {
+  if (taskError || !decodedPath) {
     return (
         <div className="p-8 text-center">
             <ServerCrash className="h-12 w-12 mx-auto text-destructive mb-4" />
             <h2 className="text-xl font-semibold text-destructive">Error Loading Task</h2>
-            <p className="text-muted-foreground mt-2">{error?.message || "The document path is invalid."}</p>
+            <p className="text-muted-foreground mt-2">{taskError?.message || "The document path is invalid."}</p>
         </div>
     );
   }
@@ -189,20 +202,33 @@ export default function TaskDetailPage() {
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                    {task.data?.steps && Object.entries(task.data.steps).map(([stepId, widgets]) => (
-                        <div key={stepId} className="border p-4 rounded-lg">
-                            <h3 className="font-semibold mb-2">Step: {stepId}</h3>
-                            <div className="space-y-2">
-                                {Object.entries(widgets).map(([widgetId, widgetValue]) => (
-                                    <div key={widgetId} className="grid grid-cols-3 gap-4 text-sm">
-                                        <div className="font-medium text-muted-foreground capitalize">{widgetId.replace(/([A-Z])/g, ' $1')}</div>
-                                        <div className="col-span-2">{renderValue(widgetValue)}</div>
-                                    </div>
-                                ))}
+                    {workflow && workflow.steps.map(step => {
+                        const stepData = task.data?.steps[step.id];
+                        if (!stepData) return null;
+
+                        return (
+                            <div key={step.id} className="border p-4 rounded-lg">
+                                <h3 className="font-semibold mb-3 border-b pb-2">{step.name}</h3>
+                                <div className="space-y-3">
+                                    {step.widgets
+                                        .filter(widget => widget.type !== 'step-header' && widget.type !== 'step-footer' && widget.type !== 'progress-bar')
+                                        .map(widget => {
+                                        const widgetValue = stepData[widget.id];
+                                        if (widgetValue === undefined) return null;
+                                        
+                                        return (
+                                            <div key={widget.id} className="grid grid-cols-3 gap-4 text-sm items-start">
+                                                <div className="font-medium text-muted-foreground">{widget.label || widget.type}</div>
+                                                <div className="col-span-2">{renderValue(widgetValue)}</div>
+                                            </div>
+                                        )
+                                    })}
+                                </div>
                             </div>
-                        </div>
-                    ))}
-                     {!task.data?.steps && <p className="text-muted-foreground text-center">No data captured for this task.</p>}
+                        )
+                    })}
+                     {!workflow && <p className="text-muted-foreground text-center">Could not load workflow definition to display formatted data.</p>}
+                     {workflow && (!task.data?.steps || Object.keys(task.data.steps).length === 0) && <p className="text-muted-foreground text-center">No data captured for this task.</p>}
                 </CardContent>
             </Card>
         </div>

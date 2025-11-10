@@ -1,6 +1,6 @@
 
 import { collection, doc, writeBatch, type Firestore } from 'firebase/firestore';
-import { sampleOrganizations, sampleBranches, sampleWarehouses, sampleLocations, sampleCarriers, sampleDrivers, sampleUsers, sampleDimensioningDevices, sampleScreeningDevices, sampleDevices } from './seed-data';
+import { sampleOrganizations, sampleBranches, sampleWarehouses, sampleLocations, sampleCarriers, sampleDrivers, sampleUsers, sampleDimensioningDevices, sampleScreeningDevices, sampleDevices, sampleMilestones } from './seed-data';
 import { Organization, Branch, Warehouse } from './definitions';
 
 // Helper to generate a URL-friendly ID from a name
@@ -99,6 +99,13 @@ export async function seedDatabase(db: Firestore) {
     const docId = createId(driver.name);
     const docRef = doc(driversCollection, docId);
     secondBatch.set(docRef, { ...driver, id: docId });
+  });
+
+  // Seed Milestones
+  const milestonesCollection = collection(db, 'milestones');
+  sampleMilestones.forEach(milestone => {
+    const docRef = doc(milestonesCollection);
+    secondBatch.set(docRef, { ...milestone, id: docRef.id });
   });
 
 

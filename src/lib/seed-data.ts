@@ -1,5 +1,5 @@
 
-import type { WarehouseLocation, Carrier, Driver, Forklift, UserProfile, Device, DimensioningDevice, ScreeningDevice, Organization, Branch, Warehouse } from './definitions';
+import type { WarehouseLocation, Carrier, Driver, Forklift, UserProfile, Device, DimensioningDevice, ScreeningDevice, Organization, Branch, Warehouse, Milestone } from './definitions';
 
 export const sampleOrganizations: Omit<Organization, 'id'>[] = [
     { name: 'LogiCore Dynamics' },
@@ -255,6 +255,66 @@ export const sampleDevices: Omit<Device, 'id'>[] = [
         }
     }
 ];
+
+export const sampleMilestones: Omit<Milestone, 'id'>[] = [
+    {
+        code: "RLS",
+        name: "Released",
+        event: "load-complete",
+        descriptionTemplate: "SRC=Cargomatrix | Cargo released for {reference} | LOC={facility}",
+        icon: "🚚"
+    },
+    {
+        code: "RCV",
+        name: "Received",
+        event: "unload-complete",
+        descriptionTemplate: "SRC=Cargomatrix | Cargo received for {reference} | LOC={facility}",
+        icon: "🚛"
+    },
+    {
+        code: "CIC",
+        name: "Inspection Complete",
+        event: "inspection-complete",
+        descriptionTemplate: "SRC=Cargomatrix | Inspection completed for {reference} | LOC={facility}",
+        icon: "🛡️"
+    },
+    {
+        code: "PKC",
+        name: "Packing Complete",
+        event: "follow-up-created",
+        descriptionTemplate: "SRC=Cargomatrix | Packing completed for {reference} | LOC={facility}",
+        icon: "📦"
+    },
+    {
+        code: "PRE",
+        name: "Cargo Prepared For Loading",
+        event: "build-complete",
+        descriptionTemplate: "SRC=Cargomatrix | {reference} is prepared and ready for loading | LOC={facility}",
+        icon: "📦"
+    },
+    {
+        code: "WPK",
+        name: "Warehouse Picked",
+        event: "pick-complete",
+        descriptionTemplate: "SRC=Cargomatrix | {reference} is picked and ready for {process} | LOC={facility}",
+        icon: " forklift"
+    },
+    {
+        code: "WPT",
+        name: "Warehouse Put Away",
+        event: "put-away-complete",
+        descriptionTemplate: "SRC=Cargomatrix | Warehouse put-away is completed for {reference} | LOC={facility}",
+        icon: " forklift"
+    },
+    {
+        code: "ADR",
+        name: "Arrival Documents Reviewed",
+        event: "unload-pending",
+        descriptionTemplate: "SRC=Cargomatrix | Arrival documents received for {reference} | LOC={facility}",
+        icon: "📋"
+    }
+];
+
 
 // Note: Forklifts are part of the 'devices' collection now
 export const sampleForklifts: Omit<Forklift, 'id'>[] = [];

@@ -14,6 +14,7 @@ import {
   DrawerHeader,
   DrawerTitle,
   DrawerDescription,
+  DrawerPortal,
 } from "@/components/ui/drawer"
 import {
   Sheet,
@@ -35,6 +36,7 @@ type SelectorWrapperProps = {
   children: React.ReactNode
   displayMode?: SelectorDisplayMode
   fullScreen?: boolean
+  inline?: boolean // New prop
 }
 
 export function SelectorWrapper({
@@ -46,6 +48,7 @@ export function SelectorWrapper({
   children,
   displayMode = "bottom-sheet",
   fullScreen = false,
+  inline = false, // Default to false
 }: SelectorWrapperProps) {
   const isMobile = useIsMobile()
   const effectiveDisplayMode = isMobile ? "bottom-sheet" : displayMode
@@ -74,15 +77,19 @@ export function SelectorWrapper({
     </DrawerHeader>
   )
 
+  const renderDrawerContent = () => (
+    <DrawerContent className="max-h-[90vh]">
+        <div className="p-4 flex flex-col gap-4 h-full">
+        {drawerHeaderContent}
+        <div className="flex-1 overflow-auto">{children}</div>
+        </div>
+    </DrawerContent>
+  )
+
   if (effectiveDisplayMode === "bottom-sheet") {
     return (
-      <Drawer open={open} onOpenChange={onOpenChange} modal={false}>
-        <DrawerContent className="max-h-[90vh]">
-          <div className="p-4 flex flex-col gap-4 h-full">
-            {drawerHeaderContent}
-            <div className="flex-1 overflow-auto">{children}</div>
-          </div>
-        </DrawerContent>
+      <Drawer open={open} onOpenChange={onOpenChange} modal={!inline}>
+        {inline ? renderDrawerContent() : <DrawerPortal>{renderDrawerContent()}</DrawerPortal>}
       </Drawer>
     )
   }

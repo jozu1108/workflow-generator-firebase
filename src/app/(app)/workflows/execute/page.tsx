@@ -173,6 +173,7 @@ export default function ExecutePage() {
                       workflow={workflow}
                       onComplete={handleComplete}
                       onCancel={handleCancel}
+                      inlineSelectors={true}
                     />
                 </div>
             </div>

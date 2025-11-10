@@ -49,9 +49,10 @@ interface WorkflowExecutorProps {
   workflow: Workflow
   onComplete: (data: Record<string, any>) => void
   onCancel: () => void
+  inlineSelectors?: boolean;
 }
 
-export function WorkflowExecutor({ workflow, onComplete, onCancel }: WorkflowExecutorProps) {
+export function WorkflowExecutor({ workflow, onComplete, onCancel, inlineSelectors = false }: WorkflowExecutorProps) {
   const [currentStepIndex, setCurrentStepIndex] = useState(0)
   const [stepData, setStepData] = useState<Record<string, any>>({})
   const [collapsedSteps, setCollapsedSteps] = useState<Record<number, boolean>>({})
@@ -233,7 +234,7 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel }: WorkflowExe
             onChange={(forklift: Forklift | undefined) => handleFieldChange(widget.id, forklift)}
             label={widget.label || "Select Forklift"}
             required={widget.required}
-            settings={widget.settings}
+            settings={{...widget.settings, inline: inlineSelectors}}
           />
         )
 
@@ -244,7 +245,7 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel }: WorkflowExe
             onChange={(door: WarehouseDoor | undefined) => handleFieldChange(widget.id, door)}
             label={widget.label || "Select Door"}
             required={widget.required}
-            settings={widget.settings}
+            settings={{...widget.settings, inline: inlineSelectors}}
           />
         )
 
@@ -255,7 +256,7 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel }: WorkflowExe
             onChange={(carrier: Carrier | undefined) => handleFieldChange(widget.id, carrier)}
             label={widget.label || "Select Carrier"}
             required={widget.required}
-            settings={widget.settings}
+            settings={{...widget.settings, inline: inlineSelectors}}
           />
         )
 
@@ -270,7 +271,7 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel }: WorkflowExe
             label={widget.label || "Select Driver"}
             required={widget.required}
             selectedCarrier={selectedCarrier}
-            settings={widget.settings}
+            settings={{...widget.settings, inline: inlineSelectors}}
           />
         )
 
@@ -282,6 +283,7 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel }: WorkflowExe
             label={widget.label || "Assignees"}
             required={widget.required}
             maxAssignees={widget.settings?.maxAssignees}
+            settings={{...widget.settings, inline: inlineSelectors}}
           />
         )
 
@@ -323,7 +325,7 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel }: WorkflowExe
             onChange={(codes: SelectedHandlingCode[]) => handleFieldChange(widget.id, codes)}
             label={widget.label || "Handling Codes"}
             required={widget.required}
-            settings={widget.settings}
+            settings={{...widget.settings, inline: inlineSelectors}}
           />
         )
 
@@ -334,7 +336,7 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel }: WorkflowExe
             onChange={(location: any) => handleFieldChange(widget.id, location)}
             label={widget.label || "Select Location"}
             required={widget.required}
-            settings={widget.settings}
+            settings={{...widget.settings, inline: inlineSelectors}}
           />
         )
 
@@ -494,7 +496,7 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel }: WorkflowExe
   const footerWidget = currentStep.widgets?.find(w => w.type === 'step-footer');
 
   return (
-    <div className="h-full flex flex-col bg-background max-w-md mx-auto overflow-hidden">
+    <div className="h-full flex flex-col bg-background max-w-md mx-auto overflow-hidden relative">
       {!currentStep.fullScreen && (
         <div className="sticky top-0 z-10 bg-background/95 backdrop-blur-sm border-b">
           <div className="px-3 py-3 flex items-center justify-between gap-2">

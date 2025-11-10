@@ -15,6 +15,7 @@ import type {
   Note,
   Driver,
   TriggeredMilestone,
+  Task,
 } from "@/lib/definitions"
 import { Button } from "@/components/ui/button"
 import { CameraCapture } from "@/components/widgets/camera-capture"
@@ -50,7 +51,7 @@ import { useUser } from "@/firebase"
 
 interface WorkflowExecutorProps {
   workflow: Workflow
-  onComplete: (data: {stepData: Record<string, any>, milestoneHistory: TriggeredMilestone[]}) => void
+  onComplete: (data: {stepData: Record<string, any>, milestoneHistory: TriggeredMilestone[], finalStatus: Task['status']}) => void
   onCancel: () => void
   inlineSelectors?: boolean;
 }
@@ -60,6 +61,7 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, inlineSelecto
   const [stepData, setStepData] = useState<Record<string, any>>({})
   const [dialogWidget, setDialogWidget] = useState<StepWidget | null>(null);
   const [milestoneHistory, setMilestoneHistory] = useState<TriggeredMilestone[]>([]);
+  const [finalStatus, setFinalStatus] = useState<Task['status']>('completed');
   const { user } = useUser();
 
 
@@ -135,19 +137,23 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, inlineSelecto
 
     // Trigger milestones for the completed step
     if (currentStep.milestones && currentStep.milestones.length > 0) {
-        const newMilestones = currentStep.milestones.map(m => ({
-            ...m,
-            id: uuidv4(),
-            timestamp: new Date().toISOString(),
-            stepId: currentStep.id,
-            userId: user?.uid,
-            // TODO: Add logic to extract a reference number from stepData
-        }));
+        const newMilestones = currentStep.milestones.map(m => {
+            if (m.updatesTaskStatus) {
+                setFinalStatus(m.updatesTaskStatus);
+            }
+            return {
+                ...m,
+                id: uuidv4(),
+                timestamp: new Date().toISOString(),
+                stepId: currentStep.id,
+                userId: user?.uid,
+            };
+        });
         setMilestoneHistory(prev => [...prev, ...newMilestones]);
     }
 
     if (isLastStep) {
-      onComplete({stepData, milestoneHistory})
+      onComplete({stepData, milestoneHistory, finalStatus})
     } else {
       setCurrentStepIndex(currentStepIndex + 1)
     }

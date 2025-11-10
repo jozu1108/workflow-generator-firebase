@@ -38,7 +38,7 @@ export default function ExecutePage() {
     }
   }, [workflowId, firestore]);
 
-  const handleComplete = async (data: {stepData: Record<string, any>, milestoneHistory: TriggeredMilestone[]}) => {
+  const handleComplete = async (data: {stepData: Record<string, any>, milestoneHistory: TriggeredMilestone[], finalStatus: Task['status']}) => {
     if (!workflow || !user) {
         toast({ variant: 'destructive', title: 'Error', description: 'Cannot save task. Workflow or user not found.' });
         return;
@@ -54,7 +54,7 @@ export default function ExecutePage() {
         workflowId: workflow.id,
         workflowName: workflow.name,
         workflowType: workflow.category.toLowerCase() as any, // This is an assumption
-        status: 'completed',
+        status: data.finalStatus,
         priority: 'medium', // Default priority
         assignedTo: user.uid,
         orgId: placeholderOrgId,

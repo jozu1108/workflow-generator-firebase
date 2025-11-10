@@ -54,6 +54,7 @@ export interface MilestoneDefinition {
   name: string;
   description: string;
   icon?: string;
+  updatesTaskStatus?: Task['status'];
 }
 
 export interface WorkflowStep {
@@ -181,12 +182,7 @@ export interface SelectedHandlingCode {
   validatedAt?: Date;
 }
 
-export interface TriggeredMilestone {
-  id: string;
-  code: string;
-  name: string;
-  description: string;
-  icon?: string;
+export interface TriggeredMilestone extends MilestoneDefinition {
   timestamp: string; // ISO 8601 string
   stepId: string;
   userId?: string;

@@ -57,7 +57,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { WorkflowExecutor } from "@/components/workflow/workflow-executor"
 import { MobileDeviceFrame } from "@/components/mobile-device-frame"
 import { saveWorkflow, getWorkflow } from "@/lib/workflow-storage"
-import type { Workflow, WorkflowStep, StepWidget, WorkflowField, WidgetType, MilestoneDefinition } from "@/lib/definitions"
+import type { Workflow, WorkflowStep, StepWidget, WorkflowField, WidgetType, MilestoneDefinition, Task } from "@/lib/definitions"
 import { WidgetSelectorModal } from "@/components/workflow/widget-selector-modal"
 import { WidgetSettingsModal } from "@/components/workflow/widget-settings-modal"
 import { CameraCapture } from "@/components/widgets/camera-capture"
@@ -531,6 +531,8 @@ export default function DesignerPage() {
         </React.Suspense>
     )
 }
+
+const taskStatuses: Task['status'][] = ['pending', 'in-progress', 'completed', 'denied', 'cancelled'];
 
 function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps) {
   const [name, setName] = useState(workflow?.name || "")
@@ -1052,6 +1054,18 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
                                      <Input placeholder="Name" value={milestone.name} onChange={e => handleUpdateMilestone(index, { name: e.target.value })} />
                                 </div>
                                 <Textarea placeholder="Description..." value={milestone.description} onChange={e => handleUpdateMilestone(index, { description: e.target.value })} rows={2} />
+                                <div className="space-y-1">
+                                  <Label className="text-xs">Set Task Status (Optional)</Label>
+                                  <Select value={milestone.updatesTaskStatus || ''} onValueChange={value => handleUpdateMilestone(index, { updatesTaskStatus: value as Task['status'] })}>
+                                      <SelectTrigger><SelectValue placeholder="Don't change status" /></SelectTrigger>
+                                      <SelectContent>
+                                        <SelectItem value="">Don't change status</SelectItem>
+                                        {taskStatuses.map(status => (
+                                          <SelectItem key={status} value={status}>{status.charAt(0).toUpperCase() + status.slice(1)}</SelectItem>
+                                        ))}
+                                      </SelectContent>
+                                  </Select>
+                                </div>
                             </div>
                              <Button variant="ghost" size="icon" className="mt-2 text-muted-foreground hover:text-destructive" onClick={() => handleDeleteMilestone(index)}>
                                 <Trash2 className="h-4 w-4" />

@@ -28,6 +28,7 @@ interface CarrierSelectorProps {
       requirePlateNumber?: boolean,
       requireTrailerNumber?: boolean,
       enableDeliveryOrderScan?: boolean,
+      inline?: boolean
   }
 }
 
@@ -366,6 +367,7 @@ export function CarrierSelector({ value, onChange, label = "Carrier", required, 
           icon={<Truck className="h-5 w-5 text-primary" />}
           displayMode={settings?.displayMode || "bottom-sheet"}
           fullScreen={settings?.fullScreen}
+          inline={settings?.inline}
       >
           {dialogContent}
       </SelectorWrapper>

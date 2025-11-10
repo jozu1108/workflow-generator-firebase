@@ -25,6 +25,7 @@ interface ForkliftSelectorProps {
     allowQRScan?: boolean
     displayMode?: "bottom-sheet" | "modal" | "side-sheet"
     fullScreen?: boolean
+    inline?: boolean
   };
   forceOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -217,6 +218,7 @@ export function ForkliftSelector({ value, onChange, label = "Forklift", required
             icon={<ForkliftIcon className="h-5 w-5 text-primary" />}
             displayMode={settings?.displayMode || "bottom-sheet"}
             fullScreen={settings?.fullScreen}
+            inline={settings?.inline}
         >
             {dialogContent}
         </SelectorWrapper>
@@ -228,6 +230,7 @@ export function ForkliftSelector({ value, onChange, label = "Forklift", required
             description="Scan the QR code on the forklift to select it"
             icon={<QrCode className="h-5 w-5 text-primary" />}
             displayMode="modal"
+            inline={settings?.inline}
         >
             {qrDialogContent}
         </SelectorWrapper>

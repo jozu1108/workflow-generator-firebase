@@ -24,6 +24,7 @@ interface DoorSelectorProps {
     doorTypeFilter?: string
     displayMode?: "bottom-sheet" | "modal" | "side-sheet"
     fullScreen?: boolean
+    inline?: boolean
   }
 }
 
@@ -327,6 +328,7 @@ export function DoorSelector({ value, onChange, label = "Warehouse Door", requir
         icon={<DoorOpen className="h-5 w-5 text-primary" />}
         displayMode={settings?.displayMode || "bottom-sheet"}
         fullScreen={settings?.fullScreen}
+        inline={settings?.inline}
         >
         {dialogContent}
       </SelectorWrapper>
@@ -337,6 +339,7 @@ export function DoorSelector({ value, onChange, label = "Warehouse Door", requir
         description="Scan the QR code on the warehouse door to register it"
         icon={<QrCode className="h-5 w-5 text-primary" />}
         displayMode="modal"
+        inline={settings?.inline}
         >
         {qrDialogContent}
       </SelectorWrapper>

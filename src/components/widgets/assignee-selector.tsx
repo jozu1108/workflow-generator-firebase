@@ -98,6 +98,7 @@ interface AssigneeSelectorProps {
   settings?: {
     displayMode?: SelectorDisplayMode
     fullScreen?: boolean
+    inline?: boolean
   }
 }
 
@@ -277,6 +278,7 @@ export function AssigneeSelector({
         onOpenChange={setOpen}
         displayMode={settings?.displayMode}
         fullScreen={settings?.fullScreen}
+        inline={settings?.inline}
         title="Select Assignees"
         description={
           maxAssignees

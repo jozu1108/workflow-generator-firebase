@@ -43,6 +43,7 @@ interface HandlingCodesSelectorProps {
     displayMode?: "list" | "compact"
     allowWrap?: boolean
     visibleTagsCount?: number
+    inline?: boolean
     [key: string]: any
   }
 }
@@ -892,132 +893,130 @@ export function HandlingCodesSelector({
 
       {renderSelectedDisplay()}
 
-      <Dialog open={open} onOpenChange={setOpen}>
-        <SelectorWrapper
-            open={open}
-            onOpenChange={setOpen}
-            title="IATA Special Handling Codes"
-            description="Select the handling codes that apply to this shipment. Each code has specific requirements that must be completed."
-            icon={<Package className="h-5 w-5 text-primary" />}
-            displayMode={settings?.displayMode || "bottom-sheet"}
-            fullScreen={settings?.fullScreen}
-        >
-          <div className="space-y-4 flex-1 overflow-auto p-1">
-            <div className="space-y-3 sticky top-0 bg-background py-2">
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input
-                  placeholder="Search handling codes..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-9"
-                />
-              </div>
-
-              <Tabs value={filterCategory} onValueChange={(v) => setFilterCategory(v as any)}>
-                <TabsList className="w-full justify-start overflow-x-auto flex-wrap h-auto">
-                  <TabsTrigger value="all">All</TabsTrigger>
-                  <TabsTrigger value="dangerous-goods">
-                    <Flame className="h-4 w-4 mr-1" />
-                    Dangerous Goods
-                  </TabsTrigger>
-                  <TabsTrigger value="temperature-control">
-                    <Thermometer className="h-4 w-4 mr-1" />
-                    Temperature
-                  </TabsTrigger>
-                  <TabsTrigger value="perishables">
-                    <Heart className="h-4 w-4 mr-1" />
-                    Perishables
-                  </TabsTrigger>
-                  <TabsTrigger value="special-priority">
-                    <Star className="h-4 w-4 mr-1" />
-                    Priority
-                  </TabsTrigger>
-                  <TabsTrigger value="valuable-cargo">
-                    <Shield className="h-4 w-4 mr-1" />
-                    Valuable
-                  </TabsTrigger>
-                  <TabsTrigger value="other">Other</TabsTrigger>
-                </TabsList>
-              </Tabs>
+      <SelectorWrapper
+          open={open}
+          onOpenChange={setOpen}
+          title="IATA Special Handling Codes"
+          description="Select the handling codes that apply to this shipment. Each code has specific requirements that must be completed."
+          icon={<Package className="h-5 w-5 text-primary" />}
+          displayMode={settings?.displayMode || "bottom-sheet"}
+          fullScreen={settings?.fullScreen}
+          inline={settings?.inline}
+      >
+        <div className="space-y-4 flex-1 overflow-auto p-1">
+          <div className="space-y-3 sticky top-0 bg-background py-2">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                placeholder="Search handling codes..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-9"
+              />
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {filteredCodes.map((code) => {
-                const isSelected = selectedCodes.some((c) => c.code === code.code)
-                return (
-                  <button
-                    key={code.code}
-                    onClick={() => handleToggleCode(code)}
-                    className={`p-4 rounded-lg border-2 transition-all text-left ${
-                      isSelected
-                        ? "border-primary bg-primary/5"
-                        : "border-border hover:border-primary/50 hover:bg-primary/5"
-                    }`}
-                  >
-                    <div className="space-y-2">
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="flex items-center gap-2">
-                          <Badge className={getCategoryColor(code.category)} variant="outline">
-                            {getCategoryIcon(code.category)}
-                            <span className="ml-1 font-bold">{code.code}</span>
-                          </Badge>
-                          {isSelected && <CheckCircle2 className="h-5 w-5 text-primary" />}
-                        </div>
-                        {code.monitoring?.enabled && (
-                          <Badge variant="outline" className="bg-blue-500/10 text-blue-600 border-blue-500/20">
-                            <Clock className="h-3 w-3 mr-1" />
-                            Monitor
-                          </Badge>
-                        )}
+            <Tabs value={filterCategory} onValueChange={(v) => setFilterCategory(v as any)}>
+              <TabsList className="w-full justify-start overflow-x-auto flex-wrap h-auto">
+                <TabsTrigger value="all">All</TabsTrigger>
+                <TabsTrigger value="dangerous-goods">
+                  <Flame className="h-4 w-4 mr-1" />
+                  Dangerous Goods
+                </TabsTrigger>
+                <TabsTrigger value="temperature-control">
+                  <Thermometer className="h-4 w-4 mr-1" />
+                  Temperature
+                </TabsTrigger>
+                <TabsTrigger value="perishables">
+                  <Heart className="h-4 w-4 mr-1" />
+                  Perishables
+                </TabsTrigger>
+                <TabsTrigger value="special-priority">
+                  <Star className="h-4 w-4 mr-1" />
+                  Priority
+                </TabsTrigger>
+                <TabsTrigger value="valuable-cargo">
+                  <Shield className="h-4 w-4 mr-1" />
+                  Valuable
+                </TabsTrigger>
+                <TabsTrigger value="other">Other</TabsTrigger>
+              </TabsList>
+            </Tabs>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {filteredCodes.map((code) => {
+              const isSelected = selectedCodes.some((c) => c.code === code.code)
+              return (
+                <button
+                  key={code.code}
+                  onClick={() => handleToggleCode(code)}
+                  className={`p-4 rounded-lg border-2 transition-all text-left ${
+                    isSelected
+                      ? "border-primary bg-primary/5"
+                      : "border-border hover:border-primary/50 hover:bg-primary/5"
+                  }`}
+                >
+                  <div className="space-y-2">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <Badge className={getCategoryColor(code.category)} variant="outline">
+                          {getCategoryIcon(code.category)}
+                          <span className="ml-1 font-bold">{code.code}</span>
+                        </Badge>
+                        {isSelected && <CheckCircle2 className="h-5 w-5 text-primary" />}
                       </div>
-                      <div>
-                        <div className="font-semibold text-sm">{code.name}</div>
-                        <div className="text-xs text-muted-foreground mt-1">{code.description}</div>
-                      </div>
-                      <div className="text-xs text-muted-foreground">
-                        {code.requirements.filter((r) => r.required).length} required fields
-                      </div>
+                      {code.monitoring?.enabled && (
+                        <Badge variant="outline" className="bg-blue-500/10 text-blue-600 border-blue-500/20">
+                          <Clock className="h-3 w-3 mr-1" />
+                          Monitor
+                        </Badge>
+                      )}
                     </div>
-                  </button>
-                )
-              })}
+                    <div>
+                      <div className="font-semibold text-sm">{code.name}</div>
+                      <div className="text-xs text-muted-foreground mt-1">{code.description}</div>
+                    </div>
+                    <div className="text-xs text-muted-foreground">
+                      {code.requirements.filter((r) => r.required).length} required fields
+                    </div>
+                  </div>
+                </button>
+              )
+            })}
+          </div>
+
+          {filteredCodes.length === 0 && (
+            <div className="text-center py-8 text-muted-foreground">
+              <p>No handling codes found matching your search</p>
             </div>
+          )}
+        </div>
 
-            {filteredCodes.length === 0 && (
-              <div className="text-center py-8 text-muted-foreground">
-                <p>No handling codes found matching your search</p>
-              </div>
-            )}
-          </div>
+        <div className="flex justify-end gap-2 pt-4 border-t">
+          <Button variant="outline" onClick={() => setOpen(false)}>
+            Close
+          </Button>
+        </div>
+      </SelectorWrapper>
 
-          <div className="flex justify-end gap-2 pt-4 border-t">
-            <Button variant="outline" onClick={() => setOpen(false)}>
-              Close
-            </Button>
-          </div>
-        </SelectorWrapper>
-      </Dialog>
+      <SelectorWrapper
+          open={detailsOpen}
+          onOpenChange={setDetailsOpen}
+          title="Handling Code Details"
+          description="Complete all required fields to validate this handling code"
+          icon={<FileText className="h-5 w-5 text-primary" />}
+          displayMode={settings?.displayMode || "bottom-sheet"}
+          fullScreen={settings?.fullScreen}
+          inline={settings?.inline}
+      >
+        {renderCodeDetailsForm()}
 
-      <Dialog open={detailsOpen} onOpenChange={setDetailsOpen}>
-        <SelectorWrapper
-            open={detailsOpen}
-            onOpenChange={setDetailsOpen}
-            title="Handling Code Details"
-            description="Complete all required fields to validate this handling code"
-            icon={<FileText className="h-5 w-5 text-primary" />}
-            displayMode={settings?.displayMode || "bottom-sheet"}
-            fullScreen={settings?.fullScreen}
-        >
-          {renderCodeDetailsForm()}
-
-          <div className="flex justify-end gap-2 pt-4 border-t">
-            <Button variant="outline" onClick={() => setDetailsOpen(false)}>
-              Close
-            </Button>
-          </div>
-        </SelectorWrapper>
-      </Dialog>
+        <div className="flex justify-end gap-2 pt-4 border-t">
+          <Button variant="outline" onClick={() => setDetailsOpen(false)}>
+            Close
+          </Button>
+        </div>
+      </SelectorWrapper>
     </div>
   )
 }

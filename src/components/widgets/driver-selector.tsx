@@ -19,6 +19,7 @@ import { User, Search, Plus, ScanLine } from "lucide-react"
 import type { Driver, Carrier } from "@/lib/definitions"
 import { useToast } from "@/hooks/use-toast"
 import { LicenseScanner } from "./license-scanner"
+import { SelectorWrapper, SelectorDisplayMode } from "./selector-wrapper"
 
 
 interface DriverSelectorProps {
@@ -29,6 +30,9 @@ interface DriverSelectorProps {
   selectedCarrier?: Carrier // Filter drivers based on selected carrier
   settings?: {
     autoOpen?: boolean;
+    displayMode?: SelectorDisplayMode;
+    fullScreen?: boolean;
+    inline?: boolean;
     [key: string]: any;
   }
 }
@@ -226,6 +230,129 @@ export function DriverSelector({ value, onChange, label = "Driver", required, se
     })
   }
 
+  const dialogContent = (
+    <div className="space-y-4 flex-1 overflow-auto p-1">
+        <Button
+        onClick={() => setShowLicenseScanner(true)}
+        variant="outline"
+        className="w-full h-auto p-4 border-2 border-dashed border-primary/50 bg-primary/5 hover:bg-primary/10 hover:border-primary"
+        >
+        <ScanLine className="h-5 w-5 mr-2 text-primary" />
+        <div className="text-left flex-1">
+            <div className="font-semibold">Scan Driver's License</div>
+            <div className="text-xs text-muted-foreground">
+            Capture and extract driver information automatically using AI
+            </div>
+        </div>
+        </Button>
+
+        {/* Search */}
+        <div className="space-y-3 sticky top-0 bg-background py-2">
+        <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+            placeholder="Search drivers..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="pl-9"
+            />
+        </div>
+
+        {/* Employment Type Filter */}
+        <div className="flex gap-2 flex-wrap">
+            <span className="text-sm font-medium text-muted-foreground my-auto">Type:</span>
+            <Button
+            variant={filterType === "all" ? "secondary" : "ghost"}
+            size="sm"
+            onClick={() => setFilterType("all")}
+            >
+            All
+            </Button>
+            <Button
+            variant={filterType === "company" ? "secondary" : "ghost"}
+            size="sm"
+            onClick={() => setFilterType("company")}
+            >
+            Company
+            </Button>
+            <Button
+            variant={filterType === "freelance" ? "secondary" : "ghost"}
+            size="sm"
+            onClick={() => setFilterType("freelance")}
+            >
+            Freelance
+            </Button>
+        </div>
+        </div>
+
+        {/* Add New Driver Button */}
+        {searchQuery && !hasExactMatch && (
+        <Button
+            onClick={handleAddNew}
+            className="w-full justify-start h-auto p-4 border-2 border-dashed border-primary/50 bg-primary/5 hover:bg-primary/10"
+            variant="outline"
+        >
+            <Plus className="h-5 w-5 mr-2 text-primary" />
+            <div className="text-left">
+            <div className="font-semibold">Add "{searchQuery}"</div>
+            <div className="text-xs text-muted-foreground">Click to add this driver to the list</div>
+            </div>
+        </Button>
+        )}
+
+        {/* Driver List */}
+        <div className="space-y-2">
+        {filteredDrivers.map((driver) => (
+            <button
+            key={driver.id}
+            onClick={() => handleSelect(driver)}
+            className="w-full p-4 rounded-lg border-2 hover:border-primary/50 hover:bg-primary/5 transition-all text-left"
+            >
+            <div className="flex items-start justify-between">
+                <div className="space-y-2 flex-1">
+                <div className="flex items-center gap-2 flex-wrap">
+                    <User className="h-5 w-5 text-primary" />
+                    <span className="font-semibold">{driver.name}</span>
+                    <Badge className={getEmploymentTypeColor(driver.employmentType)}>
+                    {driver.employmentType}
+                    </Badge>
+                    <Badge className={getStatusColor(driver.status)}>{driver.status}</Badge>
+                    {driver.cdlClass && (
+                    <Badge variant="outline" className="bg-muted">
+                        CDL Class {driver.cdlClass}
+                    </Badge>
+                    )}
+                </div>
+                <div className="grid grid-cols-2 gap-2 text-sm text-muted-foreground">
+                    <div>
+                    <span className="font-medium">ID:</span> {driver.id}
+                    </div>
+                    <div>
+                    <span className="font-medium">License:</span> {driver.licenseNumber}
+                    </div>
+                    <div>
+                    <span className="font-medium">Phone:</span> {driver.phone}
+                    </div>
+                    {driver.email && (
+                    <div>
+                        <span className="font-medium">Email:</span> {driver.email}
+                    </div>
+                    )}
+                </div>
+                </div>
+            </div>
+            </button>
+        ))}
+        </div>
+
+        {filteredDrivers.length === 0 && (
+        <div className="text-center py-8 text-muted-foreground">
+            <p>No drivers found matching your search</p>
+        </div>
+        )}
+    </div>
+  );
+
 
   return (
     <div className="space-y-2">
@@ -237,177 +364,47 @@ export function DriverSelector({ value, onChange, label = "Driver", required, se
       </Label>
 
       <div className="flex items-center gap-2">
-        <Dialog open={open} onOpenChange={setOpen}>
           {value ? (
-            <DialogTrigger asChild>
-              <button className="flex-1 text-left" onClick={() => setOpen(true)}>
-                <div className="flex items-center gap-3 p-3 rounded-lg border-2 border-primary/20 bg-card hover:border-primary/40 transition-colors cursor-pointer">
-                  <User className="h-5 w-5 text-primary flex-shrink-0" />
-                  <div className="flex-1 min-w-0">
-                    <div className="font-semibold text-base">{value.name}</div>
-                    <div className="text-xs text-muted-foreground">License: {value.licenseNumber}</div>
-                  </div>
-                  <div className="flex gap-2 flex-shrink-0">
-                    <Badge className={getEmploymentTypeColor(value.employmentType)} variant="outline">
-                      {value.employmentType}
-                    </Badge>
-                    <Badge className={getStatusColor(value.status)} variant="outline">
-                      {value.status}
-                    </Badge>
-                  </div>
+            <button className="flex-1 text-left" onClick={() => setOpen(true)}>
+              <div className="flex items-center gap-3 p-3 rounded-lg border-2 border-primary/20 bg-card hover:border-primary/40 transition-colors cursor-pointer">
+                <User className="h-5 w-5 text-primary flex-shrink-0" />
+                <div className="flex-1 min-w-0">
+                  <div className="font-semibold text-base">{value.name}</div>
+                  <div className="text-xs text-muted-foreground">License: {value.licenseNumber}</div>
                 </div>
-              </button>
-            </DialogTrigger>
+                <div className="flex gap-2 flex-shrink-0">
+                  <Badge className={getEmploymentTypeColor(value.employmentType)} variant="outline">
+                    {value.employmentType}
+                  </Badge>
+                  <Badge className={getStatusColor(value.status)} variant="outline">
+                    {value.status}
+                  </Badge>
+                </div>
+              </div>
+            </button>
           ) : (
-            <DialogTrigger asChild>
               <Button
                 variant="outline"
                 className="flex-1 justify-start h-12 border-2 border-dashed hover:border-primary/50 hover:bg-primary/5 transition-all bg-transparent"
+                onClick={() => setOpen(true)}
               >
                 <User className="h-5 w-5 mr-2 text-muted-foreground" />
                 <span className="text-sm">Select Driver</span>
               </Button>
-            </DialogTrigger>
           )}
 
-          <DialogContent className="max-w-2xl max-h-[80vh] overflow-hidden flex flex-col">
-            <DialogHeader>
-              <DialogTitle className="flex items-center gap-2">
-                <User className="h-5 w-5 text-primary" />
-                Select Driver
-                {selectedCarrier && (
-                  <span className="text-sm font-normal text-muted-foreground">for {selectedCarrier.name}</span>
-                )}
-              </DialogTitle>
-              <DialogDescription>
-                {selectedCarrier
-                  ? `Search for drivers who work for ${selectedCarrier.name} or add a new one`
-                  : "Search for a driver, scan their license, or add a new one"}
-              </DialogDescription>
-            </DialogHeader>
-
-            <div className="space-y-4 flex-1 overflow-auto p-1">
-              <Button
-                onClick={() => setShowLicenseScanner(true)}
-                variant="outline"
-                className="w-full h-auto p-4 border-2 border-dashed border-primary/50 bg-primary/5 hover:bg-primary/10 hover:border-primary"
-              >
-                <ScanLine className="h-5 w-5 mr-2 text-primary" />
-                <div className="text-left flex-1">
-                  <div className="font-semibold">Scan Driver's License</div>
-                  <div className="text-xs text-muted-foreground">
-                    Capture and extract driver information automatically using AI
-                  </div>
-                </div>
-              </Button>
-
-              {/* Search */}
-              <div className="space-y-3 sticky top-0 bg-background py-2">
-                <div className="relative">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                  <Input
-                    placeholder="Search drivers..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    className="pl-9"
-                  />
-                </div>
-
-                {/* Employment Type Filter */}
-                <div className="flex gap-2 flex-wrap">
-                  <span className="text-sm font-medium text-muted-foreground my-auto">Type:</span>
-                  <Button
-                    variant={filterType === "all" ? "secondary" : "ghost"}
-                    size="sm"
-                    onClick={() => setFilterType("all")}
-                  >
-                    All
-                  </Button>
-                  <Button
-                    variant={filterType === "company" ? "secondary" : "ghost"}
-                    size="sm"
-                    onClick={() => setFilterType("company")}
-                  >
-                    Company
-                  </Button>
-                  <Button
-                    variant={filterType === "freelance" ? "secondary" : "ghost"}
-                    size="sm"
-                    onClick={() => setFilterType("freelance")}
-                  >
-                    Freelance
-                  </Button>
-                </div>
-              </div>
-
-              {/* Add New Driver Button */}
-              {searchQuery && !hasExactMatch && (
-                <Button
-                  onClick={handleAddNew}
-                  className="w-full justify-start h-auto p-4 border-2 border-dashed border-primary/50 bg-primary/5 hover:bg-primary/10"
-                  variant="outline"
-                >
-                  <Plus className="h-5 w-5 mr-2 text-primary" />
-                  <div className="text-left">
-                    <div className="font-semibold">Add "{searchQuery}"</div>
-                    <div className="text-xs text-muted-foreground">Click to add this driver to the list</div>
-                  </div>
-                </Button>
-              )}
-
-              {/* Driver List */}
-              <div className="space-y-2">
-                {filteredDrivers.map((driver) => (
-                  <button
-                    key={driver.id}
-                    onClick={() => handleSelect(driver)}
-                    className="w-full p-4 rounded-lg border-2 hover:border-primary/50 hover:bg-primary/5 transition-all text-left"
-                  >
-                    <div className="flex items-start justify-between">
-                      <div className="space-y-2 flex-1">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <User className="h-5 w-5 text-primary" />
-                          <span className="font-semibold">{driver.name}</span>
-                          <Badge className={getEmploymentTypeColor(driver.employmentType)}>
-                            {driver.employmentType}
-                          </Badge>
-                          <Badge className={getStatusColor(driver.status)}>{driver.status}</Badge>
-                          {driver.cdlClass && (
-                            <Badge variant="outline" className="bg-muted">
-                              CDL Class {driver.cdlClass}
-                            </Badge>
-                          )}
-                        </div>
-                        <div className="grid grid-cols-2 gap-2 text-sm text-muted-foreground">
-                          <div>
-                            <span className="font-medium">ID:</span> {driver.id}
-                          </div>
-                          <div>
-                            <span className="font-medium">License:</span> {driver.licenseNumber}
-                          </div>
-                          <div>
-                            <span className="font-medium">Phone:</span> {driver.phone}
-                          </div>
-                          {driver.email && (
-                            <div>
-                              <span className="font-medium">Email:</span> {driver.email}
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  </button>
-                ))}
-              </div>
-
-              {filteredDrivers.length === 0 && (
-                <div className="text-center py-8 text-muted-foreground">
-                  <p>No drivers found matching your search</p>
-                </div>
-              )}
-            </div>
-          </DialogContent>
-        </Dialog>
+          <SelectorWrapper
+            open={open}
+            onOpenChange={setOpen}
+            title="Select Driver"
+            description={selectedCarrier ? `Search for drivers who work for ${selectedCarrier.name} or add a new one` : "Search for a driver, scan their license, or add a new one"}
+            icon={<User className="h-5 w-5 text-primary" />}
+            displayMode={settings?.displayMode}
+            fullScreen={settings?.fullScreen}
+            inline={settings?.inline}
+          >
+              {dialogContent}
+          </SelectorWrapper>
       </div>
 
        <LicenseScanner 

@@ -32,6 +32,7 @@ interface UserSelectorProps {
     departmentFilter?: string
     allowMultiple?: boolean
     autoOpen?: boolean
+    isDesignerPreview?: boolean;
   }
 }
 
@@ -42,10 +43,10 @@ export function UserSelector({ value, onChange, settings, label = "User" }: User
   const firestore = useFirestore();
 
   useEffect(() => {
-    if (settings?.autoOpen) {
+    if (settings?.autoOpen && !settings?.isDesignerPreview) {
       setIsOpen(true)
     }
-  }, [settings?.autoOpen])
+  }, [settings?.autoOpen, settings?.isDesignerPreview])
 
   const usersQuery = useMemoFirebase(() => {
     const q = collection(firestore, 'users');

@@ -45,6 +45,7 @@ interface HandlingCodesSelectorProps {
     visibleTagsCount?: number
     inline?: boolean
     autoOpen?: boolean
+    isDesignerPreview?: boolean;
     [key: string]: any
   }
 }
@@ -398,10 +399,10 @@ export function HandlingCodesSelector({
   const selectedCodes = value || []
 
   useEffect(() => {
-    if (settings?.autoOpen) {
+    if (settings?.autoOpen && !settings?.isDesignerPreview) {
       setOpen(true)
     }
-  }, [settings?.autoOpen])
+  }, [settings?.autoOpen, settings?.isDesignerPreview])
 
   const displayMode = settings.displayMode || "list"
   const allowWrap = settings.allowWrap || false

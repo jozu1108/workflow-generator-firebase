@@ -26,6 +26,7 @@ interface DoorSelectorProps {
     fullScreen?: boolean
     inline?: boolean
     autoOpen?: boolean
+    isDesignerPreview?: boolean;
   }
 }
 
@@ -41,10 +42,10 @@ export function DoorSelector({ value, onChange, label = "Warehouse Door", requir
   const firestore = useFirestore();
 
   useEffect(() => {
-    if (settings?.autoOpen) {
+    if (settings?.autoOpen && !settings?.isDesignerPreview) {
       setOpen(true)
     }
-  }, [settings?.autoOpen])
+  }, [settings?.autoOpen, settings?.isDesignerPreview])
 
   const doorsQuery = useMemoFirebase(() => {
     let q = collection(firestore, 'locations');

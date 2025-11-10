@@ -27,10 +27,12 @@ interface LocationSelectorProps {
     customIcon?: string // Lucide icon name
     customTitle?: string
     displayMode?: "bottom-sheet" | "modal" | "side-sheet"
-    fullScreen?: boolean
+    fullScreen?: boolean;
+    autoOpen?: boolean;
+    isDesignerPreview?: boolean;
   }
   forceOpen?: boolean
-  onOpenChange?: (open: boolean) => void
+  onOpenChange?: (open: boolean) => void;
   isEmbedded?: boolean;
 }
 
@@ -82,10 +84,10 @@ export function LocationSelector({
 
 
   useEffect(() => {
-    if (forceOpen) {
+    if (forceOpen || (settings?.autoOpen && !settings.isDesignerPreview)) {
       setOpen(true)
     }
-  }, [forceOpen])
+  }, [forceOpen, settings?.autoOpen, settings?.isDesignerPreview])
 
   useEffect(() => {
     if (onOpenChange) {

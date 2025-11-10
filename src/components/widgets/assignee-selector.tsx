@@ -100,6 +100,7 @@ interface AssigneeSelectorProps {
     fullScreen?: boolean
     inline?: boolean
     autoOpen?: boolean
+    isDesignerPreview?: boolean;
   }
 }
 
@@ -118,10 +119,10 @@ export function AssigneeSelector({
   const [assignees] = useState<Assignee[]>(initialAssignees)
 
   useEffect(() => {
-    if (settings?.autoOpen) {
+    if (settings?.autoOpen && !settings?.isDesignerPreview) {
       setOpen(true)
     }
-  }, [settings?.autoOpen])
+  }, [settings?.autoOpen, settings?.isDesignerPreview])
 
   const selectedAssignees = value || []
 

@@ -27,6 +27,7 @@ interface ForkliftSelectorProps {
     fullScreen?: boolean
     inline?: boolean
     autoOpen?: boolean
+    isDesignerPreview?: boolean;
   };
   forceOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -42,10 +43,10 @@ export function ForkliftSelector({ value, onChange, label = "Forklift", required
   const firestore = useFirestore();
 
   useEffect(() => {
-    if (settings?.autoOpen) {
+    if (settings?.autoOpen && !settings?.isDesignerPreview) {
       setOpen(true)
     }
-  }, [settings?.autoOpen])
+  }, [settings?.autoOpen, settings?.isDesignerPreview])
   
   const forkliftsQuery = useMemoFirebase(() => query(collection(firestore, 'forklifts')), [firestore]);
   const { data: forklifts } = useCollection<Forklift>(forkliftsQuery);

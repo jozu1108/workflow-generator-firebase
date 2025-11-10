@@ -33,6 +33,7 @@ interface DriverSelectorProps {
     displayMode?: SelectorDisplayMode;
     fullScreen?: boolean;
     inline?: boolean;
+    isDesignerPreview?: boolean;
     [key: string]: any;
   }
 }
@@ -128,10 +129,10 @@ export function DriverSelector({ value, onChange, label = "Driver", required, se
   const [showLicenseScanner, setShowLicenseScanner] = useState(false)
  
   useEffect(() => {
-    if (settings?.autoOpen) {
+    if (settings?.autoOpen && !settings?.isDesignerPreview) {
       setOpen(true);
     }
-  }, [settings?.autoOpen]);
+  }, [settings?.autoOpen, settings?.isDesignerPreview]);
 
   const filteredDrivers = drivers.filter((driver) => {
     const matchesSearch =

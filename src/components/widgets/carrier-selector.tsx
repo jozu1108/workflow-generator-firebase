@@ -29,7 +29,8 @@ interface CarrierSelectorProps {
       requireTrailerNumber?: boolean,
       enableDeliveryOrderScan?: boolean,
       inline?: boolean
-      autoOpen?: boolean
+      autoOpen?: boolean;
+      isDesignerPreview?: boolean;
   }
 }
 
@@ -42,10 +43,10 @@ export function CarrierSelector({ value, onChange, label = "Carrier", required, 
   const firestore = useFirestore();
 
   useEffect(() => {
-    if (settings?.autoOpen) {
+    if (settings?.autoOpen && !settings?.isDesignerPreview) {
       setOpen(true)
     }
-  }, [settings?.autoOpen])
+  }, [settings?.autoOpen, settings?.isDesignerPreview])
 
   const carriersQuery = useMemoFirebase(() => {
     return query(collection(firestore, 'carriers'));

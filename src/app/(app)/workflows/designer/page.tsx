@@ -86,6 +86,7 @@ import { UserSelector } from "@/components/widgets/user-selector"
 import { useCollection, useFirestore, useMemoFirebase } from "@/firebase"
 import { collection } from 'firebase/firestore'
 import { SignaturePad } from "@/components/widgets/SignaturePad"
+import { Toolbar } from "@/components/widgets/Toolbar"
 
 interface WorkflowBuilderProps {
   workflow: Workflow | null;

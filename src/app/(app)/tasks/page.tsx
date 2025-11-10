@@ -31,13 +31,47 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import { collectionGroup, query, where, doc, deleteDoc } from 'firebase/firestore';
+import { collectionGroup, query, where, doc, deleteDoc, Timestamp } from 'firebase/firestore';
 import type { Task } from '@/lib/definitions';
 import { useToast } from '@/hooks/use-toast';
 import { Input } from '@/components/ui/input';
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { useRouter } from 'next/navigation';
+
+// Helper to extract the first available reference from task data
+const getShipmentReference = (task: Task): string | null => {
+    if (!task.data || !task.data.steps) return null;
+    for (const stepId in task.data.steps) {
+        const step = task.data.steps[stepId];
+        for (const widgetId in step) {
+            const widgetData = step[widgetId];
+            if (typeof widgetData === 'object' && widgetData !== null) {
+                if (widgetData.proNumber) return `PRO: ${widgetData.proNumber}`;
+                if (widgetData.bolNumber) return `BOL: ${widgetData.bolNumber}`;
+                if (widgetData.carrierName) return widgetData.carrierName;
+                if (widgetData.name) return widgetData.name; // Fallback for carrier name
+            }
+        }
+    }
+    return null;
+};
+
+// Helper to get a specific value from the first step that has it
+const getDataFromSteps = (task: Task, key: string): any => {
+    if (!task.data || !task.data.steps) return null;
+    for (const stepId in task.data.steps) {
+        const step = task.data.steps[stepId];
+        for (const widgetId in step) {
+            const widgetData = step[widgetId];
+             if (typeof widgetData === 'object' && widgetData !== null && widgetData[key]) {
+                return widgetData[key];
+            }
+            if(widgetId === key) return widgetData;
+        }
+    }
+    return null;
+}
 
 export default function TasksPage() {
   const router = useRouter();
@@ -130,42 +164,70 @@ export default function TasksPage() {
         return "bg-slate-500/10 text-slate-700 dark:text-slate-400 border-slate-500/20"
     }
   };
+  
+  const formatTaskDate = (date: any) => {
+    if (date instanceof Timestamp) {
+      return date.toDate().toLocaleString();
+    }
+    if (date instanceof Date) {
+      return date.toLocaleString();
+    }
+    // Handle Firestore server timestamp which might be pending
+    if (typeof date === 'object' && date !== null && 'seconds' in date) {
+      return new Timestamp(date.seconds, date.nanoseconds).toDate().toLocaleString();
+    }
+    return "Pending...";
+  };
+
 
   const renderGrid = () => (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-      {tasks?.map(task => (
-        <Card key={task.id}>
-          <CardHeader>
-             <div className="flex justify-between items-start">
-              <div className="p-3 bg-primary/10 rounded-lg text-primary">
-                <ListChecks className="h-6 w-6" />
+      {tasks?.map(task => {
+        const reference = getShipmentReference(task);
+        const itemCount = getDataFromSteps(task, 'packageCount');
+        const door = getDataFromSteps(task, 'door-selector');
+
+        return (
+          <Card key={task.id} className="flex flex-col">
+            <CardHeader>
+              <div className="flex justify-between items-start">
+                <div className="p-3 bg-primary/10 rounded-lg text-primary">
+                  <ListChecks className="h-6 w-6" />
+                </div>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" className="h-8 w-8 p-0">
+                      <span className="sr-only">Open menu</span>
+                      <MoreHorizontal className="h-4 w-4" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem onClick={() => handleView(task)}>View Details</DropdownMenuItem>
+                    <DropdownMenuItem className="text-destructive" onClick={() => handleDelete(task)}>Delete</DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
               </div>
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" className="h-8 w-8 p-0">
-                    <span className="sr-only">Open menu</span>
-                    <MoreHorizontal className="h-4 w-4" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  <DropdownMenuItem onClick={() => handleView(task)}>View Details</DropdownMenuItem>
-                  <DropdownMenuItem className="text-destructive" onClick={() => handleDelete(task)}>Delete</DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <CardTitle>{task.workflowName || 'Unnamed Task'}</CardTitle>
-            <CardDescription className="mt-1 text-xs">{task.id}</CardDescription>
-            <div className="mt-2 flex flex-wrap gap-2">
-                <Badge className={getStatusColor(task.status)}>{task.status}</Badge>
-                <Badge className={getPriorityColor(task.priority)} variant="outline">{task.priority}</Badge>
-            </div>
-             <p className="text-sm text-muted-foreground mt-2">Assigned to: {task.assignedTo || 'Unassigned'}</p>
-             <p className="text-xs text-muted-foreground mt-1">Created: {new Date(task.createdAt).toLocaleString()}</p>
-          </CardContent>
-        </Card>
-      ))}
+            </CardHeader>
+            <CardContent className="flex-1 space-y-2">
+              <CardTitle className="text-lg">{task.workflowName}</CardTitle>
+              {reference && <p className="font-semibold text-primary">{reference}</p>}
+              <div className="text-sm text-muted-foreground">
+                {itemCount && <span>{itemCount} items</span>}
+                {itemCount && door && <span> &bull; </span>}
+                {door && <span>{door.name}</span>}
+              </div>
+            </CardContent>
+            <CardFooter className="flex-col items-start gap-2 text-xs">
+               <div className="flex flex-wrap gap-2">
+                  <Badge className={getStatusColor(task.status)}>{task.status}</Badge>
+                  <Badge className={getPriorityColor(task.priority)} variant="outline">{task.priority}</Badge>
+              </div>
+              <p className="text-muted-foreground mt-2">Assigned to: {task.assignedTo || 'Unassigned'}</p>
+              <p className="text-muted-foreground mt-1">Created: {formatTaskDate(task.createdAt)}</p>
+            </CardFooter>
+          </Card>
+        )
+      })}
     </div>
   );
 
@@ -175,6 +237,7 @@ export default function TasksPage() {
         <TableHeader>
           <TableRow>
             <TableHead>Task</TableHead>
+            <TableHead>Reference</TableHead>
             <TableHead>Status</TableHead>
             <TableHead>Priority</TableHead>
             <TableHead>Assigned To</TableHead>
@@ -185,7 +248,7 @@ export default function TasksPage() {
         <TableBody>
           {isLoading && (
             <TableRow>
-              <TableCell colSpan={6} className="text-center">Loading...</TableCell>
+              <TableCell colSpan={7} className="text-center">Loading...</TableCell>
             </TableRow>
           )}
           {!isLoading && tasks?.map((task) => (
@@ -194,10 +257,11 @@ export default function TasksPage() {
                   <div>{task.workflowName || 'Unnamed Task'}</div>
                   <div className="text-xs text-muted-foreground">{task.id}</div>
               </TableCell>
+              <TableCell className="font-medium">{getShipmentReference(task)}</TableCell>
               <TableCell><Badge className={getStatusColor(task.status)}>{task.status}</Badge></TableCell>
               <TableCell><Badge className={getPriorityColor(task.priority)} variant="outline">{task.priority}</Badge></TableCell>
               <TableCell>{task.assignedTo || 'Unassigned'}</TableCell>
-              <TableCell>{new Date(task.createdAt).toLocaleDateString()}</TableCell>
+              <TableCell>{formatTaskDate(task.createdAt)}</TableCell>
               <TableCell className="text-right">
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>

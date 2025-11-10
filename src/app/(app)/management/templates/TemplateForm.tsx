@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useForm, useFieldArray, useFormContext } from 'react-hook-form';
@@ -19,7 +18,7 @@ import { useToast } from '@/hooks/use-toast';
 import type { DocumentTemplate } from '@/lib/definitions';
 import { useFirestore } from '@/firebase';
 import { collection, doc, addDoc, setDoc } from 'firebase/firestore';
-import { PlusCircle, Trash2, Camera, FileUp, Wand2, Loader2, AlertCircle, GripVertical } from 'lucide-react';
+import { PlusCircle, Trash2, Camera, FileUp, Wand2, Loader2, AlertCircle } from 'lucide-react';
 import { v4 as uuidv4 } from 'uuid';
 import { useState, useRef } from 'react';
 import Image from 'next/image';
@@ -29,9 +28,6 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Separator } from '@/components/ui/separator';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { DndContext, closestCenter, useSensor, useSensors, PointerSensor } from '@dnd-kit/core';
-import { arrayMove, SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
-import { CSS } from '@dnd-kit/utilities';
 
 const packingSlipImage = PlaceHolderImages.find(img => img.id === 'packing-slip');
 
@@ -52,28 +48,12 @@ interface TemplateFormProps {
   onSuccess?: () => void; // Callback for dialog success
 }
 
-function SortableFieldItem({ index, onRemove }: { index: number, onRemove: (index: number) => void }) {
+function FieldItem({ index, onRemove }: { index: number, onRemove: (index: number) => void }) {
     const { control, formState: { errors } } = useFormContext<z.infer<typeof formSchema>>();
-    
-    // Get the specific field from the array to use its ID for the sortable item.
-    const fieldArray = useFieldArray({ control, name: "fields" });
-    const fieldId = fieldArray.fields[index].id;
-    
-    const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: `field-${fieldId}` });
-
-    const style = {
-        transform: CSS.Transform.toString(transform),
-        transition,
-        zIndex: isDragging ? 10 : 'auto',
-    };
-
     const fieldErrors = errors.fields?.[index] as any;
 
     return (
-        <div ref={setNodeRef} style={style} className="flex items-start gap-2 p-3 border rounded-md bg-secondary/50">
-            <button {...attributes} {...listeners} type="button" className="cursor-grab p-1 mt-7">
-                <GripVertical className="h-5 w-5 text-muted-foreground" />
-            </button>
+        <div className="flex items-start gap-2 p-3 border rounded-md bg-secondary/50">
             <div className="grid grid-cols-2 gap-2 flex-1">
                 <FormField
                     control={control}
@@ -128,27 +108,10 @@ export function TemplateForm({ template, onSuccess, onSaveRedirect }: TemplateFo
     },
   });
 
-  const { fields, append, remove, move, replace } = useFieldArray({
+  const { fields, append, remove, replace } = useFieldArray({
     control: form.control,
     name: 'fields',
   });
-
-  const sensors = useSensors(
-    useSensor(PointerSensor, {
-      activationConstraint: {
-        distance: 5,
-      },
-    })
-  );
-
-  const handleDragEnd = (event: any) => {
-    const { active, over } = event;
-    if (active.id !== over.id) {
-      const oldIndex = fields.findIndex((field) => `field-${field.id}` === active.id);
-      const newIndex = fields.findIndex((field) => `field-${field.id}` === over.id);
-      move(oldIndex, newIndex);
-    }
-  };
 
   const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -338,15 +301,11 @@ export function TemplateForm({ template, onSuccess, onSaveRedirect }: TemplateFo
                 <Separator />
                 <div>
                     <FormLabel>Fields to Extract</FormLabel>
-                    <p className="text-sm text-muted-foreground mb-2">Define the data fields the AI should find on the document. Drag to reorder.</p>
+                    <p className="text-sm text-muted-foreground mb-2">Define the data fields the AI should find on the document.</p>
                     <div className="space-y-3 max-h-[300px] overflow-y-auto pr-2">
-                        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-                            <SortableContext items={fields.map(field => `field-${field.id}`)} strategy={verticalListSortingStrategy}>
-                                {fields.map((field, index) => (
-                                    <SortableFieldItem key={field.id} index={index} onRemove={remove} />
-                                ))}
-                            </SortableContext>
-                        </DndContext>
+                        {fields.map((field, index) => (
+                            <FieldItem key={field.id} index={index} onRemove={remove} />
+                        ))}
                     </div>
                     <FormMessage>{form.formState.errors.fields?.root?.message}</FormMessage>
                     <Button type="button" variant="outline" size="sm" className="mt-3" onClick={() => append({ id: uuidv4(), name: '', label: '' })}>

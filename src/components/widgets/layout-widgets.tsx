@@ -16,7 +16,7 @@ export function StepHeader({ title, description, icon }: StepHeaderProps) {
     <div className="flex items-start gap-4">
       {icon && (
         <div className="p-3 bg-primary/10 rounded-lg text-primary mt-1 flex items-center justify-center h-12 w-12">
-          {typeof icon === 'string' && icon.startsWith('data:image') ? (
+          {typeof icon === 'string' && icon.startsWith('data:') ? (
             <img src={icon} alt="icon" className="h-6 w-6 object-contain" />
           ) : (
             icon

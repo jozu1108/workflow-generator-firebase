@@ -84,6 +84,7 @@ import { ProgressBar } from "@/components/widgets/progress-bar"
 import { Notes } from "@/components/widgets/notes"
 import { UserSelector } from "@/components/widgets/user-selector"
 import { useFirestore } from "@/firebase"
+import { SignaturePad } from "@/components/widgets/SignaturePad"
 
 interface WorkflowBuilderProps {
   workflow: Workflow | null;
@@ -240,6 +241,12 @@ function SortableWidgetCard({
 
       case "step-footer":
         return <StepFooter onNext={() => {}} onBack={() => {}} />
+      
+      case "toolbar":
+        return <Toolbar onActionClick={() => {}} settings={{...widget.settings, position: 'bottom'}} />
+
+      case "signature":
+        return <SignaturePad value={undefined} onChange={() => {}} />
 
       case "camera":
         return <CameraCapture value={[]} onChange={dummyOnChange} settings={{label: widget.label || "Take Photo"}} />
@@ -257,7 +264,7 @@ function SortableWidgetCard({
             onChange={dummyOnChange as any}
             label={widget.label || "Select Forklift"}
             required={widget.required}
-            settings={widget.settings}
+            settings={{...widget.settings, isDesignerPreview: true}}
           />
         )
 
@@ -268,7 +275,7 @@ function SortableWidgetCard({
             onChange={dummyOnChange as any}
             label={widget.label || "Select Door"}
             required={widget.required}
-            settings={widget.settings}
+            settings={{...widget.settings, isDesignerPreview: true}}
           />
         )
 
@@ -283,6 +290,7 @@ function SortableWidgetCard({
                 ...widget.settings,
                 requirePlateNumber: widget.settings?.requirePlateNumber,
                 requireTrailerNumber: widget.settings?.requireTrailerNumber,
+                isDesignerPreview: true,
             }}
           />
         )
@@ -294,6 +302,7 @@ function SortableWidgetCard({
             onChange={dummyOnChange}
             label={widget.label || "Select Driver"}
             required={widget.required}
+            settings={{...widget.settings, isDesignerPreview: true}}
           />
         )
 
@@ -305,6 +314,7 @@ function SortableWidgetCard({
             label={widget.label || "Assignees"}
             required={widget.required}
             maxAssignees={widget.settings?.maxAssignees}
+            settings={{...widget.settings, isDesignerPreview: true}}
           />
         )
 
@@ -343,6 +353,7 @@ function SortableWidgetCard({
             onChange={dummyOnChange}
             label={widget.label || "Handling Codes"}
             required={widget.required}
+            settings={{...widget.settings, isDesignerPreview: true}}
           />
         )
 
@@ -350,10 +361,10 @@ function SortableWidgetCard({
         return (
           <LocationSelector
             value={undefined}
-            onChange={dummyOnChange as any}
+            onChange={() => {}}
             label={widget.label || "Select Location"}
             required={widget.required}
-            settings={widget.settings}
+            settings={{...widget.settings, isDesignerPreview: true}}
           />
         )
       case 'package-counter':
@@ -365,7 +376,10 @@ function SortableWidgetCard({
         return <Notes value={[]} onChange={() => {}} label={widget.label} settings={widget.settings} />;
 
       case 'user-selector':
-        return <UserSelector value={undefined} onChange={() => {}} label={widget.label} settings={widget.settings} />;
+        return <UserSelector value={undefined} onChange={() => {}} label={widget.label} settings={{...widget.settings, isDesignerPreview: true}} />;
+      
+      case 'delivery-order-capture':
+        return <DeliveryOrderCaptureWidget value={undefined} onChange={() => {}} label={widget.label} />;
 
       default:
         return (
@@ -889,7 +903,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
                   onChange={() => {}}
                   label={widget.label || "Select Forklift"}
                   required={widget.required}
-                  settings={widget.settings}
+                  settings={{...widget.settings, isDesignerPreview: true}}
                 />
               )
 
@@ -901,7 +915,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
                   onChange={() => {}}
                   label={widget.label || "Select Door"}
                   required={widget.required}
-                  settings={widget.settings}
+                  settings={{...widget.settings, isDesignerPreview: true}}
                 />
               )
 
@@ -913,7 +927,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
                   onChange={() => {}}
                   label={widget.label || "Select Carrier"}
                   required={widget.required}
-                  settings={widget.settings}
+                  settings={{...widget.settings, isDesignerPreview: true}}
                 />
               )
 
@@ -925,6 +939,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
                   onChange={() => {}}
                   label={widget.label || "Select Driver"}
                   required={widget.required}
+                  settings={{...widget.settings, isDesignerPreview: true}}
                 />
               )
 
@@ -937,6 +952,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
                   label={widget.label || "Assignees"}
                   required={widget.required}
                   maxAssignees={widget.settings?.maxAssignees}
+                  settings={{...widget.settings, isDesignerPreview: true}}
                 />
               )
 
@@ -979,6 +995,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
                   onChange={() => {}}
                   label={widget.label || "Handling Codes"}
                   required={widget.required}
+                  settings={{...widget.settings, isDesignerPreview: true}}
                 />
               )
 
@@ -990,7 +1007,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
                   onChange={() => {}}
                   label={widget.label || "Select Location"}
                   required={widget.required}
-                  settings={widget.settings}
+                  settings={{...widget.settings, isDesignerPreview: true}}
                 />
               )
 
@@ -1056,10 +1073,13 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
                                 <Textarea placeholder="Description..." value={milestone.description} onChange={e => handleUpdateMilestone(index, { description: e.target.value })} rows={2} />
                                 <div className="space-y-1">
                                   <Label className="text-xs">Set Task Status (Optional)</Label>
-                                  <Select value={milestone.updatesTaskStatus || ''} onValueChange={value => handleUpdateMilestone(index, { updatesTaskStatus: value as Task['status'] })}>
+                                  <Select 
+                                      value={milestone.updatesTaskStatus || 'none'} 
+                                      onValueChange={value => handleUpdateMilestone(index, { updatesTaskStatus: value === 'none' ? undefined : (value as Task['status']) })}
+                                  >
                                       <SelectTrigger><SelectValue placeholder="Don't change status" /></SelectTrigger>
                                       <SelectContent>
-                                        <SelectItem value="">Don't change status</SelectItem>
+                                        <SelectItem value="none">Don't change status</SelectItem>
                                         {taskStatuses.map(status => (
                                           <SelectItem key={status} value={status}>{status.charAt(0).toUpperCase() + status.slice(1)}</SelectItem>
                                         ))}

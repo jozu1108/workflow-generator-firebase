@@ -55,6 +55,13 @@ const widgets: WidgetInfo[] = [
     category: "Input",
   },
   {
+    type: "signature",
+    name: "Signature Pad",
+    description: "Capture a user's signature.",
+    icon: "PenSquare",
+    category: "Capture",
+  },
+  {
     type: "camera",
     name: "Camera",
     description: "Capture images using the device's camera.",

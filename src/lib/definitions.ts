@@ -28,7 +28,8 @@ export type WidgetType =
   | 'step-footer'
   | 'user-selector'
   | 'delivery-order-capture'
-  | 'toolbar';
+  | 'toolbar'
+  | 'signature';
 
 export interface StepWidget {
   id: string;

@@ -41,6 +41,7 @@ import { StepHeader, StepFooter } from "../widgets/layout-widgets"
 import { DeliveryOrderCaptureWidget } from "../widgets/DeliveryOrderCaptureWidget"
 import { Checklist } from "../widgets/Checklist"
 import { Toolbar } from "../widgets/Toolbar"
+import { SignaturePad } from "../widgets/SignaturePad"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog"
 
 interface WorkflowExecutorProps {
@@ -211,6 +212,8 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, inlineSelecto
         )
       case "toolbar":
         return <Toolbar onActionClick={handleToolbarAction} settings={widget.settings} />;
+      case "signature":
+        return <SignaturePad value={widgetValue} onChange={onChangeHandler} label={widget.label} required={widget.required} />
       case "camera":
         return (
           <CameraCapture
@@ -417,5 +420,3 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, inlineSelecto
     </div>
   )
 }
-
-    

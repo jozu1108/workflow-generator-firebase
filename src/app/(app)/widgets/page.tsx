@@ -28,6 +28,7 @@ import {
                                           MapPin,
                                             Box,
                                             FileScan,
+                                            PenSquare,
                                             } from "lucide-react"
 import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -58,6 +59,7 @@ const Checklist = lazy(() => import('@/components/widgets/Checklist').then(m => 
 const StepHeader = lazy(() => import('@/components/widgets/layout-widgets').then(m => ({ default: m.StepHeader })));
 const StepFooter = lazy(() => import('@/components/widgets/layout-widgets').then(m => ({ default: m.StepFooter })));
 const DeliveryOrderCaptureWidget = lazy(() => import('@/components/widgets/DeliveryOrderCaptureWidget').then(m => ({ default: m.DeliveryOrderCaptureWidget })));
+const SignaturePad = lazy(() => import('@/components/widgets/SignaturePad').then(m => ({ default: m.SignaturePad })));
 
 
 import { Label } from "@/components/ui/label"
@@ -131,6 +133,14 @@ const widgetShowcases: WidgetShowcase[] = [
                     icon: <Package className="h-8 w-8" />,
                         category: "selector",
                             features: ["DGR Compliance", "Temperature Monitoring", "Real-time Alerts", "Validation Rules"],
+    },
+    {
+        type: "signature",
+        name: "Signature Pad",
+        description: "Capture user signatures digitally.",
+        icon: <PenSquare className="h-8 w-8" />,
+        category: "capture",
+        features: ["Digital Ink", "Clear & Save", "Embeddable", "Touch Responsive"],
     },
     {
         type: "camera",
@@ -300,6 +310,8 @@ function WidgetPreview({ widgetType }: { widgetType: WidgetType }) {
     switch (widgetType) {
       case "delivery-order-capture":
         return <DeliveryOrderCaptureWidget value={value} onChange={mockOnChange as any} />;
+      case "signature":
+        return <SignaturePad value={value} onChange={mockOnChange} />;
       case "location":
         return (
           <div className="space-y-6">

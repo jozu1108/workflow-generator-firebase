@@ -35,9 +35,10 @@ import { collectionGroup, query, where, doc, deleteDoc, Timestamp } from 'fireba
 import type { Task } from '@/lib/definitions';
 import { useToast } from '@/hooks/use-toast';
 import { Input } from '@/components/ui/input';
-import { Card, CardHeader, CardTitle, CardContent, CardDescription, CardFooter } from '@/components/ui/card';
+import { Card, CardHeader, CardTitle, CardContent, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { useRouter } from 'next/navigation';
+import { UserDisplay } from '@/components/common/UserDisplay';
 
 // Helper to extract the first available reference from task data
 const getShipmentReference = (task: Task): string | null => {
@@ -222,7 +223,9 @@ export default function TasksPage() {
                   <Badge className={getStatusColor(task.status)}>{task.status}</Badge>
                   <Badge className={getPriorityColor(task.priority)} variant="outline">{task.priority}</Badge>
               </div>
-              <p className="text-muted-foreground mt-2">Assigned to: {task.assignedTo || 'Unassigned'}</p>
+              <div className="text-muted-foreground mt-2">
+                {task.assignedTo ? <UserDisplay userId={task.assignedTo} showAvatar /> : 'Unassigned'}
+              </div>
               <p className="text-muted-foreground mt-1">Created: {formatTaskDate(task.createdAt)}</p>
             </CardFooter>
           </Card>
@@ -260,7 +263,7 @@ export default function TasksPage() {
               <TableCell className="font-medium">{getShipmentReference(task)}</TableCell>
               <TableCell><Badge className={getStatusColor(task.status)}>{task.status}</Badge></TableCell>
               <TableCell><Badge className={getPriorityColor(task.priority)} variant="outline">{task.priority}</Badge></TableCell>
-              <TableCell>{task.assignedTo || 'Unassigned'}</TableCell>
+              <TableCell>{task.assignedTo ? <UserDisplay userId={task.assignedTo} /> : 'Unassigned'}</TableCell>
               <TableCell>{formatTaskDate(task.createdAt)}</TableCell>
               <TableCell className="text-right">
                 <DropdownMenu>
@@ -328,5 +331,3 @@ export default function TasksPage() {
     </div>
   );
 }
-
-    

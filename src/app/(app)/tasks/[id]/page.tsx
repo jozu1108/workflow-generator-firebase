@@ -11,6 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { Loader2, ServerCrash, FileQuestion } from 'lucide-react';
 import Image from 'next/image';
+import { UserDisplay } from '@/components/common/UserDisplay';
 
 function getStatusColor(status: Task["status"] | undefined) {
     if (!status) return "";
@@ -188,7 +189,7 @@ export default function TaskDetailPage() {
                     </div>
                      <div>
                         <p className="text-muted-foreground">Assigned To</p>
-                        <p className="font-medium">{task.assignedTo || 'N/A'}</p>
+                        {task.assignedTo ? <UserDisplay userId={task.assignedTo} /> : <p className="font-medium">N/A</p>}
                     </div>
                     <div>
                         <p className="text-muted-foreground">Created At</p>

@@ -4,7 +4,7 @@
 import { useMemo } from 'react';
 import { useParams } from 'next/navigation';
 import { useDoc, useFirestore, useMemoFirebase } from '@/firebase';
-import { doc } from 'firebase/firestore';
+import { doc, Timestamp } from 'firebase/firestore';
 import type { Task } from '@/lib/definitions';
 import { Header } from '@/components/common/Header';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -64,6 +64,27 @@ function renderValue(value: any) {
   }
   return String(value);
 }
+
+const formatTaskDate = (date: any): string => {
+    if (!date) return 'N/A';
+    if (date instanceof Timestamp) {
+      return date.toDate().toLocaleString();
+    }
+    if (date instanceof Date) {
+      return date.toLocaleString();
+    }
+    if (typeof date === 'string') {
+        const parsedDate = new Date(date);
+        if (!isNaN(parsedDate.getTime())) {
+            return parsedDate.toLocaleString();
+        }
+    }
+    // Handle Firestore server timestamp object before it's converted
+    if (typeof date === 'object' && date !== null && 'seconds' in date && 'nanoseconds' in date) {
+      return new Timestamp(date.seconds, date.nanoseconds).toDate().toLocaleString();
+    }
+    return "Invalid Date";
+};
 
 
 export default function TaskDetailPage() {
@@ -147,11 +168,11 @@ export default function TaskDetailPage() {
                     </div>
                     <div>
                         <p className="text-muted-foreground">Created At</p>
-                        <p className="font-medium">{new Date(task.createdAt).toLocaleString()}</p>
+                        <p className="font-medium">{formatTaskDate(task.createdAt)}</p>
                     </div>
                     <div>
                         <p className="text-muted-foreground">Last Updated</p>
-                        <p className="font-medium">{new Date(task.updatedAt).toLocaleString()}</p>
+                        <p className="font-medium">{formatTaskDate(task.updatedAt)}</p>
                     </div>
                      <div>
                         <p className="text-muted-foreground">Warehouse ID</p>

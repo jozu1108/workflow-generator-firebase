@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { ListChecks, Package, Clock, Plus, MoreVertical, Play, Pencil, Trash2, LayoutGrid, List } from "lucide-react";
+import { ListChecks, Package, Clock, Plus, MoreVertical, Play, Pencil, Trash2, LayoutGrid, List, Copy } from "lucide-react";
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import {
@@ -24,6 +24,8 @@ import { getWorkflows, deleteWorkflow as deleteWorkflowFromStorage } from "@/lib
 import { getDefaultWorkflows } from "@/lib/default-workflows";
 import type { Workflow } from "@/lib/definitions";
 import { useFirestore } from "@/firebase";
+import { useRouter } from "next/navigation";
+import { v4 as uuidv4 } from "uuid";
 
 export default function WorkflowsPage() {
     const [workflows, setWorkflows] = useState<Workflow[]>([]);
@@ -31,6 +33,7 @@ export default function WorkflowsPage() {
     const [workflowToDelete, setWorkflowToDelete] = useState<string | null>(null);
     const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
     const firestore = useFirestore();
+    const router = useRouter();
 
     useEffect(() => {
         const fetchWorkflows = async () => {
@@ -51,6 +54,17 @@ export default function WorkflowsPage() {
         }
         fetchWorkflows();
     }, [firestore]);
+
+    const handleDuplicate = (workflowToDuplicate: Workflow) => {
+      const newWorkflow = {
+        ...workflowToDuplicate,
+        id: uuidv4(),
+        name: `${workflowToDuplicate.name} (Copy)`,
+      };
+      // For now, we'll just redirect to the designer with a new workflow object.
+      // In a real app, we might save this first.
+      router.push(`/workflows/designer?id=${newWorkflow.id}`);
+    };
 
     const handleDeleteClick = (id: string) => {
         setWorkflowToDelete(id);
@@ -84,6 +98,143 @@ export default function WorkflowsPage() {
       },
     ];
 
+    const renderCardView = () => (
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        {workflows.map((flow) => (
+          <Card key={flow.id} className="flex flex-col">
+            <CardHeader>
+              <div className="flex items-start justify-between">
+                <div className="flex items-center gap-4">
+                  <div className="bg-primary/10 p-3 rounded-full text-2xl flex items-center justify-center size-12">
+                    {flow.icon && flow.icon.startsWith('data:image') ? (
+                      <img src={flow.icon} alt={flow.name} className="size-8 object-contain" />
+                    ) : (
+                      <span className="text-2xl">{flow.icon}</span>
+                    )}
+                  </div>
+                  <div>
+                    <CardTitle className="text-lg">{flow.name}</CardTitle>
+                    <Badge variant="secondary" className="mt-1">{flow.category}</Badge>
+                  </div>
+                </div>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="icon" className="h-8 w-8">
+                      <MoreVertical className="size-4" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem asChild>
+                      <Link href={`/workflows/designer?id=${flow.id}`}>
+                        <Pencil className="mr-2" />
+                        Edit
+                      </Link>
+                    </DropdownMenuItem>
+                     <DropdownMenuItem onClick={() => handleDuplicate(flow)}>
+                      <Copy className="mr-2" />
+                      Duplicate
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => handleDeleteClick(flow.id)} className="text-destructive">
+                      <Trash2 className="mr-2" />
+                      Delete
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </div>
+            </CardHeader>
+            <CardContent className="flex-1">
+              <div className="text-sm text-muted-foreground flex items-center gap-2">
+                <ListChecks className="size-4" />
+                <span>{flow.steps?.length || 0} steps</span>
+              </div>
+              <p className="text-sm text-muted-foreground mt-2 line-clamp-2">{flow.description}</p>
+            </CardContent>
+            <CardFooter className="gap-2">
+              <Button asChild variant="outline" className="w-full">
+                <Link href={`/workflows/designer?id=${flow.id}`}>
+                    <Pencil className="mr-2" />
+                    Edit
+                </Link>
+              </Button>
+              <Button asChild className="w-full">
+                <Link href={`/workflows/execute?id=${flow.id}`}>
+                  <Play className="mr-2" />
+                  Execute
+                </Link>
+              </Button>
+            </CardFooter>
+          </Card>
+        ))}
+      </div>
+    );
+
+    const renderListView = () => (
+      <div className="border rounded-lg">
+        <div className="grid grid-cols-[1fr_150px_150px_100px] items-center gap-4 px-4 py-2 font-medium text-muted-foreground border-b">
+          <div>Name</div>
+          <div>Category</div>
+          <div>Steps</div>
+          <div className="text-right">Actions</div>
+        </div>
+        <div className="divide-y">
+            {workflows.map((flow) => (
+              <div key={flow.id} className="grid grid-cols-[1fr_150px_150px_100px] items-center gap-4 px-4 py-3 hover:bg-muted/50">
+                 <div className="flex items-center gap-3">
+                    <div className="bg-primary/10 p-2 rounded-lg text-xl flex items-center justify-center size-10">
+                        {flow.icon && flow.icon.startsWith('data:image') ? (
+                            <img src={flow.icon} alt={flow.name} className="size-6 object-contain" />
+                        ) : (
+                            <span className="text-xl">{flow.icon}</span>
+                        )}
+                    </div>
+                    <div>
+                        <div className="font-semibold">{flow.name}</div>
+                        <div className="text-xs text-muted-foreground">{flow.description}</div>
+                    </div>
+                 </div>
+                 <div>
+                    <Badge variant="secondary">{flow.category}</Badge>
+                 </div>
+                 <div className="text-sm text-muted-foreground">
+                    {flow.steps?.length || 0} steps
+                 </div>
+                 <div className="flex justify-end">
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" size="icon" className="h-8 w-8">
+                          <MoreVertical className="size-4" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                         <DropdownMenuItem asChild>
+                            <Link href={`/workflows/execute?id=${flow.id}`}>
+                                <Play className="mr-2" />
+                                Execute
+                            </Link>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem asChild>
+                          <Link href={`/workflows/designer?id=${flow.id}`}>
+                            <Pencil className="mr-2" />
+                            Edit
+                          </Link>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleDuplicate(flow)}>
+                          <Copy className="mr-2" />
+                          Duplicate
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleDeleteClick(flow.id)} className="text-destructive">
+                          <Trash2 className="mr-2" />
+                          Delete
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                 </div>
+              </div>
+            ))}
+        </div>
+      </div>
+    );
+
   return (
     <div className="flex flex-col h-full">
       <Header 
@@ -91,7 +242,7 @@ export default function WorkflowsPage() {
         description="Manage and execute your custom workflows"
       >
         <div className="flex items-center gap-2 ml-auto">
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-1 bg-muted p-1 rounded-lg">
                 <Button variant={viewMode === 'grid' ? "secondary" : "ghost"} size="icon" onClick={() => setViewMode('grid')}>
                     <LayoutGrid className="size-5" />
                 </Button>
@@ -126,63 +277,7 @@ export default function WorkflowsPage() {
           </section>
 
           <section>
-             <div className={viewMode === 'grid' ? "grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" : "space-y-4"}>
-                {workflows.map((flow) => (
-                    <Card key={flow.id} className="flex flex-col">
-                        <CardHeader>
-                            <div className="flex items-start justify-between">
-                                <div className="flex items-center gap-4">
-                                    <div className="bg-primary/10 p-3 rounded-full text-2xl flex items-center justify-center size-12">
-                                        {flow.icon && flow.icon.startsWith('data:image') ? (
-                                          <img src={flow.icon} alt={flow.name} className="size-8 object-contain" />
-                                        ) : (
-                                          <span className="text-2xl">{flow.icon}</span>
-                                        )}
-                                    </div>
-                                    <div>
-                                        <CardTitle className="text-lg">{flow.name}</CardTitle>
-                                        <Badge variant="secondary" className="mt-1">{flow.category}</Badge>
-                                    </div>
-                                </div>
-                                <DropdownMenu>
-                                    <DropdownMenuTrigger asChild>
-                                        <Button variant="ghost" size="icon" className="h-8 w-8">
-                                            <MoreVertical className="size-4" />
-                                        </Button>
-                                    </DropdownMenuTrigger>
-                                    <DropdownMenuContent align="end">
-                                        <DropdownMenuItem asChild>
-                                          <Link href={`/workflows/designer?id=${flow.id}`}>
-                                            <Pencil className="mr-2" />
-                                            Edit
-                                          </Link>
-                                        </DropdownMenuItem>
-                                        <DropdownMenuItem onClick={() => handleDeleteClick(flow.id)} className="text-destructive">
-                                            <Trash2 className="mr-2" />
-                                            Delete
-                                        </DropdownMenuItem>
-                                    </DropdownMenuContent>
-                                </DropdownMenu>
-                            </div>
-                        </CardHeader>
-                        <CardContent className="flex-1">
-                            <div className="text-sm text-muted-foreground flex items-center gap-2">
-                                <ListChecks className="size-4" />
-                                <span>{flow.steps?.length || 0} steps</span>
-                            </div>
-                             <p className="text-sm text-muted-foreground mt-2 line-clamp-2">{flow.description}</p>
-                        </CardContent>
-                        <CardFooter>
-                            <Button asChild className="w-full">
-                                <Link href={`/workflows/execute?id=${flow.id}`}>
-                                    <Play className="mr-2" />
-                                    Execute
-                                </Link>
-                            </Button>
-                        </CardFooter>
-                    </Card>
-                ))}
-             </div>
+             {viewMode === 'grid' ? renderCardView() : renderListView()}
           </section>
         </div>
       </main>
@@ -196,7 +291,7 @@ export default function WorkflowsPage() {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={confirmDelete}>Delete</AlertDialogAction>
+            <AlertDialogAction onClick={confirmDelete} className="bg-destructive hover:bg-destructive/90 text-destructive-foreground">Delete</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

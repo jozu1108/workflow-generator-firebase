@@ -15,12 +15,14 @@ interface MilestoneDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   milestone: Milestone | null;
+  onSuccess?: (milestoneId: string) => void;
 }
 
 export function MilestoneDialog({
   open,
   onOpenChange,
   milestone,
+  onSuccess,
 }: MilestoneDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -37,7 +39,12 @@ export function MilestoneDialog({
         </DialogHeader>
         <MilestoneForm 
           milestone={milestone}
-          onSuccess={() => onOpenChange(false)}
+          onSuccess={(id) => {
+            onOpenChange(false);
+            if (onSuccess) {
+              onSuccess(id);
+            }
+          }}
         />
       </DialogContent>
     </Dialog>

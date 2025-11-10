@@ -87,6 +87,7 @@ import { useCollection, useFirestore, useMemoFirebase } from "@/firebase"
 import { collection } from 'firebase/firestore'
 import { SignaturePad } from "@/components/widgets/SignaturePad"
 import { Toolbar } from "@/components/widgets/Toolbar"
+import { MilestoneDialog } from "@/app/(app)/management/milestones/MilestoneDialog"
 
 interface WorkflowBuilderProps {
   workflow: Workflow | null;
@@ -569,6 +570,8 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
   const [selectedWidgetIndex, setSelectedWidgetIndex] = useState<number | null>(null) // Track selected widget for settings
   const [saving, setSaving] = useState(false)
   const firestore = useFirestore();
+  const [milestoneDialogOpen, setMilestoneDialogOpen] = useState(false);
+  const [pendingMilestoneData, setPendingMilestoneData] = useState<{ stepIndex: number; milestoneIndex: number } | null>(null);
 
   const milestonesQuery = useMemoFirebase(() =>
     firestore ? collection(firestore, 'milestones') : null,
@@ -1047,15 +1050,19 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
     };
 
     const handleUpdateMilestone = (index: number, milestoneId: string) => {
+        if (milestoneId === 'new-milestone') {
+            setPendingMilestoneData({ stepIndex: selectedStepIndex, milestoneIndex: index });
+            setMilestoneDialogOpen(true);
+            return;
+        }
+
         const selectedGlobalMilestone = globalMilestones?.find(m => m.id === milestoneId);
         if (!selectedGlobalMilestone) return;
 
         const newMilestones = [...milestones];
-        const currentMilestone = newMilestones[index];
-
         newMilestones[index] = {
-            ...currentMilestone, // keep existing id and updatesTaskStatus
-            code: selectedGlobalMilestone.code,
+            ...newMilestones[index],
+            code: selectedGlobalMilestone.id, // Use the global ID as the 'code' for linking
             name: selectedGlobalMilestone.name,
             description: selectedGlobalMilestone.descriptionTemplate || '',
             icon: selectedGlobalMilestone.icon || '🚩',
@@ -1063,6 +1070,15 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
         handleUpdateStep(selectedStepIndex, { milestones: newMilestones });
     };
     
+    const handleNewMilestoneSaved = (newMilestoneId: string) => {
+        if (pendingMilestoneData) {
+            handleUpdateMilestone(pendingMilestoneData.milestoneIndex, newMilestoneId);
+            setPendingMilestoneData(null);
+        }
+        setMilestoneDialogOpen(false);
+    };
+
+
     const handleUpdateMilestoneStatus = (index: number, status?: Task['status']) => {
         const newMilestones = [...milestones];
         newMilestones[index].updatesTaskStatus = status;
@@ -1075,6 +1091,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
     };
 
     return (
+      <>
         <div className="space-y-4">
              <div className="flex items-center justify-between">
                 <h3 className="text-sm font-semibold">Milestones</h3>
@@ -1136,6 +1153,13 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
                 )}
             </div>
         </div>
+        <MilestoneDialog
+            open={milestoneDialogOpen}
+            onOpenChange={setMilestoneDialogOpen}
+            milestone={null}
+            onSuccess={handleNewMilestoneSaved}
+         />
+      </>
     )
   }
 

@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useForm } from 'react-hook-form';
@@ -31,7 +32,7 @@ const formSchema = z.object({
 
 interface MilestoneFormProps {
   milestone: Milestone | null;
-  onSuccess: () => void;
+  onSuccess: (milestoneId: string) => void;
 }
 
 export function MilestoneForm({ milestone, onSuccess }: MilestoneFormProps) {
@@ -65,17 +66,21 @@ export function MilestoneForm({ milestone, onSuccess }: MilestoneFormProps) {
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     try {
-      if (values.id) {
-        await setDoc(doc(firestore, 'milestones', values.id), values, { merge: true });
+      let docId = values.id;
+      if (docId) {
+        await setDoc(doc(firestore, 'milestones', docId), values, { merge: true });
       } else {
-        await addDoc(collection(firestore, 'milestones'), values);
+        const newDocRef = await addDoc(collection(firestore, 'milestones'), values);
+        docId = newDocRef.id;
+        // Also update the document with its own ID for consistency
+        await setDoc(newDocRef, { ...values, id: docId });
       }
 
       toast({
         title: 'Success!',
         description: `Milestone "${values.name}" has been saved.`,
       });
-      onSuccess();
+      onSuccess(docId);
 
     } catch (e: any) {
       toast({

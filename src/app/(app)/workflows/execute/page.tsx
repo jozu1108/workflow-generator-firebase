@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -6,7 +7,7 @@ import { useSearchParams } from "next/navigation";
 import { Header } from "@/components/common/Header";
 import { WorkflowExecutor } from "@/components/workflow/workflow-executor";
 import { getWorkflow } from "@/lib/workflow-storage";
-import type { Workflow, Task } from "@/lib/definitions";
+import type { Workflow, Task, TriggeredMilestone } from "@/lib/definitions";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { AlertTriangle, Loader2 } from "lucide-react";
@@ -37,7 +38,7 @@ export default function ExecutePage() {
     }
   }, [workflowId, firestore]);
 
-  const handleComplete = async (data: Record<string, any>) => {
+  const handleComplete = async (data: {stepData: Record<string, any>, milestoneHistory: TriggeredMilestone[]}) => {
     if (!workflow || !user) {
         toast({ variant: 'destructive', title: 'Error', description: 'Cannot save task. Workflow or user not found.' });
         return;
@@ -62,8 +63,9 @@ export default function ExecutePage() {
         data: {
             version: '1.0',
             completedAt: new Date().toISOString(),
-            steps: data,
-        }
+            steps: data.stepData,
+        },
+        milestoneHistory: data.milestoneHistory,
     };
 
     try {

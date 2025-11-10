@@ -1,4 +1,5 @@
 
+
 "use client"
 
 import { useState } from "react"
@@ -13,6 +14,7 @@ import type {
   SelectedHandlingCode,
   Note,
   Driver,
+  TriggeredMilestone,
 } from "@/lib/definitions"
 import { Button } from "@/components/ui/button"
 import { CameraCapture } from "@/components/widgets/camera-capture"
@@ -43,10 +45,12 @@ import { Checklist } from "../widgets/Checklist"
 import { Toolbar } from "../widgets/Toolbar"
 import { SignaturePad } from "../widgets/SignaturePad"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog"
+import { v4 as uuidv4 } from 'uuid';
+import { useUser } from "@/firebase"
 
 interface WorkflowExecutorProps {
   workflow: Workflow
-  onComplete: (data: Record<string, any>) => void
+  onComplete: (data: {stepData: Record<string, any>, milestoneHistory: TriggeredMilestone[]}) => void
   onCancel: () => void
   inlineSelectors?: boolean;
 }
@@ -55,6 +59,9 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, inlineSelecto
   const [currentStepIndex, setCurrentStepIndex] = useState(0)
   const [stepData, setStepData] = useState<Record<string, any>>({})
   const [dialogWidget, setDialogWidget] = useState<StepWidget | null>(null);
+  const [milestoneHistory, setMilestoneHistory] = useState<TriggeredMilestone[]>([]);
+  const { user } = useUser();
+
 
   const currentStep = workflow.steps[currentStepIndex]
   const isLastStep = currentStepIndex === workflow.steps.length - 1
@@ -126,8 +133,21 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, inlineSelecto
       return
     }
 
+    // Trigger milestones for the completed step
+    if (currentStep.milestones && currentStep.milestones.length > 0) {
+        const newMilestones = currentStep.milestones.map(m => ({
+            ...m,
+            id: uuidv4(),
+            timestamp: new Date().toISOString(),
+            stepId: currentStep.id,
+            userId: user?.uid,
+            // TODO: Add logic to extract a reference number from stepData
+        }));
+        setMilestoneHistory(prev => [...prev, ...newMilestones]);
+    }
+
     if (isLastStep) {
-      onComplete(stepData)
+      onComplete({stepData, milestoneHistory})
     } else {
       setCurrentStepIndex(currentStepIndex + 1)
     }
@@ -135,6 +155,8 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, inlineSelecto
 
   const handlePrevious = () => {
     if (!isFirstStep) {
+      // Remove milestones triggered by the step we are leaving
+      setMilestoneHistory(prev => prev.filter(m => m.stepId !== currentStep.id));
       setCurrentStepIndex(currentStepIndex - 1)
     }
   }

@@ -22,6 +22,8 @@ import {
   MoreVertical,
   ArrowRightCircle,
   Move,
+  Milestone,
+  PlusCircle,
 } from "lucide-react"
 import {
   DndContext,
@@ -55,7 +57,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { WorkflowExecutor } from "@/components/workflow/workflow-executor"
 import { MobileDeviceFrame } from "@/components/mobile-device-frame"
 import { saveWorkflow, getWorkflow } from "@/lib/workflow-storage"
-import type { Workflow, WorkflowStep, StepWidget, WorkflowField, WidgetType } from "@/lib/definitions"
+import type { Workflow, WorkflowStep, StepWidget, WorkflowField, WidgetType, MilestoneDefinition } from "@/lib/definitions"
 import { WidgetSelectorModal } from "@/components/workflow/widget-selector-modal"
 import { WidgetSettingsModal } from "@/components/workflow/widget-settings-modal"
 import { CameraCapture } from "@/components/widgets/camera-capture"
@@ -148,6 +150,12 @@ function SortableStepCard({
             <Badge variant="secondary" className="text-xs">
               {step.widgets?.length || 0} widgets
             </Badge>
+             {step.milestones && step.milestones.length > 0 && (
+              <Badge variant="outline" className="text-xs border-blue-500/50 text-blue-600 bg-blue-500/10">
+                <Milestone className="h-3 w-3 mr-1" />
+                {step.milestones.length} milestone(s)
+              </Badge>
+            )}
           </div>
         </div>
         <Button
@@ -598,6 +606,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
         },
       ],
       fields: [],
+      milestones: [],
     }
     setSteps([...steps, newStep])
     setSelectedStepIndex(steps.length)
@@ -995,6 +1004,64 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
     )
   }
 
+  const renderMilestoneSettings = () => {
+    if (!selectedStep || selectedStepIndex === null) return null;
+    const milestones = selectedStep.milestones || [];
+
+    const handleAddMilestone = () => {
+        const newMilestone: MilestoneDefinition = {
+            id: uuidv4(),
+            code: `MS-${Math.floor(Math.random() * 1000)}`,
+            name: 'New Milestone',
+            description: '',
+        };
+        handleUpdateStep(selectedStepIndex, { milestones: [...milestones, newMilestone] });
+    };
+    
+    const handleUpdateMilestone = (index: number, updates: Partial<MilestoneDefinition>) => {
+        const newMilestones = [...milestones];
+        newMilestones[index] = { ...newMilestones[index], ...updates };
+        handleUpdateStep(selectedStepIndex, { milestones: newMilestones });
+    };
+
+    const handleDeleteMilestone = (index: number) => {
+        const newMilestones = milestones.filter((_, i) => i !== index);
+        handleUpdateStep(selectedStepIndex, { milestones: newMilestones });
+    };
+
+    return (
+        <div className="space-y-4">
+             <div className="flex items-center justify-between">
+                <h3 className="text-sm font-semibold">Milestones</h3>
+                <Button onClick={handleAddMilestone} size="sm" variant="outline" className="gap-1.5 bg-transparent">
+                    <PlusCircle className="h-3.5 w-3.5" />
+                    Add Milestone
+                </Button>
+            </div>
+            <div className="space-y-3">
+                {milestones.length === 0 ? (
+                    <p className="text-sm text-muted-foreground">No milestones defined for this step. Add one to mark key events.</p>
+                ) : (
+                    milestones.map((milestone, index) => (
+                        <Card key={milestone.id} className="p-3 bg-secondary/50">
+                            <div className="space-y-2">
+                                <div className="grid grid-cols-2 gap-2">
+                                     <Input placeholder="Code" value={milestone.code} onChange={e => handleUpdateMilestone(index, { code: e.target.value })} />
+                                     <Input placeholder="Name" value={milestone.name} onChange={e => handleUpdateMilestone(index, { name: e.target.value })} />
+                                </div>
+                                <Textarea placeholder="Description..." value={milestone.description} onChange={e => handleUpdateMilestone(index, { description: e.target.value })} rows={2} />
+                            </div>
+                             <Button variant="ghost" size="icon" className="mt-2 text-muted-foreground hover:text-destructive" onClick={() => handleDeleteMilestone(index)}>
+                                <Trash2 className="h-4 w-4" />
+                            </Button>
+                        </Card>
+                    ))
+                )}
+            </div>
+        </div>
+    )
+  }
+
   return (
     <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
     <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted/20">
@@ -1346,10 +1413,14 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
           ) : selectedStep ? (
             <Tabs defaultValue="form" className="h-full">
               <div className="px-6 pt-4 pb-2 border-b border-border/40">
-                <TabsList className="grid w-full grid-cols-2">
+                <TabsList className="grid w-full grid-cols-3">
                   <TabsTrigger value="form" className="gap-2">
                     <LayoutTemplate className="h-3.5 w-3.5" />
                     Form
+                  </TabsTrigger>
+                  <TabsTrigger value="milestones" className="gap-2">
+                    <Milestone className="h-3.5 w-3.5" />
+                    Milestones
                   </TabsTrigger>
                   <TabsTrigger value="settings" className="gap-2">
                     <Settings2 className="h-3.5 w-3.5" />
@@ -1391,6 +1462,10 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
                     )}
                   </div>
                 </SortableContext>
+              </TabsContent>
+
+              <TabsContent value="milestones" className="p-6 space-y-6 mt-0">
+                {renderMilestoneSettings()}
               </TabsContent>
 
               <TabsContent value="settings" className="p-6 space-y-6 mt-0">

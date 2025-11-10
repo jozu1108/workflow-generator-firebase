@@ -48,6 +48,13 @@ export interface WorkflowField {
   options?: string[];
 }
 
+export interface MilestoneDefinition {
+  id: string;
+  code: string;
+  name: string;
+  description: string;
+}
+
 export interface WorkflowStep {
   id: string;
   name: string;
@@ -56,6 +63,7 @@ export interface WorkflowStep {
   fullScreen: boolean;
   widgets: StepWidget[];
   fields?: WorkflowField[];
+  milestones?: MilestoneDefinition[];
   widgetType?: WidgetType;
 }
 
@@ -172,6 +180,18 @@ export interface SelectedHandlingCode {
   validatedAt?: Date;
 }
 
+export interface TriggeredMilestone {
+  id: string;
+  code: string;
+  name: string;
+  description: string;
+  timestamp: string; // ISO 8601 string
+  stepId: string;
+  userId?: string;
+  reference?: string;
+}
+
+
 export type Task = {
   id: string;
   workflowId: string;
@@ -186,6 +206,7 @@ export type Task = {
   createdAt: Date;
   updatedAt: Date;
   data?: TaskPayload;
+  milestoneHistory?: TriggeredMilestone[];
 };
 
 export interface TaskPayload {

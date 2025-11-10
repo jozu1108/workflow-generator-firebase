@@ -1,15 +1,16 @@
 
+
 'use client';
 
 import { useMemo } from 'react';
 import { useParams } from 'next/navigation';
 import { useDoc, useFirestore, useMemoFirebase } from '@/firebase';
 import { doc, Timestamp } from 'firebase/firestore';
-import type { Task, Workflow } from '@/lib/definitions';
+import type { Task, Workflow, TriggeredMilestone } from '@/lib/definitions';
 import { Header } from '@/components/common/Header';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Loader2, ServerCrash, FileQuestion } from 'lucide-react';
+import { Loader2, ServerCrash, FileQuestion, Milestone } from 'lucide-react';
 import Image from 'next/image';
 import { UserDisplay } from '@/components/common/UserDisplay';
 
@@ -161,6 +162,9 @@ export default function TaskDetailPage() {
     );
   }
 
+  const sortedMilestones = task.milestoneHistory?.sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime()) || [];
+
+
   return (
     <div className="flex flex-col h-full">
       <Header
@@ -205,6 +209,31 @@ export default function TaskDetailPage() {
                     </div>
                 </CardContent>
             </Card>
+
+             {sortedMilestones.length > 0 && (
+              <Card>
+                  <CardHeader>
+                      <CardTitle>Milestone Timeline</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                      <div className="relative pl-6">
+                           <div className="absolute left-6 top-0 bottom-0 w-0.5 bg-border"></div>
+                           {sortedMilestones.map((milestone, index) => (
+                                <div key={milestone.id} className="relative mb-8 pl-8">
+                                    <div className="absolute -left-3 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                                        <Milestone className="h-4 w-4" />
+                                    </div>
+                                    <p className="font-semibold">{milestone.name}</p>
+                                    <p className="text-sm text-muted-foreground">{milestone.description}</p>
+                                    <div className="mt-1 text-xs text-muted-foreground">
+                                       {formatTaskDate(milestone.timestamp)} {milestone.userId && <>by <UserDisplay userId={milestone.userId} /></>}
+                                    </div>
+                                </div>
+                            ))}
+                      </div>
+                  </CardContent>
+              </Card>
+            )}
 
             <Card>
                 <CardHeader>

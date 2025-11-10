@@ -37,14 +37,25 @@ service cloud.firestore {
     match /drivers/{driverId} {
         allow read, write: if isSignedIn();
     }
-
-    // Forklifts: Allow read/write for any signed in user for now.
-    match /forklifts/{forkliftId} {
-        allow read, write: if isSignedIn();
-    }
     
     // Devices: Global list, editable by any signed-in user for now.
     match /devices/{deviceId} {
+       allow read, write: if isSignedIn();
+    }
+
+    // Dimensioning Devices: Allow read/write for now
+    match /dimensioning_devices/{deviceId} {
+       allow read, write: if isSignedIn();
+       match /device_calibration_logs/{logId} {
+         allow read, write: if isSignedIn();
+       }
+       match /device_maintenance_logs/{logId} {
+         allow read, write: if isSignedIn();
+       }
+    }
+    
+     // Screening Devices: Allow read/write for now
+    match /screening_devices/{deviceId} {
        allow read, write: if isSignedIn();
     }
     
@@ -66,6 +77,10 @@ service cloud.firestore {
           }
 
           match /devices/{deviceId} {
+             allow read, write: if isSignedIn();
+          }
+          
+           match /users/{userId} {
              allow read, write: if isSignedIn();
           }
         }

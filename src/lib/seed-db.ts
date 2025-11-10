@@ -10,9 +10,33 @@ function createId(name: string): string {
 
 export async function seedDatabase(db: Firestore) {
   const batch = writeBatch(db);
-  const createdWarehouses: { id: string; branchId: string; orgId: string }[] = [];
+
+  // --- Seed Global Collections First ---
+  // Seed Milestones
+  const milestonesCollection = collection(db, 'milestones');
+  sampleMilestones.forEach(milestone => {
+    const docRef = doc(milestonesCollection);
+    batch.set(docRef, { ...milestone, id: docRef.id });
+  });
+
+  // Seed Carriers
+  const carriersCollection = collection(db, 'carriers');
+  sampleCarriers.forEach(carrier => {
+    const docId = createId(carrier.name);
+    const docRef = doc(carriersCollection, docId);
+    batch.set(docRef, { ...carrier, id: docId });
+  });
+
+  // Seed Drivers
+  const driversCollection = collection(db, 'drivers');
+  sampleDrivers.forEach(driver => {
+    const docId = createId(driver.name);
+    const docRef = doc(driversCollection, docId);
+    batch.set(docRef, { ...driver, id: docId });
+  });
 
   // --- Create Hierarchical Structure ---
+  const createdWarehouses: { id: string; branchId: string; orgId: string }[] = [];
   for (const orgData of sampleOrganizations) {
     const orgRef = doc(collection(db, 'organizations'));
     const newOrg = { ...orgData, id: orgRef.id };
@@ -32,12 +56,11 @@ export async function seedDatabase(db: Firestore) {
     }
   }
   
-  // Commit hierarchical data first to ensure warehouses exist before adding devices/users
+  // Commit hierarchical data and global collections
   await batch.commit();
 
   // --- Seed child collections for EACH warehouse ---
   const secondBatch = writeBatch(db);
-
   for (const wh of createdWarehouses) {
     // Seed Locations for each warehouse
     const locationsCollection = collection(db, 'locations');
@@ -86,31 +109,6 @@ export async function seedDatabase(db: Firestore) {
     });
   }
 
-  // Seed Global Collections (Carriers, Drivers) - these are not tied to a warehouse
-  const carriersCollection = collection(db, 'carriers');
-  sampleCarriers.forEach(carrier => {
-    const docId = createId(carrier.name);
-    const docRef = doc(carriersCollection, docId);
-    secondBatch.set(docRef, { ...carrier, id: docId });
-  });
-
-  const driversCollection = collection(db, 'drivers');
-  sampleDrivers.forEach(driver => {
-    const docId = createId(driver.name);
-    const docRef = doc(driversCollection, docId);
-    secondBatch.set(docRef, { ...driver, id: docId });
-  });
-
-  // Seed Milestones
-  const milestonesCollection = collection(db, 'milestones');
-  sampleMilestones.forEach(milestone => {
-    const docRef = doc(milestonesCollection);
-    secondBatch.set(docRef, { ...milestone, id: docRef.id });
-  });
-
-
   // Commit the batch for all child collections
   await secondBatch.commit();
 }
-
-    

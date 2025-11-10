@@ -10,6 +10,7 @@ import { useFirestore } from "@/firebase";
 import { seedDatabase } from "@/lib/seed-db";
 import { useToast } from "@/hooks/use-toast";
 import { useState, useEffect } from "react";
+import { ThemeToggle } from "@/components/common/ThemeToggle";
 
 const features = [
   {
@@ -73,7 +74,11 @@ export default function DashboardPage() {
       <Header 
         title="Dashboard" 
         description="Welcome to LogiFlow. Here's a quick overview of your workspace."
-      />
+      >
+        <div className="ml-auto">
+          <ThemeToggle />
+        </div>
+      </Header>
       <main className="flex-1 p-4 md:p-6 bg-secondary/50">
         <div className="max-w-7xl mx-auto">
           

@@ -35,7 +35,7 @@ import { collectionGroup, query, where, doc, deleteDoc, Timestamp } from 'fireba
 import type { Task } from '@/lib/definitions';
 import { useToast } from '@/hooks/use-toast';
 import { Input } from '@/components/ui/input';
-import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
+import { Card, CardHeader, CardTitle, CardContent, CardDescription, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { useRouter } from 'next/navigation';
 
@@ -328,3 +328,5 @@ export default function TasksPage() {
     </div>
   );
 }
+
+    

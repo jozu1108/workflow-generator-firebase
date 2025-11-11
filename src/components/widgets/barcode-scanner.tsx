@@ -8,16 +8,11 @@ import { Camera, AlertCircle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
+import { BrowserMultiFormatReader, NotFoundException } from '@zxing/browser';
 
 interface BarcodeScannerProps {
   onScan: (code: string) => void;
   label?: string;
-}
-
-declare global {
-  interface Window {
-    BarcodeDetector: any;
-  }
 }
 
 export function BarcodeScanner({ onScan, label = "Scan Barcode" }: BarcodeScannerProps) {
@@ -25,80 +20,52 @@ export function BarcodeScanner({ onScan, label = "Scan Barcode" }: BarcodeScanne
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
   const { toast } = useToast();
   const [manualCode, setManualCode] = useState('');
+  const codeReader = useRef(new BrowserMultiFormatReader());
   const [isScanning, setIsScanning] = useState(false);
-  const animationFrameId = useRef<number>();
 
   useEffect(() => {
-    const startScan = async () => {
-      if (!('BarcodeDetector' in window)) {
-        toast({
-          variant: 'destructive',
-          title: "Unsupported Browser",
-          description: "Barcode scanning is not supported on this browser.",
-        });
-        setHasCameraPermission(false);
-        return;
-      }
-      
-      setIsScanning(true);
+    let controls: any;
 
+    const startScan = async () => {
+      setIsScanning(true);
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
         setHasCameraPermission(true);
 
         if (videoRef.current) {
-          videoRef.current.srcObject = stream;
-          await videoRef.current.play();
-          
-          const barcodeDetector = new window.BarcodeDetector({ formats: ['qr_code', 'ean_13', 'code_128', 'code_39'] });
-
-          const detect = async () => {
-            if (videoRef.current && videoRef.current.readyState === videoRef.current.HAVE_ENOUGH_DATA) {
-              try {
-                const barcodes = await barcodeDetector.detect(videoRef.current);
-                if (barcodes.length > 0 && barcodes[0].rawValue) {
-                  toast({
-                    title: "Scan Complete",
-                    description: `Code detected: ${barcodes[0].rawValue}`,
-                  });
-                  onScan(barcodes[0].rawValue);
-                  stopScan(stream);
-                  return; // Stop detection loop
-                }
-              } catch (error) {
-                console.error("Barcode detection failed:", error);
-              }
+          controls = await codeReader.current.decodeFromStream(stream, videoRef.current, (result, error) => {
+            if (result) {
+              toast({
+                title: "Scan Complete",
+                description: `Code detected: ${result.getText()}`,
+              });
+              onScan(result.getText());
+              stopScan();
             }
-            animationFrameId.current = requestAnimationFrame(detect);
-          };
-          detect();
+            if (error && !(error instanceof NotFoundException)) {
+              console.error('Barcode detection failed:', error);
+            }
+          });
         }
-
       } catch (error) {
         console.error('Error accessing camera:', error);
         setHasCameraPermission(false);
       }
     };
-    
-    const stopScan = (stream: MediaStream | null) => {
-        if (animationFrameId.current) {
-          cancelAnimationFrame(animationFrameId.current);
-        }
-        if (stream) {
-          stream.getTracks().forEach(track => track.stop());
-        }
-        if(videoRef.current) {
-            videoRef.current.srcObject = null;
-        }
-        setIsScanning(false);
-    };
 
+    const stopScan = () => {
+      if (controls) {
+        controls.stop();
+      }
+      setIsScanning(false);
+    };
+    
     startScan();
 
     return () => {
-        stopScan(videoRef.current?.srcObject as MediaStream | null);
+        stopScan();
+        codeReader.current.reset();
     };
-
   }, [onScan, toast]);
 
   const handleManualSubmit = () => {
@@ -138,7 +105,7 @@ export function BarcodeScanner({ onScan, label = "Scan Barcode" }: BarcodeScanne
     <div className='space-y-2'>
         <Label>{label}</Label>
         <div className="relative aspect-video w-full bg-secondary rounded-lg border-2 border-dashed flex items-center justify-center overflow-hidden">
-            <video ref={videoRef} className="w-full h-full object-cover" autoPlay playsInline muted />
+            <video ref={videoRef} className="w-full h-full object-cover" />
             <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/50 text-white p-4">
                 <div className="w-64 h-32 border-4 border-white/50 rounded-lg animate-pulse"></div>
                 <p className="mt-4 text-sm">Point camera at a QR or barcode</p>

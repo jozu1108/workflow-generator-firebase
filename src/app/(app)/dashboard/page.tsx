@@ -84,9 +84,6 @@ export default function DashboardPage() {
         title="Dashboard" 
         description="Welcome to LogiFlow. Here's a quick overview of your workspace."
       >
-        <div className="ml-auto">
-          <ThemeToggle />
-        </div>
       </Header>
       <main className="flex-1 p-4 md:p-6 bg-secondary/50">
         <div className="max-w-7xl mx-auto">

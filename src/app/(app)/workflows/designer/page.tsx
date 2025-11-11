@@ -1142,7 +1142,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
 
                                         <div className="space-y-2">
                                             <Label className="text-xs">Trigger</Label>
-                                            <Select value={milestone.trigger.type} onValueChange={(value) => handleTriggerChange(index, value as MilestoneTrigger['type'])}>
+                                            <Select value={milestone.trigger?.type || 'onStepValid'} onValueChange={(value) => handleTriggerChange(index, value as MilestoneTrigger['type'])}>
                                                 <SelectTrigger><SelectValue /></SelectTrigger>
                                                 <SelectContent>
                                                     <SelectItem value="onStepEntry">On Step Entry</SelectItem>
@@ -1153,7 +1153,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
                                             </Select>
                                         </div>
 
-                                        {milestone.trigger.type === 'onWidgetValid' && (
+                                        {milestone.trigger?.type === 'onWidgetValid' && (
                                             <div className="space-y-2">
                                                  <Label className="text-xs">Target Widget</Label>
                                                 <Select value={milestone.trigger.widgetId} onValueChange={value => handleTriggerDetailChange(index, { widgetId: value })}>
@@ -1164,7 +1164,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
                                                 </Select>
                                             </div>
                                         )}
-                                        {milestone.trigger.type === 'custom' && (
+                                        {milestone.trigger?.type === 'custom' && (
                                             <div className="space-y-2">
                                                 <Label className="text-xs">Custom Event Name</Label>
                                                 <Input value={milestone.trigger.customEventName || ''} onChange={e => handleTriggerDetailChange(index, { customEventName: e.target.value })} placeholder="e.g., 'item-scanned'"/>

@@ -1,4 +1,3 @@
-
 "use client"
 
 import { cn } from "@/lib/utils"
@@ -14,8 +13,8 @@ interface MobileDeviceFrameProps {
 }
 
 export function MobileDeviceFrame({ children, className, device }: MobileDeviceFrameProps) {
-  const frameWidth = device.width / 4;
-  const frameHeight = device.height / 4;
+  const frameWidth = device.width;
+  const frameHeight = device.height;
 
   const frameBorderWidth = Math.max(8, Math.round(frameWidth / 25));
   const notchWidth = Math.round(frameWidth * 0.4);

@@ -40,7 +40,7 @@ export function MobileDeviceFrame({ children, className, device }: MobileDeviceF
           <div className="h-[46px] w-[3px] bg-gray-800 absolute -left-[17px] top-[124px] rounded-l-lg" style={{left: `-${frameBorderWidth + 3}px`}}></div>
           <div className="h-[46px] w-[3px] bg-gray-800 absolute -left-[17px] top-[178px] rounded-l-lg" style={{left: `-${frameBorderWidth + 3}px`}}></div>
           <div className="h-[64px] w-[3px] bg-gray-800 absolute -right-[17px] top-[142px] rounded-r-lg" style={{right: `-${frameBorderWidth + 3}px`}}></div>
-          <div className="rounded-[1.2rem] overflow-hidden w-full h-full bg-background">
+          <div className="relative rounded-[1.2rem] overflow-hidden w-full h-full bg-background">
             {children}
           </div>
         </div>

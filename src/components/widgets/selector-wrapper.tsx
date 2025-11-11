@@ -87,8 +87,9 @@ export function SelectorWrapper({
   )
   
    const renderInlineDrawerContent = () => (
-    <div className="absolute inset-0 z-50 bg-background flex flex-col h-full">
+    <div className="absolute inset-0 z-50 bg-background flex flex-col h-full rounded-t-lg border-t">
       <div className="p-4 flex flex-col gap-4 h-full">
+        <div className="mx-auto mt-0 h-2 w-[100px] rounded-full bg-muted flex-shrink-0" />
         {drawerHeaderContent}
         <div className="flex-1 overflow-auto">{children}</div>
       </div>

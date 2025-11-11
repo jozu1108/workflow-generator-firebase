@@ -1719,5 +1719,3 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
     </DndContext>
   )
 }
-
-    

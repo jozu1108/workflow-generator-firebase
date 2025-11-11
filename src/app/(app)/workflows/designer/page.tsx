@@ -150,15 +150,17 @@ function SortableStepCard({
         </div>
         <div className="flex-1 min-w-0">
           <div className="font-medium truncate">{step.name}</div>
-          <div className="text-xs text-muted-foreground flex items-center gap-2">
+          <div className="text-xs text-muted-foreground flex items-center gap-2 flex-wrap">
             <Badge variant="secondary" className="text-xs">
               {step.widgets?.length || 0} widgets
             </Badge>
-             {step.milestones && step.milestones.length > 0 && (
-              <Badge variant="outline" className="text-xs border-blue-500/50 text-blue-600 bg-blue-500/10">
-                <Milestone className="h-3 w-3 mr-1" />
-                {step.milestones.length} milestone(s)
-              </Badge>
+            {step.milestones && step.milestones.length > 0 && (
+                step.milestones.map(milestone => (
+                    <Badge key={milestone.id} variant="outline" className="text-xs border-blue-500/50 text-blue-600 bg-blue-500/10">
+                        <Milestone className="h-3 w-3 mr-1" />
+                        {milestone.name}
+                    </Badge>
+                ))
             )}
           </div>
         </div>

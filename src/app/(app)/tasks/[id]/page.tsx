@@ -6,7 +6,7 @@ import { useMemo } from 'react';
 import { useParams } from 'next/navigation';
 import { useDoc, useFirestore, useMemoFirebase } from '@/firebase';
 import { doc, Timestamp } from 'firebase/firestore';
-import type { Task, Workflow, TriggeredMilestone } from '@/lib/definitions';
+import type { Task, Workflow, TriggeredMilestone, Carrier, Driver } from '@/lib/definitions';
 import { Header } from '@/components/common/Header';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -59,7 +59,7 @@ function renderValue(value: any) {
     return value.map(item => String(item)).join(', ');
   }
   if (typeof value === 'object') {
-    // Handling for Photo ID Verification
+     // Handling for Photo ID Verification
     if (value.idType && value.status) {
         const idTypeLabel = value.idType.replace(/-/g, ' ').replace(/\b\w/g, (l: string) => l.toUpperCase());
         return (
@@ -70,9 +70,27 @@ function renderValue(value: any) {
         );
     }
 
-     // Special handling for user/location/carrier selectors that store objects
-    if (value.name) return <span className="font-medium">{value.name}</span>;
-    if (value.userName) return <span className="font-medium">{value.userName}</span>;
+    // Special handling for complex selector objects
+    if ('name' in value && 'id' in value) { // Driver, Carrier, Forklift, Door etc.
+      return <span className="font-medium">{value.name}</span>;
+    }
+     if ('userName' in value && 'userId' in value) { // User selector
+      return <span className="font-medium">{value.userName}</span>;
+    }
+
+    // Handling for Delivery Order Capture
+    if ('shipperName' in value && 'proNumber' in value) {
+      return (
+        <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
+            {Object.entries(value).map(([key, val]) => (
+                <div key={key} className={['shipperAddress', 'consigneeAddress', 'goodsDescription'].includes(key) ? 'col-span-2' : ''}>
+                    <span className="font-medium text-muted-foreground capitalize">{key.replace(/([A-Z])/g, ' $1')}: </span>
+                    <span>{String(val) || 'N/A'}</span>
+                </div>
+            ))}
+        </div>
+      )
+    }
 
     return (
       <pre className="text-xs bg-muted p-2 rounded-md overflow-x-auto">

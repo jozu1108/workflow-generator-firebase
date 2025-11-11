@@ -51,6 +51,20 @@ export function SignaturePad({
   
   const { theme } = useTheme()
   const penColor = theme === 'dark' ? 'white' : 'black';
+  
+  // This effect ensures that if the parent component clears the value,
+  // the signature pad resets itself.
+  useEffect(() => {
+    if (!value?.signatureDataUrl) {
+      sigCanvas.current?.clear();
+      setIsSigned(false);
+    }
+    if (value?.signerName !== signerName) {
+      setSignerName(value?.signerName || '');
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [value?.signatureDataUrl, value?.signerName]);
+
 
   const clear = () => {
     sigCanvas.current?.clear()
@@ -92,7 +106,7 @@ export function SignaturePad({
       )}
 
       <div className={cn("relative w-full border-2 border-dashed rounded-lg bg-secondary/50", `aspect-[${aspectRatio.replace('/',':')}]`)}>
-        {!value?.signatureDataUrl && (
+        {!value?.signatureDataUrl ? (
             <>
                 <SignatureCanvas
                     ref={sigCanvas}
@@ -107,9 +121,8 @@ export function SignaturePad({
                     </div>
                 )}
             </>
-        )}
-        {value?.signatureDataUrl && (
-          <div className="absolute inset-0 bg-secondary/50 p-2 pointer-events-none">
+        ) : (
+          <div className="absolute inset-0 p-2 pointer-events-none">
             <img src={value.signatureDataUrl} alt="Saved Signature" className="w-full h-full object-contain" />
           </div>
         )}

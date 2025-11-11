@@ -85,11 +85,23 @@ export function SelectorWrapper({
         </div>
     </DrawerContent>
   )
+  
+   const renderInlineDrawerContent = () => (
+    <div className="absolute inset-0 z-50 bg-background flex flex-col h-full">
+      <div className="p-4 flex flex-col gap-4 h-full">
+        {drawerHeaderContent}
+        <div className="flex-1 overflow-auto">{children}</div>
+      </div>
+    </div>
+  );
 
   if (effectiveDisplayMode === "bottom-sheet") {
+    if (inline) {
+       return open ? renderInlineDrawerContent() : null;
+    }
     return (
-      <Drawer open={open} onOpenChange={onOpenChange} modal={!inline}>
-        {inline ? renderDrawerContent() : <DrawerPortal>{renderDrawerContent()}</DrawerPortal>}
+      <Drawer open={open} onOpenChange={onOpenChange}>
+        <DrawerPortal>{renderDrawerContent()}</DrawerPortal>
       </Drawer>
     )
   }

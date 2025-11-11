@@ -1070,7 +1070,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
         if (!selectedGlobalMilestone) return;
 
         handleUpdateMilestone(index, {
-            code: selectedGlobalMilestone.id,
+            code: selectedGlobalMilestone.code,
             name: selectedGlobalMilestone.name,
             description: selectedGlobalMilestone.descriptionTemplate || '',
             icon: selectedGlobalMilestone.icon || '🚩',
@@ -1125,11 +1125,11 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
                              <div className="space-y-4">
                                 <div className="flex items-start gap-2">
                                     <div className="flex-1 space-y-4">
-                                        <Select value={milestone.code} onValueChange={(value) => handleSelectGlobalMilestone(index, value)}>
+                                        <Select value={globalMilestones?.find(m => m.code === milestone.code)?.id || ''} onValueChange={(value) => handleSelectGlobalMilestone(index, value)}>
                                             <SelectTrigger><SelectValue placeholder="Select a milestone..." /></SelectTrigger>
                                             <SelectContent>
                                                 {globalMilestones?.map(m => (
-                                                    <SelectItem key={m.id} value={m.code}>
+                                                    <SelectItem key={m.id} value={m.id}>
                                                         <div className="flex items-center gap-2">
                                                             <span>{m.icon || '🚩'}</span>
                                                             <span>{m.name} ({m.code})</span>

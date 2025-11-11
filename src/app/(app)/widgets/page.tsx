@@ -66,6 +66,8 @@ import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
 import { Progress } from "@/components/ui/progress"
 import type { ChecklistValue } from "@/lib/definitions"
+import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select"
+import { Textarea } from "@/components/ui/textarea"
 
 
 interface WidgetShowcase {
@@ -269,6 +271,7 @@ function WidgetPreview({ widgetType }: { widgetType: WidgetType }) {
   const [checklistValue, setChecklistValue] = useState<ChecklistValue>({});
   const [packageCount, setPackageCount] = useState(5);
   const [stcValue, setStcValue] = useState(5);
+
   const [locationSettings, setLocationSettings] = useState({
     allowQRScan: true,
     customTitle: 'Select a Bin Location',
@@ -276,6 +279,7 @@ function WidgetPreview({ widgetType }: { widgetType: WidgetType }) {
     locationTypeFilter: ['bin'],
     displayMode: 'modal' as "bottom-sheet" | "modal" | "side-sheet",
   });
+  
   const [packageCounterSettings, setPackageCounterSettings] = useState({
     minValue: 0,
     maxValue: 100,
@@ -286,7 +290,17 @@ function WidgetPreview({ widgetType }: { widgetType: WidgetType }) {
   const [carrierSelectorSettings, setCarrierSelectorSettings] = useState({
     requirePlateNumber: true,
     requireTrailerNumber: false,
+    enableDeliveryOrderScan: true,
   });
+
+  const [signatureSettings, setSignatureSettings] = useState({
+      placeholderText: "Sign Here",
+      aspectRatio: '2/1' as '2/1' | '3/1' | '4/1' | '16/9',
+      showDisclaimer: false,
+      disclaimerText: "By signing, you agree to our terms and conditions.",
+      showNameInput: true
+  });
+
 
   const mockOnChange = (val: any) => {
     console.log("[v0] Widget value changed:", val);
@@ -311,7 +325,49 @@ function WidgetPreview({ widgetType }: { widgetType: WidgetType }) {
       case "delivery-order-capture":
         return <DeliveryOrderCaptureWidget value={value} onChange={mockOnChange as any} />;
       case "signature":
-        return <SignaturePad value={value} onChange={mockOnChange} />;
+        return (
+            <div className="space-y-6">
+                <Card className="p-4">
+                    <h4 className="font-semibold mb-4">Live Preview</h4>
+                    <SignaturePad value={value} onChange={mockOnChange} settings={signatureSettings} />
+                </Card>
+                <Card className="p-4">
+                    <h4 className="font-semibold mb-4">Configuration Settings</h4>
+                    <div className="space-y-4">
+                        <div className="space-y-2">
+                            <Label>Placeholder Text</Label>
+                            <Input value={signatureSettings.placeholderText} onChange={(e) => setSignatureSettings(s => ({ ...s, placeholderText: e.target.value }))} />
+                        </div>
+                        <div className="space-y-2">
+                            <Label>Aspect Ratio</Label>
+                            <Select value={signatureSettings.aspectRatio} onValueChange={(value) => setSignatureSettings(s => ({ ...s, aspectRatio: value as any }))}>
+                                <SelectTrigger><SelectValue /></SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="2/1">2:1 (Standard)</SelectItem>
+                                    <SelectItem value="3/1">3:1 (Wide)</SelectItem>
+                                    <SelectItem value="4/1">4:1 (Extra Wide)</SelectItem>
+                                    <SelectItem value="16/9">16:9 (HD)</SelectItem>
+                                </SelectContent>
+                            </Select>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                            <Switch id="showNameInput" checked={signatureSettings.showNameInput} onCheckedChange={(checked) => setSignatureSettings(s => ({ ...s, showNameInput: checked }))} />
+                            <Label htmlFor="showNameInput">Show Printed Name Input</Label>
+                        </div>
+                         <div className="flex items-center space-x-2">
+                            <Switch id="showDisclaimer" checked={signatureSettings.showDisclaimer} onCheckedChange={(checked) => setSignatureSettings(s => ({ ...s, showDisclaimer: checked }))} />
+                            <Label htmlFor="showDisclaimer">Show Disclaimer</Label>
+                        </div>
+                        {signatureSettings.showDisclaimer && (
+                            <div className="space-y-2">
+                                <Label>Disclaimer Text</Label>
+                                <Textarea value={signatureSettings.disclaimerText} onChange={(e) => setSignatureSettings(s => ({ ...s, disclaimerText: e.target.value }))} />
+                            </div>
+                        )}
+                    </div>
+                </Card>
+            </div>
+        )
       case "location":
         return (
           <div className="space-y-6">
@@ -453,6 +509,14 @@ function WidgetPreview({ widgetType }: { widgetType: WidgetType }) {
                     onCheckedChange={(checked) => setCarrierSelectorSettings(s => ({ ...s, requireTrailerNumber: checked }))}
                   />
                   <Label htmlFor="requireTrailerNumber">Require Trailer Number</Label>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <Switch
+                    id="enableDeliveryOrderScan"
+                    checked={carrierSelectorSettings.enableDeliveryOrderScan}
+                    onCheckedChange={(checked) => setCarrierSelectorSettings(s => ({ ...s, enableDeliveryOrderScan: checked }))}
+                  />
+                  <Label htmlFor="enableDeliveryOrderScan">Enable Delivery Order Scan</Label>
                 </div>
               </div>
             </Card>
@@ -645,7 +709,7 @@ function WidgetsLibrary() {
                     )}
 
                     <Dialog open={previewWidget !== null} onOpenChange={(open) => !open && setPreviewWidget(null)}>
-                        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+                        <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
                             <DialogHeader>
                                 <DialogTitle>{previewWidget && widgetShowcases.find((w) => w.type === previewWidget)?.name}</DialogTitle>
                                 <DialogDescription>

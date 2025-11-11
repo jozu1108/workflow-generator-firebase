@@ -57,7 +57,7 @@ export function ForkliftSelector({ value, onChange, label = "Forklift", required
     const matchesSearch =
       forklift.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       forklift.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      forklift.model.toLowerCase().includes(searchQuery.toLowerCase())
+      (forklift.model && forklift.model.toLowerCase().includes(searchQuery.toLowerCase()))
     const matchesStatus = filterStatus === "all" || forklift.status === filterStatus
     return matchesSearch && matchesStatus
   })

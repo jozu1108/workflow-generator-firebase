@@ -158,7 +158,7 @@ function SortableStepCard({
             <Badge variant="secondary" className="text-xs">
               {step.widgets?.length || 0} widgets
             </Badge>
-            {step.milestones && step.milestones.length > 0 && (
+             {step.milestones && step.milestones.length > 0 && (
                 step.milestones.map(milestone => (
                     <Badge key={milestone.id} variant="outline" className="text-xs border-blue-500/50 text-blue-600 bg-blue-500/10">
                         <Milestone className="h-3 w-3 mr-1" />
@@ -596,14 +596,18 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
     }
   }, [workflow]);
 
-  const handleIconUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleIconUpload = useCallback(async (e: React.ChangeEvent<HTMLInputElement>, callback: (url: string) => void) => {
     const file = e.target.files?.[0];
     if (file && file.type.startsWith("image/")) {
-        uploadImage(file, 'workflow-icons').then(downloadURL => {
-            setIcon(downloadURL);
-        });
+        try {
+            const downloadURL = await uploadImage(file, 'workflow-icons');
+            callback(downloadURL);
+        } catch (error) {
+            console.error("Icon upload failed:", error);
+            // Optionally, show a toast notification to the user
+        }
     }
-  };
+  }, []);
 
   const sensors = useSensors(
     useSensor(PointerSensor),
@@ -1125,7 +1129,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
                                             <SelectTrigger><SelectValue placeholder="Select a milestone..." /></SelectTrigger>
                                             <SelectContent>
                                                 {globalMilestones?.map(m => (
-                                                    <SelectItem key={m.id} value={m.id}>
+                                                    <SelectItem key={m.id} value={m.code}>
                                                         <div className="flex items-center gap-2">
                                                             <span>{m.icon || '🚩'}</span>
                                                             <span>{m.name} ({m.code})</span>
@@ -1281,7 +1285,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
                           </div>
                         )}
                       </label>
-                      <input id="workflow-icon-upload" type="file" accept="image/*" onChange={handleIconUpload} className="hidden" />
+                      <input id="workflow-icon-upload" type="file" accept="image/*" onChange={(e) => handleIconUpload(e, setIcon)} className="hidden" />
                     </div>
                      {icon && (
                         <Button variant="ghost" size="icon" onClick={() => setIcon("")} className="h-8 w-8 text-destructive">
@@ -1663,14 +1667,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
                                 id="step-icon-upload"
                                 type="file"
                                 accept="image/*"
-                                onChange={async (e) => {
-                                    const file = e.target.files?.[0];
-                                    if (file) {
-                                       uploadImage(file, 'step-icons').then(downloadURL => {
-                                           handleUpdateStep(selectedStepIndex!, { icon: downloadURL });
-                                       });
-                                    }
-                                }}
+                                onChange={(e) => handleIconUpload(e, (url) => handleUpdateStep(selectedStepIndex!, { icon: url }))}
                                 className="hidden"
                             />
                         </div>

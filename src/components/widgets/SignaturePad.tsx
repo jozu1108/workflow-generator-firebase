@@ -93,7 +93,7 @@ export function SignaturePad({
       </Label>
       
       {showDisclaimer && disclaimerText && (
-        <ScrollArea className="h-24 w-full rounded-md border p-3 text-xs text-muted-foreground">
+        <ScrollArea className="max-h-24 w-full rounded-md border p-3 text-xs text-muted-foreground">
             {disclaimerText}
         </ScrollArea>
       )}

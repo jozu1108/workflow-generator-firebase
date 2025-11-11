@@ -23,6 +23,7 @@ interface SignaturePadProps {
   required?: boolean
   settings?: {
     disclaimerText?: string
+    showDisclaimer?: boolean
     showNameInput?: boolean
     placeholderText?: string
     aspectRatio?: '2/1' | '3/1' | '4/1' | '16/9'
@@ -38,6 +39,7 @@ export function SignaturePad({
 }: SignaturePadProps) {
   const {
     disclaimerText,
+    showDisclaimer = false,
     showNameInput = true,
     placeholderText = "Sign Here",
     aspectRatio = '2/1'
@@ -90,7 +92,7 @@ export function SignaturePad({
         {required && <span className="text-destructive ml-1">*</span>}
       </Label>
       
-      {disclaimerText && (
+      {showDisclaimer && disclaimerText && (
         <ScrollArea className="h-24 w-full rounded-md border p-3 text-xs text-muted-foreground">
             {disclaimerText}
         </ScrollArea>

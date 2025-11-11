@@ -17,6 +17,7 @@ import { Trash2, ImageIcon, PlusCircle } from "lucide-react"
 import { Card } from "@/components/ui/card"
 import type { StepWidget, WidgetType } from "@/lib/definitions"
 import * as LucideIcons from "lucide-react"
+import { Switch } from "../ui/switch"
 
 
 interface WidgetSettingsModalProps {
@@ -84,17 +85,29 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIcon
                             </SelectContent>
                         </Select>
                     </div>
-                    <div className="space-y-2">
-                        <Label>Disclaimer Text (Optional)</Label>
-                        <Textarea
-                        value={settings.disclaimerText || ""}
-                        onChange={(e) => setSettings({ ...settings, disclaimerText: e.target.value })}
-                        placeholder="By signing, you agree to..."
-                        rows={4}
-                        />
-                    </div>
                     <div className="flex items-center gap-2">
-                        <Checkbox
+                        <Switch
+                        id="showDisclaimer"
+                        checked={settings.showDisclaimer || false}
+                        onCheckedChange={(checked) => setSettings({ ...settings, showDisclaimer: checked })}
+                        />
+                        <Label htmlFor="showDisclaimer" className="text-sm cursor-pointer">
+                            Show Disclaimer Text
+                        </Label>
+                    </div>
+                    {settings.showDisclaimer && (
+                        <div className="space-y-2">
+                            <Label>Disclaimer Text</Label>
+                            <Textarea
+                            value={settings.disclaimerText || ""}
+                            onChange={(e) => setSettings({ ...settings, disclaimerText: e.target.value })}
+                            placeholder="By signing, you agree to..."
+                            rows={4}
+                            />
+                        </div>
+                    )}
+                    <div className="flex items-center gap-2">
+                        <Switch
                         id="showNameInput"
                         checked={settings.showNameInput !== false}
                         onCheckedChange={(checked) => setSettings({ ...settings, showNameInput: checked })}
@@ -108,7 +121,7 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIcon
       case "delivery-order-capture":
         return (
           <div className="flex items-center gap-2">
-            <Checkbox
+            <Switch
               id="auto-open"
               checked={settings.autoOpen || false}
               onCheckedChange={(checked) => setSettings({ ...settings, autoOpen: checked })}
@@ -226,7 +239,7 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIcon
         return (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="flex items-center gap-2">
-              <Checkbox
+              <Switch
                 id="show-percentage"
                 checked={settings.showPercentage !== false}
                 onCheckedChange={(checked) => setSettings({ ...settings, showPercentage: checked })}
@@ -236,7 +249,7 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIcon
               </Label>
             </div>
             <div className="flex items-center gap-2">
-              <Checkbox
+              <Switch
                 id="show-step-text"
                 checked={settings.showStepText !== false}
                 onCheckedChange={(checked) => setSettings({ ...settings, showStepText: checked })}
@@ -290,7 +303,7 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIcon
             </div>
 
             <div className="flex items-center gap-2 md:col-span-2">
-              <Checkbox
+              <Switch
                 id="fullScreen-forklift"
                 checked={settings.fullScreen || false}
                 onCheckedChange={(checked) =>
@@ -308,7 +321,7 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIcon
             <Separator className="md:col-span-2" />
 
             <div className="flex items-center gap-2">
-              <Checkbox
+              <Switch
                 id="show-available"
                 checked={settings.showAvailable !== false}
                 onCheckedChange={(checked) => setSettings({ ...settings, showAvailable: checked })}
@@ -318,7 +331,7 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIcon
               </Label>
             </div>
             <div className="flex items-center gap-2">
-              <Checkbox
+              <Switch
                 id="show-in-use"
                 checked={settings.showInUse !== false}
                 onCheckedChange={(checked) => setSettings({ ...settings, showInUse: checked })}
@@ -328,7 +341,7 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIcon
               </Label>
             </div>
             <div className="flex items-center gap-2">
-              <Checkbox
+              <Switch
                 id="allow-qr-scan"
                 checked={settings.allowQRScan !== false}
                 onCheckedChange={(checked) => setSettings({ ...settings, allowQRScan: checked })}
@@ -338,7 +351,7 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIcon
               </Label>
             </div>
             <div className="flex items-center gap-2">
-              <Checkbox
+              <Switch
                 id="auto-open"
                 checked={settings.autoOpen || false}
                 onCheckedChange={(checked) => setSettings({ ...settings, autoOpen: checked })}
@@ -377,7 +390,7 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIcon
             </div>
 
             <div className="flex items-center gap-2 md:col-span-2">
-              <Checkbox
+              <Switch
                 id="fullScreen-door"
                 checked={settings.fullScreen || false}
                 onCheckedChange={(checked) =>
@@ -413,7 +426,7 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIcon
               </Select>
             </div>
             <div className="flex items-center gap-2">
-              <Checkbox
+              <Switch
                 id="allow-qr-scan-door"
                 checked={settings.allowQRScan !== false}
                 onCheckedChange={(checked) => setSettings({ ...settings, allowQRScan: checked })}
@@ -423,7 +436,7 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIcon
               </Label>
             </div>
             <div className="flex items-center gap-2">
-              <Checkbox
+              <Switch
                 id="auto-open"
                 checked={settings.autoOpen || false}
                 onCheckedChange={(checked) => setSettings({ ...settings, autoOpen: checked })}
@@ -509,7 +522,7 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIcon
             </div>
 
             <div className="flex items-center gap-2">
-              <Checkbox
+              <Switch
                 id="fullScreen-location"
                 checked={settings.fullScreen || false}
                 onCheckedChange={(checked) => setSettings({ ...settings, fullScreen: checked as boolean })}
@@ -520,7 +533,7 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIcon
             </div>
 
             <div className="flex items-center gap-2">
-              <Checkbox
+              <Switch
                 id="allow-qr-scan-location"
                 checked={settings.allowQRScan !== false}
                 onCheckedChange={(checked) => setSettings({ ...settings, allowQRScan: checked })}
@@ -531,7 +544,7 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIcon
             </div>
 
             <div className="flex items-center gap-2">
-              <Checkbox
+              <Switch
                 id="auto-open"
                 checked={settings.autoOpen || false}
                 onCheckedChange={(checked) => setSettings({ ...settings, autoOpen: checked })}
@@ -569,7 +582,7 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIcon
             </div>
 
             <div className="flex items-center gap-2 md:col-span-2">
-              <Checkbox
+              <Switch
                 id="fullScreen-carrier"
                 checked={settings.fullScreen || false}
                 onCheckedChange={(checked) =>
@@ -608,7 +621,7 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIcon
 
             <div className="flex flex-col gap-2">
                <div className="flex items-center gap-2">
-                <Checkbox
+                <Switch
                     id="allow-add-new"
                     checked={settings.allowAddNew !== false}
                     onCheckedChange={(checked) => setSettings({ ...settings, allowAddNew: checked })}
@@ -618,7 +631,7 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIcon
                 </Label>
                </div>
                <div className="flex items-center gap-2">
-                <Checkbox
+                <Switch
                     id="show-contact-info"
                     checked={settings.showContactInfo !== false}
                     onCheckedChange={(checked) => setSettings({ ...settings, showContactInfo: checked })}
@@ -632,7 +645,7 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIcon
              <Separator className="md:col-span-2" />
 
              <div className="flex items-center gap-2">
-                <Checkbox
+                <Switch
                     id="require-plate-number"
                     checked={settings.requirePlateNumber || false}
                     onCheckedChange={(checked) => setSettings({ ...settings, requirePlateNumber: checked })}
@@ -642,7 +655,7 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIcon
                 </Label>
              </div>
              <div className="flex items-center gap-2">
-                <Checkbox
+                <Switch
                     id="require-trailer-number"
                     checked={settings.requireTrailerNumber || false}
                     onCheckedChange={(checked) => setSettings({ ...settings, requireTrailerNumber: checked })}
@@ -652,7 +665,7 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIcon
                 </Label>
              </div>
              <div className="flex items-center gap-2">
-                <Checkbox
+                <Switch
                     id="enable-delivery-order-scan"
                     checked={settings.enableDeliveryOrderScan || false}
                     onCheckedChange={(checked) => setSettings({ ...settings, enableDeliveryOrderScan: checked })}
@@ -662,7 +675,7 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIcon
                 </Label>
              </div>
              <div className="flex items-center gap-2">
-              <Checkbox
+              <Switch
                 id="auto-open"
                 checked={settings.autoOpen || false}
                 onCheckedChange={(checked) => setSettings({ ...settings, autoOpen: checked })}
@@ -700,7 +713,7 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIcon
             </div>
 
             <div className="flex items-center gap-2 md:col-span-2">
-              <Checkbox
+              <Switch
                 id="fullScreen-driver"
                 checked={settings.fullScreen || false}
                 onCheckedChange={(checked) =>
@@ -735,7 +748,7 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIcon
             </div>
 
             <div className="flex items-center gap-2">
-              <Checkbox
+              <Switch
                 id="auto-open"
                 checked={settings.autoOpen || false}
                 onCheckedChange={(checked) => setSettings({ ...settings, autoOpen: checked })}
@@ -746,7 +759,7 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIcon
             </div>
 
             <div className="flex items-center gap-2">
-              <Checkbox
+              <Switch
                 id="filter-by-carrier"
                 checked={settings.filterByCarrier !== false}
                 onCheckedChange={(checked) => setSettings({ ...settings, filterByCarrier: checked })}
@@ -756,7 +769,7 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIcon
               </Label>
             </div>
             <div className="flex items-center gap-2">
-              <Checkbox
+              <Switch
                 id="allow-add-new-driver"
                 checked={settings.allowAddNew !== false}
                 onCheckedChange={(checked) => setSettings({ ...settings, allowAddNew: checked })}
@@ -766,7 +779,7 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIcon
               </Label>
             </div>
             <div className="flex items-center gap-2">
-              <Checkbox
+              <Switch
                 id="show-license-info"
                 checked={settings.showLicenseInfo !== false}
                 onCheckedChange={(checked) => setSettings({ ...settings, showLicenseInfo: checked })}
@@ -792,7 +805,7 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIcon
               />
             </div>
             <div className="flex items-center gap-2">
-              <Checkbox
+              <Switch
                 id="compress-images"
                 checked={settings.compressImages !== false}
                 onCheckedChange={(checked) => setSettings({ ...settings, compressImages: checked })}
@@ -808,7 +821,7 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIcon
         return (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="flex items-center gap-2">
-              <Checkbox
+              <Switch
                 id="allow-manual-entry"
                 checked={settings.allowManualEntry !== false}
                 onCheckedChange={(checked) => setSettings({ ...settings, allowManualEntry: checked })}
@@ -818,7 +831,7 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIcon
               </Label>
             </div>
             <div className="flex items-center gap-2">
-              <Checkbox
+              <Switch
                 id="continuous-scan"
                 checked={settings.continuousScan || false}
                 onCheckedChange={(checked) => setSettings({ ...settings, continuousScan: checked })}
@@ -851,7 +864,7 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIcon
               </Select>
             </div>
             <div className="flex items-center gap-2">
-              <Checkbox
+              <Switch
                 id="auto-extract"
                 checked={settings.autoExtract !== false}
                 onCheckedChange={(checked) => setSettings({ ...settings, autoExtract: checked })}
@@ -878,7 +891,7 @@ Item 3"
               />
             </div>
             <div className="flex items-center gap-2">
-              <Checkbox
+              <Switch
                 id="require-all"
                 checked={settings.requireAll || false}
                 onCheckedChange={(checked) => setSettings({ ...settings, requireAll: checked })}
@@ -894,7 +907,7 @@ Item 3"
         return (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="flex items-center gap-2">
-              <Checkbox
+              <Switch
                 id="require-gov-id"
                 checked={settings.requireGovernmentID !== false}
                 onCheckedChange={(checked) => setSettings({ ...settings, requireGovernmentID: checked })}
@@ -904,7 +917,7 @@ Item 3"
               </Label>
             </div>
             <div className="flex items-center gap-2">
-              <Checkbox
+              <Switch
                 id="require-truck-docs"
                 checked={settings.requireTruckDocs !== false}
                 onCheckedChange={(checked) => setSettings({ ...settings, requireTruckDocs: checked })}
@@ -914,7 +927,7 @@ Item 3"
               </Label>
             </div>
             <div className="flex items-center gap-2">
-              <Checkbox
+              <Switch
                 id="allow-notes"
                 checked={settings.allowNotes !== false}
                 onCheckedChange={(checked) => setSettings({ ...settings, allowNotes: checked })}
@@ -967,7 +980,7 @@ Item 3"
               </Select>
             </div>
             <div className="flex items-center gap-2">
-              <Checkbox
+              <Switch
                 id="show-assigned-only"
                 checked={settings.showAssignedOnly || false}
                 onCheckedChange={(checked) => setSettings({ ...settings, showAssignedOnly: checked })}
@@ -1009,7 +1022,7 @@ Item 3"
             </div>
 
             <div className="flex items-center gap-2">
-              <Checkbox
+              <Switch
                 id="fullScreen"
                 checked={settings.fullScreen || false}
                 onCheckedChange={(checked) =>
@@ -1024,7 +1037,7 @@ Item 3"
               </Label>
             </div>
             <div className="flex items-center gap-2">
-              <Checkbox
+              <Switch
                 id="auto-open"
                 checked={settings.autoOpen || false}
                 onCheckedChange={(checked) => setSettings({ ...settings, autoOpen: checked })}
@@ -1076,7 +1089,7 @@ Item 3"
               </Select>
             </div>
             <div className="flex items-center gap-2">
-              <Checkbox
+              <Switch
                 id="show-active-only"
                 checked={settings.showActiveOnly !== false}
                 onCheckedChange={(checked) => setSettings({ ...settings, showActiveOnly: checked })}
@@ -1086,7 +1099,7 @@ Item 3"
               </Label>
             </div>
             <div className="flex items-center gap-2">
-              <Checkbox
+              <Switch
                 id="require-at-least-one"
                 checked={settings.requireAtLeastOne || false}
                 onCheckedChange={(checked) => setSettings({ ...settings, requireAtLeastOne: checked })}
@@ -1096,7 +1109,7 @@ Item 3"
               </Label>
             </div>
             <div className="flex items-center gap-2">
-              <Checkbox
+              <Switch
                 id="show-department"
                 checked={settings.showDepartment !== false}
                 onCheckedChange={(checked) => setSettings({ ...settings, showDepartment: checked })}
@@ -1112,7 +1125,7 @@ Item 3"
         return (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             <div className="flex items-center gap-2">
-              <Checkbox
+              <Switch
                 id="allow-avatar-upload"
                 checked={settings.allowAvatarUpload !== false}
                 onCheckedChange={(checked) => setSettings({ ...settings, allowAvatarUpload: checked })}
@@ -1122,7 +1135,7 @@ Item 3"
               </Label>
             </div>
             <div className="flex items-center gap-2">
-              <Checkbox
+              <Switch
                 id="show-email-field"
                 checked={settings.showEmailField !== false}
                 onCheckedChange={(checked) => setSettings({ ...settings, showEmailField: checked })}
@@ -1132,7 +1145,7 @@ Item 3"
               </Label>
             </div>
             <div className="flex items-center gap-2">
-              <Checkbox
+              <Switch
                 id="show-phone-field"
                 checked={settings.showPhoneField !== false}
                 onCheckedChange={(checked) => setSettings({ ...settings, showPhoneField: checked })}
@@ -1142,7 +1155,7 @@ Item 3"
               </Label>
             </div>
             <div className="flex items-center gap-2">
-              <Checkbox
+              <Switch
                 id="show-role-field"
                 checked={settings.showRoleField !== false}
                 onCheckedChange={(checked) => setSettings({ ...settings, showRoleField: checked })}
@@ -1152,7 +1165,7 @@ Item 3"
               </Label>
             </div>
             <div className="flex items-center gap-2">
-              <Checkbox
+              <Switch
                 id="show-department-field"
                 checked={settings.showDepartmentField !== false}
                 onCheckedChange={(checked) => setSettings({ ...settings, showDepartmentField: checked })}
@@ -1162,7 +1175,7 @@ Item 3"
               </Label>
             </div>
             <div className="flex items-center gap-2">
-              <Checkbox
+              <Switch
                 id="show-location-field"
                 checked={settings.showLocationField !== false}
                 onCheckedChange={(checked) => setSettings({ ...settings, showLocationField: checked })}
@@ -1172,7 +1185,7 @@ Item 3"
               </Label>
             </div>
             <div className="flex items-center gap-2">
-              <Checkbox
+              <Switch
                 id="show-bio-field"
                 checked={settings.showBioField !== false}
                 onCheckedChange={(checked) => setSettings({ ...settings, showBioField: checked })}
@@ -1182,7 +1195,7 @@ Item 3"
               </Label>
             </div>
             <div className="flex items-center gap-2">
-              <Checkbox
+              <Switch
                 id="require-name"
                 checked={settings.requireName !== false}
                 onCheckedChange={(checked) => setSettings({ ...settings, requireName: checked })}
@@ -1198,7 +1211,7 @@ Item 3"
         return (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             <div className="flex items-center gap-2">
-              <Checkbox
+              <Switch
                 id="allow-attachments"
                 checked={settings.allowAttachments !== false}
                 onCheckedChange={(checked) => setSettings({ ...settings, allowAttachments: checked })}
@@ -1208,7 +1221,7 @@ Item 3"
               </Label>
             </div>
             <div className="flex items-center gap-2">
-              <Checkbox
+              <Switch
                 id="allow-photo-capture"
                 checked={settings.allowPhotoCapture !== false}
                 onCheckedChange={(checked) => setSettings({ ...settings, allowPhotoCapture: checked })}
@@ -1218,7 +1231,7 @@ Item 3"
               </Label>
             </div>
             <div className="flex items-center gap-2">
-              <Checkbox
+              <Switch
                 id="show-timestamps"
                 checked={settings.showTimestamps !== false}
                 onCheckedChange={(checked) => setSettings({ ...settings, showTimestamps: checked })}
@@ -1228,7 +1241,7 @@ Item 3"
               </Label>
             </div>
             <div className="flex items-center gap-2">
-              <Checkbox
+              <Switch
                 id="allow-editing"
                 checked={settings.allowEditing !== false}
                 onCheckedChange={(checked) => setSettings({ ...settings, allowEditing: checked })}
@@ -1238,7 +1251,7 @@ Item 3"
               </Label>
             </div>
             <div className="flex items-center gap-2">
-              <Checkbox
+              <Switch
                 id="allow-pinning"
                 checked={settings.allowPinning !== false}
                 onCheckedChange={(checked) => setSettings({ ...settings, allowPinning: checked })}
@@ -1325,7 +1338,7 @@ Item 3"
             </div>
 
             <div className="flex items-center gap-2 md:col-span-2">
-              <Checkbox
+              <Switch
                 id="enable-stc"
                 checked={settings.stcEnabled || false}
                 onCheckedChange={(checked) => setSettings({ ...settings, stcEnabled: checked })}
@@ -1350,7 +1363,7 @@ Item 3"
             )}
 
             <div className="flex items-center gap-2 md:col-span-2">
-              <Checkbox
+              <Switch
                 id="show-label"
                 checked={settings.showLabel !== false}
                 onCheckedChange={(checked) => setSettings({ ...settings, showLabel: checked })}
@@ -1423,7 +1436,7 @@ Item 3"
               <Input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Enter widget label" />
 
               <div className="flex items-center gap-2 pt-2">
-                <Checkbox
+                <Switch
                   id="required-widget"
                   checked={required}
                   onCheckedChange={(checked) => setRequired(checked as boolean)}

@@ -71,7 +71,7 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, inlineSelecto
   const isFirstStep = currentStepIndex === 0
   
   const triggerMilestones = useCallback((milestonesToTrigger: any[]) => {
-      if (milestonesToTrigger.length === 0) return;
+      if (milestonesToTrigger.length === 0 || !user) return;
 
       const newMilestones: TriggeredMilestone[] = milestonesToTrigger.map(m => {
           if (m.updatesTaskStatus) {
@@ -82,7 +82,7 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, inlineSelecto
               id: uuidv4(),
               timestamp: new Date().toISOString(),
               stepId: currentStep.id,
-              userId: user?.uid,
+              userId: user.uid,
           };
       });
 
@@ -93,7 +93,7 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, inlineSelecto
         return [...prev, ...uniqueNewMilestones];
       });
 
-  }, [currentStep.id, user?.uid]);
+  }, [currentStep.id, user]);
 
 
   useEffect(() => {

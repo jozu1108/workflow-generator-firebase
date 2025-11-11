@@ -106,9 +106,6 @@ const formatTaskDate = (date: any): string => {
     if (date instanceof Timestamp) {
       return date.toDate().toLocaleString();
     }
-    if (date instanceof Date) {
-      return date.toLocaleString();
-    }
     if (typeof date === 'string') {
         const parsedDate = new Date(date);
         if (!isNaN(parsedDate.getTime())) {
@@ -118,6 +115,9 @@ const formatTaskDate = (date: any): string => {
     // Handle Firestore server timestamp object before it's converted
     if (typeof date === 'object' && date !== null && 'seconds' in date && 'nanoseconds' in date) {
       return new Timestamp(date.seconds, date.nanoseconds).toDate().toLocaleString();
+    }
+    if (date instanceof Date) {
+      return date.toLocaleString();
     }
     return "Invalid Date";
 };

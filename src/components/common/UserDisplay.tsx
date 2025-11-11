@@ -36,7 +36,7 @@ export function UserDisplay({ userId, showAvatar = false }: UserDisplayProps) {
   }
 
   if (!user) {
-    return <span className="text-muted-foreground text-sm">Unknown User</span>;
+    return <span className="text-muted-foreground text-sm">Unknown User ({userId})</span>;
   }
 
   if (showAvatar) {

@@ -1,5 +1,6 @@
+
 import { NextResponse } from 'next/server';
-import { getStorage, ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
+import { getStorage, ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { initializeApp, getApps, getApp } from 'firebase/app';
 import { firebaseConfig } from '@/firebase/config';
 import { getAuth } from 'firebase/auth';
@@ -36,8 +37,7 @@ export async function POST(request: Request) {
 
     const storageRef = ref(storage, `${path}/${fileName}`);
     
-    // Using uploadBytesResumable which is suitable for larger files and different environments.
-    const snapshot = await uploadBytesResumable(storageRef, await file.arrayBuffer(), { contentType: file.type });
+    const snapshot = await uploadBytes(storageRef, await file.arrayBuffer(), { contentType: file.type });
     const downloadURL = await getDownloadURL(snapshot.ref);
 
     return NextResponse.json({ downloadURL });

@@ -50,6 +50,15 @@ export default function DashboardPage() {
   const handleSeedDatabase = async () => {
     setIsSeeding(true);
     try {
+      if(!firestore) {
+        toast({
+          variant: "destructive",
+          title: "Seeding Failed",
+          description: "Firestore is not available. Please try again later.",
+        });
+        setIsSeeding(false);
+        return;
+      }
       await seedDatabase(firestore);
       toast({
         title: "Database Seeded",

@@ -58,7 +58,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { WorkflowExecutor } from "@/components/workflow/workflow-executor"
 import { MobileDeviceFrame } from "@/components/mobile-device-frame"
 import { saveWorkflow, getWorkflow } from "@/lib/workflow-storage"
-import type { Workflow, WorkflowStep, StepWidget, WorkflowField, MilestoneDefinition, Task, Milestone as GlobalMilestone, MilestoneTrigger } from "@/lib/definitions"
+import type { Workflow, WorkflowStep, StepWidget, WorkflowField, MilestoneDefinition, Task, Milestone as GlobalMilestone, MilestoneTrigger, WidgetType } from "@/lib/definitions"
 import { WidgetSelectorModal } from "@/components/workflow/widget-selector-modal"
 import { WidgetSettingsModal } from "@/components/workflow/widget-settings-modal"
 import { CameraCapture } from "@/components/widgets/camera-capture"

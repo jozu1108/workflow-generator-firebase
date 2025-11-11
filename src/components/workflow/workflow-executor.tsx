@@ -411,12 +411,15 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, inlineSelecto
   const renderStepContent = (step: WorkflowStep) => {
     const hasWidgets = step.widgets && step.widgets.length > 0;
     const hasFields = step.fields && step.fields.length > 0;
+    
+    // Filter out the footer widget to render it separately
+    const contentWidgets = step.widgets?.filter(w => w.type !== 'step-footer') || [];
 
     return (
       <div className="space-y-6">
         {hasWidgets && (
           <div className="space-y-6">
-            {step.widgets!.map((widget) => (
+            {contentWidgets.map((widget) => (
               <div key={widget.id}>{renderWidget(widget, step)}</div>
             ))}
           </div>
@@ -461,14 +464,18 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, inlineSelecto
     )
   }
 
-  const hasStepFooter = currentStep.widgets?.some(w => w.type === 'step-footer');
+  const footerWidget = currentStep.widgets?.find(w => w.type === 'step-footer');
   
   return (
     <div className="h-full flex flex-col bg-background">
       <div className="flex-1 overflow-y-auto p-4">
         {renderStepContent(currentStep)}
       </div>
-      {!hasStepFooter && (
+      {footerWidget ? (
+        <div className="p-4 border-t bg-background">
+          {renderWidget(footerWidget, currentStep)}
+        </div>
+      ) : (
         <div className="p-4 border-t bg-background">
             <div className="flex items-center gap-4">
             <Button variant="outline" onClick={handlePrevious} disabled={isFirstStep} className="flex-1">

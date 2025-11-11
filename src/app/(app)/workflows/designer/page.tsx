@@ -3,7 +3,7 @@
 "use client"
 
 import React from "react"
-import { useState, useRef, useEffect, useCallback } from "react"
+import { useState, useRef, useEffect, useCallback, lazy } from "react"
 import {
   ArrowLeft,
   Plus,
@@ -90,6 +90,8 @@ import { SignaturePad } from "@/components/widgets/SignaturePad"
 import { Toolbar } from "@/components/widgets/Toolbar"
 import { MilestoneDialog } from "@/app/(app)/management/milestones/MilestoneDialog"
 import { uploadImage } from "@/lib/image-upload"
+
+const DeliveryOrderCaptureWidget = lazy(() => import('@/components/widgets/DeliveryOrderCaptureWidget').then(m => ({ default: m.DeliveryOrderCaptureWidget })));
 
 interface WorkflowBuilderProps {
   workflow: Workflow | null;

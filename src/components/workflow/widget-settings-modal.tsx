@@ -17,7 +17,6 @@ import { Trash2, ImageIcon, PlusCircle } from "lucide-react"
 import { Card } from "@/components/ui/card"
 import type { StepWidget, WidgetType } from "@/lib/definitions"
 import * as LucideIcons from "lucide-react"
-import { uploadImage } from "@/lib/image-upload"
 
 
 interface WidgetSettingsModalProps {
@@ -25,6 +24,7 @@ interface WidgetSettingsModalProps {
   onOpenChange: (open: boolean) => void
   widget: StepWidget
   onSave: (updates: Partial<StepWidget>) => void
+  onIconUpload: (e: React.ChangeEvent<HTMLInputElement>) => Promise<void>;
 }
 
 const availableToolbarWidgets: { type: WidgetType, name: string }[] = [
@@ -33,39 +33,30 @@ const availableToolbarWidgets: { type: WidgetType, name: string }[] = [
     { type: 'handling-codes-selector', name: 'Handling Codes' },
 ];
 
-export function WidgetSettingsModal({ open, onOpenChange, widget, onSave }: WidgetSettingsModalProps) {
+export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIconUpload }: WidgetSettingsModalProps) {
   const [label, setLabel] = useState(widget.label || "")
-  const [icon, setIcon] = useState(widget.settings?.icon || "")
   const [required, setRequired] = useState(widget.required || false)
   const [settings, setSettings] = useState(widget.settings || {})
 
   useEffect(() => {
     if (widget) {
       setLabel(widget.label || '')
-      setIcon(widget.settings?.icon || "")
       setRequired(widget.required || false)
       setSettings(widget.settings || {})
     }
   }, [widget])
 
-  const handleIconUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file && file.type.startsWith("image/")) {
-        const downloadURL = await uploadImage(file, 'widget-icons');
-        setIcon(downloadURL);
-    }
-  };
-
   const handleSave = () => {
     onSave({
       label,
       required,
-      settings: {
-        ...settings,
-        icon,
-      }
+      settings,
     })
     onOpenChange(false)
+  }
+  
+  const handleIconChange = (value: string) => {
+    setSettings(prev => ({...prev, icon: value}));
   }
 
   const renderWidgetSpecificSettings = () => {
@@ -1340,48 +1331,50 @@ Item 3"
 
         <div className="space-y-6 py-4">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="space-y-2">
-              <Label>Widget Icon</Label>
-              <div className="flex items-center gap-3">
-                <div className="flex-1">
-                  <label
-                    htmlFor="widget-icon-upload"
-                    className="flex items-center justify-center gap-2 h-20 border-2 border-dashed border-border rounded-lg cursor-pointer hover:border-primary/50 hover:bg-accent/50 transition-colors"
-                  >
-                    {icon ? (
-                      icon.startsWith("data:") || icon.startsWith("http") ? (
-                        <img
-                          src={icon}
-                          alt="Widget icon"
-                          className="h-12 w-12 object-contain rounded"
-                        />
+            {widget.type === 'step-header' && (
+              <div className="space-y-2">
+                <Label>Widget Icon</Label>
+                <div className="flex items-center gap-3">
+                  <div className="flex-1">
+                    <label
+                      htmlFor="widget-icon-upload"
+                      className="flex items-center justify-center gap-2 h-20 border-2 border-dashed border-border rounded-lg cursor-pointer hover:border-primary/50 hover:bg-accent/50 transition-colors"
+                    >
+                      {settings.icon ? (
+                        settings.icon.startsWith("data:") || settings.icon.startsWith("http") ? (
+                          <img
+                            src={settings.icon}
+                            alt="Widget icon"
+                            className="h-12 w-12 object-contain rounded"
+                          />
+                        ) : (
+                          <span className="text-3xl">{settings.icon}</span>
+                        )
                       ) : (
-                        <span className="text-3xl">{icon}</span>
-                      )
-                    ) : (
-                      <div className="text-center">
-                        <ImageIcon className="h-5 w-5 mx-auto mb-1 text-muted-foreground" />
-                        <span className="text-xs text-muted-foreground">Upload Icon</span>
-                      </div>
-                    )}
-                  </label>
-                  <input
-                    id="widget-icon-upload"
-                    type="file"
-                    accept="image/*"
-                    onChange={handleIconUpload}
-                    className="hidden"
-                  />
+                        <div className="text-center">
+                          <ImageIcon className="h-5 w-5 mx-auto mb-1 text-muted-foreground" />
+                          <span className="text-xs text-muted-foreground">Upload Icon</span>
+                        </div>
+                      )}
+                    </label>
+                    <input
+                      id="widget-icon-upload"
+                      type="file"
+                      accept="image/*"
+                      onChange={onIconUpload}
+                      className="hidden"
+                    />
+                  </div>
+                  {settings.icon && (
+                    <Button variant="ghost" size="icon" onClick={() => handleIconChange("")} className="h-8 w-8 text-destructive">
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  )}
                 </div>
-                {icon && (
-                  <Button variant="ghost" size="icon" onClick={() => setIcon("")} className="h-8 w-8 text-destructive">
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
-                )}
               </div>
-            </div>
+            )}
 
-            <div className="space-y-2 md:col-span-2">
+            <div className={widget.type === 'step-header' ? "space-y-2 md:col-span-2" : "space-y-2 md:col-span-3"}>
               <Label>Widget Label</Label>
               <Input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Enter widget label" />
 

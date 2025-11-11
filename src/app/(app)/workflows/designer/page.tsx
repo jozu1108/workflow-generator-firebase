@@ -597,18 +597,46 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
     }
   }, [workflow]);
 
-  const handleIconUpload = useCallback(async (e: React.ChangeEvent<HTMLInputElement>, callback: (url: string) => void) => {
+  const handleWorkflowIconUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file && file.type.startsWith("image/")) {
         try {
             const downloadURL = await uploadImage(file, 'workflow-icons');
-            callback(downloadURL);
+            setIcon(downloadURL);
         } catch (error) {
-            console.error("Icon upload failed:", error);
-            // Optionally, show a toast notification to the user
+            console.error("Workflow icon upload failed:", error);
         }
     }
-  }, []);
+  };
+
+  const handleStepIconUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+      if (selectedStepIndex === null) return;
+      const file = e.target.files?.[0];
+      if (file && file.type.startsWith("image/")) {
+          try {
+              const downloadURL = await uploadImage(file, 'step-icons');
+              handleUpdateStep(selectedStepIndex, { icon: downloadURL });
+          } catch (error) {
+              console.error("Step icon upload failed:", error);
+          }
+      }
+  };
+
+  const handleWidgetIconUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+      if (selectedWidgetIndex === null || selectedStepIndex === null) return;
+      const file = e.target.files?.[0];
+      if (file && file.type.startsWith("image/")) {
+          try {
+              const downloadURL = await uploadImage(file, 'widget-icons');
+              const currentWidget = steps[selectedStepIndex].widgets[selectedWidgetIndex];
+              const updatedSettings = { ...currentWidget.settings, icon: downloadURL };
+              handleUpdateWidget(selectedWidgetIndex, { settings: updatedSettings });
+          } catch (error) {
+              console.error("Widget icon upload failed:", error);
+          }
+      }
+  };
+
 
   const sensors = useSensors(
     useSensor(PointerSensor),
@@ -1103,7 +1131,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
     const handleTriggerDetailChange = (index: number, detail: Partial<Omit<MilestoneTrigger, 'type'>>) => {
         const currentMilestone = milestones[index];
         if (currentMilestone) {
-            handleUpdateMilestone(index, { trigger: { ...currentMilestone.trigger, ...detail } });
+            handleUpdateMilestone(index, { trigger: { ...(currentMilestone.trigger || {type: 'onStepValid'}), ...detail } });
         }
     };
 
@@ -1286,7 +1314,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
                           </div>
                         )}
                       </label>
-                      <input id="workflow-icon-upload" type="file" accept="image/*" onChange={(e) => handleIconUpload(e, setIcon)} className="hidden" />
+                      <input id="workflow-icon-upload" type="file" accept="image/*" onChange={handleWorkflowIconUpload} className="hidden" />
                     </div>
                      {icon && (
                         <Button variant="ghost" size="icon" onClick={() => setIcon("")} className="h-8 w-8 text-destructive">
@@ -1668,7 +1696,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
                                 id="step-icon-upload"
                                 type="file"
                                 accept="image/*"
-                                onChange={(e) => handleIconUpload(e, (url) => handleUpdateStep(selectedStepIndex!, { icon: url }))}
+                                onChange={handleStepIconUpload}
                                 className="hidden"
                             />
                         </div>
@@ -1758,6 +1786,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
           onOpenChange={setWidgetSettingsOpen}
           widget={selectedStep.widgets[selectedWidgetIndex]}
           onSave={(updates) => handleUpdateWidget(selectedWidgetIndex, updates)}
+          onIconUpload={handleWidgetIconUpload}
         />
       )}
     </div>

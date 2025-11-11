@@ -604,7 +604,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
     widgets[widgetIndex] = { ...widgets[widgetIndex], ...updates };
     handleUpdateStep(selectedStepIndex, { widgets });
   }, [selectedStepIndex, steps, handleUpdateStep]);
-
+  
   const handleWorkflowIconUpload = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
@@ -1598,7 +1598,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
           </div>
 
           {previewMode ? (
-             <div className="flex flex-col items-center justify-start p-4 space-y-4">
+             <div className="flex flex-col items-center justify-center p-4 space-y-4">
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                         <Button variant="outline" className="w-full">

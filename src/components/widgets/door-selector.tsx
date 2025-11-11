@@ -123,7 +123,7 @@ export function DoorSelector({ value, onChange, label = "Warehouse Door", requir
   const dialogContent = (
       <>
         <div className="space-y-4 flex-1 overflow-auto p-1">
-            <div className="space-y-3 sticky top-0 bg-background pt-2">
+            <div className="space-y-3 sticky top-0 bg-background py-2">
             <div className="relative">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
@@ -134,69 +134,21 @@ export function DoorSelector({ value, onChange, label = "Warehouse Door", requir
                 />
             </div>
 
-            <div className="space-y-2">
+             <div className="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-2">
+                <Label className="text-sm font-medium text-muted-foreground">Type:</Label>
                 <div className="flex gap-2 flex-wrap">
-                <span className="text-sm font-medium text-muted-foreground my-auto">Type:</span>
-                <Button
-                    variant={filterType === "all" ? "secondary" : "ghost"}
-                    size="sm"
-                    onClick={() => setFilterType("all")}
-                >
-                    All
-                </Button>
-                <Button
-                    variant={filterType === "loading" ? "secondary" : "ghost"}
-                    size="sm"
-                    onClick={() => setFilterType("loading")}
-                >
-                    Loading
-                </Button>
-                <Button
-                    variant={filterType === "unloading" ? "secondary" : "ghost"}
-                    size="sm"
-                    onClick={() => setFilterType("unloading")}
-                >
-                    Unloading
-                </Button>
-                <Button
-                    variant={filterType === "shipping" ? "secondary" : "ghost"}
-                    size="sm"
-                    onClick={() => setFilterType("shipping")}
-                >
-                    Shipping
-                </Button>
-                <Button
-                    variant={filterType === "receiving" ? "secondary" : "ghost"}
-                    size="sm"
-                    onClick={() => setFilterType("receiving")}
-                >
-                    Receiving
-                </Button>
+                    <Button variant={filterType === "all" ? "secondary" : "ghost"} size="sm" onClick={() => setFilterType("all")}>All</Button>
+                    <Button variant={filterType === "loading" ? "secondary" : "ghost"} size="sm" onClick={() => setFilterType("loading")}>Loading</Button>
+                    <Button variant={filterType === "unloading" ? "secondary" : "ghost"} size="sm" onClick={() => setFilterType("unloading")}>Unloading</Button>
+                    <Button variant={filterType === "shipping" ? "secondary" : "ghost"} size="sm" onClick={() => setFilterType("shipping")}>Shipping</Button>
+                    <Button variant={filterType === "receiving" ? "secondary" : "ghost"} size="sm" onClick={() => setFilterType("receiving")}>Receiving</Button>
                 </div>
 
+                <Label className="text-sm font-medium text-muted-foreground">Status:</Label>
                 <div className="flex gap-2 flex-wrap">
-                <span className="text-sm font-medium text-muted-foreground my-auto">Status:</span>
-                <Button
-                    variant={filterStatus === "all" ? "secondary" : "ghost"}
-                    size="sm"
-                    onClick={() => setFilterStatus("all")}
-                >
-                    All
-                </Button>
-                <Button
-                    variant={filterStatus === "available" ? "secondary" : "ghost"}
-                    size="sm"
-                    onClick={() => setFilterStatus("available")}
-                >
-                    Available
-                </Button>
-                <Button
-                    variant={filterStatus === "occupied" ? "secondary" : "ghost"}
-                    size="sm"
-                    onClick={() => setFilterStatus("occupied")}
-                >
-                    Occupied
-                </Button>
+                    <Button variant={filterStatus === "all" ? "secondary" : "ghost"} size="sm" onClick={() => setFilterStatus("all")}>All</Button>
+                    <Button variant={filterStatus === "available" ? "secondary" : "ghost"} size="sm" onClick={() => setFilterStatus("available")}>Available</Button>
+                    <Button variant={filterStatus === "occupied" ? "secondary" : "ghost"} size="sm" onClick={() => setFilterStatus("occupied")}>Occupied</Button>
                 </div>
             </div>
             </div>

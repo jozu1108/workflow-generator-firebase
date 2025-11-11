@@ -1,4 +1,5 @@
 
+
 "use client"
 
 import { useState, useEffect } from "react"
@@ -27,6 +28,7 @@ interface DoorSelectorProps {
     inline?: boolean
     autoOpen?: boolean
     isDesignerPreview?: boolean;
+    showLabel?: boolean;
   }
 }
 
@@ -37,7 +39,7 @@ export function DoorSelector({ value, onChange, label = "Warehouse Door", requir
   const [filterType, setFilterType] = useState<string>(settings?.doorTypeFilter || "all")
   const [filterStatus, setFilterStatus] = useState<string>("all")
   const [manualSelectedDoor, setManualSelectedDoor] = useState<WarehouseDoor | undefined>()
-  const { allowQRScan = true } = settings || {};
+  const { allowQRScan = true, showLabel = true } = settings || {};
 
   const firestore = useFirestore();
 
@@ -237,11 +239,13 @@ export function DoorSelector({ value, onChange, label = "Warehouse Door", requir
 
   return (
     <div className="space-y-2">
-      <Label className="text-sm font-medium flex items-center gap-2">
-        <DoorOpen className="h-4 w-4 text-primary" />
-        {label}
-        {required && <span className="text-destructive">*</span>}
-      </Label>
+      {showLabel && (
+        <Label className="text-sm font-medium flex items-center gap-2">
+          <DoorOpen className="h-4 w-4 text-primary" />
+          {label}
+          {required && <span className="text-destructive">*</span>}
+        </Label>
+      )}
 
       <div className="flex items-center gap-2">
         {value ? (

@@ -1,4 +1,5 @@
 
+
 "use client"
 
 import { useState, useEffect } from "react"
@@ -28,6 +29,7 @@ interface ForkliftSelectorProps {
     inline?: boolean
     autoOpen?: boolean
     isDesignerPreview?: boolean;
+    showLabel?: boolean;
   };
   forceOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -38,7 +40,7 @@ export function ForkliftSelector({ value, onChange, label = "Forklift", required
   const [qrScannerOpen, setQrScannerOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState("")
   const [filterStatus, setFilterStatus] = useState<string>("all")
-  const { allowQRScan = true } = settings || {};
+  const { allowQRScan = true, showLabel = true } = settings || {};
 
   const firestore = useFirestore();
 
@@ -175,11 +177,13 @@ export function ForkliftSelector({ value, onChange, label = "Forklift", required
 
   return (
     <div className="space-y-2">
-      <Label className="text-sm font-medium flex items-center gap-2">
-        <ForkliftIcon className="h-4 w-4 text-primary" />
-        {label}
-        {required && <span className="text-destructive">*</span>}
-      </Label>
+      {showLabel && (
+        <Label className="text-sm font-medium flex items-center gap-2">
+          <ForkliftIcon className="h-4 w-4 text-primary" />
+          {label}
+          {required && <span className="text-destructive">*</span>}
+        </Label>
+      )}
 
       <div className="flex items-center gap-2">
         {value ? (

@@ -360,6 +360,16 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIcon
                 Open selector automatically
               </Label>
             </div>
+            <div className="flex items-center gap-2">
+              <Switch
+                id="show-label"
+                checked={settings.showLabel !== false}
+                onCheckedChange={(checked) => setSettings({ ...settings, showLabel: checked })}
+              />
+              <Label htmlFor="show-label" className="text-sm cursor-pointer">
+                Show Label
+              </Label>
+            </div>
           </div>
         )
 
@@ -443,6 +453,16 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIcon
               />
               <Label htmlFor="auto-open" className="text-sm cursor-pointer">
                 Open selector automatically
+              </Label>
+            </div>
+            <div className="flex items-center gap-2">
+              <Switch
+                id="show-label"
+                checked={settings.showLabel !== false}
+                onCheckedChange={(checked) => setSettings({ ...settings, showLabel: checked })}
+              />
+              <Label htmlFor="show-label" className="text-sm cursor-pointer">
+                Show Label
               </Label>
             </div>
           </div>

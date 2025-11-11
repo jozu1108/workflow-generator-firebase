@@ -1586,14 +1586,12 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
           </div>
 
           {previewMode ? (
-            <div className="flex items-center justify-center h-full">
+            <div className="flex items-center justify-center p-4">
               {steps.length > 0 ? (
-                <div className="w-full max-w-sm">
-                    <div className="relative border-gray-800 dark:border-gray-800 bg-gray-800 border-[14px] rounded-[2.5rem] h-[600px] w-[300px] shadow-xl">
-                      <div className="rounded-[2rem] overflow-hidden w-full h-full bg-background">
-                         <WorkflowExecutor workflow={previewWorkflow} onComplete={() => {}} onCancel={() => {}} />
-                      </div>
-                   </div>
+                <div className="relative border-gray-800 dark:border-gray-800 bg-gray-800 border-[14px] rounded-[2.5rem] h-full w-full max-w-sm max-h-[calc(100vh-120px)] shadow-2xl">
+                    <div className="rounded-[2rem] overflow-hidden w-full h-full bg-background">
+                        <WorkflowExecutor workflow={previewWorkflow} onComplete={() => {}} onCancel={() => {}} />
+                    </div>
                 </div>
               ) : (
                 <div className="flex items-center justify-center h-full text-center py-12 text-muted-foreground text-sm">

@@ -50,7 +50,7 @@ export interface WorkflowField {
 
 export interface MilestoneTrigger {
     type: 'onStepEntry' | 'onStepValid' | 'onWidgetValid' | 'custom';
-    widgetId?: string; // Only if type is 'onWidgetValid'
+    widgetIds?: string[]; // Only if type is 'onWidgetValid'
     customEventName?: string; // Only if type is 'custom'
 }
 

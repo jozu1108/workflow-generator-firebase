@@ -208,17 +208,24 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, inlineSelecto
     
     // Check for 'onWidgetValid' milestones
     const widgetValidMilestones = currentStep.milestones?.filter(m => 
-      m.trigger?.type === 'onWidgetValid' && m.trigger.widgetId === fieldId
+      m.trigger?.type === 'onWidgetValid'
     ) || [];
 
     if (widgetValidMilestones.length > 0) {
-      const widget = currentStep.widgets.find(w => w.id === fieldId);
-      if (widget) {
-        // A simple validity check. This could be made more complex.
-        if (isValueFilled(value)) {
-          triggerMilestones(widgetValidMilestones);
-        }
-      }
+        widgetValidMilestones.forEach(milestone => {
+            const requiredWidgetIds = milestone.trigger.widgetIds || [];
+            if (requiredWidgetIds.includes(fieldId)) {
+                // One of the required widgets for this milestone was just updated.
+                // Check if ALL required widgets for this milestone are now valid.
+                const allRequiredWidgetsAreValid = requiredWidgetIds.every(id => 
+                    isValueFilled(newStepData[currentStep.id]?.[id])
+                );
+
+                if (allRequiredWidgetsAreValid) {
+                    triggerMilestones([milestone]);
+                }
+            }
+        });
     }
   }
 

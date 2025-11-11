@@ -27,7 +27,8 @@ import {
   Braces,
   Smartphone,
   Tablet,
-  HardDrive
+  HardDrive,
+  Check,
 } from "lucide-react"
 import {
   DndContext,
@@ -56,7 +57,7 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator, DropdownMenuGroup, DropdownMenuLabel } from "@/components/ui/dropdown-menu"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator, DropdownMenuGroup, DropdownMenuLabel, DropdownMenuCheckboxItem } from "@/components/ui/dropdown-menu"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { WorkflowExecutor } from "@/components/workflow/workflow-executor"
 import { MobileDeviceFrame } from "@/components/mobile-device-frame"
@@ -1098,6 +1099,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
   const renderMilestoneSettings = () => {
     if (!selectedStep || selectedStepIndex === null) return null;
     const milestones = selectedStep.milestones || [];
+    const stepWidgets = selectedStep.widgets.filter(w => !['step-header', 'step-footer', 'progress-bar', 'toolbar'].includes(w.type));
 
     const handleAddMilestone = () => {
         const newMilestone: MilestoneDefinition = {
@@ -1153,9 +1155,21 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
     };
 
     const handleTriggerChange = (index: number, triggerType: MilestoneTrigger['type']) => {
-      const newTrigger: MilestoneTrigger = { type: triggerType };
+      const newTrigger: MilestoneTrigger = { type: triggerType, widgetIds: [] };
       handleUpdateMilestone(index, { trigger: newTrigger });
     };
+    
+    const handleTriggerWidgetIdToggle = (milestoneIndex: number, widgetId: string) => {
+      const milestone = milestones[milestoneIndex];
+      const currentWidgetIds = milestone.trigger.widgetIds || [];
+      const newWidgetIds = currentWidgetIds.includes(widgetId)
+        ? currentWidgetIds.filter(id => id !== widgetId)
+        : [...currentWidgetIds, widgetId];
+      
+      handleUpdateMilestone(milestoneIndex, {
+        trigger: { ...milestone.trigger, widgetIds: newWidgetIds }
+      });
+    }
 
     const handleTriggerDetailChange = (index: number, detail: Partial<Omit<MilestoneTrigger, 'type'>>) => {
         const currentMilestone = milestones[index];
@@ -1207,7 +1221,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
                                                 <SelectContent>
                                                     <SelectItem value="onStepEntry">On Step Entry</SelectItem>
                                                     <SelectItem value="onStepValid">On Step Valid</SelectItem>
-                                                    <SelectItem value="onWidgetValid">On Widget Valid</SelectItem>
+                                                    <SelectItem value="onWidgetValid">On Widget(s) Valid</SelectItem>
                                                     <SelectItem value="custom">Custom Event</SelectItem>
                                                 </SelectContent>
                                             </Select>
@@ -1215,13 +1229,29 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
 
                                         {milestone.trigger?.type === 'onWidgetValid' && (
                                             <div className="space-y-2">
-                                                 <Label className="text-xs">Target Widget</Label>
-                                                <Select value={milestone.trigger.widgetId} onValueChange={value => handleTriggerDetailChange(index, { widgetId: value })}>
-                                                    <SelectTrigger><SelectValue placeholder="Select a widget..." /></SelectTrigger>
-                                                    <SelectContent>
-                                                        {selectedStep.widgets.map(w => <SelectItem key={w.id} value={w.id}>{w.label}</SelectItem>)}
-                                                    </SelectContent>
-                                                </Select>
+                                                <Label className="text-xs">Target Widgets</Label>
+                                                <DropdownMenu>
+                                                    <DropdownMenuTrigger asChild>
+                                                        <Button variant="outline" className="w-full justify-start text-left font-normal">
+                                                           {milestone.trigger.widgetIds && milestone.trigger.widgetIds.length > 0
+                                                                ? `${milestone.trigger.widgetIds.length} widget(s) selected`
+                                                                : "Select widgets..."}
+                                                        </Button>
+                                                    </DropdownMenuTrigger>
+                                                    <DropdownMenuContent className="w-64">
+                                                        <DropdownMenuLabel>Select widgets to validate</DropdownMenuLabel>
+                                                        <DropdownMenuSeparator />
+                                                        {stepWidgets.map(w => (
+                                                            <DropdownMenuCheckboxItem
+                                                                key={w.id}
+                                                                checked={milestone.trigger.widgetIds?.includes(w.id)}
+                                                                onCheckedChange={() => handleTriggerWidgetIdToggle(index, w.id)}
+                                                            >
+                                                                {w.label}
+                                                            </DropdownMenuCheckboxItem>
+                                                        ))}
+                                                    </DropdownMenuContent>
+                                                </DropdownMenu>
                                             </div>
                                         )}
                                         {milestone.trigger?.type === 'custom' && (

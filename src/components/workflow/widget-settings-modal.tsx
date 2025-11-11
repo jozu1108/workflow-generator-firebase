@@ -1,4 +1,5 @@
 
+
 "use client"
 
 import type React from "react"
@@ -71,6 +72,19 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave }: Widg
 
   const renderWidgetSpecificSettings = () => {
     switch (widget.type) {
+      case "delivery-order-capture":
+        return (
+          <div className="flex items-center gap-2">
+            <Checkbox
+              id="auto-open"
+              checked={settings.autoOpen || false}
+              onCheckedChange={(checked) => setSettings({ ...settings, autoOpen: checked })}
+            />
+            <Label htmlFor="auto-open" className="text-sm cursor-pointer">
+              Open automatically
+            </Label>
+          </div>
+        );
       case "toolbar":
         const buttons = settings.buttons || [];
         

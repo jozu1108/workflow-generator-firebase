@@ -52,13 +52,6 @@ export function SignaturePad({
   const { theme } = useTheme()
   const penColor = theme === 'dark' ? 'white' : 'black';
 
-  useEffect(() => {
-    // Clear and redraw signature if theme changes and a signature exists
-    if (sigCanvas.current && value?.signatureDataUrl) {
-      sigCanvas.current.fromDataURL(value.signatureDataUrl);
-    }
-  }, [penColor, value?.signatureDataUrl]);
-
   const clear = () => {
     sigCanvas.current?.clear()
     setIsSigned(false)
@@ -99,17 +92,21 @@ export function SignaturePad({
       )}
 
       <div className={cn("relative w-full border-2 border-dashed rounded-lg bg-secondary/50", `aspect-[${aspectRatio.replace('/',':')}]`)}>
-        <SignatureCanvas
-          ref={sigCanvas}
-          penColor={penColor}
-          canvasProps={{ className: "w-full h-full rounded-lg" }}
-          onEnd={handleEnd}
-        />
-        {!isSigned && !value?.signatureDataUrl && placeholderText && (
-          <div className="absolute inset-0 flex items-center justify-center text-muted-foreground pointer-events-none">
-            <PenLine className="h-6 w-6 mr-2"/>
-            <span>{placeholderText}</span>
-          </div>
+        {!value?.signatureDataUrl && (
+            <>
+                <SignatureCanvas
+                    ref={sigCanvas}
+                    penColor={penColor}
+                    canvasProps={{ className: "w-full h-full rounded-lg" }}
+                    onEnd={handleEnd}
+                />
+                {!isSigned && placeholderText && (
+                    <div className="absolute inset-0 flex items-center justify-center text-muted-foreground pointer-events-none">
+                        <PenLine className="h-6 w-6 mr-2"/>
+                        <span>{placeholderText}</span>
+                    </div>
+                )}
+            </>
         )}
         {value?.signatureDataUrl && (
           <div className="absolute inset-0 bg-secondary/50 p-2 pointer-events-none">

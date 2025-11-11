@@ -12,8 +12,8 @@ import {
   Drawer,
   DrawerContent,
   DrawerHeader,
-  DrawerTitle,
-  DrawerDescription,
+  DrawerTitle as VaulDrawerTitle,
+  DrawerDescription as VaulDrawerDescription,
   DrawerPortal,
 } from "@/components/ui/drawer"
 import {
@@ -70,8 +70,8 @@ export function SelectorWrapper({
         <div className="flex items-start gap-3">
         {icon && <div className="flex-shrink-0 mt-1">{icon}</div>}
         <div className="flex-1 text-left">
-            <DrawerTitle>{title}</DrawerTitle>
-            <DrawerDescription>{description}</DrawerDescription>
+            <VaulDrawerTitle>{title}</VaulDrawerTitle>
+            <VaulDrawerDescription>{description}</VaulDrawerDescription>
         </div>
         </div>
     </DrawerHeader>

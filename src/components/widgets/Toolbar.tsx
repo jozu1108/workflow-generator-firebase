@@ -18,7 +18,7 @@ interface ToolbarButton {
 interface ToolbarProps {
   onActionClick: (widgetType: WidgetType) => void
   settings?: {
-    position?: "top" | "bottom" | "floating-top" | "floating-bottom"
+    position?: "top" | "bottom" | "floating-top" | "floating-bottom" | "inline"
     alignment?: "start" | "center" | "end"
     buttons?: ToolbarButton[]
   }
@@ -31,12 +31,20 @@ export function Toolbar({ onActionClick, settings }: ToolbarProps) {
     buttons = [],
   } = settings || {}
 
+  const isFloating = position === 'floating-top' || position === 'floating-bottom';
+  const isStaticEdge = position === 'top' || position === 'bottom';
+  const isInline = position === 'inline';
+
   const toolbarClasses = cn(
-    "flex gap-2 p-2 bg-background/80 backdrop-blur-sm rounded-lg shadow-lg border",
+    "flex gap-2 z-40",
+    isFloating && "fixed p-2 bg-background/80 backdrop-blur-sm rounded-lg shadow-lg border left-1/2 -translate-x-1/2",
+    position === 'floating-top' && 'top-4',
+    position === 'floating-bottom' && 'bottom-4',
+    isStaticEdge && "w-full rounded-none border-x-0 p-2 bg-background/80 backdrop-blur-sm",
+    position === 'top' && 'border-b',
+    position === 'bottom' && 'border-t',
+    isInline && 'p-2 bg-secondary/50 rounded-lg border',
     {
-      "fixed top-4 left-1/2 -translate-x-1/2 z-40": position === "floating-top",
-      "fixed bottom-4 left-1/2 -translate-x-1/2 z-40": position === "floating-bottom",
-      "w-full rounded-none border-x-0": position === "top" || position === "bottom",
       "justify-start": alignment === "start",
       "justify-center": alignment === "center",
       "justify-end": alignment === "end",

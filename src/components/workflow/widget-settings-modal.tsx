@@ -157,6 +157,7 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIcon
                      <Select value={settings.position || "floating-bottom"} onValueChange={(value) => setSettings({ ...settings, position: value })}>
                         <SelectTrigger><SelectValue /></SelectTrigger>
                         <SelectContent>
+                            <SelectItem value="inline">Inline (in step)</SelectItem>
                             <SelectItem value="floating-bottom">Floating Bottom</SelectItem>
                             <SelectItem value="floating-top">Floating Top</SelectItem>
                             <SelectItem value="top">Static Top</SelectItem>

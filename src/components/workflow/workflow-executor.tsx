@@ -50,6 +50,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { v4 as uuidv4 } from 'uuid';
 import { useUser } from "@/firebase"
 import * as LucideIcons from 'lucide-react';
+import { useToast } from "@/hooks/use-toast"
 
 interface WorkflowExecutorProps {
   workflow: Workflow
@@ -65,6 +66,7 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, inlineSelecto
   const [milestoneHistory, setMilestoneHistory] = useState<TriggeredMilestone[]>([]);
   const [finalStatus, setFinalStatus] = useState<Task['status']>('completed');
   const { user } = useUser();
+  const { toast } = useToast();
 
 
   const currentStep = workflow.steps[currentStepIndex]
@@ -78,13 +80,20 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, inlineSelecto
           if (m.updatesTaskStatus) {
               setFinalStatus(m.updatesTaskStatus);
           }
-          return {
+          const newMilestone = {
               ...m,
               id: uuidv4(),
               timestamp: new Date().toISOString(),
               stepId: currentStep.id,
               userId: user.uid,
           };
+
+          toast({
+            title: `Milestone: ${newMilestone.name}`,
+            description: newMilestone.description,
+          })
+
+          return newMilestone;
       });
 
       // Avoid adding duplicate milestones if they were already triggered
@@ -94,7 +103,7 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, inlineSelecto
         return [...prev, ...uniqueNewMilestones];
       });
 
-  }, [currentStep.id, user]);
+  }, [currentStep.id, user, toast]);
 
 
   useEffect(() => {

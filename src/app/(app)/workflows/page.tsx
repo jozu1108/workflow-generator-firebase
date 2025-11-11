@@ -26,6 +26,8 @@ import type { Workflow } from "@/lib/definitions";
 import { useFirestore } from "@/firebase";
 import { useRouter } from "next/navigation";
 import { v4 as uuidv4 } from "uuid";
+import * as LucideIcons from "lucide-react";
+
 
 export default function WorkflowsPage() {
     const [workflows, setWorkflows] = useState<Workflow[]>([]);
@@ -37,6 +39,7 @@ export default function WorkflowsPage() {
 
     useEffect(() => {
         const fetchWorkflows = async () => {
+            if (!firestore) return;
             const storedWorkflows = await getWorkflows(firestore);
             const defaultWorkflows = getDefaultWorkflows();
             
@@ -54,6 +57,18 @@ export default function WorkflowsPage() {
         }
         fetchWorkflows();
     }, [firestore]);
+    
+    const renderIcon = (iconName: string) => {
+        if (!iconName) return <Package className="size-8" />;
+        if (iconName.startsWith('data:') || iconName.startsWith('http')) {
+          return <img src={iconName} alt="workflow icon" className="size-8 object-contain" />;
+        }
+        const IconComponent = LucideIcons[iconName as keyof typeof LucideIcons];
+        if (IconComponent) {
+            return <IconComponent className="size-8" />;
+        }
+        return <span className="text-2xl">{iconName}</span>;
+    };
 
     const handleDuplicate = (workflowToDuplicate: Workflow) => {
       const newWorkflow = {
@@ -105,12 +120,8 @@ export default function WorkflowsPage() {
             <CardHeader>
               <div className="flex items-start justify-between">
                 <div className="flex items-center gap-4">
-                  <div className="bg-primary/10 p-3 rounded-full text-2xl flex items-center justify-center size-12">
-                    {flow.icon && flow.icon.startsWith('data:image') ? (
-                      <img src={flow.icon} alt={flow.name} className="size-8 object-contain" />
-                    ) : (
-                      <span className="text-2xl">{flow.icon}</span>
-                    )}
+                  <div className="bg-primary/10 p-3 rounded-full flex items-center justify-center size-12">
+                    {renderIcon(flow.icon)}
                   </div>
                   <div>
                     <CardTitle className="text-lg">{flow.name}</CardTitle>
@@ -180,12 +191,8 @@ export default function WorkflowsPage() {
             {workflows.map((flow) => (
               <div key={flow.id} className="grid grid-cols-[1fr_150px_150px_100px] items-center gap-4 px-4 py-3 hover:bg-muted/50">
                  <div className="flex items-center gap-3">
-                    <div className="bg-primary/10 p-2 rounded-lg text-xl flex items-center justify-center size-10">
-                        {flow.icon && flow.icon.startsWith('data:image') ? (
-                            <img src={flow.icon} alt={flow.name} className="size-6 object-contain" />
-                        ) : (
-                            <span className="text-xl">{flow.icon}</span>
-                        )}
+                    <div className="bg-primary/10 p-2 rounded-lg flex items-center justify-center size-10">
+                        {renderIcon(flow.icon)}
                     </div>
                     <div>
                         <div className="font-semibold">{flow.name}</div>

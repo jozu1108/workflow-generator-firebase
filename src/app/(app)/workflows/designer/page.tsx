@@ -58,7 +58,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { WorkflowExecutor } from "@/components/workflow/workflow-executor"
 import { MobileDeviceFrame } from "@/components/mobile-device-frame"
 import { saveWorkflow, getWorkflow } from "@/lib/workflow-storage"
-import type { Workflow, WorkflowStep, StepWidget, WorkflowField, MilestoneDefinition, Task, Milestone as GlobalMilestone } from "@/lib/definitions"
+import type { Workflow, WorkflowStep, StepWidget, WorkflowField, MilestoneDefinition, Task, Milestone as GlobalMilestone, MilestoneTrigger } from "@/lib/definitions"
 import { WidgetSelectorModal } from "@/components/workflow/widget-selector-modal"
 import { WidgetSettingsModal } from "@/components/workflow/widget-settings-modal"
 import { CameraCapture } from "@/components/widgets/camera-capture"
@@ -123,6 +123,13 @@ function SortableStepCard({
     opacity: isDragging ? 0.5 : 1,
   }
 
+  const renderIcon = (icon: string) => {
+    if (icon.startsWith('data:') || icon.startsWith('http')) {
+      return <img src={icon} alt="step icon" className="h-8 w-8 object-contain" />;
+    }
+    return <span className="text-2xl">{icon}</span>;
+  };
+
   return (
     <Card
       ref={setNodeRef}
@@ -143,22 +150,18 @@ function SortableStepCard({
         </div>
         <div className="text-2xl">
           {step.icon ? (
-            step.icon.startsWith("data:") || step.icon.startsWith("http") ? (
-              <img src={step.icon} alt="step icon" className="h-8 w-8 object-contain" />
-            ) : (
-              <span className="text-2xl">{step.icon}</span>
-            )
+            renderIcon(step.icon)
           ) : (
             <span className="text-2xl">📝</span>
           )}
         </div>
         <div className="flex-1 min-w-0">
           <div className="font-medium truncate">{step.name}</div>
-          <div className="text-xs text-muted-foreground flex items-center gap-2 flex-wrap">
+          <div className="text-xs text-muted-foreground flex items-center gap-1 flex-wrap">
             <Badge variant="secondary" className="text-xs">
               {step.widgets?.length || 0} widgets
             </Badge>
-             {step.milestones && step.milestones.length > 0 && (
+            {step.milestones && step.milestones.length > 0 && (
                 step.milestones.map(milestone => (
                     <Badge key={milestone.id} variant="outline" className="text-xs border-blue-500/50 text-blue-600 bg-blue-500/10">
                         <Milestone className="h-3 w-3 mr-1" />
@@ -1043,11 +1046,18 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
             name: 'New Milestone',
             description: '',
             icon: '🚩',
+            trigger: { type: 'onStepValid' }
         };
         handleUpdateStep(selectedStepIndex, { milestones: [...milestones, newMilestone] });
     };
 
-    const handleUpdateMilestone = (index: number, milestoneId: string) => {
+    const handleUpdateMilestone = (index: number, updates: Partial<MilestoneDefinition>) => {
+        const newMilestones = [...milestones];
+        newMilestones[index] = { ...newMilestones[index], ...updates };
+        handleUpdateStep(selectedStepIndex, { milestones: newMilestones });
+    };
+
+    const handleSelectGlobalMilestone = (index: number, milestoneId: string) => {
         if (milestoneId === 'new-milestone') {
             setPendingMilestoneData({ stepIndex: selectedStepIndex, milestoneIndex: index });
             setMilestoneDialogOpen(true);
@@ -1057,35 +1067,41 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
         const selectedGlobalMilestone = globalMilestones?.find(m => m.id === milestoneId);
         if (!selectedGlobalMilestone) return;
 
-        const newMilestones = [...milestones];
-        newMilestones[index] = {
-            id: newMilestones[index].id, // Keep the local unique ID for the definition
-            code: selectedGlobalMilestone.id, // Use the global ID as the 'code' for linking
+        handleUpdateMilestone(index, {
+            code: selectedGlobalMilestone.id,
             name: selectedGlobalMilestone.name,
             description: selectedGlobalMilestone.descriptionTemplate || '',
             icon: selectedGlobalMilestone.icon || '🚩',
-            updatesTaskStatus: newMilestones[index].updatesTaskStatus, // Preserve existing status update
-        };
-        handleUpdateStep(selectedStepIndex, { milestones: newMilestones });
+        });
     };
     
     const handleNewMilestoneSaved = (newMilestoneId: string) => {
         if (pendingMilestoneData) {
-            handleUpdateMilestone(pendingMilestoneData.milestoneIndex, newMilestoneId);
+            handleSelectGlobalMilestone(pendingMilestoneData.milestoneIndex, newMilestoneId);
             setPendingMilestoneData(null);
         }
     };
 
 
     const handleUpdateMilestoneStatus = (index: number, status?: Task['status']) => {
-        const newMilestones = [...milestones];
-        newMilestones[index].updatesTaskStatus = status;
-        handleUpdateStep(selectedStepIndex, { milestones: newMilestones });
+        handleUpdateMilestone(index, { updatesTaskStatus: status });
     };
 
     const handleDeleteMilestone = (index: number) => {
         const newMilestones = milestones.filter((_, i) => i !== index);
         handleUpdateStep(selectedStepIndex, { milestones: newMilestones });
+    };
+
+    const handleTriggerChange = (index: number, triggerType: MilestoneTrigger['type']) => {
+      const newTrigger: MilestoneTrigger = { type: triggerType };
+      handleUpdateMilestone(index, { trigger: newTrigger });
+    };
+
+    const handleTriggerDetailChange = (index: number, detail: Partial<Omit<MilestoneTrigger, 'type'>>) => {
+        const currentMilestone = milestones[index];
+        if (currentMilestone) {
+            handleUpdateMilestone(index, { trigger: { ...currentMilestone.trigger, ...detail } });
+        }
     };
 
     return (
@@ -1104,18 +1120,16 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
                 ) : (
                     milestones.map((milestone, index) => (
                         <Card key={milestone.id} className="p-3 bg-secondary/50">
-                             <div className="space-y-2">
+                             <div className="space-y-4">
                                 <div className="flex items-start gap-2">
-                                    <div className="flex-1 space-y-2">
-                                        <Select value={milestone.code} onValueChange={(value) => handleUpdateMilestone(index, value)}>
-                                            <SelectTrigger>
-                                                <SelectValue placeholder="Select a milestone..." />
-                                            </SelectTrigger>
+                                    <div className="flex-1 space-y-4">
+                                        <Select value={milestone.code} onValueChange={(value) => handleSelectGlobalMilestone(index, value)}>
+                                            <SelectTrigger><SelectValue placeholder="Select a milestone..." /></SelectTrigger>
                                             <SelectContent>
                                                 {globalMilestones?.map(m => (
                                                     <SelectItem key={m.id} value={m.id}>
                                                         <div className="flex items-center gap-2">
-                                                            <span>{m.icon}</span>
+                                                            <span>{m.icon || '🚩'}</span>
                                                             <span>{m.name} ({m.code})</span>
                                                         </div>
                                                     </SelectItem>
@@ -1125,7 +1139,39 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
                                                 </SelectItem>
                                             </SelectContent>
                                         </Select>
-                                        <div className="space-y-1">
+
+                                        <div className="space-y-2">
+                                            <Label className="text-xs">Trigger</Label>
+                                            <Select value={milestone.trigger.type} onValueChange={(value) => handleTriggerChange(index, value as MilestoneTrigger['type'])}>
+                                                <SelectTrigger><SelectValue /></SelectTrigger>
+                                                <SelectContent>
+                                                    <SelectItem value="onStepEntry">On Step Entry</SelectItem>
+                                                    <SelectItem value="onStepValid">On Step Valid</SelectItem>
+                                                    <SelectItem value="onWidgetValid">On Widget Valid</SelectItem>
+                                                    <SelectItem value="custom">Custom Event</SelectItem>
+                                                </SelectContent>
+                                            </Select>
+                                        </div>
+
+                                        {milestone.trigger.type === 'onWidgetValid' && (
+                                            <div className="space-y-2">
+                                                 <Label className="text-xs">Target Widget</Label>
+                                                <Select value={milestone.trigger.widgetId} onValueChange={value => handleTriggerDetailChange(index, { widgetId: value })}>
+                                                    <SelectTrigger><SelectValue placeholder="Select a widget..." /></SelectTrigger>
+                                                    <SelectContent>
+                                                        {selectedStep.widgets.map(w => <SelectItem key={w.id} value={w.id}>{w.label}</SelectItem>)}
+                                                    </SelectContent>
+                                                </Select>
+                                            </div>
+                                        )}
+                                        {milestone.trigger.type === 'custom' && (
+                                            <div className="space-y-2">
+                                                <Label className="text-xs">Custom Event Name</Label>
+                                                <Input value={milestone.trigger.customEventName || ''} onChange={e => handleTriggerDetailChange(index, { customEventName: e.target.value })} placeholder="e.g., 'item-scanned'"/>
+                                            </div>
+                                        )}
+
+                                        <div className="space-y-2">
                                             <Label className="text-xs">Set Task Status (Optional)</Label>
                                             <Select
                                                 value={milestone.updatesTaskStatus || 'none'}
@@ -1141,7 +1187,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
                                             </Select>
                                         </div>
                                     </div>
-                                    <Button variant="ghost" size="icon" className="mt-1" onClick={() => handleDeleteMilestone(index)}>
+                                    <Button variant="ghost" size="icon" className="mt-1 flex-shrink-0" onClick={() => handleDeleteMilestone(index)}>
                                         <Trash2 className="h-4 w-4 text-destructive" />
                                     </Button>
                                 </div>

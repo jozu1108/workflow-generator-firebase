@@ -48,6 +48,12 @@ export interface WorkflowField {
   options?: string[];
 }
 
+export interface MilestoneTrigger {
+    type: 'onStepEntry' | 'onStepValid' | 'onWidgetValid' | 'custom';
+    widgetId?: string; // Only if type is 'onWidgetValid'
+    customEventName?: string; // Only if type is 'custom'
+}
+
 export interface MilestoneDefinition {
   id: string;
   code: string;
@@ -55,6 +61,7 @@ export interface MilestoneDefinition {
   description: string;
   icon?: string;
   updatesTaskStatus?: Task['status'];
+  trigger: MilestoneTrigger;
 }
 
 export interface WorkflowStep {

@@ -10,7 +10,6 @@ export const LogiFlowIcon = (props: React.SVGProps<SVGSVGElement>) => (
     {...props}
   >
     <path d="M10 2h4" />
-    <path d="M12 14v- situazione" />
     <path d="M12 14v-8" />
     <path d="M18.5 7.5 12 14l-6.5-6.5" />
     <path d="M12 22V12.5" />

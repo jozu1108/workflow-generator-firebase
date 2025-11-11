@@ -1,3 +1,4 @@
+
 "use client"
 
 import { cn } from "@/lib/utils"
@@ -19,27 +20,35 @@ export function MobileDeviceFrame({ children, className, device }: MobileDeviceF
   const frameBorderWidth = Math.max(8, Math.round(frameWidth / 25));
   const notchWidth = Math.round(frameWidth * 0.4);
   const notchHeight = Math.round(frameBorderWidth * 1.2);
+  const frameColor = "bg-gray-800 dark:bg-gray-200";
 
   return (
     <div className={cn("flex flex-col items-center gap-4", className)}>
         <div 
-          className="relative bg-gray-800 rounded-[2rem] shadow-2xl transition-all duration-300 ease-in-out"
+          className={cn(
+            "relative rounded-[2rem] shadow-2xl transition-all duration-300 ease-in-out",
+            frameColor
+          )}
           style={{
             width: `${frameWidth}px`,
             height: `${frameHeight}px`,
             borderWidth: `${frameBorderWidth}px`,
+            borderColor: 'hsl(var(--background))'
           }}
         >
           <div 
-            className="w-[148px] h-[18px] bg-gray-800 top-0 rounded-b-[1rem] left-1/2 -translate-x-1/2 absolute"
+            className={cn(
+              "top-0 rounded-b-[1rem] left-1/2 -translate-x-1/2 absolute",
+              frameColor
+            )}
             style={{
                 width: `${notchWidth}px`,
-                height: `${notchHeight}px`
+                height: `${notchHeight}px`,
             }}
           ></div>
-          <div className="h-[46px] w-[3px] bg-gray-800 absolute -left-[17px] top-[124px] rounded-l-lg" style={{left: `-${frameBorderWidth + 3}px`}}></div>
-          <div className="h-[46px] w-[3px] bg-gray-800 absolute -left-[17px] top-[178px] rounded-l-lg" style={{left: `-${frameBorderWidth + 3}px`}}></div>
-          <div className="h-[64px] w-[3px] bg-gray-800 absolute -right-[17px] top-[142px] rounded-r-lg" style={{right: `-${frameBorderWidth + 3}px`}}></div>
+          <div className={cn("h-[46px] w-[3px] absolute -left-[17px] top-[124px] rounded-l-lg", frameColor)} style={{left: `-${frameBorderWidth + 3}px`}}></div>
+          <div className={cn("h-[46px] w-[3px] absolute -left-[17px] top-[178px] rounded-l-lg", frameColor)} style={{left: `-${frameBorderWidth + 3}px`}}></div>
+          <div className={cn("h-[64px] w-[3px] absolute -right-[17px] top-[142px] rounded-r-lg", frameColor)} style={{right: `-${frameBorderWidth + 3}px`}}></div>
           <div className="relative rounded-[1.2rem] overflow-hidden w-full h-full bg-background">
             {children}
           </div>

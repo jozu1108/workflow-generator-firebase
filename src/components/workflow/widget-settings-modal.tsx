@@ -61,6 +61,50 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIcon
 
   const renderWidgetSpecificSettings = () => {
     switch (widget.type) {
+        case "signature":
+            return (
+                <div className="space-y-4">
+                    <div className="space-y-2">
+                        <Label>Placeholder Text</Label>
+                        <Input
+                        value={settings.placeholderText || "Sign Here"}
+                        onChange={(e) => setSettings({ ...settings, placeholderText: e.target.value })}
+                        placeholder="e.g., Sign Here, Authorize"
+                        />
+                    </div>
+                    <div className="space-y-2">
+                        <Label>Aspect Ratio</Label>
+                        <Select value={settings.aspectRatio || "2/1"} onValueChange={(value) => setSettings({ ...settings, aspectRatio: value })}>
+                            <SelectTrigger><SelectValue /></SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="2/1">2:1 (Standard)</SelectItem>
+                                <SelectItem value="3/1">3:1 (Wide)</SelectItem>
+                                <SelectItem value="4/1">4:1 (Extra Wide)</SelectItem>
+                                <SelectItem value="16/9">16:9 (HD)</SelectItem>
+                            </SelectContent>
+                        </Select>
+                    </div>
+                    <div className="space-y-2">
+                        <Label>Disclaimer Text (Optional)</Label>
+                        <Textarea
+                        value={settings.disclaimerText || ""}
+                        onChange={(e) => setSettings({ ...settings, disclaimerText: e.target.value })}
+                        placeholder="By signing, you agree to..."
+                        rows={4}
+                        />
+                    </div>
+                    <div className="flex items-center gap-2">
+                        <Checkbox
+                        id="showNameInput"
+                        checked={settings.showNameInput !== false}
+                        onCheckedChange={(checked) => setSettings({ ...settings, showNameInput: checked })}
+                        />
+                        <Label htmlFor="showNameInput" className="text-sm cursor-pointer">
+                            Show Printed Name Input
+                        </Label>
+                    </div>
+                </div>
+            );
       case "delivery-order-capture":
         return (
           <div className="flex items-center gap-2">

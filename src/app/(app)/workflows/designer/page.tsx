@@ -26,7 +26,8 @@ import {
   PlusCircle,
   Braces,
   Smartphone,
-  Tablet
+  Tablet,
+  HardDrive
 } from "lucide-react"
 import {
   DndContext,
@@ -574,6 +575,9 @@ const devicePresets = [
     { name: "Samsung Galaxy S23 Ultra", width: 412, height: 869, type: 'phone' },
     { name: "iPad Pro 11-inch", width: 834, height: 1194, type: 'tablet' },
     { name: "Samsung Galaxy Tab S9", width: 601, height: 962, type: 'tablet' },
+    { name: "Zebra TC22", width: 360, height: 720, type: 'industrial' },
+    { name: "Zebra TC57", width: 360, height: 640, type: 'industrial' },
+    { name: "Rugged Tablet (Dimensioner)", width: 600, height: 960, type: 'industrial' },
 ];
 
 function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps) {
@@ -1593,7 +1597,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
           </div>
 
           {previewMode ? (
-             <div className="flex flex-col items-center justify-center p-4 space-y-4">
+             <div className="flex flex-col items-center justify-start p-4 space-y-4">
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                         <Button variant="outline" className="w-full">
@@ -1603,6 +1607,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
                     </DropdownMenuTrigger>
                     <DropdownMenuContent className="w-64">
                          <DropdownMenuGroup>
+                            <DropdownMenuLabel>Consumer Phones</DropdownMenuLabel>
                             {devicePresets.filter(d => d.type === 'phone').map(device => (
                                 <DropdownMenuItem key={device.name} onClick={() => setSelectedDevice(device)}>
                                     <Smartphone className="mr-2 h-4 w-4" />
@@ -1612,9 +1617,20 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
                         </DropdownMenuGroup>
                         <DropdownMenuSeparator />
                         <DropdownMenuGroup>
+                            <DropdownMenuLabel>Tablets</DropdownMenuLabel>
                              {devicePresets.filter(d => d.type === 'tablet').map(device => (
                                 <DropdownMenuItem key={device.name} onClick={() => setSelectedDevice(device)}>
                                     <Tablet className="mr-2 h-4 w-4" />
+                                    <span>{device.name}</span>
+                                </DropdownMenuItem>
+                            ))}
+                        </DropdownMenuGroup>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuGroup>
+                             <DropdownMenuLabel>Industrial Devices</DropdownMenuLabel>
+                             {devicePresets.filter(d => d.type === 'industrial').map(device => (
+                                <DropdownMenuItem key={device.name} onClick={() => setSelectedDevice(device)}>
+                                    <HardDrive className="mr-2 h-4 w-4" />
                                     <span>{device.name}</span>
                                 </DropdownMenuItem>
                             ))}

@@ -9,14 +9,14 @@ import { getWorkflow } from "@/lib/workflow-storage";
 import type { Workflow, Task, TriggeredMilestone } from "@/lib/definitions";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { AlertTriangle, Loader2, Smartphone, Tablet } from "lucide-react";
+import { AlertTriangle, Loader2, Smartphone, Tablet, HardDrive } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useFirestore, useUser } from "@/firebase";
 import { collection, addDoc, serverTimestamp } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
 import { SuspenseWrapper } from "@/components/common/SuspenseWrapper";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger, DropdownMenuLabel } from "@/components/ui/dropdown-menu";
 import { MobileDeviceFrame } from "@/components/mobile-device-frame";
 
 const devicePresets = [
@@ -26,6 +26,9 @@ const devicePresets = [
     { name: "Samsung Galaxy S23 Ultra", width: 412, height: 869, type: 'phone' },
     { name: "iPad Pro 11-inch", width: 834, height: 1194, type: 'tablet' },
     { name: "Samsung Galaxy Tab S9", width: 601, height: 962, type: 'tablet' },
+    { name: "Zebra TC22", width: 360, height: 720, type: 'industrial' },
+    { name: "Zebra TC57", width: 360, height: 640, type: 'industrial' },
+    { name: "Rugged Tablet (Dimensioner)", width: 600, height: 960, type: 'industrial' },
 ];
 
 
@@ -169,7 +172,8 @@ function ExecutePageComponent() {
                     </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent className="w-64">
-                     <DropdownMenuGroup>
+                    <DropdownMenuGroup>
+                        <DropdownMenuLabel>Consumer Phones</DropdownMenuLabel>
                         {devicePresets.filter(d => d.type === 'phone').map(device => (
                             <DropdownMenuItem key={device.name} onClick={() => setSelectedDevice(device)}>
                                 <Smartphone className="mr-2 h-4 w-4" />
@@ -179,9 +183,20 @@ function ExecutePageComponent() {
                     </DropdownMenuGroup>
                     <DropdownMenuSeparator />
                     <DropdownMenuGroup>
+                        <DropdownMenuLabel>Tablets</DropdownMenuLabel>
                          {devicePresets.filter(d => d.type === 'tablet').map(device => (
                             <DropdownMenuItem key={device.name} onClick={() => setSelectedDevice(device)}>
                                 <Tablet className="mr-2 h-4 w-4" />
+                                <span>{device.name}</span>
+                            </DropdownMenuItem>
+                        ))}
+                    </DropdownMenuGroup>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuGroup>
+                         <DropdownMenuLabel>Industrial Devices</DropdownMenuLabel>
+                         {devicePresets.filter(d => d.type === 'industrial').map(device => (
+                            <DropdownMenuItem key={device.name} onClick={() => setSelectedDevice(device)}>
+                                <HardDrive className="mr-2 h-4 w-4" />
                                 <span>{device.name}</span>
                             </DropdownMenuItem>
                         ))}

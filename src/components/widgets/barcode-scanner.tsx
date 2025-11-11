@@ -8,7 +8,7 @@ import { Camera, AlertCircle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
-import { BrowserMultiFormatReader, NotFoundException } from '@zxing/browser';
+import { BrowserMultiFormatReader } from '@zxing/browser';
 
 interface BarcodeScannerProps {
   onScan: (code: string) => void;
@@ -42,7 +42,7 @@ export function BarcodeScanner({ onScan, label = "Scan Barcode" }: BarcodeScanne
               onScan(result.getText());
               stopScan();
             }
-            if (error && !(error instanceof NotFoundException)) {
+            if (error && error.name !== 'NotFoundException') {
               console.error('Barcode detection failed:', error);
             }
           });

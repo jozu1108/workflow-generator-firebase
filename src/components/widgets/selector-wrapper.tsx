@@ -50,7 +50,7 @@ export function SelectorWrapper({
   children,
   displayMode = "bottom-sheet",
   fullScreen = false,
-  inline = false, // Default to false
+  inline = false,
 }: SelectorWrapperProps) {
   const isMobile = useIsMobile()
   const effectiveDisplayMode = isMobile ? "bottom-sheet" : displayMode
@@ -91,31 +91,32 @@ export function SelectorWrapper({
     </InlineSheetHeader>
   );
 
-  const renderDrawerContent = () => (
-    <DrawerContent className="max-h-[90vh]">
-        <div className="p-4 flex flex-col gap-4 h-full">
-        {drawerHeaderContent}
-        <div className="flex-1 overflow-auto">{children}</div>
-        </div>
-    </DrawerContent>
-  )
+  // If inline mode is requested, use the dedicated InlineSheet component
+  if (inline) {
+    return (
+      <InlineSheet open={open} onOpenChange={onOpenChange}>
+        <InlineSheetContent>
+            <div className="p-4 flex flex-col gap-4 h-full">
+            {inlineSheetHeaderContent}
+            <div className="flex-1 overflow-auto">{children}</div>
+            </div>
+        </InlineSheetContent>
+      </InlineSheet>
+    )
+  }
 
+  // Fallback to original portal-based components for non-inline use
   if (effectiveDisplayMode === "bottom-sheet") {
-    if (inline) {
-       return (
-        <InlineSheet open={open} onOpenChange={onOpenChange}>
-            <InlineSheetContent>
-                 <div className="p-4 flex flex-col gap-4 h-full">
-                    {inlineSheetHeaderContent}
-                    <div className="flex-1 overflow-auto">{children}</div>
-                </div>
-            </InlineSheetContent>
-        </InlineSheet>
-       )
-    }
     return (
       <Drawer open={open} onOpenChange={onOpenChange}>
-        <DrawerPortal>{renderDrawerContent()}</DrawerPortal>
+        <DrawerPortal>
+          <DrawerContent className="max-h-[90vh]">
+              <div className="p-4 flex flex-col gap-4 h-full">
+              {drawerHeaderContent}
+              <div className="flex-1 overflow-auto">{children}</div>
+              </div>
+          </DrawerContent>
+        </DrawerPortal>
       </Drawer>
     )
   }

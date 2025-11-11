@@ -559,12 +559,12 @@ export default function DesignerPage() {
 const taskStatuses: Task['status'][] = ['pending', 'in-progress', 'completed', 'denied', 'cancelled'];
 
 const devicePresets = [
+    { name: "Default Mobile", width: 390, height: 844, type: 'phone' },
     { name: "Google Pixel 8 Pro", width: 412, height: 915, type: 'phone' },
     { name: "iPhone 15 Pro", width: 393, height: 852, type: 'phone' },
     { name: "Samsung Galaxy S23 Ultra", width: 412, height: 869, type: 'phone' },
     { name: "iPad Pro 11-inch", width: 834, height: 1194, type: 'tablet' },
     { name: "Samsung Galaxy Tab S9", width: 601, height: 962, type: 'tablet' },
-    { name: "Default Mobile", width: 390, height: 844, type: 'phone' },
 ];
 
 function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps) {
@@ -609,6 +609,21 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
       setSelectedStepIndex(workflow.steps.length > 0 ? 0 : null);
     }
   }, [workflow]);
+  
+  const handleUpdateStep = useCallback((index: number, updates: Partial<WorkflowStep>) => {
+    setSteps(prevSteps => {
+        const newSteps = [...prevSteps];
+        newSteps[index] = { ...newSteps[index], ...updates };
+        return newSteps;
+    });
+  }, []);
+  
+  const handleUpdateWidget = useCallback((widgetIndex: number, updates: Partial<StepWidget>) => {
+    if (selectedStepIndex === null) return;
+    const widgets = [...(steps[selectedStepIndex].widgets || [])];
+    widgets[widgetIndex] = { ...widgets[widgetIndex], ...updates };
+    handleUpdateStep(selectedStepIndex, { widgets });
+  }, [selectedStepIndex, steps, handleUpdateStep]);
 
   const handleWorkflowIconUpload = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -717,14 +732,6 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
     setSelectedStepIndex(index + 1)
   }
 
-  const handleUpdateStep = useCallback((index: number, updates: Partial<WorkflowStep>) => {
-    setSteps(prevSteps => {
-        const newSteps = [...prevSteps];
-        newSteps[index] = { ...newSteps[index], ...updates };
-        return newSteps;
-    });
-  }, []);
-
   const handleMoveWidget = (widgetIndex: number, targetStepId: string) => {
     if (selectedStepIndex === null) return;
     
@@ -815,13 +822,6 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
     setSelectedWidgetIndex(widgetIndex)
     setWidgetSettingsOpen(true)
   }
-
-  const handleUpdateWidget = useCallback((widgetIndex: number, updates: Partial<StepWidget>) => {
-    if (selectedStepIndex === null) return;
-    const widgets = [...(steps[selectedStepIndex].widgets || [])];
-    widgets[widgetIndex] = { ...widgets[widgetIndex], ...updates };
-    handleUpdateStep(selectedStepIndex, { widgets });
-  }, [selectedStepIndex, steps, handleUpdateStep]);
 
   const handleDeleteWidget = (widgetIndex: number) => {
     if (selectedStepIndex === null) return;
@@ -1600,7 +1600,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
 
           {previewMode ? (
              <div className="flex flex-col items-center justify-start p-4 space-y-4">
-                 <DropdownMenu>
+                <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                         <Button variant="outline" className="w-full">
                             <Smartphone className="mr-2 h-4 w-4" />
@@ -1629,9 +1629,11 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
                 </DropdownMenu>
 
               {steps.length > 0 ? (
-                 <MobileDeviceFrame device={selectedDevice}>
-                    <WorkflowExecutor workflow={previewWorkflow} onComplete={() => {}} onCancel={() => {}} />
-                </MobileDeviceFrame>
+                 <div className="relative border-gray-800 dark:border-gray-800 bg-gray-800 border-[14px] rounded-[2.5rem] shadow-2xl" style={{width: `${selectedDevice.width / 4}px`, height: `${selectedDevice.height / 4}px`}}>
+                    <div className="rounded-[2rem] overflow-hidden w-full h-full bg-background">
+                        <WorkflowExecutor workflow={previewWorkflow} onComplete={() => {}} onCancel={() => {}} />
+                    </div>
+                </div>
               ) : (
                 <div className="flex items-center justify-center h-full text-center py-12 text-muted-foreground text-sm">
                   <div>

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Plus, MoreHorizontal, Search, HardDrive, LayoutGrid, List, Printer, Tablet, Forklift, ScanSearch, Scan } from 'lucide-react';
 import { Header } from '@/components/common/Header';
@@ -33,11 +33,12 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection, query, where, doc, deleteDoc } from 'firebase/firestore';
 import type { Device, DeviceType } from '@/lib/definitions';
-import { DeviceDialog } from './DeviceDialog';
+import { DeviceDialog } from '@/app/(app)/management/devices/DeviceDialog';
 import { useToast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Card, CardHeader, CardTitle, CardContent, CardDescription, CardFooter } from '@/components/ui/card';
+import { SuspenseWrapper } from '@/components/common/SuspenseWrapper';
 
 const deviceTypeTabs: { value: string, label: string, icon: React.ReactNode, types: DeviceType[] }[] = [
     { value: 'all', label: 'All', icon: <HardDrive className="mr-2 h-4 w-4" />, types: [] },
@@ -48,7 +49,7 @@ const deviceTypeTabs: { value: string, label: string, icon: React.ReactNode, typ
     { value: 'screening', label: 'Screening', icon: <Scan className="mr-2 h-4 w-4" />, types: ['etd', 'xray'] },
 ];
 
-export default function DevicesPage() {
+function ScreeningPageComponent() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [selectedDevice, setSelectedDevice] = useState<Device | null>(null);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -62,7 +63,7 @@ export default function DevicesPage() {
 
   const [searchQuery, setSearchQuery] = useState('');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
-  const [typeFilter, setTypeFilter] = useState('all');
+  const [typeFilter, setTypeFilter] = useState('screening');
   
   const firestore = useFirestore();
   
@@ -102,11 +103,9 @@ export default function DevicesPage() {
         );
       }
       
-      if (typeFilter !== 'all') {
-          const tab = deviceTypeTabs.find(t => t.value === typeFilter);
-          if (tab) {
-              filtered = filtered.filter(d => tab.types.includes(d.type));
-          }
+      const tab = deviceTypeTabs.find(t => t.value === typeFilter);
+      if (tab && tab.types.length > 0) {
+          filtered = filtered.filter(d => tab.types.includes(d.type));
       }
       
       return filtered;
@@ -252,8 +251,8 @@ export default function DevicesPage() {
   return (
     <div className="flex flex-col h-full">
       <Header
-        title="Devices"
-        description="Manage your warehouse devices."
+        title="Screening Devices"
+        description="Manage your ETD and X-Ray screening devices."
       >
         <div className="ml-auto flex items-center gap-2">
             <div className="relative">
@@ -310,5 +309,13 @@ export default function DevicesPage() {
         </AlertDialogContent>
       </AlertDialog>
     </div>
+  );
+}
+
+export default function ScreeningPage() {
+  return (
+    <SuspenseWrapper>
+      <ScreeningPageComponent />
+    </SuspenseWrapper>
   );
 }

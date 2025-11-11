@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useEffect, useRef, useState } from 'react';
@@ -13,46 +14,91 @@ interface BarcodeScannerProps {
   label?: string;
 }
 
+declare global {
+  interface Window {
+    BarcodeDetector: any;
+  }
+}
+
 export function BarcodeScanner({ onScan, label = "Scan Barcode" }: BarcodeScannerProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
   const { toast } = useToast();
   const [manualCode, setManualCode] = useState('');
-
-  // This is a mock scanner. In a real application, you would use a library
-  // like `html5-qrcode` or `scandit-sdk` to access the camera and decode barcodes.
-  // For this demo, we'll simulate a scan after a few seconds.
+  const [isScanning, setIsScanning] = useState(false);
+  const animationFrameId = useRef<number>();
 
   useEffect(() => {
-    const getCameraPermission = async () => {
+    const startScan = async () => {
+      if (!('BarcodeDetector' in window)) {
+        toast({
+          variant: 'destructive',
+          title: "Unsupported Browser",
+          description: "Barcode scanning is not supported on this browser.",
+        });
+        setHasCameraPermission(false);
+        return;
+      }
+      
+      setIsScanning(true);
+
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
         setHasCameraPermission(true);
 
         if (videoRef.current) {
           videoRef.current.srcObject = stream;
-        }
+          await videoRef.current.play();
+          
+          const barcodeDetector = new window.BarcodeDetector({ formats: ['qr_code', 'ean_13', 'code_128', 'code_39'] });
 
-        // Simulate a scan after 3 seconds
-        const timeoutId = setTimeout(() => {
-            if (videoRef.current) { // check if component is still mounted
-                 toast({
-                    title: "Mock Scan Complete",
-                    description: "Simulating a QR code scan with 'QR-DOOR-01'.",
-                });
-                onScan("QR-DOOR-01");
+          const detect = async () => {
+            if (videoRef.current && videoRef.current.readyState === videoRef.current.HAVE_ENOUGH_DATA) {
+              try {
+                const barcodes = await barcodeDetector.detect(videoRef.current);
+                if (barcodes.length > 0 && barcodes[0].rawValue) {
+                  toast({
+                    title: "Scan Complete",
+                    description: `Code detected: ${barcodes[0].rawValue}`,
+                  });
+                  onScan(barcodes[0].rawValue);
+                  stopScan(stream);
+                  return; // Stop detection loop
+                }
+              } catch (error) {
+                console.error("Barcode detection failed:", error);
+              }
             }
-        }, 3000);
-        
-        return () => clearTimeout(timeoutId);
+            animationFrameId.current = requestAnimationFrame(detect);
+          };
+          detect();
+        }
 
       } catch (error) {
         console.error('Error accessing camera:', error);
         setHasCameraPermission(false);
       }
     };
+    
+    const stopScan = (stream: MediaStream | null) => {
+        if (animationFrameId.current) {
+          cancelAnimationFrame(animationFrameId.current);
+        }
+        if (stream) {
+          stream.getTracks().forEach(track => track.stop());
+        }
+        if(videoRef.current) {
+            videoRef.current.srcObject = null;
+        }
+        setIsScanning(false);
+    };
 
-    getCameraPermission();
+    startScan();
+
+    return () => {
+        stopScan(videoRef.current?.srcObject as MediaStream | null);
+    };
+
   }, [onScan, toast]);
 
   const handleManualSubmit = () => {
@@ -67,9 +113,9 @@ export function BarcodeScanner({ onScan, label = "Scan Barcode" }: BarcodeScanne
             <Label>{label}</Label>
             <Alert variant="destructive">
                 <AlertCircle className="h-4 w-4" />
-                <AlertTitle>Camera Access Denied</AlertTitle>
+                <AlertTitle>Camera Access Denied or Unsupported</AlertTitle>
                 <AlertDescription>
-                Please enable camera permissions in your browser settings to use the scanner.
+                Please enable camera permissions in your browser settings, or use a supported browser for scanning.
                 </AlertDescription>
             </Alert>
             <div className="space-y-2">
@@ -96,9 +142,6 @@ export function BarcodeScanner({ onScan, label = "Scan Barcode" }: BarcodeScanne
             <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/50 text-white p-4">
                 <div className="w-64 h-32 border-4 border-white/50 rounded-lg animate-pulse"></div>
                 <p className="mt-4 text-sm">Point camera at a QR or barcode</p>
-                <p className="text-xs text-center mt-2 bg-background/20 p-2 rounded-md">
-                    This is a demo. A successful scan of 'QR-DOOR-01' will be simulated in a few seconds.
-                </p>
             </div>
             {hasCameraPermission === null && (
                 <div className="absolute inset-0 flex items-center justify-center bg-background">

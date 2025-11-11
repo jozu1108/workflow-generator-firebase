@@ -1,4 +1,3 @@
-
 'use client'
 
 import type React from "react"
@@ -301,6 +300,12 @@ function WidgetPreview({ widgetType }: { widgetType: WidgetType }) {
       showNameInput: true
   });
 
+  const [cameraSettings, setCameraSettings] = useState({ maxPhotos: 5, label: 'Capture Images' });
+  const [notesSettings, setNotesSettings] = useState({ allowAttachments: true, allowPhotoCapture: true, allowPinning: true });
+  const [forkliftSettings, setForkliftSettings] = useState({ showAvailable: true, showInUse: true, allowQRScan: true, displayMode: 'bottom-sheet' as any, fullScreen: false });
+  const [doorSettings, setDoorSettings] = useState({ doorTypeFilter: 'all', allowQRScan: true, displayMode: 'bottom-sheet' as any, fullScreen: false });
+  const [driverSettings, setDriverSettings] = useState({ employmentTypeFilter: 'all', filterByCarrier: true, allowAddNew: true, displayMode: 'bottom-sheet' as any, fullScreen: false });
+
 
   const mockOnChange = (val: any) => {
     console.log("[v0] Widget value changed:", val);
@@ -479,7 +484,27 @@ function WidgetPreview({ widgetType }: { widgetType: WidgetType }) {
           </Card>
         );
       case "door-selector":
-        return <DoorSelector value={value} onChange={mockOnChange as any} settings={mockSettings} />;
+        return (
+            <div className="space-y-6">
+                <Card className="p-4">
+                    <h4 className="font-semibold mb-4">Live Preview</h4>
+                    <DoorSelector value={value} onChange={mockOnChange as any} settings={doorSettings} />
+                </Card>
+                <Card className="p-4">
+                    <h4 className="font-semibold mb-4">Configuration Settings</h4>
+                    <div className="space-y-4">
+                        <div className="flex items-center space-x-2">
+                            <Switch id="door-allow-qr" checked={doorSettings.allowQRScan} onCheckedChange={checked => setDoorSettings(s => ({...s, allowQRScan: checked}))} />
+                            <Label htmlFor="door-allow-qr">Allow QR Scan</Label>
+                        </div>
+                        <div className="space-y-2">
+                            <Label>Door Type Filter</Label>
+                            <Input value={doorSettings.doorTypeFilter} onChange={e => setDoorSettings(s => ({...s, doorTypeFilter: e.target.value}))} placeholder="e.g. loading, unloading" />
+                        </div>
+                    </div>
+                </Card>
+            </div>
+        );
       case "carrier-selector":
         return (
           <div className="space-y-6">
@@ -523,27 +548,164 @@ function WidgetPreview({ widgetType }: { widgetType: WidgetType }) {
           </div>
         );
       case "driver-selector":
-        return <DriverSelector value={value} onChange={mockOnChange} settings={mockSettings} />;
+        return (
+            <div className="space-y-6">
+                <Card className="p-4">
+                    <h4 className="font-semibold mb-4">Live Preview</h4>
+                    <DriverSelector value={value} onChange={mockOnChange} settings={driverSettings} />
+                </Card>
+                <Card className="p-4">
+                    <h4 className="font-semibold mb-4">Configuration Settings</h4>
+                    <div className="space-y-4">
+                        <div className="flex items-center space-x-2">
+                            <Switch id="driver-allow-add" checked={driverSettings.allowAddNew} onCheckedChange={checked => setDriverSettings(s => ({...s, allowAddNew: checked}))} />
+                            <Label htmlFor="driver-allow-add">Allow Add New</Label>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                            <Switch id="driver-filter-carrier" checked={driverSettings.filterByCarrier} onCheckedChange={checked => setDriverSettings(s => ({...s, filterByCarrier: checked}))} />
+                            <Label htmlFor="driver-filter-carrier">Filter by Carrier</Label>
+                        </div>
+                    </div>
+                </Card>
+            </div>
+        );
       case "assignee-selector":
-        return <AssigneeSelector value={value} onChange={mockOnChange} settings={mockSettings} />;
+        return (
+            <div className="space-y-6">
+                <Card className="p-4">
+                    <h4 className="font-semibold mb-4">Live Preview</h4>
+                    <AssigneeSelector value={value} onChange={mockOnChange as any} settings={mockSettings} />
+                </Card>
+            </div>
+        );
       case "forklift-selector":
-        return <ForkliftSelector value={value} onChange={mockOnChange as any} settings={mockSettings} />;
+        return (
+            <div className="space-y-6">
+                <Card className="p-4">
+                    <h4 className="font-semibold mb-4">Live Preview</h4>
+                    <ForkliftSelector value={value} onChange={mockOnChange as any} settings={forkliftSettings} />
+                </Card>
+                <Card className="p-4">
+                    <h4 className="font-semibold mb-4">Configuration Settings</h4>
+                    <div className="space-y-4">
+                        <div className="flex items-center space-x-2">
+                            <Switch id="forklift-show-available" checked={forkliftSettings.showAvailable} onCheckedChange={checked => setForkliftSettings(s => ({...s, showAvailable: checked}))} />
+                            <Label htmlFor="forklift-show-available">Show Available</Label>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                            <Switch id="forklift-show-in-use" checked={forkliftSettings.showInUse} onCheckedChange={checked => setForkliftSettings(s => ({...s, showInUse: checked}))} />
+                            <Label htmlFor="forklift-show-in-use">Show In-Use</Label>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                            <Switch id="forklift-allow-qr" checked={forkliftSettings.allowQRScan} onCheckedChange={checked => setForkliftSettings(s => ({...s, allowQRScan: checked}))} />
+                            <Label htmlFor="forklift-allow-qr">Allow QR Scan</Label>
+                        </div>
+                    </div>
+                </Card>
+            </div>
+        );
       case "handling-codes-selector":
-        return <HandlingCodesSelector value={value} onChange={mockOnChange} settings={mockSettings} />;
+        return (
+            <div className="space-y-6">
+                <Card className="p-4">
+                    <h4 className="font-semibold mb-4">Live Preview</h4>
+                    <HandlingCodesSelector value={value} onChange={mockOnChange} settings={mockSettings} />
+                </Card>
+            </div>
+        );
       case "camera":
-        return <CameraCapture value={value || []} onChange={mockOnChange} settings={{ maxPhotos: 5 }} />;
+        return (
+            <div className="space-y-6">
+                <Card className="p-4">
+                    <h4 className="font-semibold mb-4">Live Preview</h4>
+                    <CameraCapture value={value || []} onChange={mockOnChange} settings={cameraSettings} />
+                </Card>
+                <Card className="p-4">
+                    <h4 className="font-semibold mb-4">Configuration Settings</h4>
+                    <div className="space-y-4">
+                        <div className="space-y-2">
+                            <Label>Label</Label>
+                            <Input value={cameraSettings.label} onChange={(e) => setCameraSettings(s => ({ ...s, label: e.target.value }))} />
+                        </div>
+                        <div className="space-y-2">
+                            <Label>Max Photos</Label>
+                            <Input type="number" value={cameraSettings.maxPhotos} onChange={(e) => setCameraSettings(s => ({ ...s, maxPhotos: parseInt(e.target.value, 10) || 1 }))} />
+                        </div>
+                    </div>
+                </Card>
+            </div>
+        );
       case "barcodeScanner":
-        return <BarcodeScanner onScan={mockOnChange} />;
+        return (
+            <div className="space-y-6">
+                <Card className="p-4">
+                    <h4 className="font-semibold mb-4">Live Preview</h4>
+                    <BarcodeScanner onScan={mockOnChange} />
+                </Card>
+            </div>
+        );
       case "ocr":
-        return <LabelOCR value={value} onChange={mockOnChange} settings={{}} />;
+        return (
+            <div className="space-y-6">
+                <Card className="p-4">
+                    <h4 className="font-semibold mb-4">Live Preview</h4>
+                    <LabelOCR value={value} onChange={mockOnChange} settings={{}} />
+                </Card>
+            </div>
+        );
       case "photo-id-verification":
-        return <PhotoIDVerification value={value} onChange={mockOnChange} settings={{}} />;
+        return (
+            <div className="space-y-6">
+                <Card className="p-4">
+                    <h4 className="font-semibold mb-4">Live Preview</h4>
+                    <PhotoIDVerification value={value} onChange={mockOnChange} settings={{}} />
+                </Card>
+            </div>
+        );
       case "notes":
-        return <Notes value={value || []} onChange={mockOnChange} settings={{}} />;
+        return (
+            <div className="space-y-6">
+                <Card className="p-4">
+                    <h4 className="font-semibold mb-4">Live Preview</h4>
+                    <Notes value={value || []} onChange={mockOnChange} settings={notesSettings} />
+                </Card>
+                <Card className="p-4">
+                    <h4 className="font-semibold mb-4">Configuration Settings</h4>
+                    <div className="space-y-4">
+                        <div className="flex items-center space-x-2">
+                            <Switch id="notes-attachments" checked={notesSettings.allowAttachments} onCheckedChange={checked => setNotesSettings(s => ({...s, allowAttachments: checked}))} />
+                            <Label htmlFor="notes-attachments">Allow Attachments</Label>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                            <Switch id="notes-photo" checked={notesSettings.allowPhotoCapture} onCheckedChange={checked => setNotesSettings(s => ({...s, allowPhotoCapture: checked}))} />
+                            <Label htmlFor="notes-photo">Allow Photo Capture</Label>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                            <Switch id="notes-pinning" checked={notesSettings.allowPinning} onCheckedChange={checked => setNotesSettings(s => ({...s, allowPinning: checked}))} />
+                            <Label htmlFor="notes-pinning">Allow Pinning</Label>
+                        </div>
+                    </div>
+                </Card>
+            </div>
+        );
       case "tasks-list":
-        return <TasksList value={value || []} onChange={mockOnChange} settings={{}} />;
+        return (
+            <div className="space-y-6">
+                <Card className="p-4">
+                    <h4 className="font-semibold mb-4">Live Preview</h4>
+                    <TasksList value={value || []} onChange={mockOnChange} settings={{}} />
+                </Card>
+            </div>
+        );
       case "user-profile":
-        return <UserProfile value={value} onChange={mockOnChange} settings={{}} />;
+        return (
+            <div className="space-y-6">
+                <Card className="p-4">
+                    <h4 className="font-semibold mb-4">Live Preview</h4>
+                    <UserProfile value={value} onChange={mockOnChange} settings={{}} />
+                </Card>
+            </div>
+        );
       case "user-selector":
         return <UserSelector value={value} onChange={mockOnChange as any} settings={mockSettings} />;
       case "step-header":

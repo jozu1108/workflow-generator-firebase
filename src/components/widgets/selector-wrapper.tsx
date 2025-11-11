@@ -24,6 +24,8 @@ import {
   SheetDescription,
 } from "@/components/ui/sheet"
 import { useIsMobile } from "@/hooks/use-mobile"
+import { InlineSheet, InlineSheetContent, InlineSheetHeader, InlineSheetTitle, InlineSheetDescription } from "@/components/ui/inline-sheet"
+
 
 export type SelectorDisplayMode = "bottom-sheet" | "modal" | "side-sheet"
 
@@ -76,6 +78,18 @@ export function SelectorWrapper({
         </div>
     </DrawerHeader>
   )
+  
+  const inlineSheetHeaderContent = (
+    <InlineSheetHeader>
+        <div className="flex items-start gap-3">
+        {icon && <div className="flex-shrink-0 mt-1">{icon}</div>}
+        <div className="flex-1 text-left">
+            <InlineSheetTitle>{title}</InlineSheetTitle>
+            <InlineSheetDescription>{description}</InlineSheetDescription>
+        </div>
+        </div>
+    </InlineSheetHeader>
+  );
 
   const renderDrawerContent = () => (
     <DrawerContent className="max-h-[90vh]">
@@ -85,20 +99,19 @@ export function SelectorWrapper({
         </div>
     </DrawerContent>
   )
-  
-   const renderInlineDrawerContent = () => (
-    <div className="absolute inset-0 z-50 bg-background flex flex-col h-full rounded-t-lg border-t">
-      <div className="p-4 flex flex-col gap-4 h-full">
-        <div className="mx-auto mt-0 h-2 w-[100px] rounded-full bg-muted flex-shrink-0" />
-        {drawerHeaderContent}
-        <div className="flex-1 overflow-auto">{children}</div>
-      </div>
-    </div>
-  );
 
   if (effectiveDisplayMode === "bottom-sheet") {
     if (inline) {
-       return open ? renderInlineDrawerContent() : null;
+       return (
+        <InlineSheet open={open} onOpenChange={onOpenChange}>
+            <InlineSheetContent>
+                 <div className="p-4 flex flex-col gap-4 h-full">
+                    {inlineSheetHeaderContent}
+                    <div className="flex-1 overflow-auto">{children}</div>
+                </div>
+            </InlineSheetContent>
+        </InlineSheet>
+       )
     }
     return (
       <Drawer open={open} onOpenChange={onOpenChange}>

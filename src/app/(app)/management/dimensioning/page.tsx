@@ -1,6 +1,7 @@
+
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Plus, MoreHorizontal, Search, HardDrive, LayoutGrid, List, Printer, Tablet, Forklift, ScanSearch, Scan } from 'lucide-react';
 import { Header } from '@/components/common/Header';
@@ -38,6 +39,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Card, CardHeader, CardTitle, CardContent, CardDescription, CardFooter } from '@/components/ui/card';
+import { SuspenseWrapper } from '@/components/common/SuspenseWrapper';
 
 const deviceTypeTabs: { value: string, label: string, icon: React.ReactNode, types: DeviceType[] }[] = [
     { value: 'all', label: 'All', icon: <HardDrive className="mr-2 h-4 w-4" />, types: [] },
@@ -48,7 +50,7 @@ const deviceTypeTabs: { value: string, label: string, icon: React.ReactNode, typ
     { value: 'screening', label: 'Screening', icon: <Scan className="mr-2 h-4 w-4" />, types: ['etd', 'xray'] },
 ];
 
-export default function DevicesPage() {
+function DevicesPageComponent() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [selectedDevice, setSelectedDevice] = useState<Device | null>(null);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -311,4 +313,12 @@ export default function DevicesPage() {
       </AlertDialog>
     </div>
   );
+}
+
+export default function DimensioningPage() {
+    return (
+        <SuspenseWrapper>
+            <DevicesPageComponent />
+        </SuspenseWrapper>
+    )
 }

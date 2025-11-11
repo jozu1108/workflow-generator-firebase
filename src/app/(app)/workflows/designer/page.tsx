@@ -24,6 +24,7 @@ import {
   Move,
   Milestone,
   PlusCircle,
+  Braces,
 } from "lucide-react"
 import {
   DndContext,
@@ -88,6 +89,7 @@ import { collection } from 'firebase/firestore'
 import { SignaturePad } from "@/components/widgets/SignaturePad"
 import { Toolbar } from "@/components/widgets/Toolbar"
 import { MilestoneDialog } from "@/app/(app)/management/milestones/MilestoneDialog"
+import { uploadImage } from "@/lib/image-upload"
 
 interface WorkflowBuilderProps {
   workflow: Workflow | null;
@@ -139,7 +141,7 @@ function SortableStepCard({
         </div>
         <div className="text-2xl">
           {step.icon ? (
-            step.icon.startsWith("data:image") ? (
+            step.icon.startsWith("http") ? (
               <img src={step.icon} alt="step icon" className="h-8 w-8 object-contain" />
             ) : (
               <span className="text-2xl">{step.icon}</span>
@@ -154,11 +156,11 @@ function SortableStepCard({
             <Badge variant="secondary" className="text-xs">
               {step.widgets?.length || 0} widgets
             </Badge>
-            {step.milestones && step.milestones.length > 0 && (
+             {step.milestones && step.milestones.length > 0 && (
                 step.milestones.map(milestone => (
                     <Badge key={milestone.id} variant="outline" className="text-xs border-blue-500/50 text-blue-600 bg-blue-500/10">
                         <Milestone className="h-3 w-3 mr-1" />
-                        {milestone.name}
+                        {milestone.code}
                     </Badge>
                 ))
             )}
@@ -223,7 +225,7 @@ function SortableWidgetCard({
     const getStepHeaderIcon = () => {
       const stepIcon = widget.settings?.icon || step.icon;
 
-      if (stepIcon && stepIcon.startsWith("data:image")) {
+      if (stepIcon && stepIcon.startsWith("http")) {
         return <img src={stepIcon} alt="icon" className="h-6 w-6 object-contain" />;
       }
       if (stepIcon) {
@@ -594,15 +596,11 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
     }
   }, [workflow]);
 
-  const handleIconUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleIconUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file && file.type.startsWith("image/")) {
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        const dataUrl = event.target?.result as string;
-        setIcon(dataUrl);
-      };
-      reader.readAsDataURL(file);
+      const downloadURL = await uploadImage(file, 'workflow-icons');
+      setIcon(downloadURL);
     }
   };
 
@@ -855,7 +853,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
 
   const renderStepWidgets = (step: WorkflowStep, inPreview: boolean = false) => {
     const renderStepIcon = (icon: string) => {
-      if (icon && icon.startsWith("data:image")) {
+      if (icon && icon.startsWith("http")) {
         return <img src={icon} alt="icon" className="h-6 w-6 object-contain" />;
       }
       if (icon) {
@@ -1165,6 +1163,24 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
     )
   }
 
+  const currentWorkflowState = {
+    id: workflow?.id || uuidv4(),
+    name,
+    description,
+    icon,
+    category,
+    steps,
+  }
+
+  const getBlobSize = (str: string) => {
+    const blob = new Blob([str]);
+    const sizeInKB = blob.size / 1024;
+    return sizeInKB.toFixed(2);
+  }
+
+  const jsonString = JSON.stringify(currentWorkflowState, null, 2);
+  const jsonSize = getBlobSize(jsonString);
+
 
   return (
     <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
@@ -1195,7 +1211,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
       </div>
 
       {/* Main Content - 3 Column Layout */}
-      <div className="grid grid-cols-[320px_1fr_400px] h-[calc(100vh-73px)]">
+      <div className="grid grid-cols-[320px_1fr_600px] h-[calc(100vh-73px)]">
         {/* Left Sidebar - Settings */}
         <div className="border-r border-border/40 bg-card/20 backdrop-blur-sm overflow-y-auto">
           <div className="p-6 space-y-6">
@@ -1211,7 +1227,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
                     <div className="flex-1">
                       <label htmlFor="workflow-icon-upload" className="flex items-center justify-center gap-2 h-20 border-2 border-dashed border-border rounded-lg cursor-pointer hover:border-primary/50 hover:bg-accent/50 transition-colors">
                         {icon ? (
-                            icon.startsWith("data:image") ? (
+                            icon.startsWith("http") ? (
                                 <img src={icon} alt="Workflow icon" className="h-12 w-12 object-contain" />
                             ) : (
                                 <span className="text-4xl">{icon}</span>
@@ -1406,7 +1422,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
                               <div className="flex items-center gap-2">
                                 <div className="text-2xl">
                                   {step.icon ? (
-                                    step.icon.startsWith("data:image") ? (
+                                    step.icon.startsWith("http") ? (
                                       <img src={step.icon} alt="step icon" className="h-8 w-8 object-contain" />
                                     ) : (
                                       <span className="text-2xl">{step.icon}</span>
@@ -1517,7 +1533,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
           ) : selectedStep ? (
             <Tabs defaultValue="form" className="h-full">
               <div className="px-6 pt-4 pb-2 border-b border-border/40">
-                <TabsList className="grid w-full grid-cols-3">
+                <TabsList className="grid w-full grid-cols-4">
                   <TabsTrigger value="form" className="gap-2">
                     <LayoutTemplate className="h-3.5 w-3.5" />
                     Form
@@ -1529,6 +1545,10 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
                   <TabsTrigger value="settings" className="gap-2">
                     <Settings2 className="h-3.5 w-3.5" />
                     Settings
+                  </TabsTrigger>
+                  <TabsTrigger value="json" className="gap-2">
+                    <Braces className="h-3.5 w-3.5" />
+                    JSON
                   </TabsTrigger>
                 </TabsList>
               </div>
@@ -1585,7 +1605,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
                                 className="flex items-center justify-center gap-2 h-20 border-2 border-dashed border-border rounded-lg cursor-pointer hover:border-primary/50 hover:bg-accent/50 transition-colors"
                             >
                                 {selectedStep.icon ? (
-                                    selectedStep.icon.startsWith("data:image") ? (
+                                    selectedStep.icon.startsWith("http") ? (
                                         <img src={selectedStep.icon} alt="Step icon" className="h-12 w-12 object-contain" />
                                     ) : (
                                         <span className="text-4xl">{selectedStep.icon}</span>
@@ -1601,14 +1621,11 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
                                 id="step-icon-upload"
                                 type="file"
                                 accept="image/*"
-                                onChange={(e) => {
+                                onChange={async (e) => {
                                     const file = e.target.files?.[0];
-                                    if (file && file.type.startsWith("image/")) {
-                                        const reader = new FileReader();
-                                        reader.onload = (event) => {
-                                            handleUpdateStep(selectedStepIndex!, { icon: event.target?.result as string });
-                                        };
-                                        reader.readAsDataURL(file);
+                                    if (file) {
+                                       const downloadURL = await uploadImage(file, 'step-icons');
+                                       handleUpdateStep(selectedStepIndex!, { icon: downloadURL });
                                     }
                                 }}
                                 className="hidden"
@@ -1664,6 +1681,21 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
                   </div>
                 </div>
               </TabsContent>
+
+               <TabsContent value="json" className="p-6 space-y-4 mt-0 h-full flex flex-col">
+                <div className="flex items-center justify-between">
+                    <h3 className="text-sm font-semibold">Workflow JSON</h3>
+                    <Badge variant="outline">Size: ~{jsonSize} KB</Badge>
+                </div>
+                <div className="flex-1 relative bg-muted/50 rounded-lg">
+                    <pre className="absolute inset-0 p-4 text-xs font-code overflow-auto">
+                        <code>
+                            {jsonString}
+                        </code>
+                    </pre>
+                </div>
+               </TabsContent>
+
             </Tabs>
           ) : (
             <div className="flex items-center justify-center h-full text-sm text-muted-foreground">
@@ -1691,3 +1723,5 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
     </DndContext>
   )
 }
+
+    

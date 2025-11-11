@@ -50,8 +50,8 @@ body {
     --card-foreground: 210 40% 98%;
     --popover: 224 71% 9%;
     --popover-foreground: 210 40% 98%;
-    --primary: 210 40% 98%;
-    --primary-foreground: 220 8.9% 46.1%;
+    --primary: 210 100% 50%;
+    --primary-foreground: 224 71% 4%;
     --secondary: 217.2 32.6% 17.5%;
     --secondary-foreground: 210 40% 98%;
     --muted: 217.2 32.6% 17.5%;
@@ -62,7 +62,7 @@ body {
     --destructive-foreground: 210 40% 98%;
     --border: 217.2 32.6% 17.5%;
     --input: 217.2 32.6% 17.5%;
-    --ring: 212.7 26.8% 83.9%;
+    --ring: 210 100% 50%;
     --radius: 0.5rem;
     --chart-1: 210 100% 50%;
     --chart-2: 160 60% 45%;

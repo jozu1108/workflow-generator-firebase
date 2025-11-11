@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Plus, MoreHorizontal, Search, ListChecks, LayoutGrid, List } from 'lucide-react';
 import { Header } from '@/components/common/Header';
@@ -39,6 +39,7 @@ import { Card, CardHeader, CardTitle, CardContent, CardFooter } from '@/componen
 import { Badge } from '@/components/ui/badge';
 import { useRouter } from 'next/navigation';
 import { UserDisplay } from '@/components/common/UserDisplay';
+import { SuspenseWrapper } from '@/components/common/SuspenseWrapper';
 
 // Helper to extract the first available reference from task data
 const getShipmentReference = (task: Task): string | null => {
@@ -74,7 +75,7 @@ const getDataFromSteps = (task: Task, key: string): any => {
     return null;
 }
 
-export default function TasksPage() {
+function TasksPageComponent() {
   const router = useRouter();
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [taskToDelete, setTaskToDelete] = useState<Task | null>(null);
@@ -329,6 +330,14 @@ export default function TasksPage() {
         </AlertDialogContent>
       </AlertDialog>
     </div>
+  );
+}
+
+export default function TasksPage() {
+  return (
+    <SuspenseWrapper>
+      <TasksPageComponent />
+    </SuspenseWrapper>
   );
 }
 

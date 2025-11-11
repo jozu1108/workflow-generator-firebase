@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Plus, MoreHorizontal, Search, Users as UsersIcon, LayoutGrid, List } from 'lucide-react';
 import { Header } from '@/components/common/Header';
@@ -39,8 +39,9 @@ import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
+import { SuspenseWrapper } from '@/components/common/SuspenseWrapper';
 
-export default function UsersPage() {
+function UsersPageComponent() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<UserProfile | null>(null);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -279,3 +280,12 @@ export default function UsersPage() {
     </div>
   );
 }
+
+export default function UsersPage() {
+  return (
+    <SuspenseWrapper>
+      <UsersPageComponent />
+    </SuspenseWrapper>
+  );
+}
+

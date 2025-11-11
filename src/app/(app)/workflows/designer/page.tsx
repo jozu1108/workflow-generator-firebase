@@ -3,7 +3,7 @@
 "use client"
 
 import React from "react"
-import { useState, useRef, useEffect, useCallback, lazy } from "react"
+import { useState, useRef, useEffect, useCallback, lazy, Suspense } from "react"
 import {
   ArrowLeft,
   Plus,
@@ -90,6 +90,7 @@ import { SignaturePad } from "@/components/widgets/SignaturePad"
 import { Toolbar } from "@/components/widgets/Toolbar"
 import { MilestoneDialog } from "@/app/(app)/management/milestones/MilestoneDialog"
 import { uploadImage } from "@/lib/image-upload"
+import { SuspenseWrapper } from '@/components/common/SuspenseWrapper';
 
 const DeliveryOrderCaptureWidget = lazy(() => import('@/components/widgets/DeliveryOrderCaptureWidget').then(m => ({ default: m.DeliveryOrderCaptureWidget })));
 
@@ -547,9 +548,9 @@ function DesignerPageInternal() {
 
 export default function DesignerPage() {
     return (
-        <React.Suspense fallback={<div>Loading...</div>}>
+        <SuspenseWrapper>
             <DesignerPageInternal />
-        </React.Suspense>
+        </SuspenseWrapper>
     )
 }
 

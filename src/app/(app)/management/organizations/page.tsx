@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Plus, MoreHorizontal, Search, Building, LayoutGrid, List } from 'lucide-react';
 
@@ -38,8 +38,9 @@ import { OrganizationDialog } from './OrganizationDialog';
 import { useToast } from '@/hooks/use-toast';
 import { Input } from '@/components/ui/input';
 import { Card, CardHeader, CardTitle, CardContent, CardDescription, CardFooter } from '@/components/ui/card';
+import { SuspenseWrapper } from '@/components/common/SuspenseWrapper';
 
-export default function OrganizationsPage() {
+function OrganizationsPageComponent() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [selectedOrg, setSelectedOrg] = useState<Organization | null>(null);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -236,3 +237,13 @@ export default function OrganizationsPage() {
     </div>
   );
 }
+
+
+export default function OrganizationsPage() {
+  return (
+    <SuspenseWrapper>
+      <OrganizationsPageComponent />
+    </SuspenseWrapper>
+  );
+}
+

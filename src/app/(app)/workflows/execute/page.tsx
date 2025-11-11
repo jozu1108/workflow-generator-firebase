@@ -1,8 +1,7 @@
 
+'use client';
 
-"use client";
-
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Header } from "@/components/common/Header";
 import { WorkflowExecutor } from "@/components/workflow/workflow-executor";
@@ -16,9 +15,10 @@ import { useRouter } from "next/navigation";
 import { useFirestore, useUser } from "@/firebase";
 import { collection, addDoc, serverTimestamp } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
+import { SuspenseWrapper } from "@/components/common/SuspenseWrapper";
 
 
-export default function ExecutePage() {
+function ExecutePageComponent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [workflow, setWorkflow] = useState<Workflow | null | undefined>(undefined);
@@ -161,5 +161,13 @@ export default function ExecutePage() {
         </div>
       </main>
     </div>
+  );
+}
+
+export default function ExecutePage() {
+  return (
+    <SuspenseWrapper>
+      <ExecutePageComponent />
+    </SuspenseWrapper>
   );
 }

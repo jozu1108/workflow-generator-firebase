@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Plus, MoreHorizontal, Search, Warehouse as WarehouseIcon, LayoutGrid, List } from 'lucide-react';
 import { Header } from '@/components/common/Header';
@@ -38,9 +38,9 @@ import { useToast } from '@/hooks/use-toast';
 import { Input } from '@/components/ui/input';
 import { Card, CardHeader, CardTitle, CardContent, CardDescription, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { SuspenseWrapper } from '@/components/common/SuspenseWrapper';
 
-
-export default function WarehousesPage() {
+function WarehousesPageComponent() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [selectedWarehouse, setSelectedWarehouse] = useState<Warehouse | null>(null);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -257,5 +257,13 @@ export default function WarehousesPage() {
         </AlertDialogContent>
       </AlertDialog>
     </div>
+  );
+}
+
+export default function WarehousesPage() {
+  return (
+    <SuspenseWrapper>
+      <WarehousesPageComponent />
+    </SuspenseWrapper>
   );
 }

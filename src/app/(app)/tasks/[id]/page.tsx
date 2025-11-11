@@ -59,7 +59,18 @@ function renderValue(value: any) {
     return value.map(item => String(item)).join(', ');
   }
   if (typeof value === 'object') {
-     // Handling for Photo ID Verification
+     // Handling for Signature Pad
+     if (value.signatureDataUrl) {
+        return (
+            <div className="space-y-2">
+                <div className="relative w-full max-w-sm h-32 bg-secondary rounded-lg border">
+                    <Image src={value.signatureDataUrl} alt="Signature" layout="fill" objectFit="contain" />
+                </div>
+                {value.signerName && <p className="text-sm font-medium">Signed by: {value.signerName}</p>}
+            </div>
+        );
+    }
+    // Handling for Photo ID Verification
     if (value.idType && value.status) {
         const idTypeLabel = value.idType.replace(/-/g, ' ').replace(/\b\w/g, (l: string) => l.toUpperCase());
         return (

@@ -1,48 +1,28 @@
 
 'use client';
-import { getAuth, type User } from 'firebase/auth';
+import { getAuth } from 'firebase/auth';
+import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { initializeFirebase } from '@/firebase';
 
 export async function uploadImage(file: File | string, path: string): Promise<string> {
+    const { storage } = initializeFirebase();
     const isDataUrl = typeof file === 'string';
-    const fileName = isDataUrl ? `photo-${Date.now()}.jpg` : file.name;
-    const contentType = isDataUrl ? 'image/jpeg' : file.type;
     
-    const auth = getAuth(initializeFirebase().firebaseApp);
-    const user = auth.currentUser;
-    
-    if (!user) {
-        throw new Error('User is not authenticated. Cannot upload image.');
-    }
-    
-    const token = await user.getIdToken();
+    // Use a more unique name to avoid collisions
+    const fileName = isDataUrl 
+        ? `photo-${Date.now()}-${Math.random().toString(36).substring(2, 9)}.jpg`
+        : file.name;
 
-    const formData = new FormData();
-    formData.append('path', path);
-    formData.append('fileName', fileName);
-    formData.append('contentType', contentType);
+    const storageRef = ref(storage, `${path}/${fileName}`);
 
+    let uploadTask;
     if (isDataUrl) {
-        const res = await fetch(file);
-        const blob = await res.blob();
-        formData.append('file', blob, fileName);
+        // Firebase's uploadString handles data URLs directly
+        uploadTask = await uploadBytes(storageRef, await (await fetch(file)).blob());
     } else {
-        formData.append('file', file);
+        uploadTask = await uploadBytes(storageRef, file);
     }
-
-    const response = await fetch('/api/upload', {
-        method: 'POST',
-        headers: {
-            'Authorization': `Bearer ${token}`
-        },
-        body: formData,
-    });
-
-    if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || 'Upload failed');
-    }
-
-    const { downloadURL } = await response.json();
+    
+    const downloadURL = await getDownloadURL(uploadTask.ref);
     return downloadURL;
 }

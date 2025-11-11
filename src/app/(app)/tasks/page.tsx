@@ -102,7 +102,11 @@ function TasksPageComponent() {
     (task.workflowName && task.workflowName.toLowerCase().includes(searchQuery.toLowerCase())) ||
     (task.assignedTo && task.assignedTo.toLowerCase().includes(searchQuery.toLowerCase())) ||
     task.id.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  ).sort((a, b) => {
+    const dateA = a.createdAt instanceof Timestamp ? a.createdAt.toMillis() : new Date(a.createdAt as any).getTime();
+    const dateB = b.createdAt instanceof Timestamp ? b.createdAt.toMillis() : new Date(b.createdAt as any).getTime();
+    return dateB - dateA;
+  });
 
   const handleDelete = (task: Task) => {
     setTaskToDelete(task);
@@ -190,7 +194,7 @@ function TasksPageComponent() {
         const door = getDataFromSteps(task, 'door-selector');
 
         return (
-          <Card key={task.id} className="flex flex-col">
+          <Card key={task.id} className="flex flex-col cursor-pointer hover:shadow-lg transition-shadow" onClick={() => handleView(task)}>
             <CardHeader>
               <div className="flex justify-between items-start">
                 <div className="p-3 bg-primary/10 rounded-lg text-primary">
@@ -198,12 +202,12 @@ function TasksPageComponent() {
                 </div>
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" className="h-8 w-8 p-0">
+                    <Button variant="ghost" className="h-8 w-8 p-0" onClick={(e) => e.stopPropagation()}>
                       <span className="sr-only">Open menu</span>
                       <MoreHorizontal className="h-4 w-4" />
                     </Button>
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
+                  <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
                     <DropdownMenuItem onClick={() => handleView(task)}>View Details</DropdownMenuItem>
                     <DropdownMenuItem className="text-destructive" onClick={() => handleDelete(task)}>Delete</DropdownMenuItem>
                   </DropdownMenuContent>
@@ -256,7 +260,7 @@ function TasksPageComponent() {
             </TableRow>
           )}
           {!isLoading && tasks?.map((task) => (
-            <TableRow key={task.id}>
+            <TableRow key={task.id} onClick={() => handleView(task)} className="cursor-pointer">
               <TableCell className="font-medium">
                   <div>{task.workflowName || 'Unnamed Task'}</div>
                   <div className="text-xs text-muted-foreground">{task.id}</div>
@@ -269,12 +273,12 @@ function TasksPageComponent() {
               <TableCell className="text-right">
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" className="h-8 w-8 p-0">
+                    <Button variant="ghost" className="h-8 w-8 p-0" onClick={(e) => e.stopPropagation()}>
                       <span className="sr-only">Open menu</span>
                       <MoreHorizontal className="h-4 w-4" />
                     </Button>
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
+                  <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
                     <DropdownMenuItem onClick={() => handleView(task)}>View Details</DropdownMenuItem>
                     <DropdownMenuItem className="text-destructive" onClick={() => handleDelete(task)}>Delete</DropdownMenuItem>
                   </DropdownMenuContent>
@@ -340,5 +344,7 @@ export default function TasksPage() {
     </SuspenseWrapper>
   );
 }
+
+    
 
     

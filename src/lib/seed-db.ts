@@ -59,8 +59,10 @@ export async function seedDatabase(db: Firestore) {
   // Commit hierarchical data and global collections
   await batch.commit();
 
-  // --- Seed child collections for EACH warehouse ---
+  // --- Seed child collections for EACH warehouse AND global collections ---
   const secondBatch = writeBatch(db);
+  const globalUsersCollection = collection(db, 'users');
+
   for (const wh of createdWarehouses) {
     // Seed Locations for each warehouse
     const locationsCollection = collection(db, 'locations');
@@ -96,16 +98,21 @@ export async function seedDatabase(db: Firestore) {
     });
     
     // Seed Users for each warehouse
-    const usersCollection = collection(db, 'users');
     sampleUsers.forEach(user => {
-      const docRef = doc(usersCollection);
-      secondBatch.set(docRef, { 
+      // Create user in the global /users collection
+      const userRef = doc(globalUsersCollection);
+      const userData = { 
         ...user, 
-        id: docRef.id,
+        id: userRef.id,
         orgId: wh.orgId,
         branchId: wh.branchId,
         warehouseId: wh.id
-      });
+      };
+      secondBatch.set(userRef, userData);
+
+      // Also create user in the nested collection for organizational context
+      const nestedUserRef = doc(collection(db, `organizations/${wh.orgId}/branches/${wh.branchId}/warehouses/${wh.warehouseId}/users`));
+      secondBatch.set(nestedUserRef, { ...userData, id: nestedUserRef.id }); // Use new ID for nested
     });
   }
 

@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useDoc, useFirestore, useMemoFirebase } from '@/firebase';
@@ -13,6 +14,7 @@ interface UserDisplayProps {
 }
 
 function getInitials(name: string) {
+    if (!name) return '?';
     return name
         .split(" ")
         .map((n) => n[0])

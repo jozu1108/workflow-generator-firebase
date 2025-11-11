@@ -25,6 +25,8 @@ import {
   Milestone,
   PlusCircle,
   Braces,
+  Smartphone,
+  Tablet
 } from "lucide-react"
 import {
   DndContext,
@@ -53,7 +55,7 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator, DropdownMenuGroup } from "@/components/ui/dropdown-menu"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { WorkflowExecutor } from "@/components/workflow/workflow-executor"
 import { MobileDeviceFrame } from "@/components/mobile-device-frame"
@@ -556,6 +558,15 @@ export default function DesignerPage() {
 
 const taskStatuses: Task['status'][] = ['pending', 'in-progress', 'completed', 'denied', 'cancelled'];
 
+const devicePresets = [
+    { name: "Google Pixel 8 Pro", width: 412, height: 915, type: 'phone' },
+    { name: "iPhone 15 Pro", width: 393, height: 852, type: 'phone' },
+    { name: "Samsung Galaxy S23 Ultra", width: 412, height: 869, type: 'phone' },
+    { name: "iPad Pro 11-inch", width: 834, height: 1194, type: 'tablet' },
+    { name: "Samsung Galaxy Tab S9", width: 601, height: 962, type: 'tablet' },
+    { name: "Default Mobile", width: 390, height: 844, type: 'phone' },
+];
+
 function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps) {
   const [name, setName] = useState(workflow?.name || "")
   const [description, setDescription] = useState(workflow?.description || "")
@@ -577,6 +588,8 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
   const firestore = useFirestore();
   const [milestoneDialogOpen, setMilestoneDialogOpen] = useState(false);
   const [pendingMilestoneData, setPendingMilestoneData] = useState<{ stepIndex: number; milestoneIndex: number } | null>(null);
+  const [selectedDevice, setSelectedDevice] = useState(devicePresets[0]);
+
 
   const milestonesQuery = useMemoFirebase(() =>
     firestore ? collection(firestore, 'milestones') : null,
@@ -597,45 +610,45 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
     }
   }, [workflow]);
 
-  const handleWorkflowIconUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleWorkflowIconUpload = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file && file.type.startsWith("image/")) {
-        try {
-            const downloadURL = await uploadImage(file, 'workflow-icons');
-            setIcon(downloadURL);
-        } catch (error) {
-            console.error("Workflow icon upload failed:", error);
-        }
+    if (file) {
+      try {
+        const downloadURL = await uploadImage(file, 'workflow-icons');
+        setIcon(downloadURL);
+      } catch (error) {
+        console.error("Workflow icon upload failed:", error);
+      }
     }
-  };
+  }, []);
 
-  const handleStepIconUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-      if (selectedStepIndex === null) return;
-      const file = e.target.files?.[0];
-      if (file && file.type.startsWith("image/")) {
-          try {
-              const downloadURL = await uploadImage(file, 'step-icons');
-              handleUpdateStep(selectedStepIndex, { icon: downloadURL });
-          } catch (error) {
-              console.error("Step icon upload failed:", error);
-          }
+  const handleStepIconUpload = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (selectedStepIndex === null) return;
+    const file = e.target.files?.[0];
+    if (file) {
+      try {
+        const downloadURL = await uploadImage(file, 'step-icons');
+        handleUpdateStep(selectedStepIndex, { icon: downloadURL });
+      } catch (error) {
+        console.error("Step icon upload failed:", error);
       }
-  };
+    }
+  }, [selectedStepIndex, handleUpdateStep]);
 
-  const handleWidgetIconUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-      if (selectedWidgetIndex === null || selectedStepIndex === null) return;
-      const file = e.target.files?.[0];
-      if (file && file.type.startsWith("image/")) {
-          try {
-              const downloadURL = await uploadImage(file, 'widget-icons');
-              const currentWidget = steps[selectedStepIndex].widgets[selectedWidgetIndex];
-              const updatedSettings = { ...currentWidget.settings, icon: downloadURL };
-              handleUpdateWidget(selectedWidgetIndex, { settings: updatedSettings });
-          } catch (error) {
-              console.error("Widget icon upload failed:", error);
-          }
+  const handleWidgetIconUpload = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (selectedWidgetIndex === null || selectedStepIndex === null) return;
+    const file = e.target.files?.[0];
+    if (file) {
+      try {
+        const downloadURL = await uploadImage(file, 'widget-icons');
+        const currentWidget = steps[selectedStepIndex].widgets[selectedWidgetIndex];
+        const updatedSettings = { ...currentWidget.settings, icon: downloadURL };
+        handleUpdateWidget(selectedWidgetIndex, { settings: updatedSettings });
+      } catch (error) {
+        console.error("Widget icon upload failed:", error);
       }
-  };
+    }
+  }, [selectedWidgetIndex, selectedStepIndex, steps, handleUpdateWidget]);
 
 
   const sensors = useSensors(
@@ -803,12 +816,12 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
     setWidgetSettingsOpen(true)
   }
 
-  const handleUpdateWidget = (widgetIndex: number, updates: Partial<StepWidget>) => {
+  const handleUpdateWidget = useCallback((widgetIndex: number, updates: Partial<StepWidget>) => {
     if (selectedStepIndex === null) return;
     const widgets = [...(steps[selectedStepIndex].widgets || [])];
     widgets[widgetIndex] = { ...widgets[widgetIndex], ...updates };
     handleUpdateStep(selectedStepIndex, { widgets });
-  };
+  }, [selectedStepIndex, steps, handleUpdateStep]);
 
   const handleDeleteWidget = (widgetIndex: number) => {
     if (selectedStepIndex === null) return;
@@ -1586,13 +1599,39 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
           </div>
 
           {previewMode ? (
-            <div className="flex items-center justify-center p-4">
+             <div className="flex flex-col items-center justify-start p-4 space-y-4">
+                 <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                        <Button variant="outline" className="w-full">
+                            <Smartphone className="mr-2 h-4 w-4" />
+                            <span>{selectedDevice.name}</span>
+                        </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent className="w-64">
+                         <DropdownMenuGroup>
+                            {devicePresets.filter(d => d.type === 'phone').map(device => (
+                                <DropdownMenuItem key={device.name} onClick={() => setSelectedDevice(device)}>
+                                    <Smartphone className="mr-2 h-4 w-4" />
+                                    <span>{device.name}</span>
+                                </DropdownMenuItem>
+                            ))}
+                        </DropdownMenuGroup>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuGroup>
+                             {devicePresets.filter(d => d.type === 'tablet').map(device => (
+                                <DropdownMenuItem key={device.name} onClick={() => setSelectedDevice(device)}>
+                                    <Tablet className="mr-2 h-4 w-4" />
+                                    <span>{device.name}</span>
+                                </DropdownMenuItem>
+                            ))}
+                        </DropdownMenuGroup>
+                    </DropdownMenuContent>
+                </DropdownMenu>
+
               {steps.length > 0 ? (
-                <div className="relative border-gray-800 dark:border-gray-800 bg-gray-800 border-[14px] rounded-[2.5rem] h-full w-full max-w-sm max-h-[calc(100vh-120px)] shadow-2xl">
-                    <div className="rounded-[2rem] overflow-hidden w-full h-full bg-background">
-                        <WorkflowExecutor workflow={previewWorkflow} onComplete={() => {}} onCancel={() => {}} />
-                    </div>
-                </div>
+                 <MobileDeviceFrame device={selectedDevice}>
+                    <WorkflowExecutor workflow={previewWorkflow} onComplete={() => {}} onCancel={() => {}} />
+                </MobileDeviceFrame>
               ) : (
                 <div className="flex items-center justify-center h-full text-center py-12 text-muted-foreground text-sm">
                   <div>

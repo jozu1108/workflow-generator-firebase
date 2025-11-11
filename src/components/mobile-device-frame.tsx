@@ -1,3 +1,4 @@
+
 "use client"
 
 import { cn } from "@/lib/utils"
@@ -5,20 +6,49 @@ import { cn } from "@/lib/utils"
 interface MobileDeviceFrameProps {
   children: React.ReactNode
   className?: string
+  device: {
+    name: string
+    width: number
+    height: number
+  }
 }
 
-export function MobileDeviceFrame({ children, className }: MobileDeviceFrameProps) {
+export function MobileDeviceFrame({ children, className, device }: MobileDeviceFrameProps) {
+  const frameWidth = device.width / 4;
+  const frameHeight = device.height / 4;
+
+  const frameBorderWidth = Math.max(8, Math.round(frameWidth / 25));
+  const notchWidth = Math.round(frameWidth * 0.4);
+  const notchHeight = Math.round(frameBorderWidth * 1.2);
+
   return (
-    <div className={cn("w-full max-w-sm mx-auto", className)}>
-      <div className="relative border-gray-800 dark:border-gray-800 bg-gray-800 border-[14px] rounded-[2.5rem] h-[600px] w-[300px] shadow-xl">
-        <div className="w-[148px] h-[18px] bg-gray-800 top-0 rounded-b-[1rem] left-1/2 -translate-x-1/2 absolute"></div>
-        <div className="h-[46px] w-[3px] bg-gray-800 absolute -left-[17px] top-[124px] rounded-l-lg"></div>
-        <div className="h-[46px] w-[3px] bg-gray-800 absolute -left-[17px] top-[178px] rounded-l-lg"></div>
-        <div className="h-[64px] w-[3px] bg-gray-800 absolute -right-[17px] top-[142px] rounded-r-lg"></div>
-        <div className="rounded-[2rem] overflow-hidden w-full h-full bg-background">
-          {children}
+    <div className={cn("flex flex-col items-center gap-4", className)}>
+        <div 
+          className="relative bg-gray-800 rounded-[2rem] shadow-2xl transition-all duration-300 ease-in-out"
+          style={{
+            width: `${frameWidth}px`,
+            height: `${frameHeight}px`,
+            borderWidth: `${frameBorderWidth}px`,
+          }}
+        >
+          <div 
+            className="w-[148px] h-[18px] bg-gray-800 top-0 rounded-b-[1rem] left-1/2 -translate-x-1/2 absolute"
+            style={{
+                width: `${notchWidth}px`,
+                height: `${notchHeight}px`
+            }}
+          ></div>
+          <div className="h-[46px] w-[3px] bg-gray-800 absolute -left-[17px] top-[124px] rounded-l-lg" style={{left: `-${frameBorderWidth + 3}px`}}></div>
+          <div className="h-[46px] w-[3px] bg-gray-800 absolute -left-[17px] top-[178px] rounded-l-lg" style={{left: `-${frameBorderWidth + 3}px`}}></div>
+          <div className="h-[64px] w-[3px] bg-gray-800 absolute -right-[17px] top-[142px] rounded-r-lg" style={{right: `-${frameBorderWidth + 3}px`}}></div>
+          <div className="rounded-[1.2rem] overflow-hidden w-full h-full bg-background">
+            {children}
+          </div>
         </div>
-      </div>
+        <div className="text-center">
+            <div className="font-medium">{device.name}</div>
+            <div className="text-xs text-muted-foreground">{device.width} x {device.height} px</div>
+        </div>
     </div>
   )
 }

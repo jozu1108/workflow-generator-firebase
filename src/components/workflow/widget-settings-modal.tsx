@@ -17,6 +17,8 @@ import { Trash2, ImageIcon, PlusCircle } from "lucide-react"
 import { Card } from "@/components/ui/card"
 import type { StepWidget, WidgetType } from "@/lib/definitions"
 import * as LucideIcons from "lucide-react"
+import { uploadImage } from "@/lib/image-upload"
+
 
 interface WidgetSettingsModalProps {
   open: boolean
@@ -46,17 +48,13 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave }: Widg
     }
   }, [widget])
 
-  const handleIconUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
+  const handleIconUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
     if (file && file.type.startsWith("image/")) {
-      const reader = new FileReader()
-      reader.onload = (event) => {
-        const dataUrl = event.target?.result as string
-        setIcon(dataUrl)
-      }
-      reader.readAsDataURL(file)
+        const downloadURL = await uploadImage(file, 'widget-icons');
+        setIcon(downloadURL);
     }
-  }
+  };
 
   const handleSave = () => {
     onSave({
@@ -1351,9 +1349,9 @@ Item 3"
                     className="flex items-center justify-center gap-2 h-20 border-2 border-dashed border-border rounded-lg cursor-pointer hover:border-primary/50 hover:bg-accent/50 transition-colors"
                   >
                     {icon ? (
-                      icon.startsWith("data:") ? (
+                      icon.startsWith("data:") || icon.startsWith("http") ? (
                         <img
-                          src={icon || "/placeholder.svg"}
+                          src={icon}
                           alt="Widget icon"
                           className="h-12 w-12 object-contain rounded"
                         />

@@ -2,7 +2,7 @@
 
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useCallback } from "react"
 import type {
   Workflow,
   WorkflowStep,
@@ -16,6 +16,7 @@ import type {
   Driver,
   TriggeredMilestone,
   Task,
+  WidgetType,
 } from "@/lib/definitions"
 import { Button } from "@/components/ui/button"
 import { CameraCapture } from "@/components/widgets/camera-capture"
@@ -68,6 +69,39 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, inlineSelecto
   const currentStep = workflow.steps[currentStepIndex]
   const isLastStep = currentStepIndex === workflow.steps.length - 1
   const isFirstStep = currentStepIndex === 0
+  
+  const triggerMilestones = useCallback((milestonesToTrigger: any[]) => {
+      if (milestonesToTrigger.length === 0) return;
+
+      const newMilestones: TriggeredMilestone[] = milestonesToTrigger.map(m => {
+          if (m.updatesTaskStatus) {
+              setFinalStatus(m.updatesTaskStatus);
+          }
+          return {
+              ...m,
+              id: uuidv4(),
+              timestamp: new Date().toISOString(),
+              stepId: currentStep.id,
+              userId: user?.uid,
+          };
+      });
+
+      // Avoid adding duplicate milestones if they were already triggered
+      setMilestoneHistory(prev => {
+        const existingIds = new Set(prev.map(m => m.id));
+        const uniqueNewMilestones = newMilestones.filter(m => !existingIds.has(m.id));
+        return [...prev, ...uniqueNewMilestones];
+      });
+
+  }, [currentStep.id, user?.uid]);
+
+
+  useEffect(() => {
+    // Trigger 'onStepEntry' milestones
+    const entryMilestones = currentStep.milestones?.filter(m => m.trigger?.type === 'onStepEntry') || [];
+    triggerMilestones(entryMilestones);
+  }, [currentStepIndex, currentStep.milestones, triggerMilestones]);
+
 
   const isValueFilled = (value: any): boolean => {
     if (value === undefined || value === null) {
@@ -108,6 +142,12 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, inlineSelecto
                 if (widget.settings?.requireTrailerNumber && !carrierValue.trailerNumber?.trim()) return false;
                 continue;
             }
+            
+             if (widget.type === 'photo-id-verification') {
+                const verificationValue = value as { isFinalized?: boolean };
+                if (!verificationValue?.isFinalized) return false;
+                continue;
+            }
 
             if (!isValueFilled(value)) {
                 return false;
@@ -135,22 +175,10 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, inlineSelecto
       return
     }
 
-    // Trigger milestones for the completed step
-    if (currentStep.milestones && currentStep.milestones.length > 0) {
-        const newMilestones = currentStep.milestones.map(m => {
-            if (m.updatesTaskStatus) {
-                setFinalStatus(m.updatesTaskStatus);
-            }
-            return {
-                ...m,
-                id: uuidv4(),
-                timestamp: new Date().toISOString(),
-                stepId: currentStep.id,
-                userId: user?.uid,
-            };
-        });
-        setMilestoneHistory(prev => [...prev, ...newMilestones]);
-    }
+    // Trigger 'onStepValid' milestones for the completed step
+    const stepValidMilestones = currentStep.milestones?.filter(m => m.trigger?.type === 'onStepValid') || [];
+    triggerMilestones(stepValidMilestones);
+
 
     if (isLastStep) {
       onComplete({stepData, milestoneHistory, finalStatus})
@@ -161,7 +189,7 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, inlineSelecto
 
   const handlePrevious = () => {
     if (!isFirstStep) {
-      // Remove milestones triggered by the step we are leaving
+      // Remove milestones triggered by the step we are leaving (except onStepEntry of the target step)
       setMilestoneHistory(prev => prev.filter(m => m.stepId !== currentStep.id));
       setCurrentStepIndex(currentStepIndex - 1)
     }
@@ -176,6 +204,21 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, inlineSelecto
       },
     }
     setStepData(newStepData);
+    
+    // Check for 'onWidgetValid' milestones
+    const widgetValidMilestones = currentStep.milestones?.filter(m => 
+      m.trigger?.type === 'onWidgetValid' && m.trigger.widgetId === fieldId
+    ) || [];
+
+    if (widgetValidMilestones.length > 0) {
+      const widget = currentStep.widgets.find(w => w.id === fieldId);
+      if (widget) {
+        // A simple validity check. This could be made more complex.
+        if (isValueFilled(value)) {
+          triggerMilestones(widgetValidMilestones);
+        }
+      }
+    }
   }
 
    useEffect(() => {

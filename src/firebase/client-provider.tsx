@@ -19,8 +19,12 @@ export function FirebaseClientProvider({ children }: FirebaseClientProviderProps
       firebaseApp={firebaseServices.firebaseApp}
       auth={firebaseServices.auth}
       firestore={firebaseServices.firestore}
+      storage={firebaseServices.storage}
     >
       {children}
     </FirebaseProvider>
   );
 }
+
+// Export a getter for client components that don't need the provider
+export const getFirebase = () => initializeFirebase();

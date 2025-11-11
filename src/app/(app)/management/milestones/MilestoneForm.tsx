@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useForm } from 'react-hook-form';
@@ -19,7 +18,9 @@ import type { Milestone } from '@/lib/definitions';
 import { useFirestore } from '@/firebase';
 import { collection, doc, addDoc, setDoc } from 'firebase/firestore';
 import { Textarea } from '@/components/ui/textarea';
-import { ImageIcon, Trash2 } from 'lucide-react';
+import { ImageIcon, Trash2, Loader2 } from 'lucide-react';
+import { useState } from 'react';
+import { uploadImage } from '@/lib/image-upload';
 
 const formSchema = z.object({
   id: z.string().optional(),
@@ -38,6 +39,7 @@ interface MilestoneFormProps {
 export function MilestoneForm({ milestone, onSuccess }: MilestoneFormProps) {
   const { toast } = useToast();
   const firestore = useFirestore();
+  const [isUploading, setIsUploading] = useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -52,15 +54,22 @@ export function MilestoneForm({ milestone, onSuccess }: MilestoneFormProps) {
   
   const icon = form.watch('icon');
 
-  const handleIconUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleIconUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file && file.type.startsWith("image/")) {
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        const dataUrl = event.target?.result as string;
-        form.setValue('icon', dataUrl);
-      };
-      reader.readAsDataURL(file);
+      setIsUploading(true);
+      try {
+        const downloadURL = await uploadImage(file, 'milestone-icons');
+        form.setValue('icon', downloadURL);
+      } catch (error) {
+        toast({
+          variant: 'destructive',
+          title: 'Icon Upload Failed',
+          description: 'Could not upload the icon. Please try again.',
+        });
+      } finally {
+        setIsUploading(false);
+      }
     }
   };
 
@@ -155,8 +164,10 @@ export function MilestoneForm({ milestone, onSuccess }: MilestoneFormProps) {
               <div className="flex items-center gap-3">
                 <div className="flex-1">
                   <label htmlFor="milestone-icon-upload" className="flex items-center justify-center gap-2 h-20 border-2 border-dashed border-border rounded-lg cursor-pointer hover:border-primary/50 hover:bg-accent/50 transition-colors">
-                    {icon ? (
-                      icon.startsWith("data:image") ? (
+                    {isUploading ? (
+                      <Loader2 className="h-6 w-6 animate-spin" />
+                    ) : icon ? (
+                      icon.startsWith("http") ? (
                         <img src={icon} alt="Milestone icon" className="h-12 w-12 object-contain" />
                       ) : (
                         <span className="text-4xl">{icon}</span>

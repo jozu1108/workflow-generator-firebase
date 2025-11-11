@@ -1,5 +1,4 @@
-
-"use client";
+'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -64,7 +63,6 @@ export function BarcodeScanner({ onScan, label = "Scan Barcode" }: BarcodeScanne
 
     return () => {
         stopScan();
-        codeReader.current.reset();
     };
   }, [onScan, toast]);
 

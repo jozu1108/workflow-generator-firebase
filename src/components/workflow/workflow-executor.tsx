@@ -49,6 +49,7 @@ import { SignaturePad } from "../widgets/SignaturePad"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog"
 import { v4 as uuidv4 } from 'uuid';
 import { useUser } from "@/firebase"
+import * as LucideIcons from 'lucide-react';
 
 interface WorkflowExecutorProps {
   workflow: Workflow
@@ -255,15 +256,17 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, inlineSelecto
 
   const renderWidget = (widget: StepWidget, step: WorkflowStep, isDialog = false) => {
     const getStepHeaderIcon = () => {
-      const icon = widget.settings?.icon || step.icon;
-      if (icon && icon.startsWith("data:")) {
-        return <img src={icon} alt="icon" className="h-6 w-6 object-contain" />;
+      const iconName = widget.settings?.icon || step.icon;
+      if (!iconName) return null;
+      if (iconName.startsWith("data:") || iconName.startsWith("http")) {
+          return <img src={iconName} alt="icon" className="h-6 w-6 object-contain" />;
       }
-      if (icon) {
-        return <span className="text-2xl">{icon}</span>;
+      const IconComponent = LucideIcons[iconName as keyof typeof LucideIcons];
+      if (IconComponent) {
+          return <IconComponent className="h-6 w-6" />;
       }
-      return null;
-    }
+      return <span className="text-2xl">{iconName}</span>;
+    };
     
     const widgetValue = stepData[step.id]?.[widget.id];
     const onChangeHandler = isDialog ? handleDialogWidgetChange : (value: any) => handleFieldChange(widget.id, value);
@@ -296,7 +299,7 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, inlineSelecto
       case "toolbar":
         return <Toolbar onActionClick={handleToolbarAction} settings={widget.settings} />;
       case "signature":
-        return <SignaturePad value={widgetValue} onChange={onChangeHandler} label={widget.label} required={widget.required} />
+        return <SignaturePad value={widgetValue} onChange={onChangeHandler} label={widget.label} required={widget.required} settings={widget.settings} />
       case "camera":
         return (
           <CameraCapture

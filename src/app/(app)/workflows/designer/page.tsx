@@ -93,6 +93,8 @@ import { Toolbar } from "@/components/widgets/Toolbar"
 import { MilestoneDialog } from "@/app/(app)/management/milestones/MilestoneDialog"
 import { uploadImage } from "@/lib/image-upload"
 import { SuspenseWrapper } from '@/components/common/SuspenseWrapper';
+import { IconPicker } from "@/components/workflow/IconPicker"
+import * as LucideIcons from "lucide-react"
 
 const DeliveryOrderCaptureWidget = lazy(() => import('@/components/widgets/DeliveryOrderCaptureWidget').then(m => ({ default: m.DeliveryOrderCaptureWidget })));
 
@@ -126,12 +128,16 @@ function SortableStepCard({
     opacity: isDragging ? 0.5 : 1,
   }
 
-  const renderIcon = (icon: string) => {
-    if (!icon) return <span className="text-2xl">📝</span>;
-    if (icon.startsWith('data:') || icon.startsWith('http')) {
-      return <img src={icon} alt="step icon" className="h-8 w-8 object-contain" />;
+  const renderIcon = (iconName: string) => {
+    if (!iconName) return <span className="text-2xl">📝</span>;
+    if (iconName.startsWith('data:') || iconName.startsWith('http')) {
+      return <img src={iconName} alt="step icon" className="h-8 w-8 object-contain" />;
     }
-    return <span className="text-2xl">{icon}</span>;
+    const IconComponent = LucideIcons[iconName as keyof typeof LucideIcons];
+    if (IconComponent) {
+        return <IconComponent className="h-8 w-8" />;
+    }
+    return <span className="text-2xl">{iconName}</span>;
   };
 
   return (
@@ -228,13 +234,16 @@ function SortableWidgetCard({
     const dummyOnChange = () => {} // No-op for preview
 
     const getStepHeaderIcon = () => {
-      const stepIcon = widget.settings?.icon || step.icon;
-      if (!stepIcon) return null;
-      
-      if (stepIcon.startsWith("data:") || stepIcon.startsWith("http")) {
-        return <img src={stepIcon} alt="icon" className="h-6 w-6 object-contain" />;
-      }
-      return <span className="text-2xl">{stepIcon}</span>;
+        const iconName = widget.settings?.icon || step.icon;
+        if (!iconName) return null;
+        if (iconName.startsWith("data:") || iconName.startsWith("http")) {
+            return <img src={iconName} alt="icon" className="h-6 w-6 object-contain" />;
+        }
+        const IconComponent = LucideIcons[iconName as keyof typeof LucideIcons];
+        if (IconComponent) {
+            return <IconComponent className="h-6 w-6" />;
+        }
+        return <span className="text-2xl">{iconName}</span>;
     }
 
 
@@ -570,7 +579,7 @@ const devicePresets = [
 function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps) {
   const [name, setName] = useState(workflow?.name || "")
   const [description, setDescription] = useState(workflow?.description || "")
-  const [icon, setIcon] = useState(workflow?.icon || "📦")
+  const [icon, setIcon] = useState(workflow?.icon || "Package")
   const [category, setCategory] = useState(workflow?.category || "")
   const [steps, setSteps] = useState<WorkflowStep[]>(workflow?.steps || [])
   const [selectedStepIndex, setSelectedStepIndex] = useState<number | null>(
@@ -598,13 +607,6 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
     });
   }, []);
 
-  const handleUpdateWidget = useCallback((widgetIndex: number, updates: Partial<StepWidget>) => {
-    if (selectedStepIndex === null) return;
-    const widgets = [...(steps[selectedStepIndex].widgets || [])];
-    widgets[widgetIndex] = { ...widgets[widgetIndex], ...updates };
-    handleUpdateStep(selectedStepIndex, { widgets });
-  }, [selectedStepIndex, steps, handleUpdateStep]);
-  
   const handleWorkflowIconUpload = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
@@ -630,6 +632,13 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
     }
   }, [selectedStepIndex, handleUpdateStep]);
 
+  const handleUpdateWidget = useCallback((widgetIndex: number, updates: Partial<StepWidget>) => {
+    if (selectedStepIndex === null) return;
+    const widgets = [...(steps[selectedStepIndex].widgets || [])];
+    widgets[widgetIndex] = { ...widgets[widgetIndex], ...updates };
+    handleUpdateStep(selectedStepIndex, { widgets });
+  }, [selectedStepIndex, steps, handleUpdateStep]);
+  
   const handleWidgetIconUpload = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (selectedWidgetIndex === null || selectedStepIndex === null) return;
     const file = e.target.files?.[0];
@@ -677,7 +686,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
       id: uuidv4(),
       name: `New Step ${steps.length + 1}`,
       description: "",
-      icon: "📝",
+      icon: "Package",
       fullScreen: false,
       widgets: [
         {
@@ -898,12 +907,16 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
   }
 
   const renderStepWidgets = (step: WorkflowStep, inPreview: boolean = false) => {
-    const renderStepIcon = (icon: string) => {
-      if (!icon) return null;
-      if (icon.startsWith("data:") || icon.startsWith("http")) {
-        return <img src={icon} alt="icon" className="h-6 w-6 object-contain" />;
-      }
-      return <span className="text-2xl">{icon}</span>;
+    const renderStepIcon = (iconName: string) => {
+        if (!iconName) return null;
+        if (iconName.startsWith("data:") || iconName.startsWith("http")) {
+            return <img src={iconName} alt="icon" className="h-6 w-6 object-contain" />;
+        }
+        const IconComponent = LucideIcons[iconName as keyof typeof LucideIcons];
+        if (IconComponent) {
+            return <IconComponent className="h-6 w-6" />;
+        }
+        return <span className="text-2xl">{iconName}</span>;
     };
 
     return (
@@ -1088,7 +1101,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
             code: '',
             name: 'New Milestone',
             description: '',
-            icon: '🚩',
+            icon: 'Flag',
             trigger: { type: 'onStepValid' }
         };
         handleUpdateStep(selectedStepIndex, { milestones: [...milestones, newMilestone] });
@@ -1114,7 +1127,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
             code: selectedGlobalMilestone.code,
             name: selectedGlobalMilestone.name,
             description: selectedGlobalMilestone.descriptionTemplate || '',
-            icon: selectedGlobalMilestone.icon || '🚩',
+            icon: selectedGlobalMilestone.icon || 'Flag',
         });
     };
     
@@ -1310,31 +1323,13 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
               <div className="space-y-4">
                 <div className="space-y-2">
                   <Label>Icon</Label>
-                  <div className="flex items-center gap-3">
-                    <div className="flex-1">
-                      <label htmlFor="workflow-icon-upload" className="flex items-center justify-center gap-2 h-20 border-2 border-dashed border-border rounded-lg cursor-pointer hover:border-primary/50 hover:bg-accent/50 transition-colors">
-                        {icon ? (
-                            icon.startsWith("data:") || icon.startsWith("http") ? (
-                                <img src={icon} alt="Workflow icon" className="h-12 w-12 object-contain" />
-                            ) : (
-                                <span className="text-4xl">{icon}</span>
-                            )
-                        ) : (
-                          <div className="text-center">
-                            <ImageIcon className="h-5 w-5 mx-auto mb-1 text-muted-foreground" />
-                            <span className="text-xs text-muted-foreground">Upload Icon</span>
-                          </div>
-                        )}
-                      </label>
-                      <input id="workflow-icon-upload" type="file" accept="image/*" onChange={handleWorkflowIconUpload} className="hidden" />
-                    </div>
-                     {icon && (
-                        <Button variant="ghost" size="icon" onClick={() => setIcon("")} className="h-8 w-8 text-destructive">
-                            <Trash2 className="h-4 w-4" />
-                        </Button>
-                    )}
-                  </div>
-                  <p className="text-xs text-muted-foreground">Upload a custom icon or enter an emoji.</p>
+                  <IconPicker
+                    value={icon}
+                    onChange={setIcon}
+                    onIconUpload={handleWorkflowIconUpload}
+                    uploadInputId="workflow-icon-upload"
+                  />
+                  <p className="text-xs text-muted-foreground">Select a preset icon or upload your own.</p>
                 </div>
                 <div className="space-y-2">
                   <Label>Name</Label>
@@ -1629,7 +1624,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
 
               {steps.length > 0 ? (
                 <MobileDeviceFrame device={selectedDevice}>
-                    <WorkflowExecutor workflow={previewWorkflow} onComplete={() => {}} onCancel={() => {}} />
+                    <WorkflowExecutor workflow={previewWorkflow} onComplete={() => {}} onCancel={() => {}} inlineSelectors={true} />
                 </MobileDeviceFrame>
               ) : (
                 <div className="flex items-center justify-center h-full text-center py-12 text-muted-foreground text-sm">
@@ -1709,40 +1704,12 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
                   <div className="space-y-4">
                     <div className="space-y-2">
                       <Label>Step Icon</Label>
-                       <div className="flex items-center gap-3">
-                        <div className="flex-1">
-                            <label
-                                htmlFor="step-icon-upload"
-                                className="flex items-center justify-center gap-2 h-20 border-2 border-dashed border-border rounded-lg cursor-pointer hover:border-primary/50 hover:bg-accent/50 transition-colors"
-                            >
-                                {selectedStep.icon ? (
-                                    selectedStep.icon.startsWith("data:") || selectedStep.icon.startsWith("http") ? (
-                                        <img src={selectedStep.icon} alt="Step icon" className="h-12 w-12 object-contain" />
-                                    ) : (
-                                        <span className="text-4xl">{selectedStep.icon}</span>
-                                    )
-                                ) : (
-                                    <div className="text-center">
-                                    <ImageIcon className="h-5 w-5 mx-auto mb-1 text-muted-foreground" />
-                                    <span className="text-xs text-muted-foreground">Upload Icon</span>
-                                    </div>
-                                )}
-                            </label>
-                            <input
-                                id="step-icon-upload"
-                                type="file"
-                                accept="image/*"
-                                onChange={handleStepIconUpload}
-                                className="hidden"
-                            />
-                        </div>
-                        {selectedStep.icon && (
-                            <Button variant="ghost" size="icon" onClick={() => handleUpdateStep(selectedStepIndex!, { icon: "" })} className="h-8 w-8 text-destructive">
-                                <Trash2 className="h-4 w-4" />
-                            </Button>
-                        )}
-                        </div>
-                      <p className="text-xs text-muted-foreground">Upload a custom icon for this step.</p>
+                       <IconPicker 
+                        value={selectedStep.icon}
+                        onChange={(value) => handleUpdateStep(selectedStepIndex!, { icon: value })}
+                        onIconUpload={handleStepIconUpload}
+                        uploadInputId={`step-icon-upload-${selectedStep.id}`}
+                       />
                     </div>
                     <div className="space-y-2">
                       <Label>Step Name</Label>

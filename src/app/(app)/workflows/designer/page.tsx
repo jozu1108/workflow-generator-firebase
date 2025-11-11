@@ -590,26 +590,6 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
   const [pendingMilestoneData, setPendingMilestoneData] = useState<{ stepIndex: number; milestoneIndex: number } | null>(null);
   const [selectedDevice, setSelectedDevice] = useState(devicePresets[0]);
 
-
-  const milestonesQuery = useMemoFirebase(() =>
-    firestore ? collection(firestore, 'milestones') : null,
-    [firestore]
-  );
-  const { data: globalMilestones } = useCollection<GlobalMilestone>(milestonesQuery);
-
-  const selectedStep = selectedStepIndex !== null ? steps[selectedStepIndex] : null
-
-  useEffect(() => {
-    if(workflow) {
-      setName(workflow.name);
-      setDescription(workflow.description);
-      setIcon(workflow.icon);
-      setCategory(workflow.category);
-      setSteps(workflow.steps);
-      setSelectedStepIndex(workflow.steps.length > 0 ? 0 : null);
-    }
-  }, [workflow]);
-  
   const handleUpdateStep = useCallback((index: number, updates: Partial<WorkflowStep>) => {
     setSteps(prevSteps => {
         const newSteps = [...prevSteps];
@@ -617,7 +597,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
         return newSteps;
     });
   }, []);
-  
+
   const handleUpdateWidget = useCallback((widgetIndex: number, updates: Partial<StepWidget>) => {
     if (selectedStepIndex === null) return;
     const widgets = [...(steps[selectedStepIndex].widgets || [])];
@@ -666,6 +646,25 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
   }, [selectedWidgetIndex, selectedStepIndex, steps, handleUpdateWidget]);
 
 
+  const milestonesQuery = useMemoFirebase(() =>
+    firestore ? collection(firestore, 'milestones') : null,
+    [firestore]
+  );
+  const { data: globalMilestones } = useCollection<GlobalMilestone>(milestonesQuery);
+
+  const selectedStep = selectedStepIndex !== null ? steps[selectedStepIndex] : null
+
+  useEffect(() => {
+    if(workflow) {
+      setName(workflow.name);
+      setDescription(workflow.description);
+      setIcon(workflow.icon);
+      setCategory(workflow.category);
+      setSteps(workflow.steps);
+      setSelectedStepIndex(workflow.steps.length > 0 ? 0 : null);
+    }
+  }, [workflow]);
+  
   const sensors = useSensors(
     useSensor(PointerSensor),
     useSensor(KeyboardSensor, {
@@ -1629,11 +1628,9 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
                 </DropdownMenu>
 
               {steps.length > 0 ? (
-                 <div className="relative border-gray-800 dark:border-gray-800 bg-gray-800 border-[14px] rounded-[2.5rem] shadow-2xl" style={{width: `${selectedDevice.width / 4}px`, height: `${selectedDevice.height / 4}px`}}>
-                    <div className="rounded-[2rem] overflow-hidden w-full h-full bg-background">
-                        <WorkflowExecutor workflow={previewWorkflow} onComplete={() => {}} onCancel={() => {}} />
-                    </div>
-                </div>
+                <MobileDeviceFrame device={selectedDevice}>
+                    <WorkflowExecutor workflow={previewWorkflow} onComplete={() => {}} onCancel={() => {}} />
+                </MobileDeviceFrame>
               ) : (
                 <div className="flex items-center justify-center h-full text-center py-12 text-muted-foreground text-sm">
                   <div>

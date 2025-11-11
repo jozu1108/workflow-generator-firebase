@@ -124,6 +124,7 @@ function SortableStepCard({
   }
 
   const renderIcon = (icon: string) => {
+    if (!icon) return <span className="text-2xl">📝</span>;
     if (icon.startsWith('data:') || icon.startsWith('http')) {
       return <img src={icon} alt="step icon" className="h-8 w-8 object-contain" />;
     }
@@ -149,11 +150,7 @@ function SortableStepCard({
           <GripVertical className="h-5 w-5 text-muted-foreground hover:text-foreground transition-colors" />
         </div>
         <div className="text-2xl">
-          {step.icon ? (
-            renderIcon(step.icon)
-          ) : (
-            <span className="text-2xl">📝</span>
-          )}
+          {renderIcon(step.icon)}
         </div>
         <div className="flex-1 min-w-0">
           <div className="font-medium truncate">{step.name}</div>
@@ -602,8 +599,9 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
   const handleIconUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file && file.type.startsWith("image/")) {
-      const downloadURL = await uploadImage(file, 'workflow-icons');
-      setIcon(downloadURL);
+        uploadImage(file, 'workflow-icons').then(downloadURL => {
+            setIcon(downloadURL);
+        });
     }
   };
 
@@ -1668,8 +1666,9 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
                                 onChange={async (e) => {
                                     const file = e.target.files?.[0];
                                     if (file) {
-                                       const downloadURL = await uploadImage(file, 'step-icons');
-                                       handleUpdateStep(selectedStepIndex!, { icon: downloadURL });
+                                       uploadImage(file, 'step-icons').then(downloadURL => {
+                                           handleUpdateStep(selectedStepIndex!, { icon: downloadURL });
+                                       });
                                     }
                                 }}
                                 className="hidden"

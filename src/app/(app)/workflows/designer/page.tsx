@@ -141,7 +141,7 @@ function SortableStepCard({
         </div>
         <div className="text-2xl">
           {step.icon ? (
-            step.icon.startsWith("http") ? (
+            step.icon.startsWith("data:") || step.icon.startsWith("http") ? (
               <img src={step.icon} alt="step icon" className="h-8 w-8 object-contain" />
             ) : (
               <span className="text-2xl">{step.icon}</span>
@@ -224,14 +224,12 @@ function SortableWidgetCard({
 
     const getStepHeaderIcon = () => {
       const stepIcon = widget.settings?.icon || step.icon;
-
-      if (stepIcon && stepIcon.startsWith("http")) {
+      if (!stepIcon) return null;
+      
+      if (stepIcon.startsWith("data:") || stepIcon.startsWith("http")) {
         return <img src={stepIcon} alt="icon" className="h-6 w-6 object-contain" />;
       }
-      if (stepIcon) {
-        return <span className="text-2xl">{stepIcon}</span>;
-      }
-      return null;
+      return <span className="text-2xl">{stepIcon}</span>;
     }
 
 
@@ -853,13 +851,11 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
 
   const renderStepWidgets = (step: WorkflowStep, inPreview: boolean = false) => {
     const renderStepIcon = (icon: string) => {
-      if (icon && icon.startsWith("http")) {
+      if (!icon) return null;
+      if (icon.startsWith("data:") || icon.startsWith("http")) {
         return <img src={icon} alt="icon" className="h-6 w-6 object-contain" />;
       }
-      if (icon) {
-        return <span className="text-2xl">{icon}</span>;
-      }
-      return null;
+      return <span className="text-2xl">{icon}</span>;
     };
 
     return (
@@ -1061,11 +1057,12 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
 
         const newMilestones = [...milestones];
         newMilestones[index] = {
-            ...newMilestones[index],
+            id: newMilestones[index].id, // Keep the local unique ID for the definition
             code: selectedGlobalMilestone.id, // Use the global ID as the 'code' for linking
             name: selectedGlobalMilestone.name,
             description: selectedGlobalMilestone.descriptionTemplate || '',
             icon: selectedGlobalMilestone.icon || '🚩',
+            updatesTaskStatus: newMilestones[index].updatesTaskStatus, // Preserve existing status update
         };
         handleUpdateStep(selectedStepIndex, { milestones: newMilestones });
     };
@@ -1075,7 +1072,6 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
             handleUpdateMilestone(pendingMilestoneData.milestoneIndex, newMilestoneId);
             setPendingMilestoneData(null);
         }
-        setMilestoneDialogOpen(false);
     };
 
 
@@ -1227,7 +1223,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
                     <div className="flex-1">
                       <label htmlFor="workflow-icon-upload" className="flex items-center justify-center gap-2 h-20 border-2 border-dashed border-border rounded-lg cursor-pointer hover:border-primary/50 hover:bg-accent/50 transition-colors">
                         {icon ? (
-                            icon.startsWith("http") ? (
+                            icon.startsWith("data:") || icon.startsWith("http") ? (
                                 <img src={icon} alt="Workflow icon" className="h-12 w-12 object-contain" />
                             ) : (
                                 <span className="text-4xl">{icon}</span>
@@ -1422,7 +1418,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
                               <div className="flex items-center gap-2">
                                 <div className="text-2xl">
                                   {step.icon ? (
-                                    step.icon.startsWith("http") ? (
+                                    step.icon.startsWith("data:") || step.icon.startsWith("http") ? (
                                       <img src={step.icon} alt="step icon" className="h-8 w-8 object-contain" />
                                     ) : (
                                       <span className="text-2xl">{step.icon}</span>
@@ -1605,7 +1601,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
                                 className="flex items-center justify-center gap-2 h-20 border-2 border-dashed border-border rounded-lg cursor-pointer hover:border-primary/50 hover:bg-accent/50 transition-colors"
                             >
                                 {selectedStep.icon ? (
-                                    selectedStep.icon.startsWith("http") ? (
+                                    selectedStep.icon.startsWith("data:") || selectedStep.icon.startsWith("http") ? (
                                         <img src={selectedStep.icon} alt="Step icon" className="h-12 w-12 object-contain" />
                                     ) : (
                                         <span className="text-4xl">{selectedStep.icon}</span>

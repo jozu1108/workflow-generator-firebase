@@ -3,7 +3,7 @@
 
 import { useState, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { Plus, MoreHorizontal, Search, ListChecks, LayoutGrid, List } from 'lucide-react';
+import { Plus, MoreHorizontal, Search, ListChecks, LayoutGrid, List, Trash2 } from 'lucide-react';
 import { Header } from '@/components/common/Header';
 import { Button } from '@/components/ui/button';
 import {
@@ -31,7 +31,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import { collectionGroup, query, where, doc, deleteDoc, Timestamp } from 'firebase/firestore';
+import { collectionGroup, query, where, doc, deleteDoc, Timestamp, writeBatch, getDocs } from 'firebase/firestore';
 import type { Task } from '@/lib/definitions';
 import { useToast } from '@/hooks/use-toast';
 import { Input } from '@/components/ui/input';
@@ -78,6 +78,7 @@ const getDataFromSteps = (task: Task, key: string): any => {
 function TasksPageComponent() {
   const router = useRouter();
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [deleteAllDialogOpen, setDeleteAllDialogOpen] = useState(false);
   const [taskToDelete, setTaskToDelete] = useState<Task | null>(null);
   const { toast } = useToast();
   const searchParams = useSearchParams();
@@ -142,6 +143,31 @@ function TasksPageComponent() {
       setDeleteDialogOpen(false);
       setTaskToDelete(null);
     }
+  };
+
+  const confirmDeleteAll = async () => {
+    try {
+      if (!tasksQuery) return;
+      const tasksSnapshot = await getDocs(tasksQuery);
+      if (tasksSnapshot.empty) {
+        toast({ title: 'No tasks to delete.' });
+        setDeleteAllDialogOpen(false);
+        return;
+      }
+      const batch = writeBatch(firestore);
+      tasksSnapshot.docs.forEach((doc) => {
+        batch.delete(doc.ref);
+      });
+      await batch.commit();
+      toast({ title: 'Success', description: 'All tasks have been deleted.' });
+    } catch (e: any) {
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: e.message || 'An unknown error occurred while deleting tasks.',
+      });
+    }
+    setDeleteAllDialogOpen(false);
   };
   
   const getStatusColor = (status: Task["status"]) => {
@@ -312,6 +338,10 @@ function TasksPageComponent() {
               <Button variant={viewMode === 'grid' ? 'secondary' : 'ghost'} size="icon" className="h-7 w-7" onClick={() => setViewMode('grid')}><LayoutGrid className="h-4 w-4"/></Button>
               <Button variant={viewMode === 'list' ? 'secondary' : 'ghost'} size="icon" className="h-7 w-7" onClick={() => setViewMode('list')}><List className="h-4 w-4"/></Button>
             </div>
+             <Button variant="outline" className="h-9" onClick={() => setDeleteAllDialogOpen(true)}>
+                <Trash2 className="mr-2 h-4 w-4" />
+                Delete All
+            </Button>
         </div>
       </Header>
       <main className="flex-1 p-4 md:p-6">
@@ -333,6 +363,21 @@ function TasksPageComponent() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+       <AlertDialog open={deleteAllDialogOpen} onOpenChange={setDeleteAllDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This action cannot be undone. This will permanently delete all tasks from the log.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmDeleteAll} className="bg-destructive hover:bg-destructive/90">Delete All Tasks</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
@@ -344,6 +389,8 @@ export default function TasksPage() {
     </SuspenseWrapper>
   );
 }
+
+    
 
     
 

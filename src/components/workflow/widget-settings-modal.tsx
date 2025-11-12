@@ -183,14 +183,14 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIcon
                         {buttons.map((button: any, index: number) => (
                              <Card key={button.id || index} className="p-3 bg-secondary/50">
                                 <div className="grid grid-cols-2 gap-3">
-                                    <Input placeholder="Label" value={button.label} onChange={(e) => updateButton(index, { label: e.target.value })} />
+                                    <Input placeholder="Label" value={button.label || ''} onChange={(e) => updateButton(index, { label: e.target.value })} />
                                     <Select value={button.widgetType} onValueChange={(value) => updateButton(index, { widgetType: value })}>
                                         <SelectTrigger><SelectValue placeholder="Select Widget" /></SelectTrigger>
                                         <SelectContent>
                                             {availableToolbarWidgets.map(w => <SelectItem key={w.type} value={w.type}>{w.name}</SelectItem>)}
                                         </SelectContent>
                                     </Select>
-                                     <Input placeholder="Lucide Icon Name" value={button.icon} onChange={(e) => updateButton(index, { icon: e.target.value })} />
+                                     <Input placeholder="Lucide Icon Name" value={button.icon || ''} onChange={(e) => updateButton(index, { icon: e.target.value })} />
                                      <Select value={button.displayMode || 'icon-and-text'} onValueChange={(value) => updateButton(index, { displayMode: value })}>
                                         <SelectTrigger><SelectValue /></SelectTrigger>
                                         <SelectContent>

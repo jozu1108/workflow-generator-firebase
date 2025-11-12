@@ -60,6 +60,7 @@ const StepHeader = lazy(() => import('@/components/widgets/layout-widgets').then
 const StepFooter = lazy(() => import('@/components/widgets/layout-widgets').then(m => ({ default: m.StepFooter })));
 const DeliveryOrderCaptureWidget = lazy(() => import('@/components/widgets/DeliveryOrderCaptureWidget').then(m => ({ default: m.DeliveryOrderCaptureWidget })));
 const SignaturePad = lazy(() => import('@/components/widgets/SignaturePad').then(m => ({ default: m.SignaturePad })));
+const GeoLocationTracker = lazy(() => import('@/components/widgets/GeoLocationTracker').then(m => ({ default: m.GeoLocationTracker })));
 
 
 import { Label } from "@/components/ui/label"
@@ -75,7 +76,7 @@ interface WidgetShowcase {
     name: string
       description: string
         icon: React.ReactNode
-          category: "input" | "capture" | "selector" | "layout"
+          category: "input" | "capture" | "selector" | "layout" | "automation"
             features: string[]
 }
 
@@ -264,6 +265,14 @@ const widgetShowcases: WidgetShowcase[] = [
                         category: "selector",
                             features: ["Multi-select", "Role Filtering", "Department Grouping", "Status Indicators"],
     },
+    {
+        type: "geoLocationTracker",
+        name: "Geo-Location Tracker",
+        description: "Silently monitors device location to trigger geofence events and milestones automatically.",
+        icon: <Navigation className="h-8 w-8" />,
+        category: "automation",
+        features: ["Geofence Entry Trigger", "Background Monitoring", "Radius Configuration", "Automated Event Firing"],
+    },
 ]
 
 function WidgetPreview({ widgetType }: { widgetType: WidgetType }) {
@@ -328,6 +337,8 @@ function WidgetPreview({ widgetType }: { widgetType: WidgetType }) {
   
   const renderWidget = () => {
     switch (widgetType) {
+      case "geoLocationTracker":
+        return <GeoLocationTracker stepMilestones={[]} workflowData={{}} onMilestoneTrigger={() => {}} />;
       case "delivery-order-capture":
         return <DeliveryOrderCaptureWidget value={value} onChange={mockOnChange as any} />;
       case "signature":
@@ -755,6 +766,8 @@ function WidgetsLibrary() {
                                 return "bg-green-500/10 text-green-700 dark:text-green-400 border-green-500/20"
                               case "layout":
                                       return "bg-orange-500/10 text-orange-700 dark:text-orange-400 border-orange-500/20"
+                                    case "automation":
+                                      return "bg-teal-500/10 text-teal-700 dark:text-teal-400 border-teal-500/20"
                                     default:
                                             return "bg-gray-500/10 text-gray-700 dark:text-gray-400 border-gray-500/20"
       }
@@ -816,6 +829,13 @@ function WidgetsLibrary() {
                                 onClick={() => setSelectedCategory("layout")}
                             >
                                 Layout ({widgetShowcases.filter((w) => w.category === "layout").length})
+                            </Badge>
+                            <Badge
+                                variant={selectedCategory === "automation" ? "default" : "outline"}
+                                className="cursor-pointer px-4 py-1.5"
+                                onClick={() => setSelectedCategory("automation")}
+                            >
+                                Automation ({widgetShowcases.filter((w) => w.category === "automation").length})
                             </Badge>
                         </div>
                     </div>

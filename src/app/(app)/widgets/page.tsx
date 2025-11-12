@@ -70,6 +70,7 @@ import { Progress } from "@/components/ui/progress"
 import type { ChecklistValue } from "@/lib/definitions"
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
+import { Alert, AlertDescription, AlertTitle } from "../ui/alert"
 
 
 interface WidgetShowcase {
@@ -348,7 +349,41 @@ function WidgetPreview({ widgetType }: { widgetType: WidgetType }) {
             radius: 100,
           },
         };
-        return <GeoLocationTracker stepMilestones={[]} workflowData={{}} onMilestoneTrigger={() => {}} widget={mockWidget} />;
+        const [geoSettings, setGeoSettings] = useState(mockWidget.settings);
+
+        return (
+            <div className="space-y-6">
+                <Card className="p-4">
+                    <h4 className="font-semibold mb-4">Live Preview</h4>
+                     <Alert>
+                        <Navigation className="h-4 w-4" />
+                        <AlertTitle>Background Location Tracking</AlertTitle>
+                        <AlertDescription>
+                            This widget silently monitors location and triggers events when a geofence is entered. It is not visible to the end-user during workflow execution.
+                        </AlertDescription>
+                    </Alert>
+                </Card>
+                 <Card className="p-4">
+                    <h4 className="font-semibold mb-4">Configuration Settings</h4>
+                    <div className="space-y-4">
+                        <div className="space-y-2">
+                            <Label>Target Location Widget</Label>
+                            <Select value={geoSettings.targetLocationWidgetId} onValueChange={(value) => setGeoSettings(s => ({ ...s, targetLocationWidgetId: value }))}>
+                                <SelectTrigger><SelectValue /></SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="mock-location-widget">Destination Address (from Step 1)</SelectItem>
+                                    <SelectItem value="another-location-widget">Warehouse Location (from Step 3)</SelectItem>
+                                </SelectContent>
+                            </Select>
+                        </div>
+                         <div className="space-y-2">
+                            <Label>Radius (in meters)</Label>
+                            <Input type="number" value={geoSettings.radius} onChange={(e) => setGeoSettings(s => ({ ...s, radius: parseInt(e.target.value, 10) || 0 }))} />
+                        </div>
+                    </div>
+                </Card>
+            </div>
+        );
       case "delivery-order-capture":
         return <DeliveryOrderCaptureWidget value={value} onChange={mockOnChange as any} />;
       case "signature":

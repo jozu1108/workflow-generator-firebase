@@ -116,7 +116,7 @@ export default function CameraDataCapture() {
           <CardContent className="space-y-4">
             <div className="relative aspect-[4/3] w-full bg-secondary rounded-lg border-2 border-dashed flex items-center justify-center overflow-hidden">
                 {imagePreview ? (
-                    <Image src={imagePreview} alt="Packing slip preview" layout="fill" objectFit="contain" data-ai-hint={packingSlipImage?.imageHint} />
+                    <Image src={imagePreview} alt="Packing slip preview" fill={true} objectFit="contain" data-ai-hint={packingSlipImage?.imageHint} />
                 ) : (
                     <div className="text-center text-muted-foreground p-4">
                         <Camera className="mx-auto h-12 w-12 mb-2" />

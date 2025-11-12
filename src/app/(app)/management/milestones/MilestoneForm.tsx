@@ -1,6 +1,7 @@
+
 'use client';
 
-import { useForm } from 'react-hook-form';
+import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { Button } from '@/components/ui/button';
@@ -18,9 +19,11 @@ import type { Milestone } from '@/lib/definitions';
 import { useFirestore } from '@/firebase';
 import { collection, doc, addDoc, setDoc } from 'firebase/firestore';
 import { Textarea } from '@/components/ui/textarea';
-import { ImageIcon, Trash2, Loader2 } from 'lucide-react';
+import { ImageIcon, Trash2, Loader2, PlusCircle } from 'lucide-react';
 import { useState } from 'react';
 import { uploadImage } from '@/lib/image-upload';
+import { Label } from '@/components/ui/label';
+import { IconPicker } from '@/components/workflow/IconPicker';
 
 const formSchema = z.object({
   id: z.string().optional(),
@@ -29,35 +32,41 @@ const formSchema = z.object({
   event: z.string().optional(),
   descriptionTemplate: z.string().optional(),
   icon: z.string().optional(),
+  distributionGroups: z.array(z.object({ value: z.string().min(1, { message: 'Group name cannot be empty.' }) })).optional(),
 });
 
 interface MilestoneFormProps {
   milestone: Milestone | null;
   onSuccess: (milestoneId: string) => void;
+  isInline?: boolean; // New prop to control form appearance
 }
 
-export function MilestoneForm({ milestone, onSuccess }: MilestoneFormProps) {
+export function MilestoneForm({ milestone, onSuccess, isInline = false }: MilestoneFormProps) {
   const { toast } = useToast();
   const firestore = useFirestore();
-  const [isUploading, setIsUploading] = useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
-    defaultValues: milestone || {
-      code: '',
-      name: '',
-      event: '',
-      descriptionTemplate: '',
-      icon: '',
+    defaultValues: {
+      id: milestone?.id || undefined,
+      code: milestone?.code || '',
+      name: milestone?.name || '',
+      event: milestone?.event || '',
+      descriptionTemplate: milestone?.descriptionTemplate || '',
+      icon: milestone?.icon || 'Flag',
+      distributionGroups: milestone?.distributionGroups?.map(g => ({ value: g })) || [],
     },
   });
   
-  const icon = form.watch('icon');
+  const { fields, append, remove } = useFieldArray({
+    control: form.control,
+    name: "distributionGroups"
+  });
+
 
   const handleIconUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file && file.type.startsWith("image/")) {
-      setIsUploading(true);
       try {
         const downloadURL = await uploadImage(file, 'milestone-icons');
         form.setValue('icon', downloadURL);
@@ -67,22 +76,24 @@ export function MilestoneForm({ milestone, onSuccess }: MilestoneFormProps) {
           title: 'Icon Upload Failed',
           description: 'Could not upload the icon. Please try again.',
         });
-      } finally {
-        setIsUploading(false);
       }
     }
   };
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     try {
+      const milestoneData = {
+        ...values,
+        distributionGroups: values.distributionGroups?.map(g => g.value) || [],
+      };
+      
       let docId = values.id;
       if (docId) {
-        await setDoc(doc(firestore, 'milestones', docId), values, { merge: true });
+        await setDoc(doc(firestore, 'milestones', docId), milestoneData, { merge: true });
       } else {
-        const newDocRef = await addDoc(collection(firestore, 'milestones'), values);
+        const newDocRef = await addDoc(collection(firestore, 'milestones'), milestoneData);
         docId = newDocRef.id;
-        // Also update the document with its own ID for consistency
-        await setDoc(newDocRef, { ...values, id: docId });
+        await setDoc(newDocRef, { ...milestoneData, id: docId });
       }
 
       toast({
@@ -103,100 +114,62 @@ export function MilestoneForm({ milestone, onSuccess }: MilestoneFormProps) {
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-        <FormField
-          control={form.control}
-          name="code"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Code</FormLabel>
-              <FormControl>
-                <Input placeholder="e.g., RCV" {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.control}
-          name="name"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Name</FormLabel>
-              <FormControl>
-                <Input placeholder="e.g., Received" {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.control}
-          name="event"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Event</FormLabel>
-              <FormControl>
-                <Input placeholder="e.g., unload-complete" {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.control}
-          name="descriptionTemplate"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Description Template</FormLabel>
-              <FormControl>
-                <Textarea placeholder="e.g., Cargo received for {reference}" {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.control}
-          name="icon"
-          render={({ field }) => (
-            <FormItem>
+        <div className={isInline ? 'grid md:grid-cols-2 gap-4' : ''}>
+          <FormField control={form.control} name="code" render={({ field }) => ( <FormItem> <FormLabel>Code</FormLabel> <FormControl><Input placeholder="e.g., RCV" {...field} /></FormControl><FormMessage /> </FormItem> )} />
+          <FormField control={form.control} name="name" render={({ field }) => ( <FormItem> <FormLabel>Name</FormLabel> <FormControl><Input placeholder="e.g., Received" {...field} /></FormControl><FormMessage /> </FormItem> )} />
+          <FormField control={form.control} name="event" render={({ field }) => ( <FormItem> <FormLabel>Event</FormLabel> <FormControl><Input placeholder="e.g., unload-complete" {...field} /></FormControl><FormMessage /> </FormItem> )} />
+          <FormField control={form.control} name="descriptionTemplate" render={({ field }) => ( <FormItem> <FormLabel>Description Template</FormLabel> <FormControl><Textarea placeholder="e.g., Cargo received for {reference}" {...field} /></FormControl><FormMessage /> </FormItem> )} />
+          <FormItem>
               <FormLabel>Icon</FormLabel>
-              <div className="flex items-center gap-3">
-                <div className="flex-1">
-                  <label htmlFor="milestone-icon-upload" className="flex items-center justify-center gap-2 h-20 border-2 border-dashed border-border rounded-lg cursor-pointer hover:border-primary/50 hover:bg-accent/50 transition-colors">
-                    {isUploading ? (
-                      <Loader2 className="h-6 w-6 animate-spin" />
-                    ) : icon ? (
-                      icon.startsWith("http") ? (
-                        <img src={icon} alt="Milestone icon" className="h-12 w-12 object-contain" />
-                      ) : (
-                        <span className="text-4xl">{icon}</span>
-                      )
-                    ) : (
-                      <div className="text-center">
-                        <ImageIcon className="h-5 w-5 mx-auto mb-1 text-muted-foreground" />
-                        <span className="text-xs text-muted-foreground">Upload Icon or enter emoji</span>
-                      </div>
-                    )}
-                  </label>
-                  <input id="milestone-icon-upload" type="file" accept="image/*" onChange={handleIconUpload} className="hidden" />
-                </div>
-                <Input
-                  placeholder="Or enter an emoji"
-                  value={field.value || ''}
-                  onChange={field.onChange}
-                  className="w-48"
+               <IconPicker
+                  value={form.watch('icon') || 'Flag'}
+                  onChange={(value) => form.setValue('icon', value)}
+                  onIconUpload={handleIconUpload}
+                  uploadInputId={`milestone-icon-upload-${form.getValues('id') || 'new'}`}
                 />
-                {icon && (
-                  <Button variant="ghost" size="icon" onClick={() => form.setValue('icon', '')} className="h-8 w-8 text-destructive">
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
-                )}
-              </div>
               <FormMessage />
             </FormItem>
-          )}
-        />
+
+          <div>
+            <Label>Distribution Groups</Label>
+            <div className="space-y-2 mt-2">
+              {fields.map((field, index) => (
+                <div key={field.id} className="flex items-center gap-2">
+                  <FormField
+                    control={form.control}
+                    name={`distributionGroups.${index}.value`}
+                    render={({ field }) => (
+                      <FormItem className="flex-1">
+                        <FormControl>
+                          <Input {...field} placeholder="e.g., ORD Warehouse MGMT" />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => remove(index)}
+                  >
+                    <Trash2 className="h-4 w-4 text-destructive" />
+                  </Button>
+                </div>
+              ))}
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="mt-2"
+                onClick={() => append({ value: "" })}
+              >
+                <PlusCircle className="h-4 w-4 mr-2" />
+                Add Distribution Group
+              </Button>
+            </div>
+          </div>
+        </div>
         <div className="flex justify-end">
           <Button type="submit">Save</Button>
         </div>

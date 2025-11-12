@@ -556,4 +556,5 @@ export interface Milestone {
   descriptionTemplate?: string;
   icon?: string;
   updatesTaskStatus?: Task['status'];
+  distributionGroups?: string[];
 }

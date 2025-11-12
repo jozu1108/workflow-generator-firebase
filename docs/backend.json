@@ -190,7 +190,8 @@
         "event": { "type": "string", "description": "The system event associated with this milestone." },
         "descriptionTemplate": { "type": "string", "description": "A template for the milestone description, with placeholders." },
         "icon": { "type": "string", "description": "An icon representing the milestone." },
-        "updatesTaskStatus": { "type": "string", "enum": ["pending", "in-progress", "completed", "denied", "cancelled"] }
+        "updatesTaskStatus": { "type": "string", "enum": ["pending", "in-progress", "completed", "denied", "cancelled"] },
+        "distributionGroups": { "type": "array", "items": { "type": "string" }, "description": "A list of groups to notify when this milestone is triggered." }
       },
       "required": ["code", "name"]
     }

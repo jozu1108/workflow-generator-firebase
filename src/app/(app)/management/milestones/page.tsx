@@ -2,23 +2,9 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import { Plus, MoreHorizontal, Search, Milestone as MilestoneIcon, LayoutGrid, List, Filter } from 'lucide-react';
+import { Plus, Search, Milestone as MilestoneIcon, Filter, ChevronDown, Trash2 } from 'lucide-react';
 import { Header } from '@/components/common/Header';
 import { Button } from '@/components/ui/button';
-import {
-  Table,
-  TableHeader,
-  TableRow,
-  TableHead,
-  TableBody,
-  TableCell,
-} from '@/components/ui/table';
-import {
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuItem,
-} from '@/components/ui/dropdown-menu';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -36,16 +22,17 @@ import type { Milestone } from '@/lib/definitions';
 import { useToast } from '@/hooks/use-toast';
 import { Input } from '@/components/ui/input';
 import { MilestoneDialog } from './MilestoneDialog';
-import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
+import { Card } from '@/components/ui/card';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { Badge } from '@/components/ui/badge';
+import { MilestoneForm } from './MilestoneForm';
+import * as LucideIcons from "lucide-react";
 
 export default function MilestonesPage() {
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [selectedMilestone, setSelectedMilestone] = useState<Milestone | null>(null);
-  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [milestoneToDelete, setMilestoneToDelete] = useState<Milestone | null>(null);
   const { toast } = useToast();
   const [searchQuery, setSearchQuery] = useState('');
-  const [viewMode, setViewMode] = useState<'grid' | 'list'>('list');
   const [eventFilter, setEventFilter] = useState('all');
   
   const firestore = useFirestore();
@@ -54,7 +41,7 @@ export default function MilestonesPage() {
     [firestore]
   );
   
-  const { data: milestones, isLoading } = useCollection<Milestone>(milestonesQuery);
+  const { data: milestones, isLoading, forceUpdate } = useCollection<Milestone>(milestonesQuery);
 
   const eventTypes = useMemo(() => {
     if (!milestones) return [];
@@ -75,19 +62,12 @@ export default function MilestonesPage() {
     });
   }, [milestones, searchQuery, eventFilter]);
 
-  const handleEdit = (milestone: Milestone) => {
-    setSelectedMilestone(milestone);
-    setDialogOpen(true);
-  };
-
   const handleAddNew = () => {
-    setSelectedMilestone(null);
     setDialogOpen(true);
   };
 
   const handleDelete = (milestone: Milestone) => {
     setMilestoneToDelete(milestone);
-    setDeleteDialogOpen(true);
   };
 
   const confirmDelete = async () => {
@@ -105,95 +85,21 @@ export default function MilestonesPage() {
           description: e.message || 'An unknown error occurred.',
         });
       }
-      setDeleteDialogOpen(false);
       setMilestoneToDelete(null);
     }
   };
 
-  const renderGrid = () => (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-      {filteredMilestones?.map(milestone => (
-        <Card key={milestone.id}>
-          <CardHeader>
-             <div className="flex justify-between items-start">
-              <div className="p-3 bg-primary/10 rounded-lg text-primary text-2xl">
-                {milestone.icon?.startsWith('data:image') ? (
-                  <img src={milestone.icon} alt={milestone.name} className="h-6 w-6 object-contain" />
-                ) : (
-                  <span>{milestone.icon || '🚩'}</span>
-                )}
-              </div>
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" className="h-8 w-8 p-0">
-                    <span className="sr-only">Open menu</span>
-                    <MoreHorizontal className="h-4 w-4" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  <DropdownMenuItem onClick={() => handleEdit(milestone)}>Edit</DropdownMenuItem>
-                  <DropdownMenuItem className="text-destructive" onClick={() => handleDelete(milestone)}>Delete</DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <CardTitle className="flex items-center gap-2">
-                {milestone.name}
-                <span className="font-mono text-xs bg-muted text-muted-foreground px-2 py-1 rounded-full">{milestone.code}</span>
-            </CardTitle>
-            <CardDescription className="mt-1 text-xs line-clamp-2 h-8">{milestone.descriptionTemplate}</CardDescription>
-            {milestone.event && <CardDescription className="mt-2 text-xs">Event: <code className="font-mono bg-muted p-1 rounded-sm">{milestone.event}</code></CardDescription>}
-          </CardContent>
-        </Card>
-      ))}
-    </div>
-  );
-
-  const renderList = () => (
-     <div className="border rounded-lg">
-        <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Code</TableHead>
-                <TableHead>Name</TableHead>
-                <TableHead>Event</TableHead>
-                <TableHead>Description Template</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {isLoading && (
-                <TableRow>
-                  <TableCell colSpan={5} className="text-center">Loading milestones...</TableCell>
-                </TableRow>
-              )}
-              {filteredMilestones?.map((milestone) => (
-                <TableRow key={milestone.id}>
-                  <TableCell className="font-mono">{milestone.code}</TableCell>
-                  <TableCell className="font-medium">{milestone.name}</TableCell>
-                  <TableCell>{milestone.event}</TableCell>
-                  <TableCell className="text-muted-foreground text-xs">{milestone.descriptionTemplate}</TableCell>
-                  <TableCell className="text-right">
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" className="h-8 w-8 p-0">
-                          <span className="sr-only">Open menu</span>
-                          <MoreHorizontal className="h-4 w-4" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuItem onClick={() => handleEdit(milestone)}>Edit</DropdownMenuItem>
-                        <DropdownMenuItem className="text-destructive" onClick={() => handleDelete(milestone)}>Delete</DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
-  );
+  const renderIcon = (iconName: string) => {
+    if (!iconName) return <span className="text-2xl">🚩</span>;
+    if (iconName.startsWith('data:') || iconName.startsWith('http')) {
+      return <img src={iconName} alt="step icon" className="h-6 w-6 object-contain" />;
+    }
+    const IconComponent = LucideIcons[iconName as keyof typeof LucideIcons];
+    if (IconComponent) {
+        return <IconComponent className="h-6 w-6" />;
+    }
+    return <span className="text-2xl">{iconName}</span>;
+  };
   
   return (
     <div className="flex flex-col h-full">
@@ -211,17 +117,13 @@ export default function MilestonesPage() {
                 className="pl-9 h-9"
               />
             </div>
-            <div className="flex items-center gap-1 bg-muted p-1 rounded-lg">
-              <Button variant={viewMode === 'grid' ? 'secondary' : 'ghost'} size="icon" className="h-7 w-7" onClick={() => setViewMode('grid')}><LayoutGrid className="h-4 w-4"/></Button>
-              <Button variant={viewMode === 'list' ? 'secondary' : 'ghost'} size="icon" className="h-7 w-7" onClick={() => setViewMode('list')}><List className="h-4 w-4"/></Button>
-            </div>
             <Button onClick={handleAddNew}>
                 <Plus className="mr-2 h-4 w-4" />
                 Add Milestone
             </Button>
         </div>
       </Header>
-      <main className="flex-1 p-4 md:p-6">
+      <main className="flex-1 p-4 md:p-6 overflow-y-auto">
         <Tabs value={eventFilter} onValueChange={setEventFilter} className="mb-4">
             <TabsList>
                 {eventTypes.map(type => (
@@ -233,16 +135,66 @@ export default function MilestonesPage() {
             </TabsList>
         </Tabs>
         
-        {viewMode === 'grid' ? renderGrid() : renderList()}
+        {isLoading ? (
+          <p>Loading milestones...</p>
+        ) : filteredMilestones && filteredMilestones.length > 0 ? (
+          <Accordion type="multiple" className="space-y-4">
+            {filteredMilestones.map(milestone => (
+              <AccordionItem key={milestone.id} value={milestone.id} className="border-none">
+                <Card className="overflow-hidden">
+                    <AccordionTrigger className="p-4 hover:bg-accent/50 [&[data-state=open]]:bg-accent/50 [&[data-state=open]>div>svg]:rotate-180">
+                         <div className="flex items-center gap-4 text-left">
+                            <div className="p-3 bg-primary/10 rounded-lg text-primary text-2xl flex items-center justify-center h-12 w-12">
+                                {renderIcon(milestone.icon || 'Flag')}
+                            </div>
+                            <div className="flex-1">
+                                <h3 className="font-semibold">{milestone.name}</h3>
+                                <p className="text-sm text-muted-foreground">Code: <span className="font-mono bg-muted px-1.5 py-0.5 rounded">{milestone.code}</span></p>
+                            </div>
+                            <div className="flex flex-wrap gap-1 justify-start items-center">
+                                {milestone.event && <Badge variant="outline">Event: {milestone.event}</Badge>}
+                                {milestone.updatesTaskStatus && <Badge variant="outline" className="text-blue-600 border-blue-500/50 bg-blue-500/10">Sets Status: {milestone.updatesTaskStatus}</Badge>}
+                            </div>
+                        </div>
+                        <ChevronDown className="h-5 w-5 text-muted-foreground transition-transform duration-200" />
+                    </AccordionTrigger>
+                    <AccordionContent>
+                        <div className="p-6 border-t">
+                            <div className="flex justify-between items-center mb-4">
+                                <h4 className="font-semibold">Edit Milestone Details</h4>
+                                <Button variant="destructive-outline" size="sm" onClick={() => handleDelete(milestone)}>
+                                    <Trash2 className="h-4 w-4 mr-2"/>
+                                    Delete
+                                </Button>
+                            </div>
+                            <MilestoneForm milestone={milestone} onSuccess={() => forceUpdate()} isInline={true} />
+                        </div>
+                    </AccordionContent>
+                </Card>
+              </AccordionItem>
+            ))}
+          </Accordion>
+        ) : (
+          <div className="text-center py-16">
+            <MilestoneIcon className="mx-auto h-12 w-12 text-muted-foreground" />
+            <h3 className="mt-4 text-lg font-medium">No milestones found</h3>
+            <p className="mt-1 text-sm text-muted-foreground">Create your first milestone to get started.</p>
+            <Button className="mt-4" onClick={handleAddNew}>
+              <Plus className="mr-2 h-4 w-4" />
+              Create Milestone
+            </Button>
+          </div>
+        )}
       </main>
 
       <MilestoneDialog
         open={dialogOpen}
         onOpenChange={setDialogOpen}
-        milestone={selectedMilestone}
+        milestone={null}
+        onSuccess={() => forceUpdate()}
       />
       
-       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+       <AlertDialog open={!!milestoneToDelete} onOpenChange={(open) => !open && setMilestoneToDelete(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>

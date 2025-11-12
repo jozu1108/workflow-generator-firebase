@@ -71,9 +71,13 @@ export function IconPicker({ value, onChange, onIconUpload, uploadInputId }: Ico
             {value ? (
               <div className="flex items-center gap-4">
                 <div className="text-4xl w-12 h-12 flex items-center justify-center">
-                    {IconComponent ? <IconComponent className="h-10 w-10 text-primary" /> : <span>{value}</span>}
+                    {IconComponent ? <IconComponent className="h-10 w-10 text-primary" /> : (
+                      value.startsWith('http') || value.startsWith('data:') ? (
+                        <img src={value} alt="icon" className="h-10 w-10 object-contain" />
+                      ) : <span>{value}</span>
+                    )}
                 </div>
-                <span className="font-mono text-sm">{value}</span>
+                <span className="font-mono text-sm">{value.startsWith('http') || value.startsWith('data:') ? 'Custom Icon' : value}</span>
               </div>
             ) : (
               <span className="text-muted-foreground">Select an icon</span>

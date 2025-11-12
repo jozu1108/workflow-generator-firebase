@@ -22,7 +22,7 @@ interface WidgetInfo {
   name: string
   description: string
   icon: keyof typeof LucideIcons
-  category: "Input" | "Capture" | "Selection" | "Layout"
+  category: "Input" | "Capture" | "Selection" | "Layout" | "Automation"
 }
 
 const widgets: WidgetInfo[] = [
@@ -173,6 +173,13 @@ const widgets: WidgetInfo[] = [
     icon: "Grab",
     category: "Layout",
   },
+  {
+    type: 'geoLocationTracker',
+    name: 'Geo-Location Tracker',
+    description: 'Monitors device location to trigger geofence events.',
+    icon: 'Navigation',
+    category: 'Automation',
+  }
 ]
 
 interface WidgetSelectorModalProps {

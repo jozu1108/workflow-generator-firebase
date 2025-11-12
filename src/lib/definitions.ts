@@ -29,7 +29,8 @@ export type WidgetType =
   | 'user-selector'
   | 'delivery-order-capture'
   | 'toolbar'
-  | 'signature';
+  | 'signature'
+  | 'geoLocationTracker';
 
 export interface StepWidget {
   id: string;
@@ -259,7 +260,10 @@ export interface WarehouseLocation {
   code: string;
   type: 'door' | 'zone' | 'aisle' | 'rack' | 'shelf' | 'bin' | 'region' | 'area';
   status: 'active' | 'inactive' | 'maintenance' | 'full';
-  location?: string;
+  location?: {
+    latitude: number;
+    longitude: number;
+  };
   qrCode?: string;
   barcode?: string;
   capacity?: number;

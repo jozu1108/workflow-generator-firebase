@@ -46,6 +46,7 @@ import { DeliveryOrderCaptureWidget } from "../widgets/DeliveryOrderCaptureWidge
 import { Checklist } from "../widgets/Checklist"
 import { Toolbar } from "../widgets/Toolbar"
 import { SignaturePad } from "../widgets/SignaturePad"
+import { GeoLocationTracker } from "../widgets/GeoLocationTracker"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog"
 import { v4 as uuidv4 } from 'uuid';
 import { useUser } from "@/firebase"
@@ -135,7 +136,7 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, inlineSelecto
 
   const canProceed = () => {
     const step = currentStep;
-    const NON_INPUT_WIDGETS = ["step-header", "step-footer", "progress-bar", "toolbar"];
+    const NON_INPUT_WIDGETS = ["step-header", "step-footer", "progress-bar", "toolbar", "geoLocationTracker"];
 
     if (step.widgets) {
         for (const widget of step.widgets) {
@@ -422,6 +423,14 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, inlineSelecto
         return <DeliveryOrderCaptureWidget value={widgetValue} onChange={(data: any) => onChangeHandler(data)} label={widget.label} />
       case "checklist":
         return <Checklist value={widgetValue || {}} onChange={(data: any) => onChangeHandler(data)} label={widget.label} settings={widget.settings || { items: [] }} />;
+      case "geoLocationTracker":
+        return (
+          <GeoLocationTracker
+            stepMilestones={step.milestones || []}
+            workflowData={stepData}
+            onMilestoneTrigger={triggerMilestones}
+          />
+        );
       default:
         return null
     }

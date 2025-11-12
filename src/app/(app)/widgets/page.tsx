@@ -1,4 +1,5 @@
 
+
 'use client'
 
 import type React from "react"
@@ -35,12 +36,12 @@ import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog"
-import type { WidgetType } from "@/lib/definitions"
+import type { WidgetType, StepWidget } from "@/lib/definitions"
 import { Header } from "@/components/common/Header"
 
 
 const DoorSelector = lazy(() => import('@/components/widgets/door-selector').then(m => ({ default: m.DoorSelector })));
-const CarrierSelector = lazy(() => import('@/components/widgets/carrier-selector').then(m => ({ default: m.CarrierSelector })));
+const CarrierSelector = lazy(() => import('@/components/widgets/carrier-selector').then(m_ => ({ default: m_.CarrierSelector })));
 const DriverSelector = lazy(() => import('@/components/widgets/driver-selector').then(m => ({ default: m.DriverSelector })));
 const AssigneeSelector = lazy(() => import('@/components/widgets/assignee-selector').then(m => ({ default: m.AssigneeSelector })));
 const ForkliftSelector = lazy(() => import('@/components/widgets/forklift-selector').then(m => ({ default: m.ForkliftSelector })));
@@ -338,7 +339,16 @@ function WidgetPreview({ widgetType }: { widgetType: WidgetType }) {
   const renderWidget = () => {
     switch (widgetType) {
       case "geoLocationTracker":
-        return <GeoLocationTracker stepMilestones={[]} workflowData={{}} onMilestoneTrigger={() => {}} />;
+        const mockWidget: StepWidget = {
+          id: 'preview-geo-widget',
+          type: 'geoLocationTracker',
+          label: 'Geo Tracker Preview',
+          settings: {
+            targetLocationWidgetId: 'mock-location-widget',
+            radius: 100,
+          },
+        };
+        return <GeoLocationTracker stepMilestones={[]} workflowData={{}} onMilestoneTrigger={() => {}} widget={mockWidget} />;
       case "delivery-order-capture":
         return <DeliveryOrderCaptureWidget value={value} onChange={mockOnChange as any} />;
       case "signature":

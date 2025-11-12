@@ -426,6 +426,7 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, inlineSelecto
       case "geoLocationTracker":
         return (
           <GeoLocationTracker
+            widget={widget}
             stepMilestones={step.milestones || []}
             workflowData={stepData}
             onMilestoneTrigger={triggerMilestones}

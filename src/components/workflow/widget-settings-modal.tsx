@@ -26,6 +26,8 @@ interface WidgetSettingsModalProps {
   widget: StepWidget
   onSave: (updates: Partial<StepWidget>) => void
   onIconUpload: (e: React.ChangeEvent<HTMLInputElement>) => Promise<void>;
+  // To select a location widget from the workflow
+  workflowSteps: { id: string; name: string; widgets: { id: string; label: string; type: string }[] }[]
 }
 
 const availableToolbarWidgets: { type: WidgetType, name: string }[] = [
@@ -34,7 +36,7 @@ const availableToolbarWidgets: { type: WidgetType, name: string }[] = [
     { type: 'handling-codes-selector', name: 'Handling Codes' },
 ];
 
-export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIconUpload }: WidgetSettingsModalProps) {
+export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIconUpload, workflowSteps = [] }: WidgetSettingsModalProps) {
   const [label, setLabel] = useState(widget.label || "")
   const [required, setRequired] = useState(widget.required || false)
   const [settings, setSettings] = useState(widget.settings || {})
@@ -60,8 +62,41 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIcon
     setSettings(prev => ({...prev, icon: value}));
   }
 
+  // Get all location widgets from all steps
+  const locationWidgets = workflowSteps.flatMap(step => 
+    step.widgets.filter(w => w.type === 'location').map(w => ({
+      ...w,
+      stepName: step.name
+    }))
+  );
+
+
   const renderWidgetSpecificSettings = () => {
     switch (widget.type) {
+        case "geoLocationTracker":
+             return (
+                <div className="space-y-4">
+                     <div className="space-y-2">
+                        <Label>Target Location Widget</Label>
+                        <Select value={settings.targetLocationWidgetId || ''} onValueChange={(value) => setSettings({ ...settings, targetLocationWidgetId: value })}>
+                            <SelectTrigger><SelectValue placeholder="Select location widget from a step..."/></SelectTrigger>
+                            <SelectContent>
+                                {locationWidgets.map(w => (
+                                    <SelectItem key={w.id} value={w.id}>
+                                        {w.label} (from step: {w.stepName})
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                        <p className="text-xs text-muted-foreground">Select a 'Location Selector' widget from a previous step to define the target geofence.</p>
+                    </div>
+                     <div className="space-y-2">
+                        <Label>Radius (meters)</Label>
+                        <Input type="number" value={settings.radius || 100} onChange={e => setSettings({ ...settings, radius: parseInt(e.target.value, 10) || 0 })} placeholder="e.g. 100"/>
+                        <p className="text-xs text-muted-foreground">The distance from the target location to trigger the event.</p>
+                    </div>
+                </div>
+            );
         case "signature":
             return (
                 <div className="space-y-4">

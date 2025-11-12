@@ -9,7 +9,22 @@ const availableFields = [
   'poNumber', 
   'binLocation', 
   'serialNumber', 
-  'expirationDate'
+  'expirationDate',
+  'trackingNumber',
+  'carrierName',
+  'shipperName',
+  'shipperAddress',
+  'consigneeName',
+  'consigneeAddress',
+  'bolNumber',
+  'proNumber',
+  'invoiceNumber',
+  'totalAmount',
+  'packageCount',
+  'totalWeight',
+  'goodsDescription',
+  'airWaybillNumber',
+  'houseWaybillNumber',
 ];
 
 export type SuggestionState = Partial<SuggestDataFieldsFromImageOutput> & {

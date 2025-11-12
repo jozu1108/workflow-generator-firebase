@@ -1230,7 +1230,8 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
                                                 <SelectTrigger><SelectValue /></SelectTrigger>
                                                 <SelectContent>
                                                     <SelectItem value="onStepEntry">On Step Entry</SelectItem>
-                                                    <SelectItem value="onStepValid">On Step Valid</SelectItem>
+                                                    <SelectItem value="onStepValid">On Step Valid (Default)</SelectItem>
+                                                    <SelectItem value="onStepExit">On Step Exit</SelectItem>
                                                     <SelectItem value="onWidgetValid">On Widget(s) Valid</SelectItem>
                                                     <SelectItem value="onGeoEnter">On Geo-Location Entry</SelectItem>
                                                     <SelectItem value="custom">Custom Event</SelectItem>

@@ -49,7 +49,7 @@ export interface WorkflowField {
 }
 
 export interface MilestoneTrigger {
-    type: 'onStepEntry' | 'onStepValid' | 'onWidgetValid' | 'onGeoEnter' | 'custom';
+    type: 'onStepEntry' | 'onStepValid' | 'onStepExit' | 'onWidgetValid' | 'onGeoEnter' | 'custom';
     widgetIds?: string[]; // Only if type is 'onWidgetValid'
     targetLocationWidgetId?: string; // For 'onGeoEnter'
     radius?: number; // For 'onGeoEnter' in meters

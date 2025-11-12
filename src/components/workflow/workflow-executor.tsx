@@ -17,6 +17,7 @@ import type {
   TriggeredMilestone,
   Task,
   WidgetType,
+  RouteMap
 } from "@/lib/definitions"
 import { Button } from "@/components/ui/button"
 import { CameraCapture } from "@/components/widgets/camera-capture"
@@ -47,6 +48,7 @@ import { Checklist } from "../widgets/Checklist"
 import { Toolbar } from "../widgets/Toolbar"
 import { SignaturePad } from "../widgets/SignaturePad"
 import { GeoLocationTracker } from "../widgets/GeoLocationTracker"
+import { RouteMapWidget } from "../widgets/RouteMapWidget"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog"
 import { v4 as uuidv4 } from 'uuid';
 import { useUser } from "@/firebase"
@@ -432,6 +434,8 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, inlineSelecto
             onMilestoneTrigger={triggerMilestones}
           />
         );
+      case "routeMap":
+        return <RouteMapWidget value={widgetValue} label={widget.label} settings={widget.settings} />;
       default:
         return null
     }

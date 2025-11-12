@@ -30,6 +30,7 @@ import {
                                             Box,
                                             FileScan,
                                             PenSquare,
+                                            Route,
                                             } from "lucide-react"
 import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -62,6 +63,7 @@ const StepFooter = lazy(() => import('@/components/widgets/layout-widgets').then
 const DeliveryOrderCaptureWidget = lazy(() => import('@/components/widgets/DeliveryOrderCaptureWidget').then(m => ({ default: m.DeliveryOrderCaptureWidget })));
 const SignaturePad = lazy(() => import('@/components/widgets/SignaturePad').then(m => ({ default: m.SignaturePad })));
 const GeoLocationTracker = lazy(() => import('@/components/widgets/GeoLocationTracker').then(m => ({ default: m.GeoLocationTracker })));
+const RouteMapWidget = lazy(() => import('@/components/widgets/RouteMapWidget').then(m => ({ default: m.RouteMapWidget })));
 
 
 import { Label } from "@/components/ui/label"
@@ -78,11 +80,19 @@ interface WidgetShowcase {
     name: string
       description: string
         icon: React.ReactNode
-          category: "input" | "capture" | "selector" | "layout" | "automation"
+          category: "input" | "capture" | "selector" | "layout" | "automation" | "display"
             features: string[]
 }
 
 const widgetShowcases: WidgetShowcase[] = [
+    {
+        type: "routeMap",
+        name: "CargoIQ Route Map",
+        description: "Visualize the end-to-end journey of an air cargo shipment with planned and actual milestones.",
+        icon: <Route className="h-8 w-8" />,
+        category: "display",
+        features: ["Timeline View", "Milestone Tracking", "Planned vs. Actual", "Real-time Status"],
+    },
     {
         type: "location",
             name: "Location Selector",
@@ -339,6 +349,24 @@ function WidgetPreview({ widgetType }: { widgetType: WidgetType }) {
   
   const renderWidget = () => {
     switch (widgetType) {
+      case "routeMap":
+        const mockFWBData = {
+          airWaybill: { awbNumber: { airlinePrefix: '123', serialNo: '45678901' }, originAirport: 'JFK', destinationAirport: 'LAX' },
+          parties: { shipper: { name: 'ABC EXPORT CORP' }, consignee: { name: 'XYZ IMPORT LTD' } }
+        };
+        const mockRouteMapValue = {
+          awb: `${mockFWBData.airWaybill.awbNumber.airlinePrefix}-${mockFWBData.airWaybill.awbNumber.serialNo}`,
+          origin: mockFWBData.airWaybill.originAirport,
+          destination: mockFWBData.airWaybill.destinationAirport,
+          milestones: [
+            { code: 'RCS', description: 'Cargo Received from Shipper', location: 'JFK', plannedDateTime: '2025-07-20T10:00:00Z', actualDateTime: '2025-07-20T09:45:00Z', status: 'Completed' },
+            { code: 'DEP', description: 'Departed from Origin', location: 'JFK', plannedDateTime: '2025-07-20T14:00:00Z', actualDateTime: '2025-07-20T14:15:00Z', status: 'Delayed' },
+            { code: 'ARR', description: 'Arrived at Destination', location: 'LAX', plannedDateTime: '2025-07-20T17:00:00Z', status: 'Pending' },
+            { code: 'NFD', description: 'Consignee Notified', location: 'LAX', plannedDateTime: '2025-07-20T18:00:00Z', status: 'Pending' },
+            { code: 'DLV', description: 'Delivered to Consignee', location: 'LAX', plannedDateTime: '2025-07-21T10:00:00Z', status: 'Pending' },
+          ]
+        };
+        return <RouteMapWidget value={mockRouteMapValue} />;
       case "geoLocationTracker":
         const mockWidget: StepWidget = {
           id: 'preview-geo-widget',
@@ -813,6 +841,8 @@ function WidgetsLibrary() {
                                       return "bg-orange-500/10 text-orange-700 dark:text-orange-400 border-orange-500/20"
                                     case "automation":
                                       return "bg-teal-500/10 text-teal-700 dark:text-teal-400 border-teal-500/20"
+                                    case "display":
+                                      return "bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 border-indigo-500/20"
                                     default:
                                             return "bg-gray-500/10 text-gray-700 dark:text-gray-400 border-gray-500/20"
       }
@@ -867,6 +897,13 @@ function WidgetsLibrary() {
                                 onClick={() => setSelectedCategory("input")}
                             >
                                 Input ({widgetShowcases.filter((w) => w.category === "input").length})
+                            </Badge>
+                             <Badge
+                                variant={selectedCategory === "display" ? "default" : "outline"}
+                                className="cursor-pointer px-4 py-1.5"
+                                onClick={() => setSelectedCategory("display")}
+                            >
+                                Display ({widgetShowcases.filter((w) => w.category === "display").length})
                             </Badge>
                             <Badge
                                 variant={selectedCategory === "layout" ? "default" : "outline"}

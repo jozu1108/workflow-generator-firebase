@@ -22,7 +22,7 @@ interface WidgetInfo {
   name: string
   description: string
   icon: keyof typeof LucideIcons
-  category: "Input" | "Capture" | "Selection" | "Layout" | "Automation"
+  category: "Input" | "Capture" | "Selection" | "Layout" | "Automation" | "Display"
 }
 
 const widgets: WidgetInfo[] = [
@@ -179,7 +179,14 @@ const widgets: WidgetInfo[] = [
     description: 'Monitors device location to trigger geofence events.',
     icon: 'Navigation',
     category: 'Automation',
-  }
+  },
+  {
+    type: 'routeMap',
+    name: 'CargoIQ Route Map',
+    description: 'Displays a shipment\'s journey and milestones.',
+    icon: 'Route',
+    category: 'Display',
+  },
 ]
 
 interface WidgetSelectorModalProps {

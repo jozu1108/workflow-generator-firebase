@@ -30,7 +30,8 @@ export type WidgetType =
   | 'delivery-order-capture'
   | 'toolbar'
   | 'signature'
-  | 'geoLocationTracker';
+  | 'geoLocationTracker'
+  | 'routeMap';
 
 export interface StepWidget {
   id: string;
@@ -561,4 +562,21 @@ export interface Milestone {
   icon?: string;
   updatesTaskStatus?: Task['status'];
   distributionGroups?: string[];
+}
+
+// CargoIQ Route Map
+export interface RouteMapMilestone {
+  code: string; // e.g., 'RCS', 'DEP'
+  description: string;
+  location: string; // Airport code or warehouse code
+  plannedDateTime?: string; // ISO 8601
+  actualDateTime?: string; // ISO 8601
+  status: 'Pending' | 'Completed' | 'Delayed' | 'At Risk';
+}
+
+export interface RouteMap {
+  awb: string;
+  origin: string;
+  destination: string;
+  milestones: RouteMapMilestone[];
 }

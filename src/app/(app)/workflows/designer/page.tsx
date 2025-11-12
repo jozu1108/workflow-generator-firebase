@@ -29,6 +29,7 @@ import {
   Tablet,
   HardDrive,
   Check,
+  MapPin,
 } from "lucide-react"
 import {
   DndContext,
@@ -1101,6 +1102,12 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
     const milestones = selectedStep.milestones || [];
     const stepWidgets = selectedStep.widgets.filter(w => !['step-header', 'step-footer', 'progress-bar', 'toolbar'].includes(w.type));
 
+    // Get all widgets from previous steps that are location selectors
+    const previousLocationWidgets = steps
+        .slice(0, selectedStepIndex)
+        .flatMap(s => s.widgets)
+        .filter(w => w.type === 'location');
+
     const handleAddMilestone = () => {
         const newMilestone: MilestoneDefinition = {
             id: uuidv4(),
@@ -1155,7 +1162,10 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
     };
 
     const handleTriggerChange = (index: number, triggerType: MilestoneTrigger['type']) => {
-      const newTrigger: MilestoneTrigger = { type: triggerType, widgetIds: [] };
+      const newTrigger: MilestoneTrigger = { type: triggerType };
+      if (triggerType === 'onWidgetValid') {
+        newTrigger.widgetIds = [];
+      }
       handleUpdateMilestone(index, { trigger: newTrigger });
     };
     
@@ -1222,6 +1232,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
                                                     <SelectItem value="onStepEntry">On Step Entry</SelectItem>
                                                     <SelectItem value="onStepValid">On Step Valid</SelectItem>
                                                     <SelectItem value="onWidgetValid">On Widget(s) Valid</SelectItem>
+                                                    <SelectItem value="onGeoEnter">On Geo-Location Entry</SelectItem>
                                                     <SelectItem value="custom">Custom Event</SelectItem>
                                                 </SelectContent>
                                             </Select>
@@ -1252,6 +1263,25 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
                                                         ))}
                                                     </DropdownMenuContent>
                                                 </DropdownMenu>
+                                            </div>
+                                        )}
+                                        {milestone.trigger?.type === 'onGeoEnter' && (
+                                            <div className="space-y-3">
+                                                <div className="space-y-2">
+                                                    <Label className="text-xs">Target Location Widget</Label>
+                                                    <Select value={milestone.trigger.targetLocationWidgetId || ''} onValueChange={(value) => handleTriggerDetailChange(index, { targetLocationWidgetId: value })}>
+                                                        <SelectTrigger><SelectValue placeholder="Select location widget..."/></SelectTrigger>
+                                                        <SelectContent>
+                                                            {previousLocationWidgets.map(w => (
+                                                                <SelectItem key={w.id} value={w.id}>{w.label}</SelectItem>
+                                                            ))}
+                                                        </SelectContent>
+                                                    </Select>
+                                                </div>
+                                                 <div className="space-y-2">
+                                                    <Label className="text-xs">Radius (meters)</Label>
+                                                    <Input type="number" value={milestone.trigger.radius || 100} onChange={e => handleTriggerDetailChange(index, { radius: parseInt(e.target.value, 10) || 0 })} placeholder="e.g. 100"/>
+                                                </div>
                                             </div>
                                         )}
                                         {milestone.trigger?.type === 'custom' && (

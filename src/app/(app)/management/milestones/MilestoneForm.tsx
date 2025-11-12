@@ -19,8 +19,7 @@ import type { Milestone } from '@/lib/definitions';
 import { useFirestore } from '@/firebase';
 import { collection, doc, addDoc, setDoc } from 'firebase/firestore';
 import { Textarea } from '@/components/ui/textarea';
-import { ImageIcon, Trash2, Loader2, PlusCircle } from 'lucide-react';
-import { useState } from 'react';
+import { Trash2, PlusCircle } from 'lucide-react';
 import { uploadImage } from '@/lib/image-upload';
 import { Label } from '@/components/ui/label';
 import { IconPicker } from '@/components/workflow/IconPicker';
@@ -81,6 +80,14 @@ export function MilestoneForm({ milestone, onSuccess, isInline = false }: Milest
   };
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
+    if (!firestore) {
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'Firestore not available',
+      });
+      return;
+    }
     try {
       const milestoneData = {
         ...values,

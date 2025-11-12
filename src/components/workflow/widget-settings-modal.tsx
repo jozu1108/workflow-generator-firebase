@@ -73,6 +73,20 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIcon
 
   const renderWidgetSpecificSettings = () => {
     switch (widget.type) {
+        case "routeMap":
+            return (
+                 <div className="space-y-2">
+                    <Label>Custom Title</Label>
+                    <Input
+                        value={settings.title || ""}
+                        onChange={(e) => setSettings({ ...settings, title: e.target.value })}
+                        placeholder="e.g. Shipment Journey"
+                    />
+                    <p className="text-xs text-muted-foreground">
+                        Overrides the default widget label.
+                    </p>
+                </div>
+            );
         case "geoLocationTracker":
              return (
                 <div className="space-y-4">

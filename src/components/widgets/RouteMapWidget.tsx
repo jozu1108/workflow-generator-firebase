@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import * as React from 'react';
@@ -11,7 +12,9 @@ import { cn } from '@/lib/utils';
 interface RouteMapWidgetProps {
   value: RouteMap;
   label?: string;
-  settings?: any;
+  settings?: {
+    title?: string;
+  };
 }
 
 const milestoneIcons: { [key: string]: React.FC<React.SVGProps<SVGSVGElement>> } = {
@@ -28,7 +31,7 @@ export function RouteMapWidget({ value, label, settings }: RouteMapWidgetProps) 
     return (
       <Card>
         <CardHeader>
-          <CardTitle>{label || 'Shipment Route Map'}</CardTitle>
+          <CardTitle>{settings?.title || label || 'Shipment Route Map'}</CardTitle>
         </CardHeader>
         <CardContent>
           <p className="text-muted-foreground">No route map data available for this shipment.</p>
@@ -68,7 +71,7 @@ export function RouteMapWidget({ value, label, settings }: RouteMapWidgetProps) 
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Route className="h-6 w-6 text-primary" />
-          <span>{label || 'Shipment Route Map'}</span>
+          <span>{settings?.title || label || 'Shipment Route Map'}</span>
         </CardTitle>
         <CardDescription>
           AWB: <span className="font-mono font-semibold">{awb}</span>

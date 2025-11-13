@@ -1,8 +1,6 @@
 
 'use client';
 
-import { uploadFileAction } from "@/app/(app)/actions/upload-actions";
-
 export async function uploadImage(file: File | string, path: string): Promise<string> {
     console.log(`[uploadImage] Starting upload for path: ${path}`);
     
@@ -22,8 +20,18 @@ export async function uploadImage(file: File | string, path: string): Promise<st
 
         formData.append('path', path);
 
-        console.log(`[uploadImage] Invoking server action for upload...`);
-        const result = await uploadFileAction(formData);
+        console.log(`[uploadImage] POSTing to /api/upload...`);
+        const response = await fetch('/api/upload', {
+            method: 'POST',
+            body: formData,
+        });
+
+        if (!response.ok) {
+            const errorBody = await response.text();
+            throw new Error(`Upload failed with status ${response.status}: ${errorBody}`);
+        }
+
+        const result = await response.json();
 
         if (result.error) {
             throw new Error(result.error);

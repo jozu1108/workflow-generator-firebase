@@ -1,4 +1,5 @@
 
+
 "use client"
 
 import React from "react"
@@ -249,7 +250,7 @@ function SortableWidgetCard({
             return <IconComponent className="h-6 w-6" />;
         }
         return <span className="text-2xl">{iconName}</span>;
-    }
+    };
 
 
     switch (widget.type) {
@@ -620,8 +621,10 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
   const handleWorkflowIconUpload = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
+      console.log('[handleWorkflowIconUpload] File selected:', file.name);
       try {
         const downloadURL = await uploadImage(file, 'workflow-icons');
+        console.log('[handleWorkflowIconUpload] Upload success, URL:', downloadURL);
         setIcon(downloadURL);
       } catch (error) {
         console.error("Workflow icon upload failed:", error);
@@ -633,8 +636,10 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
     if (selectedStepIndex === null) return;
     const file = e.target.files?.[0];
     if (file) {
+      console.log(`[handleStepIconUpload] File selected for step ${selectedStepIndex}:`, file.name);
       try {
         const downloadURL = await uploadImage(file, 'step-icons');
+        console.log(`[handleStepIconUpload] Upload success for step, URL:`, downloadURL);
         handleUpdateStep(selectedStepIndex, { icon: downloadURL });
       } catch (error) {
         console.error("Step icon upload failed:", error);
@@ -653,8 +658,10 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
     if (selectedWidgetIndex === null || selectedStepIndex === null) return;
     const file = e.target.files?.[0];
     if (file) {
+      console.log(`[handleWidgetIconUpload] File selected for widget ${selectedWidgetIndex}:`, file.name);
       try {
         const downloadURL = await uploadImage(file, 'widget-icons');
+        console.log(`[handleWidgetIconUpload] Upload success for widget, URL:`, downloadURL);
         const currentWidget = steps[selectedStepIndex].widgets[selectedWidgetIndex];
         const updatedSettings = { ...currentWidget.settings, icon: downloadURL };
         handleUpdateWidget(selectedWidgetIndex, { settings: updatedSettings });

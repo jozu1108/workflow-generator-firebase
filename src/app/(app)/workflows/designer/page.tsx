@@ -133,7 +133,7 @@ function SortableStepCard({
     opacity: isDragging ? 0.5 : 1,
   }
 
-  const renderIcon = (iconName: string) => {
+  const renderIcon = (iconName?: string) => {
     if (!iconName) return <span className="text-2xl">📝</span>;
     if (iconName.startsWith('data:') || iconName.startsWith('http')) {
       return <img src={iconName} alt="step icon" className="h-8 w-8 object-contain" />;
@@ -917,7 +917,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
   }
 
   const renderStepWidgets = (step: WorkflowStep, inPreview: boolean = false) => {
-    const renderStepIcon = (iconName: string) => {
+    const renderStepIcon = (iconName?: string) => {
         if (!iconName) return null;
         if (iconName.startsWith("data:") || iconName.startsWith("http")) {
             return <img src={iconName} alt="icon" className="h-6 w-6 object-contain" />;
@@ -1191,8 +1191,11 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
         }
     };
 
-    const renderIcon = (iconName: string | undefined) => {
+    const renderIcon = (iconName?: string) => {
         if (!iconName) return <Milestone className="h-5 w-5" />;
+        if (iconName.startsWith('data:') || iconName.startsWith('http')) {
+            return <img src={iconName} alt="milestone icon" className="h-5 w-5 object-contain" />;
+        }
         const IconComponent = LucideIcons[iconName as keyof typeof LucideIcons];
         return IconComponent ? <IconComponent className="h-5 w-5" /> : <Milestone className="h-5 w-5" />;
     };

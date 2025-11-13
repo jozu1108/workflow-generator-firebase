@@ -21,6 +21,7 @@ import { Switch } from "../ui/switch"
 import { useCollection, useFirestore, useMemoFirebase } from "@/firebase"
 import { getWorkflows } from "@/lib/workflow-storage"
 import { collection } from "firebase/firestore"
+import { Badge } from "@/components/ui/badge"
 
 
 interface WidgetSettingsModalProps {

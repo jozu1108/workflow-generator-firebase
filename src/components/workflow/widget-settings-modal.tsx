@@ -22,6 +22,7 @@ import { useCollection, useFirestore, useMemoFirebase } from "@/firebase"
 import { getWorkflows } from "@/lib/workflow-storage"
 import { collection } from "firebase/firestore"
 import { Badge } from "@/components/ui/badge"
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
 
 interface WidgetSettingsModalProps {
@@ -1075,38 +1076,64 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIcon
         )
 
       case "checklist":
+        const selectedTemplate = checklistTemplates?.find(t => t.id === settings.templateId);
         return (
-            <div className="space-y-4">
-                <div className="space-y-2">
-                    <Label>Checklist Template</Label>
-                    <Select
-                        value={settings.templateId || ''}
-                        onValueChange={(value) => {
-                          const selectedTemplate = checklistTemplates?.find(t => t.id === value);
-                          setSettings({
-                            ...settings,
-                            templateId: value,
-                            // Pre-fill items from template for preview
-                            items: selectedTemplate?.items,
-                          });
-                        }}
-                    >
-                        <SelectTrigger>
-                            <SelectValue placeholder="Select a checklist template..." />
-                        </SelectTrigger>
-                        <SelectContent>
-                            {checklistTemplates?.map(template => (
-                                <SelectItem key={template.id} value={template.id}>
-                                    <div className="flex items-center gap-2">
-                                        <span>{template.name}</span>
-                                        <Badge variant="outline">{template.category}</Badge>
-                                    </div>
-                                </SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
-                </div>
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label>Checklist Template</Label>
+              <Select
+                value={settings.templateId || ''}
+                onValueChange={(value) => {
+                  const newSelectedTemplate = checklistTemplates?.find(t => t.id === value);
+                  setSettings({
+                    ...settings,
+                    templateId: value,
+                    items: newSelectedTemplate?.items, // Keep items in sync
+                  });
+                }}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Select a checklist template..." />
+                </SelectTrigger>
+                <SelectContent>
+                  {checklistTemplates?.map(template => (
+                    <SelectItem key={template.id} value={template.id}>
+                      <div className="flex items-center gap-2">
+                        <span>{template.name}</span>
+                        <Badge variant="outline">{template.category}</Badge>
+                      </div>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
+
+            {selectedTemplate && (
+              <Accordion type="single" collapsible className="w-full">
+                <AccordionItem value="items">
+                  <AccordionTrigger>
+                    View Template Items ({selectedTemplate.items.length})
+                  </AccordionTrigger>
+                  <AccordionContent>
+                    <div className="p-4 bg-muted/50 rounded-lg max-h-60 overflow-y-auto">
+                      <ul className="space-y-2 text-sm">
+                        {selectedTemplate.items.map(item => (
+                          <li key={item.id} className="flex items-start gap-2">
+                            <Check className="h-4 w-4 mt-1 text-primary flex-shrink-0" />
+                            <div>
+                                <span>{item.label}</span>
+                                {item.required && <Badge variant="destructive" className="ml-2 text-xs">Required</Badge>}
+                                {item.description && <p className="text-xs text-muted-foreground">{item.description}</p>}
+                            </div>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </AccordionContent>
+                </AccordionItem>
+              </Accordion>
+            )}
+          </div>
         );
 
       case "photo-id-verification":

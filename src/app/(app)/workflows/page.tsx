@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { Header } from "@/components/common/Header";
@@ -20,7 +19,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { getWorkflows, deleteWorkflow as deleteWorkflowFromStorage } from "@/lib/workflow-storage";
+import { getWorkflows, deleteWorkflow as deleteWorkflowFromStorage, saveWorkflow } from "@/lib/workflow-storage";
 import { getDefaultWorkflows } from "@/lib/default-workflows";
 import type { Workflow } from "@/lib/definitions";
 import { useFirestore } from "@/firebase";
@@ -70,15 +69,22 @@ export default function WorkflowsPage() {
         return <span className="text-2xl">{iconName}</span>;
     };
 
-    const handleDuplicate = (workflowToDuplicate: Workflow) => {
-      const newWorkflow = {
-        ...workflowToDuplicate,
+    const handleDuplicate = async (workflowToDuplicate: Workflow) => {
+      if (!firestore) return;
+
+      const newWorkflow: Workflow = {
+        ...JSON.parse(JSON.stringify(workflowToDuplicate)), // Deep copy
         id: uuidv4(),
         name: `${workflowToDuplicate.name} (Copy)`,
       };
-      // For now, we'll just redirect to the designer with a new workflow object.
-      // In a real app, we might save this first.
-      router.push(`/workflows/designer?id=${newWorkflow.id}`);
+
+      const success = await saveWorkflow(firestore, newWorkflow);
+      if (success) {
+        setWorkflows(prev => [...prev, newWorkflow]);
+        router.push(`/workflows/designer?id=${newWorkflow.id}`);
+      } else {
+        alert('Failed to duplicate workflow.');
+      }
     };
 
     const handleDeleteClick = (id: string) => {

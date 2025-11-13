@@ -30,6 +30,7 @@ import {
   HardDrive,
   Check,
   MapPin,
+  ChevronDown,
 } from "lucide-react"
 import {
   DndContext,
@@ -60,6 +61,7 @@ import { Separator } from "@/components/ui/separator"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator, DropdownMenuGroup, DropdownMenuLabel, DropdownMenuCheckboxItem } from "@/components/ui/dropdown-menu"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import { WorkflowExecutor } from "@/components/workflow/workflow-executor"
 import { MobileDeviceFrame } from "@/components/mobile-device-frame"
 import { saveWorkflow, getWorkflow } from "@/lib/workflow-storage"
@@ -402,6 +404,8 @@ function SortableWidgetCard({
       
       case 'delivery-order-capture':
         return <DeliveryOrderCaptureWidget value={undefined} onChange={() => {}} label={widget.label} />;
+      case 'geoLocationTracker':
+        return <GeoLocationTracker widget={widget} stepMilestones={[]} workflowData={{}} onMilestoneTrigger={() => {}}/>
 
       default:
         return (
@@ -1102,7 +1106,6 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
     const milestones = selectedStep.milestones || [];
     const stepWidgets = selectedStep.widgets.filter(w => !['step-header', 'step-footer', 'progress-bar', 'toolbar'].includes(w.type));
 
-    // Get all widgets from previous steps that are location selectors
     const previousLocationWidgets = steps
         .slice(0, selectedStepIndex)
         .flatMap(s => s.widgets)
@@ -1188,6 +1191,12 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
         }
     };
 
+    const renderIcon = (iconName: string | undefined) => {
+        if (!iconName) return <Milestone className="h-5 w-5" />;
+        const IconComponent = LucideIcons[iconName as keyof typeof LucideIcons];
+        return IconComponent ? <IconComponent className="h-5 w-5" /> : <Milestone className="h-5 w-5" />;
+    };
+
     return (
       <>
         <div className="space-y-4">
@@ -1198,125 +1207,145 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
                     Add Milestone
                 </Button>
             </div>
-            <div className="space-y-3">
-                {milestones.length === 0 ? (
-                    <p className="text-sm text-muted-foreground">No milestones defined for this step. Add one to mark key events.</p>
-                ) : (
-                    milestones.map((milestone, index) => (
-                        <Card key={milestone.id} className="p-3 bg-secondary/50">
-                             <div className="space-y-4">
-                                <div className="flex items-start gap-2">
-                                    <div className="flex-1 space-y-4">
-                                        <Select value={globalMilestones?.find(m => m.code === milestone.code)?.id || ''} onValueChange={(value) => handleSelectGlobalMilestone(index, value)}>
-                                            <SelectTrigger><SelectValue placeholder="Select a milestone..." /></SelectTrigger>
+            {milestones.length === 0 ? (
+                <p className="text-sm text-muted-foreground">No milestones defined for this step. Add one to mark key events.</p>
+            ) : (
+                <Accordion type="multiple" className="space-y-2">
+                {milestones.map((milestone, index) => (
+                  <AccordionItem key={milestone.id} value={milestone.id} className="border-none">
+                    <Card className="overflow-hidden">
+                       <AccordionTrigger className="p-3 hover:bg-accent/50 [&[data-state=open]]:bg-accent/50 [&[data-state=open]>div>svg]:rotate-180">
+                         <div className="flex items-center gap-3 text-left flex-1">
+                            <div className="p-2 bg-primary/10 rounded-lg text-primary text-2xl flex items-center justify-center">
+                                {renderIcon(milestone.icon)}
+                            </div>
+                            <div className="flex-1">
+                                <h4 className="font-semibold text-sm">{milestone.name}</h4>
+                                <p className="text-xs text-muted-foreground">Code: <span className="font-mono bg-muted px-1 py-0.5 rounded">{milestone.code || 'N/A'}</span></p>
+                            </div>
+                            <div className="flex flex-col gap-1 items-end text-xs">
+                                {milestone.trigger && <Badge variant="outline">On: {milestone.trigger.type}</Badge>}
+                                {milestone.updatesTaskStatus && <Badge variant="outline" className="text-blue-600 border-blue-500/50 bg-blue-500/10">Sets Status: {milestone.updatesTaskStatus}</Badge>}
+                            </div>
+                        </div>
+                        <ChevronDown className="h-4 w-4 text-muted-foreground transition-transform duration-200 mr-2" />
+                    </AccordionTrigger>
+                    <AccordionContent>
+                        <div className="p-4 border-t space-y-4">
+                            <div className="flex justify-between items-center">
+                                <h5 className="font-semibold text-sm">Milestone Configuration</h5>
+                                <Button variant="destructive-outline" size="sm" onClick={() => handleDeleteMilestone(index)}>
+                                    <Trash2 className="h-3 w-3 mr-1.5"/>
+                                    Delete
+                                </Button>
+                            </div>
+                           
+                            <Select value={globalMilestones?.find(m => m.code === milestone.code)?.id || ''} onValueChange={(value) => handleSelectGlobalMilestone(index, value)}>
+                                <SelectTrigger><SelectValue placeholder="Select a pre-defined milestone..." /></SelectTrigger>
+                                <SelectContent>
+                                    {globalMilestones?.map(m => (
+                                        <SelectItem key={m.id} value={m.id}>
+                                            <div className="flex items-center gap-2">
+                                                <span>{m.icon || '🚩'}</span>
+                                                <span>{m.name} ({m.code})</span>
+                                            </div>
+                                        </SelectItem>
+                                    ))}
+                                    <SelectItem value="new-milestone" className="text-primary">
+                                        + Create New Milestone...
+                                    </SelectItem>
+                                </SelectContent>
+                            </Select>
+
+                            <div className="space-y-2">
+                                <Label className="text-xs">Trigger</Label>
+                                <Select value={milestone.trigger?.type || 'onStepValid'} onValueChange={(value) => handleTriggerChange(index, value as MilestoneTrigger['type'])}>
+                                    <SelectTrigger><SelectValue /></SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="onStepEntry">On Step Entry</SelectItem>
+                                        <SelectItem value="onStepValid">On Step Valid (Default)</SelectItem>
+                                        <SelectItem value="onStepExit">On Step Exit</SelectItem>
+                                        <SelectItem value="onWidgetValid">On Widget(s) Valid</SelectItem>
+                                        <SelectItem value="onGeoEnter">On Geo-Location Entry</SelectItem>
+                                        <SelectItem value="custom">Custom Event</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+
+                            {milestone.trigger?.type === 'onWidgetValid' && (
+                                <div className="space-y-2">
+                                    <Label className="text-xs">Target Widgets</Label>
+                                    <DropdownMenu>
+                                        <DropdownMenuTrigger asChild>
+                                            <Button variant="outline" className="w-full justify-start text-left font-normal">
+                                               {milestone.trigger.widgetIds && milestone.trigger.widgetIds.length > 0
+                                                    ? `${milestone.trigger.widgetIds.length} widget(s) selected`
+                                                    : "Select widgets..."}
+                                            </Button>
+                                        </DropdownMenuTrigger>
+                                        <DropdownMenuContent className="w-64">
+                                            <DropdownMenuLabel>Select widgets to validate</DropdownMenuLabel>
+                                            <DropdownMenuSeparator />
+                                            {stepWidgets.map(w => (
+                                                <DropdownMenuCheckboxItem
+                                                    key={w.id}
+                                                    checked={milestone.trigger.widgetIds?.includes(w.id)}
+                                                    onCheckedChange={() => handleTriggerWidgetIdToggle(index, w.id)}
+                                                >
+                                                    {w.label}
+                                                </DropdownMenuCheckboxItem>
+                                            ))}
+                                        </DropdownMenuContent>
+                                    </DropdownMenu>
+                                </div>
+                            )}
+                             {milestone.trigger?.type === 'onGeoEnter' && (
+                                <div className="space-y-3">
+                                    <div className="space-y-2">
+                                        <Label className="text-xs">Target Location Widget</Label>
+                                        <Select value={milestone.trigger.targetLocationWidgetId || ''} onValueChange={(value) => handleTriggerDetailChange(index, { targetLocationWidgetId: value })}>
+                                            <SelectTrigger><SelectValue placeholder="Select location widget..."/></SelectTrigger>
                                             <SelectContent>
-                                                {globalMilestones?.map(m => (
-                                                    <SelectItem key={m.id} value={m.id}>
-                                                        <div className="flex items-center gap-2">
-                                                            <span>{m.icon || '🚩'}</span>
-                                                            <span>{m.name} ({m.code})</span>
-                                                        </div>
-                                                    </SelectItem>
+                                                {previousLocationWidgets.map(w => (
+                                                    <SelectItem key={w.id} value={w.id}>{w.label}</SelectItem>
                                                 ))}
-                                                <SelectItem value="new-milestone" className="text-primary">
-                                                    + Create New Milestone...
-                                                </SelectItem>
                                             </SelectContent>
                                         </Select>
-
-                                        <div className="space-y-2">
-                                            <Label className="text-xs">Trigger</Label>
-                                            <Select value={milestone.trigger?.type || 'onStepValid'} onValueChange={(value) => handleTriggerChange(index, value as MilestoneTrigger['type'])}>
-                                                <SelectTrigger><SelectValue /></SelectTrigger>
-                                                <SelectContent>
-                                                    <SelectItem value="onStepEntry">On Step Entry</SelectItem>
-                                                    <SelectItem value="onStepValid">On Step Valid (Default)</SelectItem>
-                                                    <SelectItem value="onStepExit">On Step Exit</SelectItem>
-                                                    <SelectItem value="onWidgetValid">On Widget(s) Valid</SelectItem>
-                                                    <SelectItem value="onGeoEnter">On Geo-Location Entry</SelectItem>
-                                                    <SelectItem value="custom">Custom Event</SelectItem>
-                                                </SelectContent>
-                                            </Select>
-                                        </div>
-
-                                        {milestone.trigger?.type === 'onWidgetValid' && (
-                                            <div className="space-y-2">
-                                                <Label className="text-xs">Target Widgets</Label>
-                                                <DropdownMenu>
-                                                    <DropdownMenuTrigger asChild>
-                                                        <Button variant="outline" className="w-full justify-start text-left font-normal">
-                                                           {milestone.trigger.widgetIds && milestone.trigger.widgetIds.length > 0
-                                                                ? `${milestone.trigger.widgetIds.length} widget(s) selected`
-                                                                : "Select widgets..."}
-                                                        </Button>
-                                                    </DropdownMenuTrigger>
-                                                    <DropdownMenuContent className="w-64">
-                                                        <DropdownMenuLabel>Select widgets to validate</DropdownMenuLabel>
-                                                        <DropdownMenuSeparator />
-                                                        {stepWidgets.map(w => (
-                                                            <DropdownMenuCheckboxItem
-                                                                key={w.id}
-                                                                checked={milestone.trigger.widgetIds?.includes(w.id)}
-                                                                onCheckedChange={() => handleTriggerWidgetIdToggle(index, w.id)}
-                                                            >
-                                                                {w.label}
-                                                            </DropdownMenuCheckboxItem>
-                                                        ))}
-                                                    </DropdownMenuContent>
-                                                </DropdownMenu>
-                                            </div>
-                                        )}
-                                        {milestone.trigger?.type === 'onGeoEnter' && (
-                                            <div className="space-y-3">
-                                                <div className="space-y-2">
-                                                    <Label className="text-xs">Target Location Widget</Label>
-                                                    <Select value={milestone.trigger.targetLocationWidgetId || ''} onValueChange={(value) => handleTriggerDetailChange(index, { targetLocationWidgetId: value })}>
-                                                        <SelectTrigger><SelectValue placeholder="Select location widget..."/></SelectTrigger>
-                                                        <SelectContent>
-                                                            {previousLocationWidgets.map(w => (
-                                                                <SelectItem key={w.id} value={w.id}>{w.label}</SelectItem>
-                                                            ))}
-                                                        </SelectContent>
-                                                    </Select>
-                                                </div>
-                                                 <div className="space-y-2">
-                                                    <Label className="text-xs">Radius (meters)</Label>
-                                                    <Input type="number" value={milestone.trigger.radius || 100} onChange={e => handleTriggerDetailChange(index, { radius: parseInt(e.target.value, 10) || 0 })} placeholder="e.g. 100"/>
-                                                </div>
-                                            </div>
-                                        )}
-                                        {milestone.trigger?.type === 'custom' && (
-                                            <div className="space-y-2">
-                                                <Label className="text-xs">Custom Event Name</Label>
-                                                <Input value={milestone.trigger.customEventName || ''} onChange={e => handleTriggerDetailChange(index, { customEventName: e.target.value })} placeholder="e.g., 'item-scanned'"/>
-                                            </div>
-                                        )}
-
-                                        <div className="space-y-2">
-                                            <Label className="text-xs">Set Task Status (Optional)</Label>
-                                            <Select
-                                                value={milestone.updatesTaskStatus || 'none'}
-                                                onValueChange={value => handleUpdateMilestoneStatus(index, value === 'none' ? undefined : (value as Task['status']))}
-                                            >
-                                                <SelectTrigger><SelectValue placeholder="Don't change status" /></SelectTrigger>
-                                                <SelectContent>
-                                                    <SelectItem value="none">Don't change status</SelectItem>
-                                                    {taskStatuses.map(status => (
-                                                    <SelectItem key={status} value={status}>{status.charAt(0).toUpperCase() + status.slice(1)}</SelectItem>
-                                                    ))}
-                                                </SelectContent>
-                                            </Select>
-                                        </div>
                                     </div>
-                                    <Button variant="ghost" size="icon" className="mt-1 flex-shrink-0" onClick={() => handleDeleteMilestone(index)}>
-                                        <Trash2 className="h-4 w-4 text-destructive" />
-                                    </Button>
+                                     <div className="space-y-2">
+                                        <Label className="text-xs">Radius (meters)</Label>
+                                        <Input type="number" value={milestone.trigger.radius || 100} onChange={e => handleTriggerDetailChange(index, { radius: parseInt(e.target.value, 10) || 0 })} placeholder="e.g. 100"/>
+                                    </div>
                                 </div>
+                            )}
+                            {milestone.trigger?.type === 'custom' && (
+                                <div className="space-y-2">
+                                    <Label className="text-xs">Custom Event Name</Label>
+                                    <Input value={milestone.trigger.customEventName || ''} onChange={e => handleTriggerDetailChange(index, { customEventName: e.target.value })} placeholder="e.g., 'item-scanned'"/>
+                                </div>
+                            )}
+                            <div className="space-y-2">
+                                <Label className="text-xs">Set Task Status (Optional)</Label>
+                                <Select
+                                    value={milestone.updatesTaskStatus || 'none'}
+                                    onValueChange={value => handleUpdateMilestoneStatus(index, value === 'none' ? undefined : (value as Task['status']))}
+                                >
+                                    <SelectTrigger><SelectValue placeholder="Don't change status" /></SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="none">Don't change status</SelectItem>
+                                        {taskStatuses.map(status => (
+                                        <SelectItem key={status} value={status}>{status.charAt(0).toUpperCase() + status.slice(1)}</SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
                             </div>
-                        </Card>
-                    ))
-                )}
-            </div>
+                        </div>
+                    </AccordionContent>
+                    </Card>
+                  </AccordionItem>
+                ))}
+                </Accordion>
+            )}
         </div>
         <MilestoneDialog
             open={milestoneDialogOpen}
@@ -1804,7 +1833,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
                       />
                     </div>
                     <div className="flex items-center gap-2">
-                      <Checkbox
+                      <Switch
                         id="fullscreen"
                         checked={selectedStep.fullScreen}
                         onCheckedChange={(checked) =>
@@ -1816,7 +1845,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
                       </Label>
                     </div>
                      <div className="flex items-center gap-2">
-                      <Checkbox
+                      <Switch
                         id="autoAdvance"
                         checked={selectedStep.autoAdvance || false}
                         onCheckedChange={(checked) =>
@@ -1867,6 +1896,7 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
           widget={selectedStep.widgets[selectedWidgetIndex]}
           onSave={(updates) => handleUpdateWidget(selectedWidgetIndex, updates)}
           onIconUpload={handleWidgetIconUpload}
+          workflowSteps={steps.map(s => ({ id: s.id, name: s.name, widgets: s.widgets }))}
         />
       )}
     </div>

@@ -44,15 +44,15 @@ body {
   }
 
   .dark {
-    --background: 224 71% 4%;
+    --background: 222 47% 11%;
     --foreground: 210 40% 98%;
-    --card: 224 71% 9%;
+    --card: 222 47% 14%;
     --card-foreground: 210 40% 98%;
-    --popover: 224 71% 9%;
+    --popover: 222 47% 9%;
     --popover-foreground: 210 40% 98%;
     --primary: 210 100% 50%;
     --primary-foreground: 224 71% 4%;
-    --secondary: 217.2 32.6% 17.5%;
+    --secondary: 222 47% 18%;
     --secondary-foreground: 210 40% 98%;
     --muted: 217.2 32.6% 17.5%;
     --muted-foreground: 215 20.2% 65.1%;
@@ -69,18 +69,18 @@ body {
     --chart-3: 30 80% 55%;
     --chart-4: 280 65% 60%;
     --chart-5: 340 75% 55%;
-    --sidebar-background: 224 71% 4%;
+    --sidebar-background: 222 47% 8%;
     --sidebar-foreground: 213 31% 91%;
     --sidebar-primary: 210 100% 50%;
     --sidebar-primary-foreground: 224 71% 4%;
-    --sidebar-accent: 224 71% 14%;
+    --sidebar-accent: 222 47% 14%;
     --sidebar-accent-foreground: 213 31% 91%;
-    --sidebar-border: 224 71% 14%;
+    --sidebar-border: 222 47% 14%;
     --sidebar-ring: 210 100% 50%;
   }
 
   .dark {
-    background-image: linear-gradient(to bottom, hsl(224, 71%, 4%), hsl(260, 50%, 8%));
+    background-image: linear-gradient(to bottom, hsl(222, 47%, 11%), hsl(222, 47%, 15%));
   }
   
   .dark .bg-card, .dark .bg-popover, .dark .bg-sidebar, .dark .bg-secondary, .dark .bg-muted {

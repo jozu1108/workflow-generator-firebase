@@ -30,7 +30,7 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { ChevronLeft, ChevronRight, Check, X } from "lucide-react"
+import { ChevronLeft, ChevronRight, Check, X, Edit3 } from "lucide-react"
 import { CarrierSelector } from "@/components/widgets/carrier-selector"
 import { DriverSelector } from "@/components/widgets/driver-selector"
 import { PhotoIDVerification } from "@/components/widgets/photo-id-verification"
@@ -61,9 +61,11 @@ interface WorkflowExecutorProps {
   onComplete: (data: {stepData: Record<string, any>, milestoneHistory: TriggeredMilestone[], finalStatus: Task['status']}) => void
   onCancel: () => void
   inlineSelectors?: boolean;
+  isPreview?: boolean;
+  onEditStep?: (stepIndex: number) => void;
 }
 
-export function WorkflowExecutor({ workflow, onComplete, onCancel, inlineSelectors = false }: WorkflowExecutorProps) {
+export function WorkflowExecutor({ workflow, onComplete, onCancel, inlineSelectors = false, isPreview = false, onEditStep }: WorkflowExecutorProps) {
   const [currentStepIndex, setCurrentStepIndex] = useState(0)
   const [stepData, setStepData] = useState<Record<string, any>>({})
   const [dialogWidget, setDialogWidget] = useState<StepWidget | null>(null);
@@ -464,6 +466,14 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, inlineSelecto
 
     return (
       <div className="space-y-6">
+        {isPreview && (
+            <div className="flex items-center gap-2">
+                <Button variant="secondary" size="sm" onClick={() => onEditStep?.(currentStepIndex)} className="gap-2">
+                    <Edit3 className="h-4 w-4" />
+                    Edit this step
+                </Button>
+            </div>
+        )}
         {hasWidgets && (
           <div className="space-y-6">
             {contentWidgets.map((widget) => (

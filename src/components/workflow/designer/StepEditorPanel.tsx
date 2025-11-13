@@ -58,6 +58,7 @@ import { SignaturePad } from "@/components/widgets/SignaturePad";
 import { Toolbar } from "@/components/widgets/Toolbar";
 import { GeoLocationTracker } from "@/components/widgets/GeoLocationTracker";
 import { IconPicker } from "@/components/workflow/IconPicker"
+import { SwitchPanel } from "@/components/widgets/SwitchPanel"
 
 const DeliveryOrderCaptureWidget = lazy(() => import('@/components/widgets/DeliveryOrderCaptureWidget').then(m => ({ default: m.DeliveryOrderCaptureWidget })));
 
@@ -264,7 +265,17 @@ export function StepEditorPanel({ workflow, selectedStepIndex, onUpdateWorkflow 
 
               {workflow.steps.length > 0 ? (
                 <MobileDeviceFrame device={selectedDevice}>
-                    <WorkflowExecutor workflow={workflow} onComplete={() => {}} onCancel={() => {}} inlineSelectors={true} />
+                    <WorkflowExecutor
+                        workflow={workflow}
+                        onComplete={() => {}}
+                        onCancel={() => {}}
+                        inlineSelectors={true}
+                        isPreview={true}
+                        onEditStep={(stepIndex) => {
+                            setPreviewMode(false);
+                            onUpdateWorkflow(workflow); // onSelectStep is on the parent, so we pass a dummy update to trigger re-render if needed
+                        }}
+                    />
                 </MobileDeviceFrame>
               ) : (
                 <div className="flex items-center justify-center h-full text-center py-12 text-muted-foreground text-sm">
@@ -481,6 +492,8 @@ function SortableWidgetCard({
   
   
       switch (widget.type) {
+        case "switch-panel":
+          return <SwitchPanel onAction={() => {}} settings={widget.settings} />;
         case "step-header":
           return <StepHeader 
             title={widget.settings?.title || step.name || "Step Title"} 
@@ -991,4 +1004,3 @@ function MilestoneSettings({ selectedStep, selectedStepIndex, workflowSteps, han
       </>
     )
   }
-

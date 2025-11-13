@@ -9,7 +9,7 @@ export type WidgetType =
   | 'location'
   | 'numberInput'
   | 'textInput'
-  | 'switchPanel'
+  | 'switch-panel'
   | 'door-selector'
   | 'carrier-selector'
   | 'driver-selector'

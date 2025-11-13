@@ -187,6 +187,13 @@ const widgets: WidgetInfo[] = [
     icon: 'Route',
     category: 'Display',
   },
+  {
+    type: "manifests",
+    name: "Manifests List",
+    description: "Displays a list of inbound or outbound manifests.",
+    icon: "Container",
+    category: "Display"
+  }
 ]
 
 interface WidgetSelectorModalProps {

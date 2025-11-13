@@ -31,7 +31,8 @@ export type WidgetType =
   | 'toolbar'
   | 'signature'
   | 'geoLocationTracker'
-  | 'routeMap';
+  | 'routeMap'
+  | 'manifests';
 
 export interface StepWidget {
   id: string;
@@ -579,4 +580,18 @@ export interface RouteMap {
   origin: string;
   destination: string;
   milestones: RouteMapMilestone[];
+}
+
+// Manifests Widget
+export interface Manifest {
+  id: string;
+  type: 'inbound' | 'outbound';
+  source: 'Incoming Flight' | 'Unload Task' | 'Manual Upload';
+  status: 'Arrived' | 'Processing' | 'Departed' | 'Completed';
+  flightNumber?: string;
+  origin?: string;
+  destination?: string;
+  itemCount: number;
+  eta?: Date;
+  timestamp: Date;
 }

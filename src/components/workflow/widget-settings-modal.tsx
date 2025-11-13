@@ -73,6 +73,31 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIcon
 
   const renderWidgetSpecificSettings = () => {
     switch (widget.type) {
+        case "manifests":
+            return (
+                <div className="space-y-4">
+                    <div className="space-y-2">
+                        <Label>Data Source</Label>
+                        <Select value={settings.sourceType || "mock"} onValueChange={(value) => setSettings({ ...settings, sourceType: value })}>
+                            <SelectTrigger><SelectValue /></SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="mock">Mock Data</SelectItem>
+                                <SelectItem value="api">REST API</SelectItem>
+                            </SelectContent>
+                        </Select>
+                    </div>
+                    {settings.sourceType === 'api' && (
+                        <div className="space-y-2">
+                            <Label>API Endpoint URL</Label>
+                            <Input
+                                value={settings.apiUrl || ""}
+                                onChange={(e) => setSettings({ ...settings, apiUrl: e.target.value })}
+                                placeholder="https://api.example.com/manifests"
+                            />
+                        </div>
+                    )}
+                </div>
+            );
         case "routeMap":
             return (
                  <div className="space-y-2">

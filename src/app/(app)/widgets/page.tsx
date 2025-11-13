@@ -31,6 +31,7 @@ import {
                                             FileScan,
                                             PenSquare,
                                             Route,
+                                            Container,
                                             } from "lucide-react"
 import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -64,6 +65,7 @@ const DeliveryOrderCaptureWidget = lazy(() => import('@/components/widgets/Deliv
 const SignaturePad = lazy(() => import('@/components/widgets/SignaturePad').then(m => ({ default: m.SignaturePad })));
 const GeoLocationTracker = lazy(() => import('@/components/widgets/GeoLocationTracker').then(m => ({ default: m.GeoLocationTracker })));
 const RouteMapWidget = lazy(() => import('@/components/widgets/RouteMapWidget').then(m => ({ default: m.RouteMapWidget })));
+const ManifestsWidget = lazy(() => import('@/components/widgets/ManifestsWidget').then(m => ({ default: m.ManifestsWidget })));
 
 
 import { Label } from "@/components/ui/label"
@@ -85,6 +87,14 @@ interface WidgetShowcase {
 }
 
 const widgetShowcases: WidgetShowcase[] = [
+    {
+        type: "manifests",
+        name: "Manifests List",
+        description: "Displays a list of inbound or outbound shipment manifests with configurable data sources.",
+        icon: <Container className="h-8 w-8" />,
+        category: "display",
+        features: ["Inbound/Outbound Tabs", "Search & Filter", "Configurable Data Source (API, Mock)", "Real-time updates"],
+    },
     {
         type: "routeMap",
         name: "CargoIQ Route Map",
@@ -349,6 +359,8 @@ function WidgetPreview({ widgetType }: { widgetType: WidgetType }) {
   
   const renderWidget = () => {
     switch (widgetType) {
+      case "manifests":
+        return <ManifestsWidget />;
       case "routeMap":
         const mockFWBData = {
           airWaybill: { awbNumber: { airlinePrefix: '123', serialNo: '45678901' }, originAirport: 'JFK', destinationAirport: 'LAX' },

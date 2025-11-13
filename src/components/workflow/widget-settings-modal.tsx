@@ -248,6 +248,14 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIcon
                                             <SelectItem value="text-only">Text Only</SelectItem>
                                         </SelectContent>
                                     </Select>
+                                    <div className="space-y-1">
+                                        <Label className="text-xs">Background Color</Label>
+                                        <Input placeholder="e.g. #4f46e5" value={button.color || ''} onChange={(e) => updateButton(index, { color: e.target.value })} />
+                                    </div>
+                                    <div className="space-y-1">
+                                        <Label className="text-xs">Text Color</Label>
+                                        <Input placeholder="e.g. #ffffff" value={button.textColor || ''} onChange={(e) => updateButton(index, { textColor: e.target.value })} />
+                                    </div>
                                 </div>
                                 <Button variant="ghost" size="icon" className="mt-2" onClick={() => removeButton(index)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
                             </Card>

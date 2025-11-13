@@ -1,4 +1,5 @@
 
+
 "use client"
 
 import * as React from "react"
@@ -12,7 +13,9 @@ interface ToolbarButton {
   label: string
   icon?: keyof typeof LucideIcons
   widgetType: WidgetType
-  displayMode?: "icon-only" | "text-only" | "icon-and-text"
+  displayMode?: "icon-only" | "text-only" | "icon-and-text",
+  color?: string;
+  textColor?: string;
 }
 
 interface ToolbarProps {
@@ -36,8 +39,8 @@ export function Toolbar({ onActionClick, settings }: ToolbarProps) {
   const isInline = position === 'inline';
 
   const toolbarClasses = cn(
-    "flex gap-2 z-40",
-    isFloating && "fixed p-2 bg-background/80 backdrop-blur-sm rounded-lg shadow-lg border left-1/2 -translate-x-1/2",
+    "flex gap-3 z-40",
+    isFloating && "fixed p-2 bg-background/80 backdrop-blur-sm rounded-xl shadow-lg border left-1/2 -translate-x-1/2",
     position === 'floating-top' && 'top-4',
     position === 'floating-bottom' && 'bottom-4',
     isStaticEdge && "w-full rounded-none border-x-0 p-2 bg-background/80 backdrop-blur-sm",
@@ -59,15 +62,28 @@ export function Toolbar({ onActionClick, settings }: ToolbarProps) {
         const Icon = button.icon ? LucideIcons[button.icon] as React.ElementType : null
         const displayMode = button.displayMode || "icon-and-text"
 
+        const buttonStyle: React.CSSProperties = {
+            '--button-bg': button.color,
+            '--button-text': button.textColor,
+            '--button-bg-hover': button.color ? `${button.color}E6` : undefined, // Add alpha for hover
+        } as React.CSSProperties;
+
+
         return (
           <Button
             key={button.id}
-            variant="outline"
-            className="h-auto flex-col p-2 gap-1"
+            variant="default"
+            className={cn(
+                "h-auto flex-col p-3 gap-1.5 rounded-lg text-xs font-semibold shadow-sm transition-all duration-200 transform hover:scale-105 active:scale-95",
+                button.color ? 'bg-[--button-bg] hover:bg-[--button-bg-hover]' : 'bg-gradient-to-br from-primary to-primary/80',
+                button.textColor ? 'text-[--button-text]' : 'text-primary-foreground',
+                displayMode === 'icon-only' && 'w-14 h-14 aspect-square',
+            )}
+            style={buttonStyle}
             onClick={() => onActionClick(button.widgetType)}
           >
-            {Icon && displayMode !== "text-only" && <Icon className="h-5 w-5" />}
-            {displayMode !== "icon-only" && <span className="text-xs">{button.label}</span>}
+            {Icon && displayMode !== "text-only" && <Icon className="h-6 w-6" />}
+            {displayMode !== "icon-only" && <span className="text-center">{button.label}</span>}
           </Button>
         )
       })}

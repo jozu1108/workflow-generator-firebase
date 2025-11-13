@@ -60,12 +60,13 @@ interface WorkflowExecutorProps {
   workflow: Workflow
   onComplete: (data: {stepData: Record<string, any>, milestoneHistory: TriggeredMilestone[], finalStatus: Task['status']}) => void
   onCancel: () => void
+  onStepChange?: (stepIndex: number) => void;
   inlineSelectors?: boolean;
   isPreview?: boolean;
   onEditStep?: (stepIndex: number) => void;
 }
 
-export function WorkflowExecutor({ workflow, onComplete, onCancel, inlineSelectors = false, isPreview = false, onEditStep }: WorkflowExecutorProps) {
+export function WorkflowExecutor({ workflow, onComplete, onCancel, onStepChange, inlineSelectors = false, isPreview = false, onEditStep }: WorkflowExecutorProps) {
   const [currentStepIndex, setCurrentStepIndex] = useState(0)
   const [stepData, setStepData] = useState<Record<string, any>>({})
   const [dialogWidget, setDialogWidget] = useState<StepWidget | null>(null);
@@ -117,6 +118,10 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, inlineSelecto
     const entryMilestones = currentStep.milestones?.filter(m => m.trigger?.type === 'onStepEntry') || [];
     triggerMilestones(entryMilestones);
   }, [currentStepIndex, currentStep.milestones, triggerMilestones]);
+
+  useEffect(() => {
+    onStepChange?.(currentStepIndex);
+  }, [currentStepIndex, onStepChange]);
 
 
   const isValueFilled = (value: any): boolean => {

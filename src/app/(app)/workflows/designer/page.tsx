@@ -1,4 +1,5 @@
 
+
 "use client"
 
 import React, { useState, useRef, useEffect, useCallback, lazy, Suspense } from "react"
@@ -25,17 +26,23 @@ function DesignerPageInternal() {
     const router = useRouter();
     const searchParams = useSearchParams();
     const workflowId = searchParams.get("id");
+    const stepIndexParam = searchParams.get("step");
     const firestore = useFirestore();
+
+    const [initialStep, setInitialStep] = useState<number | null>(null);
 
     useEffect(() => {
         if (workflowId) {
             getWorkflow(firestore, workflowId).then(wf => {
               setWorkflow(wf || null);
+              if (stepIndexParam) {
+                  setInitialStep(parseInt(stepIndexParam, 10));
+              }
             });
         } else {
             setWorkflow(null); // Explicitly set to null for "Create New"
         }
-    }, [workflowId, firestore]);
+    }, [workflowId, stepIndexParam, firestore]);
 
     const handleBack = () => {
         setWorkflow(null);
@@ -93,7 +100,7 @@ function DesignerPageInternal() {
         )
     }
 
-    return <WorkflowBuilder workflow={workflow} setWorkflow={setWorkflow} onBack={handleBack} />;
+    return <WorkflowBuilder workflow={workflow} setWorkflow={setWorkflow} onBack={handleBack} initialStep={initialStep}/>;
 }
 
 export default function DesignerPage() {
@@ -108,14 +115,25 @@ interface WorkflowBuilderProps {
   workflow: Workflow;
   onBack: () => void;
   setWorkflow: (workflow: Workflow) => void;
+  initialStep?: number | null;
 }
 
-function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps) {
+function WorkflowBuilder({ workflow, onBack, setWorkflow, initialStep }: WorkflowBuilderProps) {
   const [selectedStepIndex, setSelectedStepIndex] = useState<number | null>(
     (workflow?.steps?.length || 0) > 0 ? 0 : null
   );
   const [saving, setSaving] = useState(false);
   const firestore = useFirestore();
+
+  useEffect(() => {
+    if (initialStep !== null && initialStep < (workflow?.steps?.length || 0)) {
+        setSelectedStepIndex(initialStep);
+    } else if ((workflow?.steps?.length || 0) > 0) {
+        setSelectedStepIndex(0);
+    } else {
+        setSelectedStepIndex(null);
+    }
+  }, [initialStep, workflow?.steps?.length]);
 
   const handleUpdateWorkflow = (updates: Partial<Workflow>) => {
     setWorkflow({ ...workflow, ...updates });

@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { Suspense, useEffect, useState } from "react";
@@ -9,7 +10,7 @@ import { getWorkflow } from "@/lib/workflow-storage";
 import type { Workflow, Task, TriggeredMilestone } from "@/lib/definitions";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { AlertTriangle, Loader2, Smartphone, Tablet, HardDrive } from "lucide-react";
+import { AlertTriangle, Loader2, Smartphone, Tablet, HardDrive, Edit3 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useFirestore, useUser } from "@/firebase";
@@ -41,7 +42,7 @@ function ExecutePageComponent() {
   const { toast } = useToast();
   const { user } = useUser();
   const [selectedDevice, setSelectedDevice] = useState(devicePresets[0]);
-
+  const [currentStepIndex, setCurrentStepIndex] = useState(0);
 
   useEffect(() => {
     if (workflowId && firestore) {
@@ -113,6 +114,12 @@ function ExecutePageComponent() {
     router.push("/workflows");
   };
   
+  const handleEditClick = () => {
+    if (workflow) {
+      router.push(`/workflows/designer?id=${workflow.id}&step=${currentStepIndex}`);
+    }
+  };
+
 
   if (workflow === undefined) {
     return (
@@ -163,7 +170,7 @@ function ExecutePageComponent() {
         title={`Executing: ${workflow.name}`}
         description="Follow the steps to complete the workflow."
       >
-        <div className="ml-auto">
+        <div className="ml-auto flex items-center gap-2">
              <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                     <Button variant="outline" className="w-full">
@@ -203,6 +210,10 @@ function ExecutePageComponent() {
                     </DropdownMenuGroup>
                 </DropdownMenuContent>
             </DropdownMenu>
+             <Button variant="outline" onClick={handleEditClick} className="gap-2">
+                <Edit3 className="h-4 w-4" />
+                Edit
+            </Button>
         </div>
       </Header>
       <main className="flex-1 bg-secondary/50 flex justify-center p-4 overflow-auto">
@@ -212,6 +223,7 @@ function ExecutePageComponent() {
               onComplete={handleComplete}
               onCancel={handleCancel}
               inlineSelectors={true}
+              onStepChange={setCurrentStepIndex}
             />
         </MobileDeviceFrame>
       </main>

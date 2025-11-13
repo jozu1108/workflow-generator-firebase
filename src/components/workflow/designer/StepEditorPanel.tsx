@@ -1,4 +1,5 @@
 
+
 "use client"
 
 import React, { useState, useEffect, useCallback, lazy } from 'react';
@@ -60,6 +61,7 @@ import { GeoLocationTracker } from "@/components/widgets/GeoLocationTracker";
 import { IconPicker } from "@/components/workflow/IconPicker"
 import { SwitchPanel } from "@/components/widgets/SwitchPanel"
 import { useToast } from '@/hooks/use-toast';
+import { ManifestsWidget } from '@/components/widgets/ManifestsWidget';
 
 const DeliveryOrderCaptureWidget = lazy(() => import('@/components/widgets/DeliveryOrderCaptureWidget').then(m => ({ default: m.DeliveryOrderCaptureWidget })));
 
@@ -660,6 +662,10 @@ function SortableWidgetCard({
         case 'geoLocationTracker':
           return <GeoLocationTracker widget={widget} stepMilestones={[]} workflowData={{}} onMilestoneTrigger={() => {}}/>
   
+        case "routeMap":
+            return <div>Route Map Preview</div>;
+        case "manifests":
+            return <ManifestsWidget />;
         default:
           return (
             <div className="p-3 text-center text-sm text-muted-foreground">

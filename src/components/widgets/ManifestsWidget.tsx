@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -25,6 +26,8 @@ interface ManifestsWidgetProps {
   settings?: {
     sourceType?: 'mock' | 'api';
     apiUrl?: string;
+    allowAddNew?: boolean;
+    tabVisibility?: 'both' | 'inbound' | 'outbound';
   };
 }
 
@@ -68,12 +71,19 @@ const mockManifests: Manifest[] = [
 export function ManifestsWidget({
   value,
   onChange,
-  settings = { sourceType: 'mock' },
+  settings = {},
 }: ManifestsWidgetProps) {
+  const { 
+    sourceType = 'mock',
+    apiUrl,
+    allowAddNew = true,
+    tabVisibility = 'both'
+  } = settings;
+
   const [manifests, setManifests] = useState<Manifest[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<'inbound' | 'outbound'>('inbound');
+  const [activeTab, setActiveTab] = useState<'inbound' | 'outbound'>(tabVisibility === 'outbound' ? 'outbound' : 'inbound');
   const [searchTerm, setSearchTerm] = useState('');
   const [activeFilter, setActiveFilter] = useState<string>('All');
 
@@ -82,8 +92,8 @@ export function ManifestsWidget({
       setLoading(true);
       setError(null);
       try {
-        if (settings.sourceType === 'api' && settings.apiUrl) {
-          const response = await fetch(settings.apiUrl);
+        if (sourceType === 'api' && apiUrl) {
+          const response = await fetch(apiUrl);
           if (!response.ok) {
             throw new Error('Failed to fetch manifests from API');
           }
@@ -101,10 +111,10 @@ export function ManifestsWidget({
     };
 
     fetchManifests();
-  }, [settings.sourceType, settings.apiUrl]);
+  }, [sourceType, apiUrl]);
 
   const filteredManifests = manifests
-    .filter((m) => m.type === activeTab)
+    .filter((m) => tabVisibility === 'both' ? m.type === activeTab : m.type === tabVisibility)
     .filter((m) =>
       activeFilter === 'All'
         ? true
@@ -131,25 +141,27 @@ export function ManifestsWidget({
     <div className="p-4 space-y-4 bg-background rounded-lg">
       <div className="flex justify-between items-center">
         <h2 className="text-xl font-bold">Manifests</h2>
-        <Button size="sm">
+        {allowAddNew && <Button size="sm">
           <Plus className="h-4 w-4 mr-2" /> Add
-        </Button>
+        </Button>}
       </div>
 
-      <div className="grid grid-cols-2 gap-2">
-        <Button
-          variant={activeTab === 'inbound' ? 'default' : 'outline'}
-          onClick={() => setActiveTab('inbound')}
-        >
-          <ArrowDownToLine className="mr-2 h-4 w-4" /> Inbound
-        </Button>
-        <Button
-          variant={activeTab === 'outbound' ? 'default' : 'outline'}
-          onClick={() => setActiveTab('outbound')}
-        >
-          <ArrowUpFromLine className="mr-2 h-4 w-4" /> Outbound
-        </Button>
-      </div>
+      {tabVisibility === 'both' && (
+        <div className="grid grid-cols-2 gap-2">
+          <Button
+            variant={activeTab === 'inbound' ? 'default' : 'outline'}
+            onClick={() => setActiveTab('inbound')}
+          >
+            <ArrowDownToLine className="mr-2 h-4 w-4" /> Inbound
+          </Button>
+          <Button
+            variant={activeTab === 'outbound' ? 'default' : 'outline'}
+            onClick={() => setActiveTab('outbound')}
+          >
+            <ArrowUpFromLine className="mr-2 h-4 w-4" /> Outbound
+          </Button>
+        </div>
+      )}
 
       <div className="relative">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -195,7 +207,7 @@ export function ManifestsWidget({
       <div className="space-y-3">
         {filteredManifests.map((manifest) => (
           <Card key={manifest.id} className="p-4">
-            <div className="flex justify-between items-start">
+            <div className="flex flex-col sm:flex-row justify-between items-start gap-2">
               <div>
                 <Badge className={getStatusColor(manifest.status)}>{manifest.status}</Badge>
                 <div className="font-bold text-lg mt-1">{manifest.flightNumber}</div>
@@ -203,12 +215,12 @@ export function ManifestsWidget({
                   {manifest.origin} &rarr; {manifest.destination}
                 </div>
               </div>
-              <div className="text-right">
+              <div className="text-left sm:text-right flex-shrink-0">
                 <div className="font-bold">{manifest.itemCount}</div>
                 <div className="text-sm text-muted-foreground">Pieces</div>
               </div>
             </div>
-            <div className="flex justify-between items-center text-xs text-muted-foreground mt-2">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center text-xs text-muted-foreground mt-2 gap-1">
                 <div>{manifest.source}</div>
                 <div>{manifest.eta ? `ETA: ${manifest.eta.toLocaleTimeString()}` : new Date(manifest.timestamp).toLocaleString()}</div>
             </div>

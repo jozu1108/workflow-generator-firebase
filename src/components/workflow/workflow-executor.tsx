@@ -56,6 +56,8 @@ import * as LucideIcons from 'lucide-react';
 import { useToast } from "@/hooks/use-toast"
 import { SwitchPanel } from "../widgets/SwitchPanel"
 import { useRouter } from "next/navigation"
+import { ManifestsWidget } from "../widgets/ManifestsWidget"
+import { SealVerificationWidget } from "../widgets/SealVerificationWidget"
 
 
 interface WorkflowExecutorProps {
@@ -317,6 +319,8 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, onStepChange,
     const onChangeHandler = isDialog ? handleDialogWidgetChange : (value: any) => handleFieldChange(widget.id, value);
 
     switch (widget.type) {
+      case "seal-verification":
+        return <SealVerificationWidget value={widgetValue} onChange={onChangeHandler} label={widget.label} />;
       case "switch-panel":
         return <SwitchPanel onAction={handleSwitchPanelAction} settings={widget.settings} />;
       case "step-header":
@@ -465,7 +469,7 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, onStepChange,
       case "routeMap":
         return <RouteMapWidget value={widgetValue} label={widget.label} settings={widget.settings} />;
       case 'manifests':
-        return <div className="p-4 border rounded-lg bg-secondary/30">Manifests Widget Placeholder</div>
+        return <ManifestsWidget />;
       default:
         return null
     }

@@ -15,7 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Separator } from "@/components/ui/separator"
 import { Trash2, ImageIcon, PlusCircle } from "lucide-react"
 import { Card } from "@/components/ui/card"
-import type { StepWidget, WidgetType, Workflow } from "@/lib/definitions"
+import type { StepWidget, WidgetType, Workflow, ChecklistTemplate } from "@/lib/definitions"
 import * as LucideIcons from "lucide-react"
 import { Switch } from "../ui/switch"
 import { useCollection, useFirestore } from "@/firebase"
@@ -44,6 +44,7 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIcon
   const [settings, setSettings] = useState(widget.settings || {})
   const [availableWorkflows, setAvailableWorkflows] = useState<Workflow[]>([]);
   const firestore = useFirestore();
+  const { data: checklistTemplates } = useCollection<ChecklistTemplate>(collection(firestore, 'checklist_templates'));
 
 
   useEffect(() => {
@@ -1068,30 +1069,38 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIcon
 
       case "checklist":
         return (
-          <div className="grid grid-cols-1 gap-4">
-            <div className="space-y-2">
-              <Label>Checklist Items (one per line)</Label>
-              <Textarea
-                value={settings.items?.join("\n") || ""}
-                onChange={(e) => setSettings({ ...settings, items: e.target.value.split("\n").filter(Boolean) })}
-                placeholder="Item 1
-Item 2
-Item 3"
-                rows={5}
-              />
+            <div className="space-y-4">
+                <div className="space-y-2">
+                    <Label>Checklist Template</Label>
+                    <Select
+                        value={settings.templateId || ''}
+                        onValueChange={(value) => {
+                          const selectedTemplate = checklistTemplates?.find(t => t.id === value);
+                          setSettings({
+                            ...settings,
+                            templateId: value,
+                            // Pre-fill items from template for preview
+                            items: selectedTemplate?.items,
+                          });
+                        }}
+                    >
+                        <SelectTrigger>
+                            <SelectValue placeholder="Select a checklist template..." />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {checklistTemplates?.map(template => (
+                                <SelectItem key={template.id} value={template.id}>
+                                    <div className="flex items-center gap-2">
+                                        <span>{template.name}</span>
+                                        <Badge variant="outline">{template.category}</Badge>
+                                    </div>
+                                </SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                </div>
             </div>
-            <div className="flex items-center gap-2">
-              <Switch
-                id="require-all"
-                checked={settings.requireAll || false}
-                onCheckedChange={(checked) => setSettings({ ...settings, requireAll: checked })}
-              />
-              <Label htmlFor="require-all" className="text-sm cursor-pointer">
-                Require All Items Checked
-              </Label>
-            </div>
-          </div>
-        )
+        );
 
       case "photo-id-verification":
         return (

@@ -1,5 +1,5 @@
 
-import type { WarehouseLocation, Carrier, Driver, Forklift, UserProfile, Device, DimensioningDevice, ScreeningDevice, Organization, Branch, Warehouse, Milestone } from './definitions';
+import type { WarehouseLocation, Carrier, Driver, Forklift, UserProfile, Device, DimensioningDevice, ScreeningDevice, Organization, Branch, Warehouse, Milestone, ChecklistTemplate } from './definitions';
 
 export const sampleOrganizations: Omit<Organization, 'id'>[] = [
     { name: 'LogiCore Dynamics' },
@@ -315,8 +315,71 @@ export const sampleMilestones: Omit<Milestone, 'id'>[] = [
     }
 ];
 
+export const sampleChecklistTemplates: Omit<ChecklistTemplate, 'id'>[] = [
+    {
+        name: "Forklift Daily Inspection (OSHA)",
+        description: "Pre-shift inspection checklist for electric forklifts based on OSHA requirements.",
+        category: "Safety",
+        items: [
+            { id: "1", label: "Check for any fluid leaks (oil, battery acid)", required: true, description: "Look under and around the forklift."},
+            { id: "2", label: "Tires are in good condition (no large cuts, adequate pressure)", required: true },
+            { id: "3", label: "Forks, mast, and overhead guard are not bent or damaged", required: true },
+            { id: "4", label: "Battery is charged and connectors are not frayed", required: true },
+            { id: "5", label: "Safety decals and labels are legible and in place", required: true },
+            { id: "6", label: "Horn is working", required: true },
+            { id: "7", label: "Brakes are functioning properly (test service and parking brake)", required: true },
+            { id: "8", label: "Steering is responsive", required: true },
+            { id: "9", label: "Lift/Tilt mechanism operates smoothly", required: true },
+            { id: "10", label: "Lights (headlights, warning lights) are working", required: true },
+            { id: "11", label: "Seatbelt is not damaged and latches securely", required: true },
+            { id: "12", label: "Hour meter reading is functional", required: false }
+        ]
+    },
+    {
+        name: "Inbound Temperature Verification",
+        description: "Checklist for receiving temperature-sensitive cargo.",
+        category: "Receiving",
+        items: [
+            { id: "1", label: "Verify temperature range on shipping documents", required: true },
+            { id: "2", label: "Check temperature recorder data for deviations", required: true },
+            { id: "3", label: "Probe at least two boxes for internal temperature", required: true, description: "Use a calibrated thermometer."},
+            { id: "4", label: "Inspect packaging for signs of thawing or damage", required: true },
+            { id: "5", label: "Record ambient temperature of the truck/container", required: true },
+            { id: "6", label: "Photograph temperature readings and product condition", required: false }
+        ]
+    },
+    {
+        name: "Hazardous Materials (Hazmat) Receiving",
+        description: "Ensures compliance and safety when receiving dangerous goods.",
+        category: "Receiving",
+        items: [
+            { id: "1", label: "Shipper's Declaration for Dangerous Goods is present and correct", required: true },
+            { id: "2", label: "Labels and markings on packages match the declaration", required: true },
+            { id: "3", label: "Packages are free from leaks, punctures, or damage", required: true },
+            { id: "4", label: "Segregation requirements for incompatible materials are met", required: true, description: "Check IATA/IMDG segregation table if necessary."},
+            { id: "5", label: "Emergency contact information is clearly visible", required: true },
+            { id: "6", label: "Appropriate PPE is being used by handling staff", required: true }
+        ]
+    },
+    {
+        name: "Container Seal Verification",
+        description: "Checklist for verifying container or trailer seal integrity upon arrival or departure.",
+        category: "Shipping",
+        items: [
+            { id: "1", label: "Seal number on the container matches the shipping documents", required: true },
+            { id: "2", label: "Inspect seal for any signs of tampering or damage", required: true, description: "Look for cut marks, glue, or scratches."},
+            { id: "3", label: "Photograph the intact seal before breaking", required: true },
+            { id: "4", label: "Record the seal number in the system", required: true },
+            { id: "5", label: "(For Departure) A new high-security seal has been correctly applied", required: false },
+            { id: "6", label: "(For Departure) Photograph the new, applied seal and record its number", required: false }
+        ]
+    }
+];
+
 
 // Note: Forklifts are part of the 'devices' collection now
 export const sampleForklifts: Omit<Forklift, 'id'>[] = [];
+
+    
 
     

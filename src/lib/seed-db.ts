@@ -1,6 +1,7 @@
 
+
 import { collection, doc, writeBatch, type Firestore } from 'firebase/firestore';
-import { sampleOrganizations, sampleBranches, sampleWarehouses, sampleLocations, sampleCarriers, sampleDrivers, sampleUsers, sampleDimensioningDevices, sampleScreeningDevices, sampleDevices, sampleMilestones } from './seed-data';
+import { sampleOrganizations, sampleBranches, sampleWarehouses, sampleLocations, sampleCarriers, sampleDrivers, sampleUsers, sampleDimensioningDevices, sampleScreeningDevices, sampleDevices, sampleMilestones, sampleChecklistTemplates } from './seed-data';
 import { Organization, Branch, Warehouse } from './definitions';
 
 // Helper to generate a URL-friendly ID from a name
@@ -18,6 +19,14 @@ export async function seedDatabase(db: Firestore) {
     const docRef = doc(milestonesCollection);
     batch.set(docRef, { ...milestone, id: docRef.id });
   });
+
+  // Seed Checklist Templates
+  const checklistsCollection = collection(db, 'checklist_templates');
+  sampleChecklistTemplates.forEach(template => {
+    const docRef = doc(checklistsCollection);
+    batch.set(docRef, { ...template, id: docRef.id });
+  });
+
 
   // Seed Carriers
   const carriersCollection = collection(db, 'carriers');
@@ -111,7 +120,7 @@ export async function seedDatabase(db: Firestore) {
       secondBatch.set(userRef, userData);
 
       // Also create user in the nested collection for organizational context
-      const nestedUserRef = doc(collection(db, `organizations/${wh.orgId}/branches/${wh.branchId}/warehouses/${wh.warehouseId}/users`));
+      const nestedUserRef = doc(collection(db, `organizations/${wh.orgId}/branches/${wh.branchId}/warehouses/${wh.id}/users`));
       secondBatch.set(nestedUserRef, { ...userData, id: nestedUserRef.id }); // Use new ID for nested
     });
   }

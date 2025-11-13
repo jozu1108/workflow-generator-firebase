@@ -103,6 +103,15 @@ export interface ChecklistValue {
   }
 }
 
+export interface ChecklistTemplate {
+  id: string;
+  name: string;
+  description: string;
+  category: 'Safety' | 'Quality' | 'Receiving' | 'Shipping' | 'Maintenance' | 'Custom';
+  items: ChecklistItem[];
+}
+
+
 export type WarehouseDoor = {
   id: string;
   name: string;

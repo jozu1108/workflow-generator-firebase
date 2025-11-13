@@ -1,0 +1,192 @@
+
+'use client';
+
+import { useState, useMemo } from 'react';
+import { Plus, Search, ListChecks as ListChecksIcon, Filter, Trash2, ChevronDown } from 'lucide-react';
+import { Header } from '@/components/common/Header';
+import { Button } from '@/components/ui/button';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
+import { collection, doc, deleteDoc } from 'firebase/firestore';
+import type { ChecklistTemplate } from '@/lib/definitions';
+import { useToast } from '@/hooks/use-toast';
+import { Input } from '@/components/ui/input';
+import { Card } from '@/components/ui/card';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { Badge } from '@/components/ui/badge';
+import { ChecklistTemplateForm } from './ChecklistTemplateForm';
+import * as LucideIcons from "lucide-react";
+
+const categories = ['All', 'Safety', 'Quality', 'Receiving', 'Shipping', 'Maintenance', 'Custom'];
+
+export default function ChecklistTemplatesPage() {
+  const [templateToDelete, setTemplateToDelete] = useState<ChecklistTemplate | null>(null);
+  const { toast } = useToast();
+  const [searchQuery, setSearchQuery] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState('All');
+  const [isNew, setIsNew] = useState(false);
+  
+  const firestore = useFirestore();
+  const templatesQuery = useMemoFirebase(() => 
+    firestore ? collection(firestore, 'checklist_templates') : null,
+    [firestore]
+  );
+  
+  const { data: templates, isLoading, forceUpdate } = useCollection<ChecklistTemplate>(templatesQuery);
+
+  const filteredTemplates = useMemo(() => {
+    return templates?.filter(template => {
+      const matchesSearch = 
+        template.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        template.description.toLowerCase().includes(searchQuery.toLowerCase());
+      
+      const matchesFilter = categoryFilter === 'All' || template.category === categoryFilter;
+
+      return matchesSearch && matchesFilter;
+    });
+  }, [templates, searchQuery, categoryFilter]);
+
+  const handleDelete = (template: ChecklistTemplate) => {
+    setTemplateToDelete(template);
+  };
+
+  const confirmDelete = async () => {
+    if (templateToDelete && firestore) {
+      try {
+        await deleteDoc(doc(firestore, 'checklist_templates', templateToDelete.id));
+        toast({
+          title: "Success",
+          description: "Checklist template deleted successfully.",
+        });
+      } catch (e: any) {
+         toast({
+          variant: "destructive",
+          title: "Error",
+          description: e.message || 'An unknown error occurred.',
+        });
+      }
+      setTemplateToDelete(null);
+    }
+  };
+  
+  return (
+    <div className="flex flex-col h-full">
+      <Header
+        title="Checklist Templates"
+        description="Create and manage reusable checklists for your workflows."
+      >
+        <div className="ml-auto flex items-center gap-2">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                placeholder="Search templates..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-9 h-9"
+              />
+            </div>
+            <Button onClick={() => setIsNew(true)}>
+                <Plus className="mr-2 h-4 w-4" />
+                New Template
+            </Button>
+        </div>
+      </Header>
+      <main className="flex-1 p-4 md:p-6 overflow-y-auto">
+        {isNew ? (
+            <Card>
+                <div className="p-6">
+                    <h3 className="text-lg font-semibold">Create New Checklist Template</h3>
+                    <ChecklistTemplateForm template={null} onSuccess={() => { forceUpdate(); setIsNew(false); }} onCancel={() => setIsNew(false)} />
+                </div>
+            </Card>
+        ) : (
+          <>
+            <Tabs value={categoryFilter} onValueChange={setCategoryFilter} className="mb-4">
+                <TabsList>
+                    {categories.map(cat => (
+                        <TabsTrigger key={cat} value={cat} className="capitalize">
+                          {cat === 'All' && <Filter className="mr-2 h-4 w-4" />}
+                          {cat}
+                        </TabsTrigger>
+                    ))}
+                </TabsList>
+            </Tabs>
+            
+            {isLoading ? (
+              <p>Loading templates...</p>
+            ) : filteredTemplates && filteredTemplates.length > 0 ? (
+              <Accordion type="multiple" className="space-y-4">
+                {filteredTemplates.map(template => (
+                  <AccordionItem key={template.id} value={template.id} className="border-none">
+                    <Card className="overflow-hidden">
+                        <AccordionTrigger className="p-4 hover:bg-accent/50 [&[data-state=open]]:bg-accent/50 [&[data-state=open]>div>svg]:rotate-180">
+                             <div className="flex items-center gap-4 text-left">
+                                <div className="p-3 bg-primary/10 rounded-lg text-primary text-2xl flex items-center justify-center h-12 w-12">
+                                    <ListChecksIcon className="h-6 w-6" />
+                                </div>
+                                <div className="flex-1">
+                                    <h3 className="font-semibold">{template.name}</h3>
+                                    <p className="text-sm text-muted-foreground">{template.items.length} items</p>
+                                </div>
+                                <Badge variant="outline">{template.category}</Badge>
+                            </div>
+                            <ChevronDown className="h-5 w-5 text-muted-foreground transition-transform duration-200" />
+                        </AccordionTrigger>
+                        <AccordionContent>
+                            <div className="p-6 border-t">
+                                <div className="flex justify-between items-center mb-4">
+                                    <h4 className="font-semibold">Edit Template</h4>
+                                    <Button variant="destructive-outline" size="sm" onClick={() => handleDelete(template)}>
+                                        <Trash2 className="h-4 w-4 mr-2"/>
+                                        Delete
+                                    </Button>
+                                </div>
+                                <ChecklistTemplateForm template={template} onSuccess={() => forceUpdate()} />
+                            </div>
+                        </AccordionContent>
+                    </Card>
+                  </AccordionItem>
+                ))}
+              </Accordion>
+            ) : (
+              <div className="text-center py-16">
+                <ListChecksIcon className="mx-auto h-12 w-12 text-muted-foreground" />
+                <h3 className="mt-4 text-lg font-medium">No templates found</h3>
+                <p className="mt-1 text-sm text-muted-foreground">Create your first checklist template to get started.</p>
+                <Button className="mt-4" onClick={() => setIsNew(true)}>
+                  <Plus className="mr-2 h-4 w-4" />
+                  Create Template
+                </Button>
+              </div>
+            )}
+            </>
+        )}
+      </main>
+
+       <AlertDialog open={!!templateToDelete} onOpenChange={(open) => !open && setTemplateToDelete(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will permanently delete the <span className="font-semibold">{templateToDelete?.name}</span> template.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmDelete} className="bg-destructive hover:bg-destructive/90">Delete</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  );
+}

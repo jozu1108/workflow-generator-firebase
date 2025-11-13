@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import {
@@ -111,6 +112,14 @@ export function Nav() {
                     <Link href="/management/milestones">
                         <Milestone />
                         <span className="whitespace-nowrap">Milestones</span>
+                    </Link>
+                </SidebarMenuButton>
+            </SidebarMenuItem>
+             <SidebarMenuItem>
+                <SidebarMenuButton asChild isActive={pathname.startsWith('/management/checklists')}>
+                    <Link href="/management/checklists">
+                        <ListChecks />
+                        <span className="whitespace-nowrap">Checklists</span>
                     </Link>
                 </SidebarMenuButton>
             </SidebarMenuItem>

@@ -18,6 +18,11 @@ service cloud.firestore {
       allow read, write: if isSignedIn();
     }
 
+    // Checklist Templates: Allow read/write for any signed-in user for now.
+    match /checklist_templates/{templateId} {
+        allow read, write: if isSignedIn();
+    }
+
     // Document Templates: Allow read/write for any signed-in user for now.
     match /document_templates/{templateId} {
         allow read, write: if isSignedIn();

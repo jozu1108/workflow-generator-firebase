@@ -76,7 +76,7 @@ export function MilestoneForm({ milestone, onSuccess, isInline = false }: Milest
         toast({
           variant: 'destructive',
           title: 'Icon Upload Failed',
-          description: 'Could not upload the icon. Please try again.',
+          description: error instanceof Error ? error.message : 'Could not upload the icon. Please try again.',
         });
       }
     }

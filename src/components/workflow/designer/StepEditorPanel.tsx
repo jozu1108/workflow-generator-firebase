@@ -59,6 +59,7 @@ import { Toolbar } from "@/components/widgets/Toolbar";
 import { GeoLocationTracker } from "@/components/widgets/GeoLocationTracker";
 import { IconPicker } from "@/components/workflow/IconPicker"
 import { SwitchPanel } from "@/components/widgets/SwitchPanel"
+import { useToast } from '@/hooks/use-toast';
 
 const DeliveryOrderCaptureWidget = lazy(() => import('@/components/widgets/DeliveryOrderCaptureWidget').then(m => ({ default: m.DeliveryOrderCaptureWidget })));
 
@@ -89,6 +90,7 @@ export function StepEditorPanel({ workflow, selectedStepIndex, onUpdateWorkflow 
     const [pendingMilestoneData, setPendingMilestoneData] = useState<{ stepIndex: number; milestoneIndex: number } | null>(null);
     const [selectedDevice, setSelectedDevice] = useState(devicePresets[0]);
     const firestore = useFirestore();
+    const { toast } = useToast();
 
     const selectedStep = selectedStepIndex !== null ? workflow.steps[selectedStepIndex] : null;
 
@@ -116,9 +118,14 @@ export function StepEditorPanel({ workflow, selectedStepIndex, onUpdateWorkflow 
             handleUpdateStep(selectedStepIndex, { icon: downloadURL });
           } catch (error) {
             console.error("Step icon upload failed:", error);
+            toast({
+                variant: 'destructive',
+                title: 'Icon Upload Failed',
+                description: error instanceof Error ? error.message : 'Could not upload the icon. Please try again.',
+            });
           }
         }
-      }, [selectedStepIndex, handleUpdateStep]);
+      }, [selectedStepIndex, handleUpdateStep, toast]);
     
       const handleWidgetIconUpload = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
         if (selectedWidgetIndex === null || selectedStepIndex === null) return;
@@ -133,9 +140,14 @@ export function StepEditorPanel({ workflow, selectedStepIndex, onUpdateWorkflow 
             handleUpdateWidget(selectedWidgetIndex, { settings: updatedSettings });
           } catch (error) {
             console.error("Widget icon upload failed:", error);
+            toast({
+                variant: 'destructive',
+                title: 'Icon Upload Failed',
+                description: error instanceof Error ? error.message : 'Could not upload the icon. Please try again.',
+            });
           }
         }
-      }, [selectedWidgetIndex, selectedStepIndex, workflow.steps, handleUpdateWidget]);
+      }, [selectedWidgetIndex, selectedStepIndex, workflow.steps, handleUpdateWidget, toast]);
     
 
     const handleAddWidget = () => {
@@ -272,8 +284,8 @@ export function StepEditorPanel({ workflow, selectedStepIndex, onUpdateWorkflow 
                         inlineSelectors={true}
                         isPreview={true}
                         onEditStep={(stepIndex) => {
+                            onUpdateWorkflow({ ...workflow }); // Force re-render of parent if needed
                             setPreviewMode(false);
-                            onUpdateWorkflow(workflow); // onSelectStep is on the parent, so we pass a dummy update to trigger re-render if needed
                         }}
                     />
                 </MobileDeviceFrame>

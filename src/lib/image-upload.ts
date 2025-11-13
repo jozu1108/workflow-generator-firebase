@@ -1,39 +1,41 @@
-
 'use client';
-import { getAuth } from 'firebase/auth';
-import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
-import { initializeFirebase } from '@/firebase';
+
+import { uploadFileAction } from "@/app/(app)/actions/upload-actions";
 
 export async function uploadImage(file: File | string, path: string): Promise<string> {
     console.log(`[uploadImage] Starting upload for path: ${path}`);
-    const { storage } = initializeFirebase();
-    const isDataUrl = typeof file === 'string';
     
+    const isDataUrl = typeof file === 'string';
     console.log(`[uploadImage] Input type: ${isDataUrl ? 'Data URL' : 'File Object'}`);
 
-    const fileName = isDataUrl 
-        ? `photo-${Date.now()}-${Math.random().toString(36).substring(2, 9)}.jpg`
-        : file.name;
-    
-    console.log(`[uploadImage] Generated filename: ${fileName}`);
-
-    const storageRef = ref(storage, `${path}/${fileName}`);
-
     try {
-        let uploadTask;
-        if (isDataUrl) {
-            console.log('[uploadImage] Uploading from data URL...');
-            uploadTask = await uploadBytes(storageRef, await (await fetch(file)).blob());
-        } else {
-            console.log(`[uploadImage] Uploading file: ${file.name} (${file.size} bytes)`);
-            uploadTask = await uploadBytes(storageRef, file);
-        }
+        const formData = new FormData();
         
-        const downloadURL = await getDownloadURL(uploadTask.ref);
+        if (isDataUrl) {
+            const blob = await (await fetch(file)).blob();
+            const fileName = `photo-${Date.now()}.jpg`;
+            formData.append('file', blob, fileName);
+        } else {
+            formData.append('file', file);
+        }
+
+        formData.append('path', path);
+
+        console.log(`[uploadImage] Invoking server action for upload...`);
+        const result = await uploadFileAction(formData);
+
+        if (result.error) {
+            throw new Error(result.error);
+        }
+
+        const downloadURL = result.downloadURL as string;
         console.log(`[uploadImage] Upload successful. Download URL: ${downloadURL}`);
         return downloadURL;
+
     } catch (error) {
         console.error('[uploadImage] Upload failed:', error);
-        throw error; // Re-throw the error to be caught by the caller
+        // Ensure error is a plain object for server action boundaries
+        const errorMessage = error instanceof Error ? error.message : String(error);
+        throw new Error(errorMessage);
     }
 }

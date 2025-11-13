@@ -7,6 +7,7 @@ import { firebaseConfig } from "@/firebase/config";
 
 // This is a server action.
 // We must initialize a new Firebase app instance here if one doesn't exist on the server.
+// This function is self-contained to avoid client/server context issues.
 function getFirebaseApp() {
   if (getApps().length > 0) {
     return getApp();
@@ -29,7 +30,8 @@ export async function uploadFileAction(formData: FormData): Promise<{ downloadUR
   console.log(`[uploadFileAction] Received file: ${file.name} for path: ${path}`);
 
   try {
-    const app = getFirebaseApp();
+    // Self-contained Firebase initialization for the server action
+    const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
     const storage = getStorage(app);
 
     const storageRef = ref(storage, `${path}/${file.name}`);

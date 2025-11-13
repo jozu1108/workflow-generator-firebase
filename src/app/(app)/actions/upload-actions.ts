@@ -1,26 +1,74 @@
 
 "use server";
 
+import { NextRequest, NextResponse } from 'next/server';
+import { getStorage } from 'firebase-admin/storage';
+import * as admin from 'firebase-admin';
+
+// This function initializes firebase-admin
+function initializeFirebaseAdmin() {
+    if (!admin.apps.length) {
+        const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT_KEY
+            ? JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_KEY)
+            : null;
+
+        if (!serviceAccount) {
+            // Use default credentials in environments where they are available
+            admin.initializeApp({
+                credential: admin.credential.applicationDefault(),
+                storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
+            });
+        } else {
+            admin.initializeApp({
+                credential: admin.credential.cert(serviceAccount),
+                storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
+            });
+        }
+    }
+}
+
 export async function uploadFileAction(formData: FormData): Promise<{ downloadURL?: string; error?: string }> {
   try {
-    // This action now acts as a client-side wrapper that calls our new API route.
-    // The actual upload to Firebase happens in the API route.
-    const response = await fetch(`${process.env.NEXT_PUBLIC_APP_URL}/api/upload`, {
-        method: 'POST',
-        body: formData,
-        // We don't set Content-Type header, the browser does it for us with the correct boundary.
-    });
+    initializeFirebaseAdmin();
 
-    const result = await response.json();
+    const file = formData.get('file') as File;
+    const path = formData.get('path') as string;
 
-    if (!response.ok) {
-        throw new Error(result.error || `Server responded with ${response.status}`);
+    if (!file) {
+      return { error: 'No file provided.' };
+    }
+    if (!path) {
+        return { error: 'No upload path provided.' };
     }
 
-    return { downloadURL: result.downloadURL };
+    const bucket = getStorage().bucket();
+    const filePath = `${path}/${file.name}`;
+    const fileUpload = bucket.file(filePath);
+
+    const stream = fileUpload.createWriteStream({
+      metadata: {
+        contentType: file.type,
+      },
+    });
+
+    const fileBuffer = await file.arrayBuffer();
+    stream.end(Buffer.from(fileBuffer));
+
+    await new Promise((resolve, reject) => {
+        stream.on('finish', resolve);
+        stream.on('error', reject);
+    });
+
+    // Use a simpler, more common URL format
+    const publicUrl = `https://storage.googleapis.com/${bucket.name}/${filePath}`;
+    
+    // Make the file public. In a real-world app, you'd likely use signed URLs.
+    await fileUpload.makePublic();
+
+    return { downloadURL: publicUrl };
 
   } catch (error: any) {
-    console.error('[uploadFileAction] Error proxying upload:', error);
+    console.error('[uploadFileAction] Error uploading file:', error);
     return { error: error.message || "An unknown error occurred during upload." };
   }
 }

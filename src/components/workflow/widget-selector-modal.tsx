@@ -96,6 +96,13 @@ const widgets: WidgetInfo[] = [
     icon: "UserCheck",
     category: "Capture",
   },
+   {
+    type: "seal-verification",
+    name: "Seal Verification",
+    description: "Guides user through the VVTT process for container/truck seals.",
+    icon: "ShieldCheck",
+    category: "Capture",
+  },
   {
     type: "location",
     name: "Location Selector",

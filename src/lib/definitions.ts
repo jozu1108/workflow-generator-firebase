@@ -32,7 +32,8 @@ export type WidgetType =
   | 'signature'
   | 'geoLocationTracker'
   | 'routeMap'
-  | 'manifests';
+  | 'manifests'
+  | 'seal-verification';
 
 export interface StepWidget {
   id: string;

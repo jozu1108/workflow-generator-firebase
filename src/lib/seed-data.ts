@@ -160,7 +160,7 @@ export const sampleDevices: Omit<Device, 'id'>[] = [
     {
         name: "FL01 - Crown",
         type: "forklift",
-        status: 'available',
+        status: 'active',
         manufacturer: 'Crown', 
         model: 'SC Series', 
         qrCode: 'FL-001',
@@ -173,7 +173,7 @@ export const sampleDevices: Omit<Device, 'id'>[] = [
      {
         name: "FL02 - Hyster",
         type: "forklift",
-        status: 'in-use',
+        status: 'active',
         manufacturer: 'Hyster', 
         model: 'H50XT', 
         qrCode: 'FL-002',

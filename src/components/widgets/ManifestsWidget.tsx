@@ -15,6 +15,7 @@ import {
   FileText,
   Ship,
   Plus,
+  Upload,
 } from 'lucide-react';
 import type { Manifest } from '@/lib/definitions';
 
@@ -107,7 +108,7 @@ export function ManifestsWidget({
     .filter((m) =>
       activeFilter === 'All'
         ? true
-        : m.source.replace(' ', '') === activeFilter
+        : m.source.replace(/\s+/g, '') === activeFilter
     )
     .filter(
       (m) =>

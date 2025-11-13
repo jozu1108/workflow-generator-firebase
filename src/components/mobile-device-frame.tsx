@@ -20,20 +20,20 @@ export function MobileDeviceFrame({ children, className, device }: MobileDeviceF
   const frameBorderWidth = Math.max(8, Math.round(frameWidth / 25));
   const notchWidth = Math.round(frameWidth * 0.4);
   const notchHeight = Math.round(frameBorderWidth * 1.2);
-  const frameColor = "bg-gray-800 dark:bg-gray-200";
+  const frameColor = "bg-gray-900 dark:bg-gray-900"; // Consistent dark shell
 
   return (
     <div className={cn("flex flex-col items-center gap-4", className)}>
         <div 
           className={cn(
-            "relative rounded-[2rem] shadow-2xl transition-all duration-300 ease-in-out",
+            "relative rounded-[2rem] shadow-2xl transition-all duration-300 ease-in-out border",
             frameColor
           )}
           style={{
             width: `${frameWidth}px`,
             height: `${frameHeight}px`,
             borderWidth: `${frameBorderWidth}px`,
-            borderColor: 'hsl(var(--background))'
+            borderColor: 'hsl(var(--border))'
           }}
         >
           <div 

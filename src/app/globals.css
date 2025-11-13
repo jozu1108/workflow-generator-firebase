@@ -44,24 +44,24 @@ body {
   }
 
   .dark {
-    --background: 222 47% 11%;
+    --background: 220 13% 18%; /* Lighter dark background */
     --foreground: 210 40% 98%;
-    --card: 222 47% 14%;
+    --card: 220 13% 22%; /* Lighter card background */
     --card-foreground: 210 40% 98%;
-    --popover: 222 47% 9%;
+    --popover: 220 13% 15%;
     --popover-foreground: 210 40% 98%;
     --primary: 210 100% 50%;
     --primary-foreground: 224 71% 4%;
-    --secondary: 222 47% 18%;
+    --secondary: 220 13% 26%; /* Lighter secondary */
     --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 217.2 32.6% 17.5%;
+    --muted: 217 32% 25%;
+    --muted-foreground: 215 20% 65%;
+    --accent: 217 32% 25%;
     --accent-foreground: 210 40% 98%;
-    --destructive: 0 62.8% 30.6%;
+    --destructive: 0 63% 31%;
     --destructive-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
+    --border: 217 32% 28%; /* Adjusted border */
+    --input: 217 32% 28%;
     --ring: 210 100% 50%;
     --radius: 0.5rem;
     --chart-1: 210 100% 50%;
@@ -69,22 +69,22 @@ body {
     --chart-3: 30 80% 55%;
     --chart-4: 280 65% 60%;
     --chart-5: 340 75% 55%;
-    --sidebar-background: 222 47% 8%;
+    --sidebar-background: 220 13% 15%; /* Lighter sidebar */
     --sidebar-foreground: 213 31% 91%;
     --sidebar-primary: 210 100% 50%;
     --sidebar-primary-foreground: 224 71% 4%;
-    --sidebar-accent: 222 47% 14%;
+    --sidebar-accent: 220 13% 22%;
     --sidebar-accent-foreground: 213 31% 91%;
-    --sidebar-border: 222 47% 14%;
+    --sidebar-border: 220 13% 22%;
     --sidebar-ring: 210 100% 50%;
   }
 
   .dark {
-    background-image: linear-gradient(to bottom, hsl(222, 47%, 11%), hsl(222, 47%, 15%));
+     background-image: linear-gradient(to bottom, hsl(220, 13%, 18%), hsl(220, 13%, 22%));
   }
   
   .dark .bg-card, .dark .bg-popover, .dark .bg-sidebar, .dark .bg-secondary, .dark .bg-muted {
-    background-color: rgba(20, 25, 40, 0.6) !important;
+    background-color: rgba(30, 35, 48, 0.6) !important;
     -webkit-backdrop-filter: blur(12px);
     backdrop-filter: blur(12px);
     border-color: rgba(255, 255, 255, 0.07) !important;

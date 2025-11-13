@@ -54,6 +54,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { useUser } from "@/firebase"
 import * as LucideIcons from 'lucide-react';
 import { useToast } from "@/hooks/use-toast"
+import { SwitchPanel } from "../widgets/SwitchPanel"
 
 interface WorkflowExecutorProps {
   workflow: Workflow
@@ -273,6 +274,17 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, inlineSelecto
     }
   };
 
+  const handleSwitchPanelAction = (action: { type: string, stepId: string }) => {
+    if (action.type === 'jumpToStep') {
+        const targetStepIndex = workflow.steps.findIndex(step => step.id === action.stepId);
+        if (targetStepIndex !== -1) {
+            setCurrentStepIndex(targetStepIndex);
+        } else {
+            console.warn(`Attempted to jump to a non-existent step: ${action.stepId}`);
+        }
+    }
+  };
+
   const renderWidget = (widget: StepWidget, step: WorkflowStep, isDialog = false) => {
     const getStepHeaderIcon = () => {
       const iconName = widget.settings?.icon || step.icon;
@@ -291,6 +303,8 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, inlineSelecto
     const onChangeHandler = isDialog ? handleDialogWidgetChange : (value: any) => handleFieldChange(widget.id, value);
 
     switch (widget.type) {
+      case "switch-panel":
+        return <SwitchPanel onAction={handleSwitchPanelAction} settings={widget.settings} />;
       case "step-header":
         return <StepHeader 
           title={widget.settings?.title || step.name} 

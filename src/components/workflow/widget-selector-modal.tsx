@@ -174,6 +174,13 @@ const widgets: WidgetInfo[] = [
     category: "Layout",
   },
   {
+    type: "switch-panel",
+    name: "Switch Panel",
+    description: "A set of buttons to trigger actions or jump between steps.",
+    icon: "ToggleRight",
+    category: "Layout",
+  },
+  {
     type: 'geoLocationTracker',
     name: 'Geo-Location Tracker',
     description: 'Monitors device location to trigger geofence events.',

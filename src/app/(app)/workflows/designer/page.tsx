@@ -1,5 +1,4 @@
 
-
 "use client"
 
 import React from "react"
@@ -100,6 +99,7 @@ import { uploadImage } from "@/lib/image-upload"
 import { SuspenseWrapper } from '@/components/common/SuspenseWrapper';
 import { IconPicker } from "@/components/workflow/IconPicker"
 import * as LucideIcons from "lucide-react"
+import { Switch } from "@/components/ui/switch"
 
 const DeliveryOrderCaptureWidget = lazy(() => import('@/components/widgets/DeliveryOrderCaptureWidget').then(m => ({ default: m.DeliveryOrderCaptureWidget })));
 
@@ -1600,15 +1600,12 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
                             <div className="flex items-center justify-between mb-2">
                               <div className="flex items-center gap-2">
                                 <div className="text-2xl">
-                                  {step.icon ? (
-                                    step.icon.startsWith("data:") || step.icon.startsWith("http") ? (
+                                  {step.icon && (step.icon.startsWith("data:") || step.icon.startsWith("http")) ? (
                                       <img src={step.icon} alt="step icon" className="h-8 w-8 object-contain" />
                                     ) : (
-                                      <span className="text-2xl">{step.icon}</span>
+                                      renderIcon(step.icon)
                                     )
-                                  ) : (
-                                    <span className="text-2xl">📝</span>
-                                  )}
+                                  }
                                 </div>
                                 <Badge variant="secondary" className="text-xs">
                                   {step.widgets?.length || 0} widgets
@@ -1906,3 +1903,5 @@ function WorkflowBuilder({ workflow, onBack, setWorkflow }: WorkflowBuilderProps
     </DndContext>
   )
 }
+
+    

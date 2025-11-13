@@ -15,9 +15,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Separator } from "@/components/ui/separator"
 import { Trash2, ImageIcon, PlusCircle } from "lucide-react"
 import { Card } from "@/components/ui/card"
-import type { StepWidget, WidgetType } from "@/lib/definitions"
+import type { StepWidget, WidgetType, Workflow } from "@/lib/definitions"
 import * as LucideIcons from "lucide-react"
 import { Switch } from "../ui/switch"
+import { useCollection, useFirestore } from "@/firebase"
+import { getWorkflows } from "@/lib/workflow-storage"
 
 
 interface WidgetSettingsModalProps {
@@ -40,6 +42,9 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIcon
   const [label, setLabel] = useState(widget.label || "")
   const [required, setRequired] = useState(widget.required || false)
   const [settings, setSettings] = useState(widget.settings || {})
+  const [availableWorkflows, setAvailableWorkflows] = useState<Workflow[]>([]);
+  const firestore = useFirestore();
+
 
   useEffect(() => {
     if (widget) {
@@ -48,6 +53,14 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIcon
       setSettings(widget.settings || {})
     }
   }, [widget])
+  
+   useEffect(() => {
+    if (open && firestore && widget.type === 'switch-panel') {
+      getWorkflows(firestore).then(workflows => {
+        setAvailableWorkflows(workflows);
+      });
+    }
+  }, [open, firestore, widget.type]);
 
   const handleSave = () => {
     onSave({
@@ -205,6 +218,80 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIcon
             </Label>
           </div>
         );
+      case "switch-panel": {
+        const buttons = settings.buttons || [];
+        
+        const updateButton = (index: number, updates: any) => {
+            const newButtons = [...buttons];
+            newButtons[index] = { ...newButtons[index], ...updates };
+            setSettings({ ...settings, buttons: newButtons });
+        };
+
+        const addButton = () => {
+            const newButton = { id: `btn-${Date.now()}`, label: 'New Action', action: { type: 'jumpToStep' } };
+            setSettings({ ...settings, buttons: [...buttons, newButton] });
+        };
+        
+        const removeButton = (index: number) => {
+            const newButtons = buttons.filter((_: any, i: number) => i !== index);
+            setSettings({ ...settings, buttons: newButtons });
+        }
+
+        return (
+             <div className="space-y-4">
+                <Separator />
+                <div className="space-y-2">
+                    <Label>Buttons</Label>
+                    <div className="space-y-3">
+                        {buttons.map((button: any, index: number) => (
+                             <Card key={button.id || index} className="p-3 bg-secondary/50">
+                                <div className="space-y-3">
+                                    <div className="grid grid-cols-2 gap-3">
+                                        <Input placeholder="Label" value={button.label || ''} onChange={(e) => updateButton(index, { label: e.target.value })} />
+                                        <Input placeholder="Lucide Icon Name" value={button.icon || ''} onChange={(e) => updateButton(index, { icon: e.target.value })} />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label className="text-xs">Action</Label>
+                                        <Select value={button.action?.type || 'jumpToStep'} onValueChange={(value) => updateButton(index, { action: { type: value } })}>
+                                            <SelectTrigger><SelectValue /></SelectTrigger>
+                                            <SelectContent>
+                                                <SelectItem value="jumpToStep">Jump to Step</SelectItem>
+                                                <SelectItem value="jumpToWorkflow">Jump to Workflow</SelectItem>
+                                            </SelectContent>
+                                        </Select>
+                                    </div>
+                                    {button.action?.type === 'jumpToStep' && (
+                                        <div className="space-y-2">
+                                            <Label className="text-xs">Target Step</Label>
+                                            <Select value={button.action.stepId || ''} onValueChange={(value) => updateButton(index, { action: { ...button.action, stepId: value } })}>
+                                                <SelectTrigger><SelectValue placeholder="Select step..." /></SelectTrigger>
+                                                <SelectContent>
+                                                    {workflowSteps.map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}
+                                                </SelectContent>
+                                            </Select>
+                                        </div>
+                                    )}
+                                     {button.action?.type === 'jumpToWorkflow' && (
+                                        <div className="space-y-2">
+                                            <Label className="text-xs">Target Workflow</Label>
+                                            <Select value={button.action.workflowId || ''} onValueChange={(value) => updateButton(index, { action: { ...button.action, workflowId: value } })}>
+                                                <SelectTrigger><SelectValue placeholder="Select workflow..." /></SelectTrigger>
+                                                <SelectContent>
+                                                    {availableWorkflows.map(w => <SelectItem key={w.id} value={w.id}>{w.name}</SelectItem>)}
+                                                </SelectContent>
+                                            </Select>
+                                        </div>
+                                    )}
+                                </div>
+                                <Button variant="ghost" size="icon" className="mt-2" onClick={() => removeButton(index)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
+                            </Card>
+                        ))}
+                         <Button variant="outline" size="sm" onClick={addButton}><PlusCircle className="h-4 w-4 mr-2" /> Add Button</Button>
+                    </div>
+                </div>
+            </div>
+        )
+      }
       case "toolbar":
         const buttons = settings.buttons || [];
         

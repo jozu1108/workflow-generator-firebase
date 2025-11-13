@@ -55,6 +55,8 @@ import { useUser } from "@/firebase"
 import * as LucideIcons from 'lucide-react';
 import { useToast } from "@/hooks/use-toast"
 import { SwitchPanel } from "../widgets/SwitchPanel"
+import { useRouter } from "next/navigation"
+
 
 interface WorkflowExecutorProps {
   workflow: Workflow
@@ -74,6 +76,7 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, onStepChange,
   const [finalStatus, setFinalStatus] = useState<Task['status']>('completed');
   const { user } = useUser();
   const { toast } = useToast();
+  const router = useRouter();
 
 
   const currentStep = workflow.steps[currentStepIndex]
@@ -281,14 +284,18 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, onStepChange,
     }
   };
 
-  const handleSwitchPanelAction = (action: { type: string, stepId: string }) => {
-    if (action.type === 'jumpToStep') {
+  const handleSwitchPanelAction = (action: { type: string, stepId?: string, workflowId?: string }) => {
+    if (action.type === 'jumpToStep' && action.stepId) {
         const targetStepIndex = workflow.steps.findIndex(step => step.id === action.stepId);
         if (targetStepIndex !== -1) {
             setCurrentStepIndex(targetStepIndex);
         } else {
             console.warn(`Attempted to jump to a non-existent step: ${action.stepId}`);
         }
+    } else if (action.type === 'jumpToWorkflow' && action.workflowId) {
+        // Here we'll navigate to the new workflow execution page.
+        // In a real app, you might want to pass some context from the current workflow.
+        router.push(`/workflows/execute?id=${action.workflowId}`);
     }
   };
 
@@ -457,6 +464,8 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, onStepChange,
         );
       case "routeMap":
         return <RouteMapWidget value={widgetValue} label={widget.label} settings={widget.settings} />;
+      case 'manifests':
+        return <div className="p-4 border rounded-lg bg-secondary/30">Manifests Widget Placeholder</div>
       default:
         return null
     }
@@ -471,9 +480,9 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, onStepChange,
 
     return (
       <div className="space-y-6">
-        {isPreview && (
+        {isPreview && onEditStep && (
             <div className="flex items-center gap-2">
-                <Button variant="secondary" size="sm" onClick={() => onEditStep?.(currentStepIndex)} className="gap-2">
+                <Button variant="secondary" size="sm" onClick={() => onEditStep(currentStepIndex)} className="gap-2">
                     <Edit3 className="h-4 w-4" />
                     Edit this step
                 </Button>

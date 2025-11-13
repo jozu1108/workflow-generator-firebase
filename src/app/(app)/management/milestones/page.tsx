@@ -89,8 +89,8 @@ export default function MilestonesPage() {
     }
   };
 
-  const renderIcon = (iconName: string) => {
-    if (!iconName) return <span className="text-2xl">🚩</span>;
+  const renderIcon = (iconName?: string) => {
+    if (!iconName) return <MilestoneIcon className="h-6 w-6" />;
     if (iconName.startsWith('data:') || iconName.startsWith('http')) {
       return <img src={iconName} alt="step icon" className="h-6 w-6 object-contain" />;
     }
@@ -145,7 +145,7 @@ export default function MilestonesPage() {
                     <AccordionTrigger className="p-4 hover:bg-accent/50 [&[data-state=open]]:bg-accent/50 [&[data-state=open]>div>svg]:rotate-180">
                          <div className="flex items-center gap-4 text-left">
                             <div className="p-3 bg-primary/10 rounded-lg text-primary text-2xl flex items-center justify-center h-12 w-12">
-                                {renderIcon(milestone.icon || 'Flag')}
+                                {renderIcon(milestone.icon)}
                             </div>
                             <div className="flex-1">
                                 <h3 className="font-semibold">{milestone.name}</h3>

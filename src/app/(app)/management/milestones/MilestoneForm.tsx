@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useForm, useFieldArray } from 'react-hook-form';
@@ -23,6 +22,7 @@ import { Trash2, PlusCircle } from 'lucide-react';
 import { uploadImage } from '@/lib/image-upload';
 import { Label } from '@/components/ui/label';
 import { IconPicker } from '@/components/workflow/IconPicker';
+import { useCallback } from 'react';
 
 const formSchema = z.object({
   id: z.string().optional(),
@@ -63,13 +63,16 @@ export function MilestoneForm({ milestone, onSuccess, isInline = false }: Milest
   });
 
 
-  const handleIconUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleIconUpload = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file && file.type.startsWith("image/")) {
+      console.log(`[handleIconUpload] File selected for milestone:`, file.name);
       try {
         const downloadURL = await uploadImage(file, 'milestone-icons');
+        console.log(`[handleIconUpload] Upload success, URL:`, downloadURL);
         form.setValue('icon', downloadURL);
       } catch (error) {
+        console.error("Milestone icon upload failed:", error);
         toast({
           variant: 'destructive',
           title: 'Icon Upload Failed',
@@ -77,7 +80,7 @@ export function MilestoneForm({ milestone, onSuccess, isInline = false }: Milest
         });
       }
     }
-  };
+  }, [form, toast]);
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     if (!firestore) {
@@ -89,18 +92,19 @@ export function MilestoneForm({ milestone, onSuccess, isInline = false }: Milest
       return;
     }
     try {
+      const { id, ...dataToSave } = values;
       const milestoneData = {
-        ...values,
+        ...dataToSave,
         distributionGroups: values.distributionGroups?.map(g => g.value) || [],
       };
       
-      let docId = values.id;
+      let docId = id;
       if (docId) {
         await setDoc(doc(firestore, 'milestones', docId), milestoneData, { merge: true });
       } else {
         const newDocRef = await addDoc(collection(firestore, 'milestones'), milestoneData);
         docId = newDocRef.id;
-        await setDoc(newDocRef, { ...milestoneData, id: docId });
+        await setDoc(newDocRef, { id: docId }, { merge: true });
       }
 
       toast({
@@ -110,6 +114,7 @@ export function MilestoneForm({ milestone, onSuccess, isInline = false }: Milest
       onSuccess(docId);
 
     } catch (e: any) {
+      console.error("Error saving milestone:", e);
       toast({
         variant: 'destructive',
         title: 'Error saving milestone',

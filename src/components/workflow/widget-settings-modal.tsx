@@ -18,8 +18,9 @@ import { Card } from "@/components/ui/card"
 import type { StepWidget, WidgetType, Workflow, ChecklistTemplate } from "@/lib/definitions"
 import * as LucideIcons from "lucide-react"
 import { Switch } from "../ui/switch"
-import { useCollection, useFirestore } from "@/firebase"
+import { useCollection, useFirestore, useMemoFirebase } from "@/firebase"
 import { getWorkflows } from "@/lib/workflow-storage"
+import { collection } from "firebase/firestore"
 
 
 interface WidgetSettingsModalProps {
@@ -44,7 +45,12 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIcon
   const [settings, setSettings] = useState(widget.settings || {})
   const [availableWorkflows, setAvailableWorkflows] = useState<Workflow[]>([]);
   const firestore = useFirestore();
-  const { data: checklistTemplates } = useCollection<ChecklistTemplate>(collection(firestore, 'checklist_templates'));
+  
+  const checklistTemplatesQuery = useMemoFirebase(() => 
+    firestore ? collection(firestore, 'checklist_templates') : null,
+    [firestore]
+  );
+  const { data: checklistTemplates } = useCollection<ChecklistTemplate>(checklistTemplatesQuery);
 
 
   useEffect(() => {
@@ -1220,7 +1226,7 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIcon
               </p>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 md:col-span-2">
               <Switch
                 id="fullScreen"
                 checked={settings.fullScreen || false}

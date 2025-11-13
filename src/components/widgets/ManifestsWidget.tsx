@@ -138,8 +138,8 @@ export function ManifestsWidget({
   };
 
   return (
-    <div className="p-4 space-y-4 bg-background rounded-lg">
-      <div className="flex justify-between items-center">
+    <div className="space-y-4 bg-background rounded-lg">
+      <div className="flex justify-between items-center px-4 pt-4">
         <h2 className="text-xl font-bold">Manifests</h2>
         {allowAddNew && <Button size="sm">
           <Plus className="h-4 w-4 mr-2" /> Add
@@ -147,7 +147,7 @@ export function ManifestsWidget({
       </div>
 
       {tabVisibility === 'both' && (
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 gap-2 px-4">
           <Button
             variant={activeTab === 'inbound' ? 'default' : 'outline'}
             onClick={() => setActiveTab('inbound')}
@@ -163,20 +163,20 @@ export function ManifestsWidget({
         </div>
       )}
 
-      <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+      <div className="relative px-4">
+        <Search className="absolute left-7 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
         <Input
           placeholder="Search manifests..."
           className="pl-9"
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
         />
-        <Button variant="ghost" size="icon" className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8">
+        <Button variant="ghost" size="icon" className="absolute right-5 top-1/2 -translate-y-1/2 h-8 w-8">
             <Filter className="h-4 w-4" />
         </Button>
       </div>
 
-      <div className="flex gap-2 overflow-x-auto pb-2">
+      <div className="flex gap-2 overflow-x-auto pb-2 px-4">
         {['All', 'IncomingFlight', 'UnloadTask', 'ManualUpload'].map((filter) => (
           <Button
             key={filter}
@@ -190,11 +190,11 @@ export function ManifestsWidget({
         ))}
       </div>
 
-      {loading && <p>Loading manifests...</p>}
-      {error && <p className="text-destructive">{error}</p>}
+      {loading && <p className="px-4">Loading manifests...</p>}
+      {error && <p className="text-destructive px-4">{error}</p>}
       
       {!loading && !error && filteredManifests.length === 0 && (
-        <div className="text-center py-16">
+        <div className="text-center py-16 px-4">
             <Plane className="mx-auto h-12 w-12 text-muted-foreground" />
             <h3 className="mt-4 text-lg font-medium">No {activeTab === 'inbound' ? 'Inbound' : 'Outbound'} Manifests</h3>
             <p className="mt-1 text-sm text-muted-foreground">No manifests are arriving at LAX</p>
@@ -204,10 +204,10 @@ export function ManifestsWidget({
         </div>
       )}
 
-      <div className="space-y-3">
+      <div className="space-y-3 px-2">
         {filteredManifests.map((manifest) => (
-          <Card key={manifest.id} className="p-4">
-            <div className="flex flex-col sm:flex-row justify-between items-start gap-2">
+          <Card key={manifest.id} className="p-3">
+            <div className="flex justify-between items-start gap-2">
               <div>
                 <Badge className={getStatusColor(manifest.status)}>{manifest.status}</Badge>
                 <div className="font-bold text-lg mt-1">{manifest.flightNumber}</div>
@@ -215,12 +215,12 @@ export function ManifestsWidget({
                   {manifest.origin} &rarr; {manifest.destination}
                 </div>
               </div>
-              <div className="text-left sm:text-right flex-shrink-0">
+              <div className="text-right flex-shrink-0">
                 <div className="font-bold">{manifest.itemCount}</div>
                 <div className="text-sm text-muted-foreground">Pieces</div>
               </div>
             </div>
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center text-xs text-muted-foreground mt-2 gap-1">
+            <div className="flex justify-between items-center text-xs text-muted-foreground mt-2 gap-1">
                 <div>{manifest.source}</div>
                 <div>{manifest.eta ? `ETA: ${manifest.eta.toLocaleTimeString()}` : new Date(manifest.timestamp).toLocaleString()}</div>
             </div>

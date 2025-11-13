@@ -22,6 +22,7 @@ import { getWorkflows } from "@/lib/workflow-storage"
 import { collection } from "firebase/firestore"
 import { Badge } from "@/components/ui/badge"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { Check } from "lucide-react"
 
 
 interface WidgetSettingsModalProps {
@@ -322,6 +323,92 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIcon
             </div>
         )
       }
+      case "toolbar": {
+        const buttons = settings.buttons || [];
+        
+        const updateButton = (index: number, updates: any) => {
+            const newButtons = [...buttons];
+            newButtons[index] = { ...newButtons[index], ...updates };
+            setSettings({ ...settings, buttons: newButtons });
+        };
+
+        const addButton = () => {
+            const newButton = { id: `tbtn-${Date.now()}`, label: 'Action', widgetType: 'camera' };
+            setSettings({ ...settings, buttons: [...buttons, newButton] });
+        };
+        
+        const removeButton = (index: number) => {
+            const newButtons = buttons.filter((_: any, i: number) => i !== index);
+            setSettings({ ...settings, buttons: newButtons });
+        }
+
+        return (
+            <div className="space-y-4">
+                <div className="space-y-2">
+                    <Label>Position</Label>
+                    <Select value={settings.position || "floating-bottom"} onValueChange={(value) => setSettings({ ...settings, position: value })}>
+                        <SelectTrigger><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="floating-bottom">Floating Bottom</SelectItem>
+                            <SelectItem value="floating-top">Floating Top</SelectItem>
+                            <SelectItem value="bottom">Bottom</SelectItem>
+                            <SelectItem value="top">Top</SelectItem>
+                            <SelectItem value="inline">Inline</SelectItem>
+                        </SelectContent>
+                    </Select>
+                </div>
+                <div className="space-y-2">
+                    <Label>Alignment</Label>
+                    <Select value={settings.alignment || "center"} onValueChange={(value) => setSettings({ ...settings, alignment: value })}>
+                        <SelectTrigger><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="start">Start</SelectItem>
+                            <SelectItem value="center">Center</SelectItem>
+                            <SelectItem value="end">End</SelectItem>
+                        </SelectContent>
+                    </Select>
+                </div>
+                <Separator />
+                <div className="space-y-2">
+                    <Label>Buttons</Label>
+                    <div className="space-y-3">
+                        {buttons.map((button: any, index: number) => (
+                             <Card key={button.id || index} className="p-3 bg-secondary/50">
+                                <div className="space-y-3">
+                                    <div className="grid grid-cols-2 gap-3">
+                                        <Input placeholder="Label" value={button.label || ''} onChange={(e) => updateButton(index, { label: e.target.value })} />
+                                        <Input placeholder="Lucide Icon Name" value={button.icon || ''} onChange={(e) => updateButton(index, { icon: e.target.value })} />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label className="text-xs">Display Mode</Label>
+                                        <Select value={button.displayMode || 'icon-and-text'} onValueChange={(value) => updateButton(index, { displayMode: value })}>
+                                            <SelectTrigger><SelectValue /></SelectTrigger>
+                                            <SelectContent>
+                                                <SelectItem value="icon-and-text">Icon & Text</SelectItem>
+                                                <SelectItem value="icon-only">Icon Only</SelectItem>
+                                                <SelectItem value="text-only">Text Only</SelectItem>
+                                            </SelectContent>
+                                        </Select>
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label className="text-xs">Action Widget</Label>
+                                        <Select value={button.widgetType || 'camera'} onValueChange={(value) => updateButton(index, { widgetType: value })}>
+                                            <SelectTrigger><SelectValue /></SelectTrigger>
+                                            <SelectContent>
+                                                {availableToolbarWidgets.map(w => <SelectItem key={w.type} value={w.type}>{w.name}</SelectItem>)}
+                                            </SelectContent>
+                                        </Select>
+                                    </div>
+                                </div>
+                                <Button variant="ghost" size="icon" className="mt-2" onClick={() => removeButton(index)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
+                            </Card>
+                        ))}
+                         <Button variant="outline" size="sm" onClick={addButton}><PlusCircle className="h-4 w-4 mr-2" /> Add Button</Button>
+                    </div>
+                </div>
+            </div>
+        )
+    }
       case "step-header":
         return (
           <div className="space-y-4">

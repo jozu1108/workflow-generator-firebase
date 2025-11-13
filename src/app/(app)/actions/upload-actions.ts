@@ -1,12 +1,19 @@
+
 "use server";
 
+import { getApp, getApps, initializeApp } from "firebase/app";
 import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
-import { initializeFirebase } from "@/firebase";
+import { firebaseConfig } from "@/firebase/config";
 
-// This is a server action, so it's safe to initialize Firebase here.
-// Note: In a real app, you might want a dedicated server-side Firebase Admin setup.
-// For this context, using the client-side config on the server works for Storage uploads.
-const { storage } = initializeFirebase();
+// This is a server action.
+// We must initialize a new Firebase app instance here if one doesn't exist on the server.
+function getFirebaseApp() {
+  if (getApps().length > 0) {
+    return getApp();
+  }
+  return initializeApp(firebaseConfig);
+}
+
 
 export async function uploadFileAction(formData: FormData): Promise<{ downloadURL?: string; error?: string }> {
   const file = formData.get('file') as File;
@@ -22,8 +29,15 @@ export async function uploadFileAction(formData: FormData): Promise<{ downloadUR
   console.log(`[uploadFileAction] Received file: ${file.name} for path: ${path}`);
 
   try {
+    const app = getFirebaseApp();
+    const storage = getStorage(app);
+
     const storageRef = ref(storage, `${path}/${file.name}`);
-    const uploadResult = await uploadBytes(storageRef, file);
+    
+    // Convert the file to an ArrayBuffer for upload
+    const fileBuffer = await file.arrayBuffer();
+    
+    const uploadResult = await uploadBytes(storageRef, fileBuffer, { contentType: file.type });
     const downloadURL = await getDownloadURL(uploadResult.ref);
     
     console.log(`[uploadFileAction] File uploaded successfully. URL: ${downloadURL}`);

@@ -1,41 +1,38 @@
 
 'use client';
 
-import { uploadFileAction } from "@/app/(app)/actions/upload-actions";
+import { getStorage, ref, uploadBytes, getDownloadURL, uploadString } from 'firebase/storage';
+import { getFirebase } from '@/firebase/client-provider';
 
 export async function uploadImage(file: File | string, path: string): Promise<string> {
     console.log(`[uploadImage] Starting upload for path: ${path}`);
     
+    const { storage } = getFirebase();
     const isDataUrl = typeof file === 'string';
     console.log(`[uploadImage] Input type: ${isDataUrl ? 'Data URL' : 'File Object'}`);
 
     try {
-        const formData = new FormData();
-        
+        const fileName = `photo-${Date.now()}.jpg`;
+        const storageRef = ref(storage, `${path}/${fileName}`);
+        let downloadURL: string;
+
         if (isDataUrl) {
-            const blob = await (await fetch(file)).blob();
-            const fileName = `photo-${Date.now()}.jpg`;
-            formData.append('file', blob, fileName);
+            // It's a base64 data URL, use uploadString
+            const snapshot = await uploadString(storageRef, file, 'data_url');
+            downloadURL = await getDownloadURL(snapshot.ref);
         } else {
-            formData.append('file', file);
+            // It's a File object, use uploadBytes
+            const snapshot = await uploadBytes(storageRef, file);
+            downloadURL = await getDownloadURL(snapshot.ref);
         }
-
-        formData.append('path', path);
-
-        console.log(`[uploadImage] Calling uploadFileAction...`);
-        const result = await uploadFileAction(formData);
-
-        if (result.error) {
-            throw new Error(result.error);
-        }
-
-        const downloadURL = result.downloadURL as string;
+        
         console.log(`[uploadImage] Upload successful. Download URL: ${downloadURL}`);
         return downloadURL;
 
-    } catch (error) {
+    } catch (error: any) {
         console.error('[uploadImage] Upload failed:', error);
-        const errorMessage = error instanceof Error ? error.message : String(error);
+        // Provide a more specific error message if available
+        const errorMessage = error.code ? `${error.code}: ${error.message}` : String(error);
         throw new Error(errorMessage);
     }
 }

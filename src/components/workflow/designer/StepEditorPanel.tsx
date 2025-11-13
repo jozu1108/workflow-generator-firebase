@@ -20,7 +20,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Switch } from "@/components/ui/switch";
-import { Edit3, Eye, LayoutTemplate, Milestone, Settings2, Braces, GripVertical, Move, Trash2, PlusCircle, ChevronDown, Check, Smartphone, Tablet, HardDrive } from "lucide-react";
+import { Edit3, Eye, LayoutTemplate, Milestone, Settings2, Braces, GripVertical, Move, Trash2, PlusCircle, ChevronDown, Check, Smartphone, Tablet, HardDrive, Plus } from "lucide-react";
 
 import { WorkflowExecutor } from "@/components/workflow/workflow-executor";
 import { MobileDeviceFrame } from "@/components/mobile-device-frame";
@@ -991,3 +991,4 @@ function MilestoneSettings({ selectedStep, selectedStepIndex, workflowSteps, han
       </>
     )
   }
+

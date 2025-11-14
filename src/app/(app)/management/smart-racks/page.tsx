@@ -92,6 +92,7 @@ import {
   CartesianGrid
 } from "recharts"
 import { Separator } from '@/components/ui/separator';
+import { SmartRackWidget } from '@/components/widgets/SmartRackWidget';
 
 
 const mockRackData = {
@@ -165,7 +166,7 @@ const chartConfig = {
 
 
 export default function SmartRackDetailPage() {
-  const [activeTab, setActiveTab] = useState('settings');
+  const [activeTab, setActiveTab] = useState('live');
   const [motionSensitivity, setMotionSensitivity] = useState([50]);
 
   const getStatusColor = (status: string) => {
@@ -202,10 +203,7 @@ export default function SmartRackDetailPage() {
                     <CardDescription>Real-time feed from the camera overlooking the high-value rack.</CardDescription>
                 </CardHeader>
                 <CardContent>
-                    {/* This would be replaced with the actual SmartRackWidget in a real scenario */}
-                    <div className="text-center p-8 border-2 border-dashed rounded-lg">
-                        <p>Live View placeholder. The full SmartRack widget would be rendered here.</p>
-                    </div>
+                    <SmartRackWidget />
                 </CardContent>
              </Card>
           </TabsContent>

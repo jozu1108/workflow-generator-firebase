@@ -26,6 +26,7 @@ import { useFirestore } from "@/firebase";
 import { useRouter } from "next/navigation";
 import { v4 as uuidv4 } from "uuid";
 import * as LucideIcons from "lucide-react";
+import Image from "next/image";
 
 
 export default function WorkflowsPage() {
@@ -58,15 +59,15 @@ export default function WorkflowsPage() {
     }, [firestore]);
     
     const renderIcon = (iconName: string) => {
-        if (!iconName) return <Package className="size-8" />;
-        if (iconName.startsWith('data:') || iconName.startsWith('http')) {
-          return <img src={iconName} alt="workflow icon" className="size-8 object-contain" />;
-        }
-        const IconComponent = LucideIcons[iconName as keyof typeof LucideIcons];
-        if (IconComponent) {
-            return <IconComponent className="size-8" />;
-        }
-        return <span className="text-2xl">{iconName}</span>;
+      if (!iconName) return <Package className="size-8" />;
+      if (iconName.startsWith('data:') || iconName.startsWith('http')) {
+        return <Image src={iconName} alt="workflow icon" className="size-8 object-contain" width={32} height={32} />;
+      }
+      const IconComponent = LucideIcons[iconName as keyof typeof LucideIcons];
+      if (IconComponent) {
+          return <IconComponent className="size-8" />;
+      }
+      return <span className="text-2xl">{iconName}</span>;
     };
 
     const handleDuplicate = async (workflowToDuplicate: Workflow) => {

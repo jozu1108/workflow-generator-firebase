@@ -16,10 +16,10 @@ import {
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import type { ChecklistTemplate, ChecklistItem, Workflow } from '@/lib/definitions';
+import type { ChecklistTemplate, ChecklistItem, Workflow, WidgetType, ChecklistAction } from '@/lib/definitions';
 import { useFirestore } from '@/firebase';
 import { collection, doc, addDoc, setDoc } from 'firebase/firestore';
-import { PlusCircle, Trash2, Link as LinkIcon, X, Wand2 } from 'lucide-react';
+import { PlusCircle, Trash2, Link as LinkIcon, X, Wand2, Copy } from 'lucide-react';
 import { v4 as uuidv4 } from 'uuid';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
@@ -28,12 +28,23 @@ import { useEffect, useState } from 'react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Label } from '@/components/ui/label';
 import { GenerateChecklistDialog } from './GenerateChecklistDialog';
+import { WidgetSelectorModal } from '@/components/workflow/widget-selector-modal';
+import { ChecklistItemDialog } from './ChecklistItemDialog';
 
-const itemActionSchema = z.object({
-  type: z.literal('workflow'),
-  workflowId: z.string().min(1, 'Workflow must be selected'),
-  label: z.string().min(1, 'Action label is required'),
-}).optional();
+
+const itemActionSchema = z.union([
+    z.object({
+        type: z.literal('workflow'),
+        workflowId: z.string().min(1, 'Workflow must be selected'),
+        label: z.string().min(1, 'Action label is required'),
+    }),
+    z.object({
+        type: z.literal('widget'),
+        widgetType: z.custom<WidgetType>(),
+        label: z.string().min(1, 'Action label is required'),
+    })
+]).optional();
+
 
 const itemSchema = z.object({
     id: z.string(),
@@ -61,21 +72,18 @@ interface ChecklistTemplateFormProps {
 export function ChecklistTemplateForm({ template, onSuccess, onCancel }: ChecklistTemplateFormProps) {
   const { toast } = useToast();
   const firestore = useFirestore();
-  const [workflows, setWorkflows] = useState<Workflow[]>([]);
   const [isAiDialogOpen, setIsAiDialogOpen] = useState(false);
-
-  useEffect(() => {
-    if (firestore) {
-      getWorkflows(firestore).then(setWorkflows);
-    }
-  }, [firestore]);
-
+  const [editingItemIndex, setEditingItemIndex] = useState<number | null>(null);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: template ? {
       ...template,
-      items: template.items.map(item => ({ ...item, action: item.action || undefined }))
+      items: template.items.map(item => ({ 
+        ...item, 
+        action: item.action || undefined,
+        icon: item.icon || ''
+      }))
     } : {
       name: '',
       description: '',
@@ -84,7 +92,7 @@ export function ChecklistTemplateForm({ template, onSuccess, onCancel }: Checkli
     },
   });
   
-  const { fields, append, remove, update } = useFieldArray({
+  const { fields, append, remove, update, insert } = useFieldArray({
     control: form.control,
     name: "items"
   });
@@ -98,6 +106,20 @@ export function ChecklistTemplateForm({ template, onSuccess, onCancel }: Checkli
     }));
     append(itemsToAppend);
   };
+  
+  const handleDuplicateItem = (index: number) => {
+    const itemToDuplicate = form.getValues(`items.${index}`);
+    const newItem = { ...itemToDuplicate, id: uuidv4() };
+    insert(index + 1, newItem);
+  };
+
+  const handleSaveItem = (item: ChecklistItem) => {
+    if (editingItemIndex !== null) {
+      update(editingItemIndex, item);
+      setEditingItemIndex(null);
+    }
+  };
+
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     if (!firestore) {
@@ -159,42 +181,18 @@ export function ChecklistTemplateForm({ template, onSuccess, onCancel }: Checkli
                     <FormField control={form.control} name={`items.${index}.description`} render={({ field }) => ( <FormItem> <FormLabel className="text-xs">Help Text (Optional)</FormLabel> <FormControl><Textarea {...field} rows={2} /></FormControl><FormMessage /> </FormItem> )} />
                     <FormField control={form.control} name={`items.${index}.required`} render={({ field }) => ( <FormItem className="flex items-center gap-2"> <FormControl><Switch checked={field.value} onCheckedChange={field.onChange} /></FormControl> <FormLabel>Required</FormLabel> </FormItem> )} />
                     
-                    <Popover>
-                        <PopoverTrigger asChild>
-                            <Button variant="outline" size="sm" className="gap-2">
-                                <LinkIcon className="h-4 w-4"/>
-                                {field.action ? `Action: ${field.action.label}` : 'Add Action'}
-                            </Button>
-                        </PopoverTrigger>
-                        <PopoverContent className="w-80">
-                            <div className="grid gap-4">
-                                <div className="space-y-2">
-                                    <h4 className="font-medium leading-none">Link Workflow</h4>
-                                    <p className="text-sm text-muted-foreground">Trigger a workflow from this checklist item.</p>
-                                </div>
-                                <div className="space-y-2">
-                                    <Label htmlFor={`action-label-${index}`}>Action Button Label</Label>
-                                    <Input id={`action-label-${index}`} value={field.action?.label || ''} onChange={(e) => update(index, {...field, action: {...(field.action || { type: 'workflow', workflowId: ''}), label: e.target.value}})} />
-                                </div>
-                                 <div className="space-y-2">
-                                    <Label htmlFor={`action-workflow-${index}`}>Workflow</Label>
-                                    <Select value={field.action?.workflowId || ''} onValueChange={(value) => update(index, {...field, action: { ...(field.action || { label: 'Start Workflow' }), type: 'workflow', workflowId: value}})}>
-                                        <SelectTrigger><SelectValue placeholder="Select a workflow..." /></SelectTrigger>
-                                        <SelectContent>
-                                            {workflows.map(wf => (
-                                                <SelectItem key={wf.id} value={wf.id}>{wf.name}</SelectItem>
-                                            ))}
-                                        </SelectContent>
-                                    </Select>
-                                </div>
-                                 {field.action && <Button variant="ghost" size="sm" className="text-destructive w-full gap-2" onClick={() => update(index, {...field, action: undefined})}> <X className="h-4 w-4"/> Remove Action</Button>}
-                            </div>
-                        </PopoverContent>
-                    </Popover>
+                    <Button variant="outline" size="sm" onClick={() => setEditingItemIndex(index)}>
+                      Edit Details (Icon, Action)
+                    </Button>
                   </div>
-                  <Button type="button" variant="ghost" size="icon" onClick={() => remove(index)}>
-                    <Trash2 className="h-4 w-4 text-destructive" />
-                  </Button>
+                  <div className="flex flex-col gap-1">
+                    <Button type="button" variant="ghost" size="icon" onClick={() => handleDuplicateItem(index)}>
+                      <Copy className="h-4 w-4 text-muted-foreground" />
+                    </Button>
+                    <Button type="button" variant="ghost" size="icon" onClick={() => remove(index)}>
+                      <Trash2 className="h-4 w-4 text-destructive" />
+                    </Button>
+                  </div>
                 </div>
               ))}
                <Button type="button" variant="outline" size="sm" className="mt-2" onClick={() => append({ id: uuidv4(), label: '', description: '', required: true, action: undefined, icon: '' })}>
@@ -215,6 +213,14 @@ export function ChecklistTemplateForm({ template, onSuccess, onCancel }: Checkli
         onOpenChange={setIsAiDialogOpen}
         onAddItems={handleAddAiItems}
       />
+      {editingItemIndex !== null && (
+        <ChecklistItemDialog
+            open={editingItemIndex !== null}
+            onOpenChange={() => setEditingItemIndex(null)}
+            item={fields[editingItemIndex]}
+            onSave={handleSaveItem}
+        />
+      )}
     </Form>
   );
 }

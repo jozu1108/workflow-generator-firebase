@@ -28,10 +28,12 @@ import { MobileDeviceFrame } from "@/components/mobile-device-frame";
 import { WidgetSelectorModal } from "@/components/workflow/widget-selector-modal";
 import { WidgetSettingsModal } from "@/components/workflow/widget-settings-modal";
 import { MilestoneDialog } from "@/app/(app)/management/milestones/MilestoneDialog";
+import { ChecklistItemDialog } from '@/app/(app)/management/checklists/ChecklistItemDialog';
 
-import type { Workflow, WorkflowStep, StepWidget, MilestoneDefinition, Task, Milestone as GlobalMilestone, MilestoneTrigger, WidgetType } from "@/lib/definitions";
+
+import type { Workflow, WorkflowStep, StepWidget, MilestoneDefinition, Task, Milestone as GlobalMilestone, MilestoneTrigger, WidgetType, ChecklistItem } from "@/lib/definitions";
 import { useCollection, useFirestore, useMemoFirebase } from "@/firebase";
-import { collection } from 'firebase/firestore';
+import { collection, setDoc } from 'firebase/firestore';
 import { v4 as uuidv4 } from 'uuid';
 import { uploadImage } from '@/lib/image-upload';
 
@@ -91,6 +93,7 @@ export function StepEditorPanel({ workflow, selectedStepIndex, onUpdateWorkflow 
     const [milestoneDialogOpen, setMilestoneDialogOpen] = useState(false);
     const [pendingMilestoneData, setPendingMilestoneData] = useState<{ stepIndex: number; milestoneIndex: number } | null>(null);
     const [selectedDevice, setSelectedDevice] = useState(devicePresets[0]);
+    const [editingChecklistItem, setEditingChecklistItem] = useState<{ widgetId: string, item: ChecklistItem } | null>(null);
     const firestore = useFirestore();
     const { toast } = useToast();
 
@@ -201,6 +204,30 @@ export function StepEditorPanel({ workflow, selectedStepIndex, onUpdateWorkflow 
         newSteps[targetStepIndex] = targetStep;
         onUpdateWorkflow({ steps: newSteps });
     };
+
+    const handleEditChecklistItem = (widgetId: string, item: ChecklistItem) => {
+        setEditingChecklistItem({ widgetId, item });
+    };
+
+    const handleSaveChecklistItem = (updatedItem: ChecklistItem) => {
+        if (!editingChecklistItem || selectedStepIndex === null) return;
+
+        const { widgetId } = editingChecklistItem;
+        const widgetIndex = selectedStep.widgets.findIndex(w => w.id === widgetId);
+        if (widgetIndex === -1) return;
+
+        const widget = selectedStep.widgets[widgetIndex];
+        const updatedItems = (widget.settings?.items || []).map((i: ChecklistItem) =>
+            i.id === updatedItem.id ? updatedItem : i
+        );
+
+        handleUpdateWidget(widgetIndex, {
+            settings: { ...widget.settings, items: updatedItems },
+        });
+
+        setEditingChecklistItem(null);
+    };
+
 
     const getBlobSize = (str: string) => {
         const blob = new Blob([str]);
@@ -344,6 +371,7 @@ export function StepEditorPanel({ workflow, selectedStepIndex, onUpdateWorkflow 
                         onMove={(targetStepId) => handleMoveWidget(widgetIndex, targetStepId)}
                         step={selectedStep}
                         otherSteps={workflow.steps.filter(s => s.id !== selectedStep.id)}
+                        onEditChecklistItem={(item) => handleEditChecklistItem(widget.id, item)}
                       />
                     ))}
                     {(!selectedStep.widgets || selectedStep.widgets.length === 0) && (
@@ -458,6 +486,13 @@ export function StepEditorPanel({ workflow, selectedStepIndex, onUpdateWorkflow 
                 workflowSteps={workflow.steps.map(s => ({ id: s.id, name: s.name, widgets: s.widgets }))}
                 />
             )}
+
+            <ChecklistItemDialog
+                open={!!editingChecklistItem}
+                onOpenChange={() => setEditingChecklistItem(null)}
+                item={editingChecklistItem?.item || null}
+                onSave={handleSaveChecklistItem}
+            />
         </div>
     );
 }
@@ -470,6 +505,7 @@ function SortableWidgetCard({
     onMove,
     step,
     otherSteps,
+    onEditChecklistItem,
   }: {
     widget: StepWidget;
     index: number;
@@ -478,6 +514,7 @@ function SortableWidgetCard({
     onMove: (targetStepId: string) => void;
     step: WorkflowStep;
     otherSteps: WorkflowStep[];
+    onEditChecklistItem: (item: ChecklistItem) => void;
   }) {
     const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: widget.id })
     const [isHovered, setIsHovered] = useState(false)
@@ -649,7 +686,14 @@ function SortableWidgetCard({
         case 'package-counter':
           return <PackageCounter value={0} onChange={() => {}} label={widget.label} settings={widget.settings} />;
         case 'checklist':
-          return <Checklist value={{}} onChange={() => {}} label={widget.label} settings={widget.settings || { items: [] }} />;
+          return <Checklist 
+                    value={{}} 
+                    onChange={() => {}} 
+                    label={widget.label} 
+                    settings={widget.settings || { items: [] }} 
+                    isEditable={true} 
+                    onEditItem={onEditChecklistItem}
+                  />;
         
         case 'notes':
           return <Notes value={[]} onChange={() => {}} label={widget.label} settings={widget.settings} />;

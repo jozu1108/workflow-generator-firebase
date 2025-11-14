@@ -32,6 +32,8 @@ import {
                                             PenSquare,
                                             Route,
                                             Container,
+                                            Image as ImageIcon,
+                                            Mic,
                                             } from "lucide-react"
 import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -66,6 +68,9 @@ const SignaturePad = lazy(() => import('@/components/widgets/SignaturePad').then
 const GeoLocationTracker = lazy(() => import('@/components/widgets/GeoLocationTracker').then(m => ({ default: m.GeoLocationTracker })));
 const RouteMapWidget = lazy(() => import('@/components/widgets/RouteMapWidget').then(m => ({ default: m.RouteMapWidget })));
 const ManifestsWidget = lazy(() => import('@/components/widgets/ManifestsWidget').then(m => ({ default: m.ManifestsWidget })));
+const PhotoGallery = lazy(() => import('@/components/widgets/PhotoGallery').then(m => ({ default: m.PhotoGallery })));
+const AudioRecorder = lazy(() => import('@/components/widgets/AudioRecorder').then(m => ({ default: m.AudioRecorder })));
+
 
 
 import { Label } from "@/components/ui/label"
@@ -87,6 +92,22 @@ interface WidgetShowcase {
 }
 
 const widgetShowcases: WidgetShowcase[] = [
+    {
+        type: "audioRecorder",
+        name: "Audio Recorder",
+        description: "Record audio notes and get an AI-powered transcription.",
+        icon: <Mic className="h-8 w-8" />,
+        category: "capture",
+        features: ["Record & Playback", "AI Transcription", "File Upload"],
+    },
+    {
+        type: "photoGallery",
+        name: "Photo Gallery",
+        description: "Displays a collection of images in a grid layout with a lightbox view.",
+        icon: <ImageIcon className="h-8 w-8" />,
+        category: "display",
+        features: ["Grid Layout", "Configurable Columns", "Lightbox Preview"],
+    },
     {
         type: "manifests",
         name: "Manifests List",
@@ -359,6 +380,10 @@ function WidgetPreview({ widgetType }: { widgetType: WidgetType }) {
   
   const renderWidget = () => {
     switch (widgetType) {
+      case "audioRecorder":
+        return <AudioRecorder value={value} onChange={mockOnChange} />;
+      case "photoGallery":
+        return <PhotoGallery value={["https://picsum.photos/seed/1/600/400", "https://picsum.photos/seed/2/600/400", "https://picsum.photos/seed/3/600/400", "https://picsum.photos/seed/4/600/400"]} label="Sample Gallery" />;
       case "manifests":
         return <ManifestsWidget />;
       case "routeMap":

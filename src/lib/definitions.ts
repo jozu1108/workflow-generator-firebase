@@ -33,7 +33,9 @@ export type WidgetType =
   | 'geoLocationTracker'
   | 'routeMap'
   | 'manifests'
-  | 'seal-verification';
+  | 'seal-verification'
+  | 'photoGallery'
+  | 'audioRecorder';
 
 export interface StepWidget {
   id: string;

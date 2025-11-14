@@ -19,7 +19,7 @@ import { useToast } from '@/hooks/use-toast';
 import type { ChecklistTemplate, ChecklistItem, Workflow } from '@/lib/definitions';
 import { useFirestore } from '@/firebase';
 import { collection, doc, addDoc, setDoc } from 'firebase/firestore';
-import { PlusCircle, Trash2, Link as LinkIcon, X } from 'lucide-react';
+import { PlusCircle, Trash2, Link as LinkIcon, X, Wand2 } from 'lucide-react';
 import { v4 as uuidv4 } from 'uuid';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
@@ -27,6 +27,7 @@ import { getWorkflows } from '@/lib/workflow-storage';
 import { useEffect, useState } from 'react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Label } from '@/components/ui/label';
+import { GenerateChecklistDialog } from './GenerateChecklistDialog';
 
 const itemActionSchema = z.object({
   type: z.literal('workflow'),
@@ -40,6 +41,7 @@ const itemSchema = z.object({
     description: z.string().optional(),
     required: z.boolean(),
     action: itemActionSchema,
+    icon: z.string().optional(),
 });
 
 const formSchema = z.object({
@@ -60,6 +62,7 @@ export function ChecklistTemplateForm({ template, onSuccess, onCancel }: Checkli
   const { toast } = useToast();
   const firestore = useFirestore();
   const [workflows, setWorkflows] = useState<Workflow[]>([]);
+  const [isAiDialogOpen, setIsAiDialogOpen] = useState(false);
 
   useEffect(() => {
     if (firestore) {
@@ -70,7 +73,10 @@ export function ChecklistTemplateForm({ template, onSuccess, onCancel }: Checkli
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
-    defaultValues: template || {
+    defaultValues: template ? {
+      ...template,
+      items: template.items.map(item => ({ ...item, action: item.action || undefined }))
+    } : {
       name: '',
       description: '',
       category: 'Custom',
@@ -82,6 +88,16 @@ export function ChecklistTemplateForm({ template, onSuccess, onCancel }: Checkli
     control: form.control,
     name: "items"
   });
+
+  const handleAddAiItems = (newItems: Omit<ChecklistItem, 'id' | 'required' | 'action'>[]) => {
+    const itemsToAppend = newItems.map(item => ({
+      ...item,
+      id: uuidv4(),
+      required: true,
+      action: undefined,
+    }));
+    append(itemsToAppend);
+  };
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     if (!firestore) {
@@ -128,7 +144,13 @@ export function ChecklistTemplateForm({ template, onSuccess, onCancel }: Checkli
         </div>
 
         <div>
-            <Label className="text-base font-semibold">Checklist Items</Label>
+            <div className="flex justify-between items-center">
+              <Label className="text-base font-semibold">Checklist Items</Label>
+              <Button type="button" variant="outline" size="sm" onClick={() => setIsAiDialogOpen(true)}>
+                <Wand2 className="h-4 w-4 mr-2"/>
+                Generate with AI
+              </Button>
+            </div>
              <div className="space-y-4 mt-2">
               {fields.map((field, index) => (
                 <div key={field.id} className="flex items-start gap-3 p-4 border rounded-lg bg-secondary/30">
@@ -175,7 +197,7 @@ export function ChecklistTemplateForm({ template, onSuccess, onCancel }: Checkli
                   </Button>
                 </div>
               ))}
-               <Button type="button" variant="outline" size="sm" className="mt-2" onClick={() => append({ id: uuidv4(), label: '', description: '', required: true, action: undefined })}>
+               <Button type="button" variant="outline" size="sm" className="mt-2" onClick={() => append({ id: uuidv4(), label: '', description: '', required: true, action: undefined, icon: '' })}>
                 <PlusCircle className="h-4 w-4 mr-2" />
                 Add Item
               </Button>
@@ -188,6 +210,11 @@ export function ChecklistTemplateForm({ template, onSuccess, onCancel }: Checkli
           <Button type="submit">Save Template</Button>
         </div>
       </form>
+      <GenerateChecklistDialog
+        open={isAiDialogOpen}
+        onOpenChange={setIsAiDialogOpen}
+        onAddItems={handleAddAiItems}
+      />
     </Form>
   );
 }

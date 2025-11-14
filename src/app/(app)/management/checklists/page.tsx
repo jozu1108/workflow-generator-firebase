@@ -2,7 +2,7 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import { Plus, Search, ListChecks as ListChecksIcon, Filter, Trash2, ChevronDown, Edit } from 'lucide-react';
+import { Plus, Search, ListChecks as ListChecksIcon, Filter, Trash2, ChevronDown, Edit, Wand2 } from 'lucide-react';
 import { Header } from '@/components/common/Header';
 import { Button } from '@/components/ui/button';
 import {

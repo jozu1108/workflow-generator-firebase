@@ -34,7 +34,6 @@ import {
   View,
   Settings,
   Plus,
-  Textarea,
   Signal,
   CheckCircle,
   XCircle,
@@ -42,6 +41,7 @@ import {
 } from 'lucide-react';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { SmartRackWidget } from '@/components/widgets/SmartRackWidget';
 import { useToast } from '@/hooks/use-toast';
 

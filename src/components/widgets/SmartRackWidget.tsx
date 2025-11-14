@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -33,8 +32,25 @@ const jetsonData = {
   }
 };
 
-const IMAGE_WIDTH = 1247;
-const IMAGE_HEIGHT = 719;
+const IMAGE_WIDTH = 1280;
+const IMAGE_HEIGHT = 853;
+
+// NEW: Hand-mapped coordinates for the front-view image
+const frontViewSlotPositions: { [key: string]: { top: string; left: string; width: string; height: string } } = {
+  // Top Row
+  "A1": { top: '15%', left: '19.5%', width: '22%', height: '24%' },
+  "A2": { top: '13%', left: '46.5%', width: '22%', height: '24%' },
+  "A3": { top: '11%', left: '73.5%', width: '22%', height: '24%' },
+  // Middle Row
+  "B1": { top: '44%', left: '19.5%', width: '22%', height: '24%' },
+  "B2": { top: '42%', left: '46.5%', width: '22%', height: '24%' },
+  "B3": { top: '40%', left: '73.5%', width: '22%', height: '24%' },
+  // Bottom Row
+  "C1": { top: '73%', left: '19.5%', width: '22%', height: '24%' },
+  "C2": { top: '71%', left: '46.5%', width: '22%', height: '24%' },
+  "C3": { top: '69%', left: '73.5%', width: '22%', height: '24%' },
+};
+
 
 // Mock recent activity log
 const mockActivityLog = [
@@ -92,10 +108,10 @@ export function SmartRackWidget() {
         {/* Camera Feed Column */}
         <div className="md:col-span-2 relative aspect-video rounded-lg overflow-hidden bg-secondary border">
           <Image 
-            src="https://images.unsplash.com/photo-1565610222536-ef125c59da2e?q=80&w=1247&h=719&auto=format&fit=crop" 
+            src="https://images.unsplash.com/photo-1569982175971-d92b01cf8694?q=80&w=1280&h=853&auto=format&fit=crop"
             width={IMAGE_WIDTH}
             height={IMAGE_HEIGHT}
-            alt="Warehouse rack camera feed" 
+            alt="Warehouse rack with boxes" 
             data-ai-hint="warehouse rack"
             className="absolute inset-0 w-full h-full object-cover"
           />
@@ -114,13 +130,8 @@ export function SmartRackWidget() {
             )}
           </AnimatePresence>
           {!isProcessing && slots.map((slot) => {
-              const [x1, y1, x2, y2] = slot.rect;
-              const style = {
-                  left: `${(x1 / IMAGE_WIDTH) * 100}%`,
-                  top: `${(y1 / IMAGE_HEIGHT) * 100}%`,
-                  width: `${((x2 - x1) / IMAGE_WIDTH) * 100}%`,
-                  height: `${((y2 - y1) / IMAGE_HEIGHT) * 100}%`,
-              };
+              const position = frontViewSlotPositions[slot.name];
+              if (!position) return null;
 
               return (
                 <TooltipProvider key={slot.name}>
@@ -135,7 +146,7 @@ export function SmartRackWidget() {
                         getStateStyling(slot.state),
                         selectedShelf === slot.name && 'z-10'
                         )}
-                        style={style}
+                        style={position}
                         onMouseEnter={() => setSelectedShelf(slot.name)}
                         onMouseLeave={() => setSelectedShelf(null)}
                     >
@@ -203,5 +214,3 @@ export function SmartRackWidget() {
     </Card>
   );
 }
-
-    

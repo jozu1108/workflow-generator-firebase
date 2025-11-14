@@ -22,6 +22,7 @@ import { useToast } from '@/hooks/use-toast';
 import type { ChecklistItem, Workflow, WidgetType, ChecklistAction } from '@/lib/definitions';
 import { useFirestore } from '@/firebase';
 import { getWorkflows } from '@/lib/workflow-storage';
+import { WidgetSelectorModal } from '@/components/workflow/widget-selector-modal';
 
 interface ChecklistItemDialogProps {
   open: boolean;
@@ -45,6 +46,7 @@ export function ChecklistItemDialog({
 }: ChecklistItemDialogProps) {
   const [editedItem, setEditedItem] = useState<ChecklistItem | null>(item);
   const [workflows, setWorkflows] = useState<Workflow[]>([]);
+  const [isWidgetSelectorOpen, setIsWidgetSelectorOpen] = useState(false);
   const firestore = useFirestore();
   const { toast } = useToast();
 
@@ -107,6 +109,7 @@ export function ChecklistItemDialog({
   if (!editedItem) return null;
 
   return (
+    <>
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl">
         <DialogHeader>
@@ -189,14 +192,9 @@ export function ChecklistItemDialog({
                     </div>
                     <div className="space-y-2">
                         <Label htmlFor="action-widget" className="text-xs">Widget</Label>
-                        <Select value={editedItem.action.widgetType || ''} onValueChange={(value: WidgetType) => updateAction({ widgetType: value})}>
-                            <SelectTrigger><SelectValue placeholder="Select a widget..." /></SelectTrigger>
-                            <SelectContent>
-                                {actionWidgets.map(w => (
-                                    <SelectItem key={w.type} value={w.type}>{w.name}</SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
+                        <Button variant="outline" className="w-full justify-start" onClick={() => setIsWidgetSelectorOpen(true)}>
+                            {editedItem.action.widgetType ? `Selected: ${editedItem.action.widgetType}` : 'Select a widget...'}
+                        </Button>
                     </div>
                 </div>
             )}
@@ -212,5 +210,14 @@ export function ChecklistItemDialog({
         </DialogFooter>
       </DialogContent>
     </Dialog>
+    <WidgetSelectorModal 
+      open={isWidgetSelectorOpen}
+      onOpenChange={setIsWidgetSelectorOpen}
+      onSelect={(widgetType) => {
+        updateAction({ widgetType: widgetType });
+        setIsWidgetSelectorOpen(false);
+      }}
+    />
+    </>
   );
 }

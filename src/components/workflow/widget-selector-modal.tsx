@@ -210,7 +210,7 @@ const widgets: WidgetInfo[] = [
   }
 ]
 
-interface WidgetSelectorModalProps {
+export interface WidgetSelectorModalProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   onSelect: (widgetType: WidgetType) => void

@@ -3,7 +3,7 @@
 
 import * as React from 'react';
 import { useState, useMemo, useEffect } from 'react';
-import { Check, Edit, MessageSquare, Plus, Link as LinkIcon, Play, ListChecks, Camera, PenSquare, ScanLine, Copy, Trash2 } from 'lucide-react';
+import { Check, Edit, MessageSquare, Plus, Link as LinkIcon, Play, ListChecks, Camera, PenSquare, ScanLine, Copy, Trash2, Mic } from 'lucide-react';
 
 import { Progress } from '@/components/ui/progress';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -22,6 +22,7 @@ import { CameraCapture } from './camera-capture';
 import { Notes } from './notes';
 import { SignaturePad } from './SignaturePad';
 import { BarcodeScanner } from './barcode-scanner';
+import { AudioRecorder } from './AudioRecorder';
 
 interface ChecklistProps {
   value: ChecklistValue;
@@ -326,6 +327,7 @@ export function Checklist({
           case 'notes': return <Notes value={data || []} onChange={handleActionWidgetSave} />;
           case 'signature': return <SignaturePad value={data} onChange={handleActionWidgetSave} />;
           case 'barcodeScanner': return <BarcodeScanner onScan={handleActionWidgetSave} />;
+          case 'audioRecorder': return <AudioRecorder value={data} onChange={handleActionWidgetSave} />;
           default: return <p>Unsupported action widget.</p>;
       }
   }
@@ -338,6 +340,7 @@ export function Checklist({
         case 'notes': return <MessageSquare className="h-4 w-4" />;
         case 'signature': return <PenSquare className="h-4 w-4" />;
         case 'barcodeScanner': return <ScanLine className="h-4 w-4" />;
+        case 'audioRecorder': return <Mic className="h-4 w-4" />;
         default: return null;
     }
   }

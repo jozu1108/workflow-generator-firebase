@@ -21,7 +21,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Switch } from "@/components/ui/switch";
-import { Edit3, Eye, LayoutTemplate, Milestone, Settings2, Braces, GripVertical, Move, Trash2, PlusCircle, ChevronDown, Check, Smartphone, Tablet, HardDrive, Plus, ChevronsUpDown } from "lucide-react";
+import { Edit3, Eye, LayoutTemplate, Milestone, Settings2, Braces, GripVertical, Move, Trash2, PlusCircle, ChevronDown, Check, Smartphone, Tablet, HardDrive, Plus, ChevronsUpDown, PlayCircle } from "lucide-react";
 
 import { WorkflowExecutor } from "@/components/workflow/workflow-executor";
 import { MobileDeviceFrame } from "@/components/mobile-device-frame";
@@ -382,6 +382,7 @@ export function StepEditorPanel({ workflow, selectedStepIndex, onUpdateWorkflow 
                         step={selectedStep}
                         otherSteps={workflow.steps.filter(s => s.id !== selectedStep.id)}
                         onEditChecklistItem={(item) => handleEditChecklistItem(widget.id, item)}
+                        workflow={workflow}
                       />
                     ))}
                     {(!selectedStep.widgets || selectedStep.widgets.length === 0) && (
@@ -516,6 +517,7 @@ function SortableWidgetCard({
     step,
     otherSteps,
     onEditChecklistItem,
+    workflow
   }: {
     widget: StepWidget;
     index: number;
@@ -525,6 +527,7 @@ function SortableWidgetCard({
     step: WorkflowStep;
     otherSteps: WorkflowStep[];
     onEditChecklistItem: (item: ChecklistItem) => void;
+    workflow: Workflow;
   }) {
     const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: widget.id })
     const [isHovered, setIsHovered] = useState(false)
@@ -553,6 +556,25 @@ function SortableWidgetCard({
   
   
       switch (widget.type) {
+        case "workflow":
+            const targetWorkflow = (workflow.steps as any[]).find(w => w.id === widget.settings?.workflowId);
+            return (
+                <div className="p-3">
+                    <Button
+                        disabled={!widget.settings?.workflowId}
+                        className="w-full"
+                        variant="secondary"
+                    >
+                        <PlayCircle className="mr-2 h-4 w-4" />
+                        <div className="flex flex-col items-start">
+                            <span>{widget.settings?.buttonText || "Start Workflow"}</span>
+                            {targetWorkflow && (
+                                <span className="text-xs text-muted-foreground">→ {targetWorkflow.name}</span>
+                            )}
+                        </div>
+                    </Button>
+                </div>
+            );
         case "smart-rack":
           return <SmartRackWidget jetsonData={null} />;
         case "seal-verification":

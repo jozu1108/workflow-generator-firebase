@@ -192,34 +192,34 @@ export default function SmartRacksPage() {
     }
   };
   
-  const handleTestConnection = (rackId: string) => {
-    if (!rackId) {
-        console.warn("handleTestConnection called without a rackId.");
-        return;
+  const handleTestConnection = (rack: any | null) => {
+    if (!rack) {
+      console.warn("handleTestConnection called without a valid rack.");
+      return;
     }
+    const rackId = rack.id;
     setIsTesting(rackId);
     setTimeout(() => {
-        const rack = racks.find(r => r.id === rackId);
-        if (!rack) return;
-        
-        const device = rack.id === settingsRack?.id ? {
-            ...rack.device,
-            name: editedSettings.deviceName,
-            ip: editedSettings.deviceIp,
-            protocol: editedSettings.deviceProtocol,
-            port: editedSettings.devicePort,
-            endpoint: editedSettings.deviceEndpoint,
-        } : rack.device;
-        
-        const isSuccess = rack.device.status === 'Online';
-        const streamUrl = `${device.protocol.toLowerCase()}://${device.ip}:${device.port}${device.endpoint}`;
+      const isSettingsOpen = settingsRack && settingsRack.id === rackId;
+      
+      const device = isSettingsOpen ? {
+          ...rack.device,
+          name: editedSettings.deviceName,
+          ip: editedSettings.deviceIp,
+          protocol: editedSettings.deviceProtocol,
+          port: editedSettings.devicePort,
+          endpoint: editedSettings.deviceEndpoint,
+      } : rack.device;
+      
+      const isSuccess = rack.device.status === 'Online';
+      const streamUrl = `${device.protocol.toLowerCase()}://${device.ip}:${device.port}${device.endpoint}`;
 
-        toast({
-            title: isSuccess ? "Connection Successful" : "Connection Failed",
-            description: `Ping to ${device.name} at ${streamUrl} was ${isSuccess ? 'successful' : 'unsuccessful'}.`,
-            variant: isSuccess ? "default" : "destructive",
-        });
-        setIsTesting(null);
+      toast({
+          title: isSuccess ? "Connection Successful" : "Connection Failed",
+          description: `Ping to ${device.name} at ${streamUrl} was ${isSuccess ? 'successful' : 'unsuccessful'}.`,
+          variant: isSuccess ? "default" : "destructive",
+      });
+      setIsTesting(null);
     }, 1500);
   };
 
@@ -287,7 +287,7 @@ export default function SmartRacksPage() {
                     <CardFooter className="flex gap-2">
                         <Button variant="outline" className="w-full" onClick={() => setLiveViewRack(rack)}><View className="h-4 w-4 mr-2"/>Live View</Button>
                         <Button variant="outline" className="w-full" onClick={() => handleOpenSettings(rack)}><Settings className="h-4 w-4 mr-2"/>Configure</Button>
-                        <Button variant="secondary" className="w-full" onClick={() => handleTestConnection(rack.id)} disabled={isTesting === rack.id}>
+                        <Button variant="secondary" className="w-full" onClick={() => handleTestConnection(rack)} disabled={isTesting === rack.id}>
                             {isTesting === rack.id ? <Loader2 className="h-4 w-4 mr-2 animate-spin"/> : <Signal className="h-4 w-4 mr-2"/>}
                             Test
                         </Button>
@@ -346,8 +346,8 @@ export default function SmartRacksPage() {
                         <Label htmlFor="device-ip">Device IP Address</Label>
                         <div className="flex gap-2">
                             <Input id="device-ip" value={editedSettings.deviceIp} onChange={(e) => setEditedSettings(s => ({...s, deviceIp: e.target.value}))}/>
-                             <Button variant="secondary" onClick={() => handleTestConnection(settingsRack.id)} disabled={isTesting === settingsRack.id}>
-                                {isTesting === settingsRack.id ? <Loader2 className="h-4 w-4 animate-spin"/> : <Signal className="h-4 w-4"/>}
+                             <Button variant="secondary" onClick={() => handleTestConnection(settingsRack)} disabled={isTesting === settingsRack?.id}>
+                                {isTesting === settingsRack?.id ? <Loader2 className="h-4 w-4 animate-spin"/> : <Signal className="h-4 w-4"/>}
                             </Button>
                         </div>
                     </div>

@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -9,8 +10,18 @@ import { Loader2, Wand2, Plus, ListChecks } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Checkbox } from '@/components/ui/checkbox';
 import type { ChecklistItem } from '@/lib/definitions';
-import { generateChecklistItems } from '@/ai/flows/generate-checklist-items';
+import { generateChecklistItems, type GenerateChecklistItemsOutput } from '@/ai/flows/generate-checklist-items';
 import { useToast } from '@/hooks/use-toast';
+import { z } from 'zod';
+
+
+// Schemas are defined here, on the client, where they are used.
+export const GeneratedChecklistItemSchema = z.object({
+    label: z.string().describe("A concise label for the checklist item."),
+    description: z.string().optional().describe("A brief explanation or instruction for the item."),
+    category: z.enum(['Safety', 'Quality', 'Receiving', 'Shipping', 'Maintenance', 'Operations', 'Custom']).describe("A suggested category for the checklist item.")
+});
+export type GeneratedItem = z.infer<typeof GeneratedChecklistItemSchema>;
 
 interface GenerateChecklistDialogProps {
   open: boolean;
@@ -18,11 +29,6 @@ interface GenerateChecklistDialogProps {
   onAddItems: (items: Omit<ChecklistItem, 'id' | 'required' | 'action'>[]) => void;
 }
 
-type GeneratedItem = {
-    label: string;
-    description?: string;
-    category: string;
-};
 
 export function GenerateChecklistDialog({ open, onOpenChange, onAddItems }: GenerateChecklistDialogProps) {
   const [topic, setTopic] = useState('');

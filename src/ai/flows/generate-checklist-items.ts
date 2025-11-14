@@ -1,16 +1,15 @@
+
 'use server';
 /**
  * @fileOverview This file defines a Genkit flow for generating checklist items based on a user prompt.
  *
  * - generateChecklistItems - An async function that takes a topic and returns a list of suggested checklist items.
- * - GenerateChecklistItemsInput - The input type for the generateChecklistItems function.
- * - GenerateChecklistItemsOutput - The output type for the generateChecklistItems function.
  */
 
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
-import { v4 as uuidv4 } from 'uuid';
 
+// Define schemas inside the file, but do not export them directly.
 const GenerateChecklistItemsInputSchema = z.object({
   topic: z.string().describe('The topic for the checklist, e.g., "forklift safety inspection" or "receiving perishable goods".'),
 });
@@ -25,6 +24,7 @@ const GenerateChecklistItemsOutputSchema = z.object({
   items: z.array(GeneratedChecklistItemSchema).describe('An array of generated checklist items.'),
 });
 
+// Define input/output types for the async function
 export type GenerateChecklistItemsInput = z.infer<typeof GenerateChecklistItemsInputSchema>;
 export type GenerateChecklistItemsOutput = z.infer<typeof GenerateChecklistItemsOutputSchema>;
 

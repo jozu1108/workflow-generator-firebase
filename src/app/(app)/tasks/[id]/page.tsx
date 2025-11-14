@@ -201,6 +201,25 @@ export default function TaskDetailPage() {
   const { data: workflow, isLoading: isLoadingWorkflow } = useDoc<Workflow>(workflowRef);
 
   const isLoading = isLoadingTask || isLoadingWorkflow;
+  
+  const mainReferences = useMemo(() => {
+    if (!task?.data?.steps) return { proNumber: null, bolNumber: null };
+    
+    let proNumber: string | null = null;
+    let bolNumber: string | null = null;
+
+    for (const stepId in task.data.steps) {
+        const step = task.data.steps[stepId];
+        for (const widgetId in step) {
+            const widgetData = step[widgetId];
+            if (typeof widgetData === 'object' && widgetData !== null) {
+                if (widgetData.proNumber && !proNumber) proNumber = widgetData.proNumber;
+                if (widgetData.bolNumber && !bolNumber) bolNumber = widgetData.bolNumber;
+            }
+        }
+    }
+    return { proNumber, bolNumber };
+  }, [task?.data]);
 
   if (isLoading) {
     return <div className="flex justify-center items-center h-full"><Loader2 className="h-8 w-8 animate-spin" /></div>;
@@ -251,6 +270,14 @@ export default function TaskDetailPage() {
                         <p className="text-muted-foreground">Workflow</p>
                         <p className="font-medium">{task.workflowName}</p>
                     </div>
+                    <div>
+                        <p className="text-muted-foreground">PRO Number</p>
+                        <p className="font-medium font-mono">{mainReferences.proNumber || 'N/A'}</p>
+                    </div>
+                    <div>
+                        <p className="text-muted-foreground">BOL Number</p>
+                        <p className="font-medium font-mono">{mainReferences.bolNumber || 'N/A'}</p>
+                    </div>
                      <div>
                         <p className="text-muted-foreground">Type</p>
                         <p className="font-medium capitalize">{task.workflowType}</p>
@@ -280,9 +307,18 @@ export default function TaskDetailPage() {
                         <CardTitle>Source Document</CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <div className="relative aspect-[4/3] w-full max-w-lg mx-auto bg-secondary rounded-lg border overflow-hidden">
-                           <Image src={task.sourceImageUrl} alt="Source document" layout="fill" objectFit="contain" />
-                        </div>
+                        <Dialog>
+                          <DialogTrigger asChild>
+                            <div className="relative aspect-[4/3] w-full max-w-lg mx-auto bg-secondary rounded-lg border overflow-hidden cursor-pointer">
+                               <Image src={task.sourceImageUrl} alt="Source document" layout="fill" objectFit="contain" />
+                            </div>
+                           </DialogTrigger>
+                           <DialogContent className="max-w-4xl max-h-[90vh]">
+                             <div className="relative w-full h-[80vh]">
+                                <Image src={task.sourceImageUrl} alt="Source document" layout="fill" objectFit="contain" />
+                             </div>
+                           </DialogContent>
+                        </Dialog>
                     </CardContent>
                 </Card>
             )}

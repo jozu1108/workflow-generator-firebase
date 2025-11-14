@@ -29,6 +29,7 @@ export function CameraCapture({
   const { maxPhotos = 5, label = 'Capture Images' } = settings;
   const { toast } = useToast();
 
+  const [internalImages, setInternalImages] = useState<string[]>(value);
   const [isUploading, setIsUploading] = useState(false);
   const [hasPermission, setHasPermission] = useState<boolean | null>(null);
   const [facingMode, setFacingMode] = useState<'environment' | 'user'>('environment');
@@ -36,6 +37,10 @@ export function CameraCapture({
   const videoRef = useRef<HTMLVideoElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  
+  useEffect(() => {
+    setInternalImages(value);
+  }, [value]);
 
   const stopCamera = useCallback(() => {
     if (streamRef.current) {
@@ -79,7 +84,7 @@ export function CameraCapture({
     const files = event.target.files;
     if (!files) return;
 
-    if (value.length + files.length > maxPhotos) {
+    if (internalImages.length + files.length > maxPhotos) {
       toast({
         variant: 'destructive',
         title: 'Maximum photos reached',
@@ -94,7 +99,9 @@ export function CameraCapture({
         uploadImage(file, 'captured-images')
       );
       const urls = await Promise.all(uploadPromises);
-      onChange([...value, ...urls]);
+      const newImages = [...internalImages, ...urls];
+      setInternalImages(newImages);
+      onChange(newImages);
       toast({ title: `${urls.length} image(s) uploaded.` });
     } catch (error) {
       console.error("Image upload failed:", error);
@@ -107,7 +114,7 @@ export function CameraCapture({
   };
 
   const handleCapture = async () => {
-    if (videoRef.current && value.length < maxPhotos) {
+    if (videoRef.current && internalImages.length < maxPhotos) {
       const canvas = document.createElement('canvas');
       canvas.width = videoRef.current.videoWidth;
       canvas.height = videoRef.current.videoHeight;
@@ -123,7 +130,9 @@ export function CameraCapture({
           if (onCapture) {
             onCapture(downloadURL);
           } else {
-            onChange([...value, downloadURL]);
+            const newImages = [...internalImages, downloadURL];
+            setInternalImages(newImages);
+            onChange(newImages);
           }
 
           toast({
@@ -137,7 +146,7 @@ export function CameraCapture({
           setIsUploading(false);
         }
       }
-    } else if (value.length >= maxPhotos) {
+    } else if (internalImages.length >= maxPhotos) {
       toast({
         variant: 'destructive',
         title: 'Maximum photos reached',
@@ -148,8 +157,9 @@ export function CameraCapture({
   const handleRemoveImage = (index: number) => {
     // Note: This doesn't delete the image from Cloud Storage. 
     // A robust solution would involve a backend function to handle deletions.
-    const newImages = [...value];
+    const newImages = [...internalImages];
     newImages.splice(index, 1);
+    setInternalImages(newImages);
     onChange(newImages);
   };
 
@@ -218,8 +228,8 @@ export function CameraCapture({
       </div>
 
       <div className="p-4 border-2 border-dashed rounded-lg bg-secondary/50">
-        <div className={cn('grid gap-4', value.length > 0 ? 'grid-cols-3 sm:grid-cols-4 md:grid-cols-5' : 'grid-cols-1')}>
-          {value.map((src, index) => (
+        <div className={cn('grid gap-4', internalImages.length > 0 ? 'grid-cols-3 sm:grid-cols-4 md:grid-cols-5' : 'grid-cols-1')}>
+          {internalImages.map((src, index) => (
             <div key={index} className="relative group aspect-square">
               <Image
                 src={src}
@@ -238,12 +248,12 @@ export function CameraCapture({
               </Button>
             </div>
           ))}
-          {isUploading && value.length < maxPhotos && (
+          {isUploading && internalImages.length < maxPhotos && (
             <div className="relative group aspect-square flex items-center justify-center bg-muted rounded-md">
                 <Loader2 className="h-8 w-8 animate-spin text-muted-foreground"/>
             </div>
           )}
-          {value.length === 0 && !isUploading && (
+          {internalImages.length === 0 && !isUploading && (
             <div className="text-center text-muted-foreground py-8">
               <ImageIcon className="mx-auto h-12 w-12 mb-2" />
               <p>No images captured yet</p>

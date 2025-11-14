@@ -23,10 +23,10 @@ export type DetectRackLocationsInput = z.infer<typeof DetectRackLocationsInputSc
 const SlotSchema = z.object({
   name: z.string().describe('A unique name for the slot, e.g., "A1", "B2".'),
   rect: z.tuple([z.number(), z.number(), z.number(), z.number()]).describe('The bounding box of the slot as [x_min, y_min, x_max, y_max], normalized from 0 to 1000.'),
-}).describe('A single detected shelf location.');
+});
 
 const DetectRackLocationsOutputSchema = z.object({
-  slots: z.array(SlotSchema).describe('An array of detected shelf locations.'),
+  slots: z.array(SlotSchema).describe('An array of detected shelf locations in the image.'),
 });
 export type DetectRackLocationsOutput = z.infer<typeof DetectRackLocationsOutputSchema>;
 
@@ -63,4 +63,3 @@ const detectRackLocationsFlow = ai.defineFlow(
     return output || { slots: [] };
   }
 );
-

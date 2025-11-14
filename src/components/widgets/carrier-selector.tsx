@@ -69,11 +69,11 @@ export function CarrierSelector({ value, onChange, label = "Carrier", required, 
     // Preserve existing numbers when changing carrier
     onChange({ 
         ...carrier, 
-        plateNumber: value?.plateNumber, 
-        trailerNumber: value?.trailerNumber,
-        proNumber: value?.proNumber,
-        bolNumber: value?.bolNumber,
-        sourceImageUrl: value?.sourceImageUrl,
+        plateNumber: value?.plateNumber || '', 
+        trailerNumber: value?.trailerNumber || '',
+        proNumber: value?.proNumber || '',
+        bolNumber: value?.bolNumber || '',
+        sourceImageUrl: value?.sourceImageUrl || '',
     });
     setOpen(false)
     setSearchQuery("")
@@ -85,11 +85,11 @@ export function CarrierSelector({ value, onChange, label = "Carrier", required, 
       if (foundCarrier) {
         onChange({
           ...foundCarrier,
-          proNumber: data.proNumber || value?.proNumber,
-          bolNumber: data.bolNumber || value?.bolNumber,
-          plateNumber: value?.plateNumber,
-          trailerNumber: value?.trailerNumber,
-          sourceImageUrl: data.sourceImageUrl || value?.sourceImageUrl,
+          proNumber: data.proNumber || value?.proNumber || '',
+          bolNumber: data.bolNumber || value?.bolNumber || '',
+          plateNumber: value?.plateNumber || '',
+          trailerNumber: value?.trailerNumber || '',
+          sourceImageUrl: data.sourceImageUrl || value?.sourceImageUrl || '',
         });
       } else {
         // Carrier not found, create a new one
@@ -97,9 +97,9 @@ export function CarrierSelector({ value, onChange, label = "Carrier", required, 
             name: data.carrierName,
             type: 'freight', // Default type
             status: 'active',
-            proNumber: data.proNumber,
-            bolNumber: data.bolNumber,
-            sourceImageUrl: data.sourceImageUrl,
+            proNumber: data.proNumber || '',
+            bolNumber: data.bolNumber || '',
+            sourceImageUrl: data.sourceImageUrl || '',
         };
 
         // Add to Firestore without blocking UI
@@ -280,7 +280,7 @@ export function CarrierSelector({ value, onChange, label = "Carrier", required, 
       <Label className="text-sm font-medium flex items-center gap-2">
         <Truck className="h-4 w-4 text-primary" />
         {label}
-        {required && <span className="text-destructive">*</span>}
+        {required && <span className="text-destructive ml-1">*</span>}
       </Label>
 
       {value?.id ? (
@@ -395,5 +395,3 @@ export function CarrierSelector({ value, onChange, label = "Carrier", required, 
     </div>
   )
 }
-
-    

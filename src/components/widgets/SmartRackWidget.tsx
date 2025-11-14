@@ -15,7 +15,7 @@ import { View, Boxes, Scan, Bot, History, CheckCircle, AlertCircle, Clock } from
 // Mock data simulating AI Vision output
 const mockRackData = {
   rackId: 'HV-RACK-01',
-  cameraFeedUrl: 'https://images.unsplash.com/photo-1576995853123-5a10305d93c0?w=800&q=80',
+  cameraFeedUrl: 'https://images.unsplash.com/photo-1565610222536-ef125c59da2e?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
   shelves: [
     { id: 'shelf-1', name: 'Shelf 1', boundingBox: { top: '10%', left: '5%', width: '90%', height: '20%' }, items: [
       { id: 'item-a', name: 'High-Value Electronics', quantity: 5, lastMoved: new Date(Date.now() - 3600 * 1000 * 2).toISOString() },

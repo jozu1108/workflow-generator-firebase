@@ -16,6 +16,8 @@ import { Loader2, ServerCrash, FileQuestion, Milestone, List, Activity as Timeli
 import Image from 'next/image';
 import { UserDisplay } from '@/components/common/UserDisplay';
 import * as LucideIcons from 'lucide-react';
+import { Checklist } from '@/components/widgets/Checklist';
+
 
 function getStatusColor(status: Task["status"] | undefined) {
     if (!status) return "";
@@ -38,10 +40,15 @@ function getPriorityColor(priority: Task["priority"] | undefined) {
     }
 }
 
-function renderValue(value: any) {
+function renderValue(value: any, widget: any) {
   if (value === null || value === undefined) {
     return <span className="text-muted-foreground">N/A</span>;
   }
+  
+  if (widget.type === 'checklist') {
+    return <Checklist value={value} onChange={() => {}} settings={widget.settings || { items: [] }} />;
+  }
+
   if (typeof value === 'boolean') {
     return <Badge variant={value ? 'default' : 'destructive'}>{value ? 'Yes' : 'No'}</Badge>;
   }
@@ -354,7 +361,7 @@ export default function TaskDetailPage() {
                                             return (
                                                 <div key={widget.id} className="grid grid-cols-3 gap-4 text-sm items-start">
                                                     <div className="font-medium text-muted-foreground">{widget.label || widget.type}</div>
-                                                    <div className="col-span-2">{renderValue(widgetValue)}</div>
+                                                    <div className="col-span-2">{renderValue(widgetValue, widget)}</div>
                                                 </div>
                                             )
                                         })}
@@ -378,7 +385,7 @@ export default function TaskDetailPage() {
                           <div className="relative pl-6">
                               <div className="absolute left-9 top-0 bottom-0 w-0.5 bg-border -translate-x-1/2"></div>
                               {sortedMilestones.map((milestone, index) => (
-                                  <div key={milestone.id} className="relative mb-8 pl-8">
+                                  <div key={index} className="relative mb-8 pl-8">
                                       <div className="absolute left-0 top-0.5 flex h-6 w-6 items-center justify-center rounded-full bg-background ring-4 ring-background text-primary">
                                           {renderIcon(milestone.icon)}
                                       </div>

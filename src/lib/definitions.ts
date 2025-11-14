@@ -58,6 +58,8 @@ export interface MilestoneTrigger {
     type: 'onStepEntry' | 'onStepValid' | 'onStepExit' | 'onWidgetValid' | 'onGeoEnter' | 'custom';
     widgetIds?: string[]; // Only if type is 'onWidgetValid'
     customEventName?: string; // Only if type is 'custom'
+    targetLocationWidgetId?: string;
+    radius?: number;
 }
 
 export interface MilestoneDefinition {
@@ -142,6 +144,7 @@ export type Carrier = {
   trailerNumber?: string;
   proNumber?: string;
   bolNumber?: string;
+  sourceImageUrl?: string;
 };
 
 export type Driver = {
@@ -619,3 +622,5 @@ export interface Manifest {
   eta?: Date;
   timestamp: Date;
 }
+
+    

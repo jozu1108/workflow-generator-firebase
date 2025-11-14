@@ -72,7 +72,8 @@ export function CarrierSelector({ value, onChange, label = "Carrier", required, 
         plateNumber: value?.plateNumber, 
         trailerNumber: value?.trailerNumber,
         proNumber: value?.proNumber,
-        bolNumber: value?.bolNumber
+        bolNumber: value?.bolNumber,
+        sourceImageUrl: value?.sourceImageUrl,
     });
     setOpen(false)
     setSearchQuery("")
@@ -88,6 +89,7 @@ export function CarrierSelector({ value, onChange, label = "Carrier", required, 
           bolNumber: data.bolNumber || value?.bolNumber,
           plateNumber: value?.plateNumber,
           trailerNumber: value?.trailerNumber,
+          sourceImageUrl: data.sourceImageUrl || value?.sourceImageUrl,
         });
       } else {
         // Carrier not found, create a new one
@@ -97,6 +99,7 @@ export function CarrierSelector({ value, onChange, label = "Carrier", required, 
             status: 'active',
             proNumber: data.proNumber,
             bolNumber: data.bolNumber,
+            sourceImageUrl: data.sourceImageUrl,
         };
 
         // Add to Firestore without blocking UI
@@ -392,3 +395,5 @@ export function CarrierSelector({ value, onChange, label = "Carrier", required, 
     </div>
   )
 }
+
+    

@@ -2,7 +2,7 @@
 
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { useDoc, useFirestore, useMemoFirebase } from '@/firebase';
 import { doc, Timestamp } from 'firebase/firestore';
@@ -11,6 +11,7 @@ import { Header } from '@/components/common/Header';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
+import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
 import { Loader2, ServerCrash, FileQuestion, Milestone, List, Activity as TimelineIcon, Image as ImageIcon, MapPin } from 'lucide-react';
 import Image from 'next/image';
 import { UserDisplay } from '@/components/common/UserDisplay';
@@ -84,6 +85,25 @@ function renderValue(value: any) {
 
     // Special handling for complex selector objects
     if ('name' in value && 'id' in value) { // Driver, Carrier, Forklift, Door etc.
+      if ('sourceImageUrl' in value && value.sourceImageUrl) {
+        return (
+          <div className="flex items-center gap-2">
+            <span className="font-medium">{value.name}</span>
+            <Dialog>
+              <DialogTrigger asChild>
+                <div className="relative w-10 h-10 cursor-pointer">
+                  <Image src={value.sourceImageUrl} alt="Source document" layout="fill" objectFit="cover" className="rounded-md" />
+                </div>
+              </DialogTrigger>
+              <DialogContent className="max-w-4xl max-h-[90vh]">
+                <div className="relative w-full h-[80vh]">
+                  <Image src={value.sourceImageUrl} alt="Source document" layout="fill" objectFit="contain" />
+                </div>
+              </DialogContent>
+            </Dialog>
+          </div>
+        );
+      }
       return <span className="font-medium">{value.name}</span>;
     }
      if ('userName' in value && 'userId' in value) { // User selector
@@ -359,3 +379,5 @@ export default function TaskDetailPage() {
     </div>
   );
 }
+
+    

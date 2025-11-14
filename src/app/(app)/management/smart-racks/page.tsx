@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useRef } from 'react';
 import {
   Header
 } from '@/components/common/Header';
@@ -76,7 +76,11 @@ import {
   CheckCircle,
   XCircle,
   Clock,
-  Eye
+  Eye,
+  Trash2,
+  Save,
+  X,
+  MousePointer2
 } from 'lucide-react';
 import Image from 'next/image';
 import {
@@ -93,49 +97,62 @@ import {
 } from "recharts"
 import { Separator } from '@/components/ui/separator';
 import { SmartRackWidget } from '@/components/widgets/SmartRackWidget';
+import { cn } from '@/lib/utils';
+
+interface Shelf {
+    id: string;
+    name: string;
+    boundingBox: {
+        top: string;
+        left: string;
+        width: string;
+        height: string;
+    };
+}
 
 
-const mockRackData = {
+const initialMockRackData = {
   rackId: 'HV-RACK-01',
-  cameraFeedUrl: 'https://images.unsplash.com/photo-1576995853123-5a10305d93c0?w=800&q=80',
+  cameraFeedUrl: 'https://images.unsplash.com/photo-1569982175971-d92b01cf8694?q=80&w=1935&auto=format&fit=crop',
   shelves: [{
     id: 'shelf-1',
     name: 'Shelf 1-A',
     boundingBox: {
-      top: '10%',
-      left: '5%',
-      width: '40%',
-      height: '20%'
+      top: '15%',
+      left: '19.5%',
+      width: '22%',
+      height: '24%'
     }
   }, {
     id: 'shelf-2',
     name: 'Shelf 1-B',
     boundingBox: {
-      top: '10%',
-      left: '55%',
-      width: '40%',
-      height: '20%'
+      top: '13%',
+      left: '46.5%',
+      width: '22%',
+      height: '24%'
     }
   }, {
     id: 'shelf-3',
     name: 'Shelf 2',
     boundingBox: {
-      top: '35%',
-      left: '5%',
-      width: '90%',
-      height: '20%'
+      top: '11%',
+      left: '73.5%',
+      width: '22%',
+      height: '24%'
     }
   }, {
     id: 'shelf-4',
     name: 'Shelf 3',
     boundingBox: {
-      top: '60%',
-      left: '5%',
-      width: '90%',
-      height: '20%'
+      top: '44%',
+      left: '19.5%',
+      width: '22%',
+      height: '24%'
     }
   }, ]
 };
+
 
 const chartData = [{
   month: "January",
@@ -169,10 +186,77 @@ export default function SmartRackDetailPage() {
   const [activeTab, setActiveTab] = useState('live');
   const [motionSensitivity, setMotionSensitivity] = useState([50]);
   const [isClient, setIsClient] = useState(false);
+  const [isEditingLayout, setIsEditingLayout] = useState(false);
+  const [rackData, setRackData] = useState(initialMockRackData);
+  const [editedShelves, setEditedShelves] = useState<Shelf[]>([]);
+  const [drawing, setDrawing] = useState(false);
+  const [startPoint, setStartPoint] = useState({ x: 0, y: 0 });
+  const [currentRect, setCurrentRect] = useState<Shelf['boundingBox'] | null>(null);
+  const imageContainerRef = useRef<HTMLDivElement>(null);
+
 
   useEffect(() => {
     setIsClient(true);
   }, []);
+
+  const handleEditLayout = () => {
+    setEditedShelves(rackData.shelves);
+    setIsEditingLayout(true);
+  };
+  
+  const handleSaveLayout = () => {
+    setRackData(prev => ({ ...prev, shelves: editedShelves }));
+    setIsEditingLayout(false);
+  };
+
+  const handleCancelLayout = () => {
+    setIsEditingLayout(false);
+    setEditedShelves([]);
+  };
+
+  const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!imageContainerRef.current) return;
+    const rect = imageContainerRef.current.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width) * 100;
+    const y = ((e.clientY - rect.top) / rect.height) * 100;
+    setStartPoint({ x, y });
+    setDrawing(true);
+  };
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!drawing || !imageContainerRef.current) return;
+    const rect = imageContainerRef.current.getBoundingClientRect();
+    const currentX = ((e.clientX - rect.left) / rect.width) * 100;
+    const currentY = ((e.clientY - rect.top) / rect.height) * 100;
+
+    const newRect = {
+      top: `${Math.min(startPoint.y, currentY)}%`,
+      left: `${Math.min(startPoint.x, currentX)}%`,
+      width: `${Math.abs(currentX - startPoint.x)}%`,
+      height: `${Math.abs(currentY - startPoint.y)}%`,
+    };
+    setCurrentRect(newRect);
+  };
+
+  const handleMouseUp = () => {
+    if (!drawing || !currentRect) return;
+    setDrawing(false);
+    const newShelf: Shelf = {
+      id: `shelf-${Date.now()}`,
+      name: `New Shelf ${editedShelves.length + 1}`,
+      boundingBox: currentRect,
+    };
+    setEditedShelves([...editedShelves, newShelf]);
+    setCurrentRect(null);
+  };
+  
+  const updateShelfName = (id: string, name: string) => {
+    setEditedShelves(shelves => shelves.map(s => s.id === id ? { ...s, name } : s));
+  };
+  
+  const deleteShelf = (id: string) => {
+    setEditedShelves(shelves => shelves.filter(s => s.id !== id));
+  };
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -202,15 +286,7 @@ export default function SmartRackDetailPage() {
           </TabsList>
 
           <TabsContent value="live" className="mt-4">
-             <Card>
-                <CardHeader>
-                    <CardTitle>Live View</CardTitle>
-                    <CardDescription>Real-time feed from the camera overlooking the high-value rack.</CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <SmartRackWidget />
-                </CardContent>
-             </Card>
+             <SmartRackWidget />
           </TabsContent>
           <TabsContent value="log" className="mt-4">
              <Card>
@@ -317,21 +393,62 @@ export default function SmartRackDetailPage() {
                         <CardTitle className="flex items-center gap-2"><View className="h-5 w-5"/>Rack Layout Definition</CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <div className="relative aspect-[4/3] rounded-lg overflow-hidden bg-secondary border">
-                             <Image src={mockRackData.cameraFeedUrl} layout="fill" objectFit="cover" alt="Warehouse rack configuration view" />
-                             <div className="absolute inset-0 bg-black/30"></div>
-                             {mockRackData.shelves.map((shelf) => (
-                                <div key={shelf.id}
-                                    className="absolute group cursor-pointer border-2 border-dashed border-white/50 rounded-md hover:border-primary hover:bg-primary/20"
-                                    style={shelf.boundingBox}
+                      {isEditingLayout ? (
+                          <div className="space-y-4">
+                              <Alert>
+                                <MousePointer2 className="h-4 w-4" />
+                                <AlertTitle>Edit Mode</AlertTitle>
+                                <AlertDescription>Click and drag on the image to draw new shelf locations.</AlertDescription>
+                              </Alert>
+                               <div
+                                  ref={imageContainerRef}
+                                  className="relative aspect-[4/3] rounded-lg overflow-hidden bg-secondary border cursor-crosshair"
+                                  onMouseDown={handleMouseDown}
+                                  onMouseMove={handleMouseMove}
+                                  onMouseUp={handleMouseUp}
                                 >
-                                     <div className="absolute -top-px -left-px bg-white/80 text-black text-xs font-bold px-1.5 py-0.5 rounded-br-md rounded-tl-md backdrop-blur-sm">
-                                        {shelf.name}
+                                  <Image src={rackData.cameraFeedUrl} layout="fill" objectFit="cover" alt="Warehouse rack configuration view" />
+                                  {editedShelves.map((shelf) => (
+                                    <div key={shelf.id} className="absolute border-2 border-dashed border-yellow-400 bg-yellow-400/20" style={shelf.boundingBox}>
+                                        <div className="absolute -top-px -left-px bg-yellow-400 text-black text-xs font-bold px-1 py-0.5 rounded-br-md rounded-tl-md">
+                                            {shelf.name}
+                                        </div>
                                     </div>
-                                </div>
-                             ))}
-                        </div>
-                         <Button className="w-full mt-4">Edit Layout</Button>
+                                  ))}
+                                  {currentRect && <div className="absolute border-2 border-blue-500 bg-blue-500/30" style={currentRect} />}
+                              </div>
+                               <div className="max-h-48 overflow-y-auto space-y-2">
+                                  {editedShelves.map((shelf, index) => (
+                                      <div key={shelf.id} className="flex items-center gap-2 p-2 bg-muted/50 rounded-md">
+                                          <Input value={shelf.name} onChange={(e) => updateShelfName(shelf.id, e.target.value)} className="h-8" />
+                                          <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => deleteShelf(shelf.id)}><Trash2 className="h-4 w-4" /></Button>
+                                      </div>
+                                  ))}
+                               </div>
+                              <div className="flex justify-end gap-2">
+                                  <Button variant="ghost" onClick={handleCancelLayout}><X className="h-4 w-4 mr-2" />Cancel</Button>
+                                  <Button onClick={handleSaveLayout}><Save className="h-4 w-4 mr-2" />Save Layout</Button>
+                              </div>
+                          </div>
+                        ) : (
+                          <>
+                            <div className="relative aspect-[4/3] rounded-lg overflow-hidden bg-secondary border">
+                                <Image src={rackData.cameraFeedUrl} layout="fill" objectFit="cover" alt="Warehouse rack configuration view" />
+                                <div className="absolute inset-0 bg-black/30"></div>
+                                {rackData.shelves.map((shelf) => (
+                                    <div key={shelf.id}
+                                        className="absolute group cursor-pointer border-2 border-dashed border-white/50 rounded-md hover:border-primary hover:bg-primary/20"
+                                        style={shelf.boundingBox}
+                                    >
+                                        <div className="absolute -top-px -left-px bg-white/80 text-black text-xs font-bold px-1.5 py-0.5 rounded-br-md rounded-tl-md backdrop-blur-sm">
+                                            {shelf.name}
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                            <Button className="w-full mt-4" onClick={handleEditLayout}>Edit Layout</Button>
+                          </>
+                        )}
                     </CardContent>
                 </Card>
             </div>
@@ -365,3 +482,5 @@ export default function SmartRackDetailPage() {
     </div>
   );
 }
+
+    

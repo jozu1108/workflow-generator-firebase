@@ -65,7 +65,7 @@ const initialRackData = [
     id: 'rack-01',
     name: 'High Value Cage Rack 1',
     description: 'Primary rack for high-value electronics and pharmaceuticals.',
-    imageUrl: 'https://images.unsplash.com/photo-1586528116311-069241518858?q=80&w=1280&h=853&auto=format&fit=crop',
+    imageUrl: 'https://picsum.photos/seed/rack1/1280/853',
     device: {
       id: 'jetson-01',
       name: 'Jetson Nano - HV-01',
@@ -100,7 +100,7 @@ const initialRackData = [
     id: 'rack-02',
     name: 'Pharma Cold Storage Rack',
     description: 'Temperature-controlled rack for medical supplies.',
-    imageUrl: 'https://images.unsplash.com/photo-1569982175971-d92b01cf8694?q=80&w=1935&auto=format&fit=crop',
+    imageUrl: 'https://picsum.photos/seed/rack2/1280/853',
     device: {
       id: 'jetson-02',
       name: 'Jetson Orin - PH-01',
@@ -120,7 +120,7 @@ const initialRackData = [
     id: 'rack-03',
     name: 'Returns Processing Rack',
     description: 'Rack for temporary storage of returned goods.',
-    imageUrl: 'https://images.unsplash.com/photo-1616428643243-265963a55fee?q=80&w=1287&auto=format&fit=crop',
+    imageUrl: 'https://picsum.photos/seed/rack3/1280/853',
     device: {
       id: 'jetson-03',
       name: 'Jetson Nano - RET-01',
@@ -398,9 +398,9 @@ export default function SmartRacksPage() {
         deviceName: rack.device.name,
         deviceType: rack.device.type,
         deviceIp: rack.device.ip,
-        protocol: rack.device.protocol || 'RTSP',
-        port: rack.device.port || 8554,
-        endpoint: rack.device.endpoint || '/live/stream'
+        deviceProtocol: rack.device.protocol || 'RTSP',
+        devicePort: rack.device.port || 8554,
+        deviceEndpoint: rack.device.endpoint || '/live/stream'
     });
   };
 
@@ -409,7 +409,7 @@ export default function SmartRacksPage() {
       id: `rack-${Date.now()}`,
       name: 'New Smart Rack',
       description: '',
-      imageUrl: 'https://images.unsplash.com/photo-1565610212239-12341b5b597a?q=80&w=1287&auto=format&fit=crop',
+      imageUrl: 'https://picsum.photos/seed/newrack/1280/853',
       device: {
         id: `jetson-${Date.now()}`,
         name: 'New Jetson Device',

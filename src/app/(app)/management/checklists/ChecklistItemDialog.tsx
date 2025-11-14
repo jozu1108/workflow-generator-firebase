@@ -19,7 +19,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { IconPicker } from '@/components/workflow/IconPicker';
 import { uploadImage } from '@/lib/image-upload';
 import { useToast } from '@/hooks/use-toast';
-import type { ChecklistItem, Workflow } from '@/lib/definitions';
+import type { ChecklistItem, Workflow, WidgetType, ChecklistAction } from '@/lib/definitions';
 import { useFirestore } from '@/firebase';
 import { getWorkflows } from '@/lib/workflow-storage';
 
@@ -29,6 +29,13 @@ interface ChecklistItemDialogProps {
   item: ChecklistItem | null;
   onSave: (item: ChecklistItem) => void;
 }
+
+const actionWidgets: { type: WidgetType, name: string }[] = [
+    { type: 'camera', name: 'Camera' },
+    { type: 'notes', name: 'Notes' },
+    { type: 'signature', name: 'Signature Pad' },
+    { type: 'barcodeScanner', name: 'Barcode Scanner' },
+];
 
 export function ChecklistItemDialog({
   open,
@@ -79,6 +86,23 @@ export function ChecklistItemDialog({
       onOpenChange(false);
     }
   };
+
+  const handleActionTypeChange = (type: 'workflow' | 'widget') => {
+    setEditedItem((prev) => {
+      if (!prev) return null;
+      const newAction: ChecklistAction = type === 'workflow'
+        ? { type: 'workflow', workflowId: '', label: 'Start Workflow' }
+        : { type: 'widget', widgetType: 'camera', label: 'Capture Photo' };
+      return { ...prev, action: newAction };
+    });
+  };
+
+  const updateAction = (updates: Partial<ChecklistAction>) => {
+     setEditedItem((prev) => {
+        if (!prev) return null;
+        return { ...prev, action: { ...(prev.action as any), ...updates } };
+     });
+  };
   
   if (!editedItem) return null;
 
@@ -126,26 +150,56 @@ export function ChecklistItemDialog({
             <Label htmlFor="item-required">Required</Label>
           </div>
           
-          <div className="space-y-2 pt-4 border-t">
+          <div className="space-y-4 pt-4 border-t">
             <Label>Action (Optional)</Label>
-            <p className="text-xs text-muted-foreground">Trigger a workflow when this item is interacted with.</p>
-            <div className="grid grid-cols-2 gap-4">
-                 <div className="space-y-2">
-                    <Label htmlFor="action-label" className="text-xs">Action Button Label</Label>
-                    <Input id="action-label" value={editedItem.action?.label || ''} onChange={(e) => setEditedItem({...editedItem, action: {...(editedItem.action || { type: 'workflow', workflowId: ''}), label: e.target.value}})} />
+            <p className="text-xs text-muted-foreground">Trigger an action when this item is interacted with.</p>
+
+            <Select value={editedItem.action?.type} onValueChange={(value: 'workflow' | 'widget') => handleActionTypeChange(value)}>
+                <SelectTrigger><SelectValue placeholder="No action" /></SelectTrigger>
+                <SelectContent>
+                    <SelectItem value="workflow">Start a Workflow</SelectItem>
+                    <SelectItem value="widget">Open a Widget</SelectItem>
+                </SelectContent>
+            </Select>
+
+            {editedItem.action?.type === 'workflow' && (
+                <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                        <Label htmlFor="action-label" className="text-xs">Action Button Label</Label>
+                        <Input id="action-label" value={editedItem.action.label || ''} onChange={(e) => updateAction({ label: e.target.value})} />
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="action-workflow" className="text-xs">Workflow</Label>
+                        <Select value={editedItem.action.workflowId || ''} onValueChange={(value) => updateAction({ workflowId: value})}>
+                            <SelectTrigger><SelectValue placeholder="Select a workflow..." /></SelectTrigger>
+                            <SelectContent>
+                                {workflows.map(wf => (
+                                    <SelectItem key={wf.id} value={wf.id}>{wf.name}</SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    </div>
                 </div>
-                 <div className="space-y-2">
-                    <Label htmlFor="action-workflow" className="text-xs">Workflow</Label>
-                    <Select value={editedItem.action?.workflowId || ''} onValueChange={(value) => setEditedItem({...editedItem, action: { ...(editedItem.action || { label: 'Start Workflow' }), type: 'workflow', workflowId: value}})}>
-                        <SelectTrigger><SelectValue placeholder="Select a workflow..." /></SelectTrigger>
-                        <SelectContent>
-                            {workflows.map(wf => (
-                                <SelectItem key={wf.id} value={wf.id}>{wf.name}</SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
+            )}
+            {editedItem.action?.type === 'widget' && (
+                <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                        <Label htmlFor="action-label" className="text-xs">Action Button Label</Label>
+                        <Input id="action-label" value={editedItem.action.label || ''} onChange={(e) => updateAction({ label: e.target.value})} />
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="action-widget" className="text-xs">Widget</Label>
+                        <Select value={editedItem.action.widgetType || ''} onValueChange={(value: WidgetType) => updateAction({ widgetType: value})}>
+                            <SelectTrigger><SelectValue placeholder="Select a widget..." /></SelectTrigger>
+                            <SelectContent>
+                                {actionWidgets.map(w => (
+                                    <SelectItem key={w.type} value={w.type}>{w.name}</SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    </div>
                 </div>
-            </div>
+            )}
              {editedItem.action && <Button variant="destructive-outline" size="sm" className="w-full" onClick={() => setEditedItem({...editedItem, action: undefined})}>Remove Action</Button>}
           </div>
 

@@ -3,7 +3,7 @@
 
 import * as React from 'react';
 import { useState, useMemo, useEffect } from 'react';
-import { Check, Edit, MessageSquare, Plus, Link as LinkIcon, Play, ListChecks } from 'lucide-react';
+import { Check, Edit, MessageSquare, Plus, Link as LinkIcon, Play, ListChecks, Camera, PenSquare, ScanLine } from 'lucide-react';
 
 import { Progress } from '@/components/ui/progress';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -11,12 +11,17 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { type ChecklistItem, type ChecklistValue } from '@/lib/definitions';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { type ChecklistItem, type ChecklistValue, type WidgetType, type ChecklistAction } from '@/lib/definitions';
 import { cn } from '@/lib/utils';
 import Image from 'next/image';
 import { SelectorWrapper, type SelectorDisplayMode } from './selector-wrapper';
 import { Badge } from '@/components/ui/badge';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '../ui/sheet';
+import { CameraCapture } from './camera-capture';
+import { Notes } from './notes';
+import { SignaturePad } from './SignaturePad';
+import { BarcodeScanner } from './barcode-scanner';
 
 interface ChecklistProps {
   value: ChecklistValue;
@@ -43,7 +48,8 @@ export function Checklist({
 }: ChecklistProps) {
   const { items = [], displayMode = 'inline', sheetSide = 'bottom' } = settings || {};
   const [open, setOpen] = useState(false);
-  
+  const [actionWidgetState, setActionWidgetState] = useState<{ item: ChecklistItem; data: any } | null>(null);
+
   useEffect(() => {
     if (settings?.autoOpen && !settings.isDesignerPreview) {
         setOpen(true);
@@ -90,10 +96,14 @@ export function Checklist({
         setCurrentNotes('');
       }
     };
-
-    const handleActionClick = (action: any) => {
-      console.log('Triggering workflow:', action.workflowId);
-      alert(`This would start workflow: ${action.workflowId}`);
+    
+    const handleActionClick = (action: ChecklistAction, item: ChecklistItem) => {
+        if (action.type === 'workflow') {
+            console.log('Triggering workflow:', action.workflowId);
+            alert(`This would start workflow: ${action.workflowId}`);
+        } else if (action.type === 'widget') {
+            setActionWidgetState({ item, data: value[item.id]?.actionData });
+        }
     };
     
     if (items.length === 0) {
@@ -247,7 +257,7 @@ export function Checklist({
                 {item.action && (
                   <div className="pl-10">
                     <Button
-                      onClick={() => handleActionClick(item.action)}
+                      onClick={() => handleActionClick(item.action!, item)}
                       size="sm"
                       className="gap-2"
                     >
@@ -264,37 +274,104 @@ export function Checklist({
     );
   };
   
+  const handleActionWidgetSave = (data: any) => {
+      if (actionWidgetState) {
+          onChange({
+              ...value,
+              [actionWidgetState.item.id]: {
+                  ...value[actionWidgetState.item.id],
+                  actionData: data,
+              }
+          });
+          setActionWidgetState(null);
+      }
+  };
+
+  const renderActionWidget = () => {
+      if (!actionWidgetState) return null;
+      const { item, data } = actionWidgetState;
+      const widgetType = item.action?.type === 'widget' ? item.action.widgetType : null;
+
+      switch(widgetType) {
+          case 'camera': return <CameraCapture value={data || []} onChange={handleActionWidgetSave} />;
+          case 'notes': return <Notes value={data || []} onChange={handleActionWidgetSave} />;
+          case 'signature': return <SignaturePad value={data} onChange={handleActionWidgetSave} />;
+          case 'barcodeScanner': return <BarcodeScanner onScan={handleActionWidgetSave} />;
+          default: return <p>Unsupported action widget.</p>;
+      }
+  }
+
+  const getActionWidgetIcon = () => {
+    if (!actionWidgetState) return null;
+    const widgetType = actionWidgetState.item.action?.type === 'widget' ? actionWidgetState.item.action.widgetType : null;
+    switch(widgetType) {
+        case 'camera': return <Camera className="h-4 w-4" />;
+        case 'notes': return <MessageSquare className="h-4 w-4" />;
+        case 'signature': return <PenSquare className="h-4 w-4" />;
+        case 'barcodeScanner': return <ScanLine className="h-4 w-4" />;
+        default: return null;
+    }
+  }
+
   if (displayMode !== 'inline') {
     const completedCount = items.filter(item => value[item.id]?.completed).length;
     
     // For modal and sheet views
     return (
-      <Sheet open={open} onOpenChange={setOpen}>
-        <SheetTrigger asChild>
-          <Button variant="outline" className="w-full justify-between h-14" onClick={() => setOpen(true)}>
-            <div className="flex items-center gap-2">
-              <ListChecks className="h-5 w-5 text-primary"/>
-              <span className="font-semibold">{label}</span>
+      <>
+        <Sheet open={open} onOpenChange={setOpen}>
+          <SheetTrigger asChild>
+            <Button variant="outline" className="w-full justify-between h-14" onClick={() => setOpen(true)}>
+              <div className="flex items-center gap-2">
+                <ListChecks className="h-5 w-5 text-primary"/>
+                <span className="font-semibold">{label}</span>
+              </div>
+              <Badge variant={completedCount === items.length ? 'default' : 'secondary'}>
+                {completedCount} / {items.length} completed
+              </Badge>
+            </Button>
+          </SheetTrigger>
+          <SheetContent side={sheetSide} className="w-full sm:max-w-md p-0 flex flex-col">
+            <SheetHeader className="p-4 border-b">
+              <SheetTitle>{label || 'Checklist'}</SheetTitle>
+            </SheetHeader>
+            <div className="flex-1 overflow-y-auto p-4">
+              <ChecklistContent />
             </div>
-            <Badge variant={completedCount === items.length ? 'default' : 'secondary'}>
-              {completedCount} / {items.length} completed
-            </Badge>
-          </Button>
-        </SheetTrigger>
-        <SheetContent side={sheetSide} className="w-full sm:max-w-md p-0 flex flex-col">
-          <SheetHeader className="p-4 border-b">
-            <SheetTitle>{label || 'Checklist'}</SheetTitle>
-          </SheetHeader>
-          <div className="flex-1 overflow-y-auto p-4">
-            <ChecklistContent />
-          </div>
-          <div className="p-4 border-t">
-              <Button onClick={() => setOpen(false)} className="w-full">Done</Button>
-          </div>
-        </SheetContent>
-      </Sheet>
+            <div className="p-4 border-t">
+                <Button onClick={() => setOpen(false)} className="w-full">Done</Button>
+            </div>
+          </SheetContent>
+        </Sheet>
+         <Dialog open={!!actionWidgetState} onOpenChange={() => setActionWidgetState(null)}>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle className="flex items-center gap-2">
+                      {getActionWidgetIcon()}
+                      {actionWidgetState?.item.action?.label}
+                    </DialogTitle>
+                </DialogHeader>
+                {renderActionWidget()}
+            </DialogContent>
+        </Dialog>
+      </>
     )
   }
 
-  return <ChecklistContent />;
+  return (
+    <>
+      <ChecklistContent />
+      <Dialog open={!!actionWidgetState} onOpenChange={() => setActionWidgetState(null)}>
+          <DialogContent>
+              <DialogHeader>
+                  <DialogTitle className="flex items-center gap-2">
+                      {getActionWidgetIcon()}
+                      {actionWidgetState?.item.action?.label}
+                  </DialogTitle>
+              </DialogHeader>
+              {renderActionWidget()}
+          </DialogContent>
+      </Dialog>
+    </>
+  );
 }

@@ -89,11 +89,10 @@ export interface Workflow {
   category: string;
   steps: WorkflowStep[];
 }
-export interface ChecklistAction {
-  type: 'workflow';
-  workflowId: string;
-  label: string;
-}
+export type ChecklistAction = 
+  | { type: 'workflow'; workflowId: string; label: string; }
+  | { type: 'widget'; widgetType: WidgetType; label: string; };
+
 export interface ChecklistItem {
   id: string;
   label: string;
@@ -107,6 +106,7 @@ export interface ChecklistValue {
   [itemId: string]: {
     completed: boolean;
     notes?: string;
+    actionData?: any; // To store data from widget actions
   }
 }
 

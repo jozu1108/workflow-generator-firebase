@@ -89,63 +89,46 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, onStepChange,
   const isFirstStep = currentStepIndex === 0
   
   const triggerMilestones = useCallback((milestonesToTrigger: any[]) => {
-    if (milestonesToTrigger.length === 0 || !user) return;
+      if (milestonesToTrigger.length === 0 || !user) return;
 
-    navigator.geolocation.getCurrentPosition(
-        (position) => {
-            const { latitude, longitude, accuracy } = position.coords;
-            const newMilestones: TriggeredMilestone[] = milestonesToTrigger
-                .filter(m => !milestoneHistory.some(existing => existing.id === m.id)) // Prevent duplicates
-                .map(m => {
-                    if (m.updatesTaskStatus) {
-                        setFinalStatus(m.updatesTaskStatus);
-                    }
-                    const newMilestone: TriggeredMilestone = {
-                        ...m,
-                        timestamp: new Date().toISOString(),
-                        stepId: currentStep.id,
-                        userId: user.uid,
-                        location: { latitude, longitude, accuracy }
-                    };
+      const newMilestonesWithLocation = (milestones: any[], position?: GeolocationPosition) => {
+        const newTriggeredMilestones: TriggeredMilestone[] = milestones
+          .filter(m => !milestoneHistory.some(existing => existing.id === m.id)) // Prevent duplicates
+          .map(m => {
+              if (m.updatesTaskStatus) {
+                  setFinalStatus(m.updatesTaskStatus);
+              }
+              const newMilestone: TriggeredMilestone = {
+                  ...m,
+                  id: m.id, // Use the definition ID to prevent duplicates
+                  timestamp: new Date().toISOString(),
+                  stepId: currentStep.id,
+                  userId: user.uid,
+                  location: position ? {
+                      latitude: position.coords.latitude,
+                      longitude: position.coords.longitude,
+                      accuracy: position.coords.accuracy,
+                  } : undefined
+              };
 
-                    toast({
-                        title: `Milestone: ${newMilestone.name}`,
-                        description: newMilestone.description,
-                    });
+              toast({
+                  title: `Milestone: ${newMilestone.name}`,
+                  description: newMilestone.description,
+              })
 
-                    return newMilestone;
-                });
-            
-            if (newMilestones.length > 0) {
-                setMilestoneHistory(prev => [...prev, ...newMilestones]);
-            }
-        },
+              return newMilestone;
+          });
+
+        if (newTriggeredMilestones.length > 0) {
+            setMilestoneHistory(prev => [...prev, ...newTriggeredMilestones]);
+        }
+      };
+
+      navigator.geolocation.getCurrentPosition(
+        (position) => newMilestonesWithLocation(milestonesToTrigger, position),
         (error) => {
             console.warn("Could not get location for milestone:", error);
-            // Trigger milestone without location
-             const newMilestones: TriggeredMilestone[] = milestonesToTrigger
-                .filter(m => !milestoneHistory.some(existing => existing.id === m.id)) // Prevent duplicates
-                .map(m => {
-                    if (m.updatesTaskStatus) {
-                        setFinalStatus(m.updatesTaskStatus);
-                    }
-                    const newMilestone: TriggeredMilestone = {
-                        ...m,
-                        timestamp: new Date().toISOString(),
-                        stepId: currentStep.id,
-                        userId: user.uid,
-                    };
-
-                    toast({
-                        title: `Milestone: ${newMilestone.name}`,
-                        description: newMilestone.description,
-                    });
-
-                    return newMilestone;
-                });
-            if (newMilestones.length > 0) {
-                setMilestoneHistory(prev => [...prev, ...newMilestones]);
-            }
+            newMilestonesWithLocation(milestonesToTrigger); // Trigger without location
         },
         { enableHighAccuracy: true, timeout: 5000, maximumAge: 0 }
     );

@@ -137,12 +137,13 @@ const formatTaskDate = (date: any): string => {
 const renderIcon = (iconName?: string) => {
     if (!iconName) return <Milestone className="h-5 w-5" />;
     if (iconName.startsWith('data:') || iconName.startsWith('http')) {
-        return <Image src={iconName} alt="milestone icon" width={20} height={20} className="object-contain" />;
+        return <img src={iconName} alt="milestone icon" className="h-5 w-5 object-contain" />;
     }
     const IconComponent = LucideIcons[iconName as keyof typeof LucideIcons];
     if (IconComponent) {
         return <IconComponent className="h-5 w-5" />;
     }
+    // Fallback for simple emojis
     return <span className="text-lg">{iconName}</span>;
 };
 

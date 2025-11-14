@@ -11,7 +11,7 @@ import { Header } from '@/components/common/Header';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
-import { Loader2, ServerCrash, FileQuestion, Milestone, List, Activity as TimelineIcon } from 'lucide-react';
+import { Loader2, ServerCrash, FileQuestion, Milestone, List, Activity as TimelineIcon, Image as ImageIcon } from 'lucide-react';
 import Image from 'next/image';
 import { UserDisplay } from '@/components/common/UserDisplay';
 
@@ -94,7 +94,7 @@ function renderValue(value: any) {
       return (
         <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
             {Object.entries(value).map(([key, val]) => (
-                <div key={key} className={['shipperAddress', 'consigneeAddress', 'goodsDescription'].includes(key) ? 'col-span-2' : ''}>
+                <div key={key} className={['shipperAddress', 'consigneeAddress', 'goodsDescription', 'sourceImageUrl'].includes(key) ? 'col-span-2' : ''}>
                     <span className="font-medium text-muted-foreground capitalize">{key.replace(/([A-Z])/g, ' $1')}: </span>
                     <span>{String(val) || 'N/A'}</span>
                 </div>
@@ -239,6 +239,19 @@ export default function TaskDetailPage() {
                     </div>
                 </CardContent>
             </Card>
+
+            {task.sourceImageUrl && (
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Source Document</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <div className="relative aspect-[4/3] w-full max-w-lg mx-auto bg-secondary rounded-lg border overflow-hidden">
+                           <Image src={task.sourceImageUrl} alt="Source document" layout="fill" objectFit="contain" />
+                        </div>
+                    </CardContent>
+                </Card>
+            )}
 
             <Tabs defaultValue="details">
               <TabsList>

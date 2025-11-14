@@ -44,7 +44,11 @@ export function DeliveryOrderCaptureWidget({ value, onChange, label, onConfirm }
   useEffect(() => {
     if (state) {
         if (state.fields) {
-            onChange(state.fields);
+            const dataToEmit = {
+                ...state.fields,
+                sourceImageUrl: imagePreview, // Add the image URL here
+            };
+            onChange(dataToEmit);
             // Pre-fill the form with extracted data
             Object.entries(state.fields).forEach(([key, value]) => {
               form.setValue(key as any, value);
@@ -95,8 +99,11 @@ export function DeliveryOrderCaptureWidget({ value, onChange, label, onConfirm }
   }
 
   const onSubmit = (values: z.infer<typeof formSchema>) => {
-    console.log(values);
-    onChange(values);
+    const dataToEmit = {
+        ...values,
+        sourceImageUrl: imagePreview,
+    };
+    onChange(dataToEmit);
     if(onConfirm) {
       onConfirm();
     } else {

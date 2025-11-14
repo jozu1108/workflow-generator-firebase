@@ -66,6 +66,21 @@ function ExecutePageComponent() {
     const placeholderBranchId = "north-america-division";
     const placeholderWarehouseId = "jfk-international-hub";
 
+    // Find the source image URL from the step data
+    let sourceImageUrl: string | undefined = undefined;
+    for (const stepId in data.stepData) {
+        const step = data.stepData[stepId];
+        for (const widgetId in step) {
+            const widgetData = step[widgetId];
+            if (typeof widgetData === 'object' && widgetData !== null && 'sourceImageUrl' in widgetData) {
+                sourceImageUrl = widgetData.sourceImageUrl;
+                break;
+            }
+        }
+        if (sourceImageUrl) break;
+    }
+
+
     const newTask: Omit<Task, 'id' | 'createdAt' | 'updatedAt'> = {
         workflowId: workflow.id,
         workflowName: workflow.name,
@@ -82,6 +97,7 @@ function ExecutePageComponent() {
             steps: data.stepData,
         },
         milestoneHistory: data.milestoneHistory,
+        sourceImageUrl: sourceImageUrl,
     };
 
     try {

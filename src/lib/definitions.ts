@@ -235,6 +235,7 @@ export type Task = {
   updatedAt: Date;
   data?: TaskPayload;
   milestoneHistory?: TriggeredMilestone[];
+  sourceImageUrl?: string;
 };
 
 export interface TaskPayload {

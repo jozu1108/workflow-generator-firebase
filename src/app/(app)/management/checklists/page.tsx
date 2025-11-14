@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import { collection, doc, deleteDoc, setDoc } from 'firebase/firestore';
+import { collection, doc, setDoc } from 'firebase/firestore';
 import type { ChecklistTemplate, ChecklistItem } from '@/lib/definitions';
 import { useToast } from '@/hooks/use-toast';
 import { Input } from '@/components/ui/input';
@@ -66,7 +66,8 @@ export default function ChecklistTemplatesPage() {
   const confirmDelete = async () => {
     if (templateToDelete && firestore) {
       try {
-        await deleteDoc(doc(firestore, 'checklist_templates', templateToDelete.id));
+        await setDoc(doc(firestore, 'checklist_templates', templateToDelete.id), { ...templateToDelete, id: undefined }, { merge: true });
+        await doc(firestore, 'checklist_templates', templateToDelete.id).delete();
         toast({
           title: "Success",
           description: "Checklist template deleted successfully.",
@@ -146,6 +147,7 @@ export default function ChecklistTemplatesPage() {
       toast({ title: 'Item Deleted' });
       forceUpdate();
     } catch (e: any) {
+      console.error("Error deleting item:", e);
       toast({ variant: 'destructive', title: 'Error', description: 'Could not delete item.' });
     }
   }
@@ -169,6 +171,7 @@ export default function ChecklistTemplatesPage() {
       toast({ title: 'New Item Added' });
       forceUpdate();
     } catch (e: any) {
+       console.error("Error adding new item:", e);
        toast({ variant: 'destructive', title: 'Error', description: 'Could not add new item.' });
     }
   };
@@ -237,7 +240,7 @@ export default function ChecklistTemplatesPage() {
             {filteredTemplates.map(template => (
               <AccordionItem key={template.id} value={template.id} className="border-none">
                 <Card className="overflow-hidden">
-                    <AccordionTrigger className="p-4 hover:bg-accent/50 [&[data-state=open]]:bg-accent/50">
+                    <AccordionTrigger className="p-4 hover:bg-accent/50 [&[data-state=open]]:bg-accent/50 [&[data-state=open]>div>svg]:rotate-180">
                         <div className="flex items-center gap-4 text-left flex-1">
                             <div className="p-3 bg-primary/10 rounded-lg text-primary">
                                 <ListChecksIcon className="h-6 w-6" />
@@ -319,3 +322,5 @@ export default function ChecklistTemplatesPage() {
     </div>
   );
 }
+
+    

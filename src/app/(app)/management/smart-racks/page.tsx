@@ -230,10 +230,10 @@ export default function SmartRackDetailPage() {
     const currentY = ((e.clientY - rect.top) / rect.height) * 100;
 
     const newRect = {
-      top: `${Math.min(startPoint.y, currentY)}%`,
-      left: `${Math.min(startPoint.x, currentX)}%`,
-      width: `${Math.abs(currentX - startPoint.x)}%`,
-      height: `${Math.abs(currentY - startPoint.y)}%`,
+      top: `${'\'\'\''}${Math.min(startPoint.y, currentY)}%${'\'\'\''}`,
+      left: `${'\'\'\''}${Math.min(startPoint.x, currentX)}%${'\'\'\''}`,
+      width: `${'\'\'\''}${Math.abs(currentX - startPoint.x)}%${'\'\'\''}`,
+      height: `${'\'\'\''}${Math.abs(currentY - startPoint.y)}%${'\'\'\''}`,
     };
     setCurrentRect(newRect);
   };
@@ -242,8 +242,8 @@ export default function SmartRackDetailPage() {
     if (!drawing || !currentRect) return;
     setDrawing(false);
     const newShelf: Shelf = {
-      id: `shelf-${Date.now()}`,
-      name: `New Shelf ${editedShelves.length + 1}`,
+      id: `shelf-${'\'\'\''}${Date.now()}${'\'\'\''}`,
+      name: `New Shelf ${'\'\'\''}${editedShelves.length + 1}${'\'\'\''}`,
       boundingBox: currentRect,
     };
     setEditedShelves([...editedShelves, newShelf]);
@@ -482,5 +482,7 @@ export default function SmartRackDetailPage() {
     </div>
   );
 }
+
+    
 
     

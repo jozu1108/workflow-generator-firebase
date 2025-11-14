@@ -22,6 +22,7 @@ import {
   LayoutTemplate,
   ListChecks,
   Milestone,
+  View,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -98,6 +99,14 @@ export function Nav() {
                   <span className="whitespace-nowrap">Devices</span>
                 </Link>
               </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+                <SidebarMenuButton asChild isActive={pathname.startsWith('/management/smart-racks')}>
+                    <Link href="/management/smart-racks">
+                        <View />
+                        <span className="whitespace-nowrap">Smart Racks</span>
+                    </Link>
+                </SidebarMenuButton>
             </SidebarMenuItem>
              <SidebarMenuItem>
                 <SidebarMenuButton asChild isActive={pathname.startsWith('/management/templates')}>

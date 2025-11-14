@@ -68,6 +68,13 @@ const widgets: WidgetInfo[] = [
     icon: "Camera",
     category: "Capture",
   },
+   {
+    type: 'audioRecorder',
+    name: 'Audio Recorder',
+    description: 'Record audio memos and transcribe them with AI.',
+    icon: 'Mic',
+    category: 'Capture',
+  },
   {
     type: "barcodeScanner",
     name: "Barcode Scanner",
@@ -207,7 +214,14 @@ const widgets: WidgetInfo[] = [
     description: "Displays a list of inbound or outbound manifests.",
     icon: "Container",
     category: "Display"
-  }
+  },
+  {
+    type: 'photoGallery',
+    name: 'Photo Gallery',
+    description: 'Displays a collection of images.',
+    icon: 'GalleryHorizontal',
+    category: 'Display',
+  },
 ]
 
 export interface WidgetSelectorModalProps {

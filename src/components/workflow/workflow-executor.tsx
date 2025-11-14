@@ -58,6 +58,9 @@ import { SwitchPanel } from "../widgets/SwitchPanel"
 import { useRouter } from "next/navigation"
 import { ManifestsWidget } from "../widgets/ManifestsWidget"
 import { SealVerificationWidget } from "../widgets/SealVerificationWidget"
+import { PhotoGallery } from "../widgets/PhotoGallery"
+import { AudioRecorder } from "../widgets/AudioRecorder"
+import { SmartRackWidget } from "../widgets/SmartRackWidget"
 
 
 interface WorkflowExecutorProps {
@@ -319,6 +322,8 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, onStepChange,
     const onChangeHandler = isDialog ? handleDialogWidgetChange : (value: any) => handleFieldChange(widget.id, value);
 
     switch (widget.type) {
+      case "smart-rack":
+        return <SmartRackWidget />;
       case "seal-verification":
         return <SealVerificationWidget value={widgetValue} onChange={onChangeHandler} label={widget.label} />;
       case "switch-panel":
@@ -470,6 +475,10 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, onStepChange,
         return <RouteMapWidget value={widgetValue} label={widget.label} settings={widget.settings} />;
       case 'manifests':
         return <ManifestsWidget />;
+      case 'photoGallery':
+        return <PhotoGallery value={widgetValue} label={widget.label} settings={widget.settings} />;
+      case 'audioRecorder':
+        return <AudioRecorder value={widgetValue} onChange={onChangeHandler} label={widget.label} />;
       default:
         return null
     }

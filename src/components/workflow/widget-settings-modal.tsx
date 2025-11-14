@@ -94,6 +94,39 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIcon
 
   const renderWidgetSpecificSettings = () => {
     switch (widget.type) {
+      case "smart-rack":
+        return (
+            <div className="space-y-4">
+                <div className="space-y-2">
+                    <Label>Rack ID</Label>
+                    <Input
+                        value={settings.rackId || ""}
+                        onChange={(e) => setSettings({ ...settings, rackId: e.target.value })}
+                        placeholder="e.g., HV-RACK-01"
+                    />
+                    <p className="text-xs text-muted-foreground">The unique identifier for the Smart Rack system.</p>
+                </div>
+                <Separator/>
+                <div>
+                  <Label>Alerts</Label>
+                   <div className="space-y-3 pt-2">
+                        <div className="flex items-center justify-between"><Label className="font-normal">Unusual Movement</Label><Switch checked={settings.alertOnUnusualMovement !== false} onCheckedChange={(checked) => setSettings({...settings, alertOnUnusualMovement: checked})} /></div>
+                        <div className="flex items-center justify-between"><Label className="font-normal">Device Offline</Label><Switch checked={settings.alertOnDeviceOffline !== false} onCheckedChange={(checked) => setSettings({...settings, alertOnDeviceOffline: checked})} /></div>
+                     </div>
+                </div>
+                 <Separator/>
+                 <div className="space-y-2">
+                    <Label>Display Mode</Label>
+                    <Select value={settings.displayMode || 'full'} onValueChange={(value) => setSettings({ ...settings, displayMode: value })}>
+                        <SelectTrigger><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="full">Full Detailed View</SelectItem>
+                            <SelectItem value="compact">Compact Status Badge</SelectItem>
+                        </SelectContent>
+                    </Select>
+                </div>
+            </div>
+        );
         case "manifests":
             return (
                 <div className="space-y-4">

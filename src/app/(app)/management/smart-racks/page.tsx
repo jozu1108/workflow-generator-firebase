@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useMemo, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import {
   Header
 } from '@/components/common/Header';
@@ -12,477 +12,265 @@ import {
   Card,
   CardContent,
   CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle
 } from '@/components/ui/card';
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger
-} from '@/components/ui/tabs';
-import {
-  Table,
-  TableHeader,
-  TableRow,
-  TableHead,
-  TableBody,
-  TableCell
-} from '@/components/ui/table';
 import {
   Alert,
   AlertDescription,
   AlertTitle
 } from '@/components/ui/alert';
 import {
-  Badge
-} from '@/components/ui/badge';
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+  DialogDescription
+} from '@/components/ui/dialog';
 import {
-  Input
-} from '@/components/ui/input';
-import {
-  Label
-} from '@/components/ui/label';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue
-} from '@/components/ui/select';
-import {
-  Switch
-} from '@/components/ui/switch';
-import {
-  Slider
-} from '@/components/ui/slider';
-import {
-  AreaChart,
-  BarChart,
-  File,
-  List,
-  Search,
-  Settings,
-  Bot,
-  View,
-  History,
-  Boxes,
-  Bell,
-  BarChart2,
   HardDrive,
-  Cpu,
-  Thermometer,
-  Camera,
+  View,
+  Settings,
+  Plus,
+  Textarea,
+  Signal,
   CheckCircle,
   XCircle,
-  Clock,
-  Eye,
-  Trash2,
-  Save,
-  X,
-  MousePointer2
+  Loader2
 } from 'lucide-react';
-import Image from 'next/image';
-import {
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
-  ChartConfig
-} from "@/components/ui/chart"
-import {
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid
-} from "recharts"
-import { Separator } from '@/components/ui/separator';
+import { Label } from '@/components/ui/label';
+import { Input } from '@/components/ui/input';
 import { SmartRackWidget } from '@/components/widgets/SmartRackWidget';
-import { cn } from '@/lib/utils';
-
-interface Shelf {
-    id: string;
-    name: string;
-    boundingBox: {
-        top: string;
-        left: string;
-        width: string;
-        height: string;
-    };
-}
+import { useToast } from '@/hooks/use-toast';
 
 
-const initialMockRackData = {
-  rackId: 'HV-RACK-01',
-  cameraFeedUrl: 'https://images.unsplash.com/photo-1569982175971-d92b01cf8694?q=80&w=1935&auto=format&fit=crop',
-  shelves: [{
-    id: 'shelf-1',
-    name: 'Shelf 1-A',
-    boundingBox: {
-      top: '15%',
-      left: '19.5%',
-      width: '22%',
-      height: '24%'
+const initialRackData = [
+  {
+    id: 'rack-01',
+    name: 'High Value Cage Rack 1',
+    description: 'Primary rack for high-value electronics and pharmaceuticals.',
+    device: {
+      id: 'jetson-01',
+      name: 'Jetson Nano - HV-01',
+      status: 'Online',
+      ip: '192.168.1.55'
+    },
+    config: {
+      "updated_at": "2025-11-12T20:48:18.041453+00:00",
+      "counts": {
+        "pallet": 3,
+        "empty": 5,
+        "obstructed": 1
+      },
+      "slots": {
+        "0": { "name": "A1", "rect": [298, 1, 517, 216], "state": "pallet", "confirmed_at": "2025-11-12T20:48:07.324201+00:00", "detected_box": [352, 18, 508, 204] },
+        "1": { "name": "A2", "rect": [515, 1, 735, 216], "state": "empty", "confirmed_at": null, "detected_box": null },
+        "2": { "name": "A3", "rect": [736, 1, 951, 216], "state": "pallet", "confirmed_at": "2025-11-12T20:48:07.324270+00:00", "detected_box": [751, 2, 932, 202] },
+        "3": { "name": "B1", "rect": [298, 218, 517, 486], "state": "empty", "confirmed_at": null, "detected_box": null },
+        "4": { "name": "B2", "rect": [517, 218, 735, 483], "state": "obstructed", "confirmed_at": "2025-11-12T20:48:07.324305+00:00", "detected_box": [516, 215, 735, 484] },
+        "5": { "name": "B3", "rect": [736, 220, 951, 482], "state": "empty", "confirmed_at": null, "detected_box": null },
+        "6": { "name": "C1", "rect": [298, 485, 517, 719], "state": "pallet", "confirmed_at": "2025-11-12T20:48:13.771585+00:00", "detected_box": [348, 488, 511, 681] },
+        "7": { "name": "C2", "rect": [520, 485, 733, 719], "state": "empty", "confirmed_at": "2025-11-12T20:48:14.986450+00:00", "detected_box": [519, 484, 734, 718] },
+        "8": { "name": "C3", "rect": [734, 485, 949, 719], "state": "empty", "confirmed_at": "2025-11-12T20:48:14.821555+00:00", "detected_box": [734, 485, 953, 718] }
+      }
     }
-  }, {
-    id: 'shelf-2',
-    name: 'Shelf 1-B',
-    boundingBox: {
-      top: '13%',
-      left: '46.5%',
-      width: '22%',
-      height: '24%'
-    }
-  }, {
-    id: 'shelf-3',
-    name: 'Shelf 2',
-    boundingBox: {
-      top: '11%',
-      left: '73.5%',
-      width: '22%',
-      height: '24%'
-    }
-  }, {
-    id: 'shelf-4',
-    name: 'Shelf 3',
-    boundingBox: {
-      top: '44%',
-      left: '19.5%',
-      width: '22%',
-      height: '24%'
-    }
-  }, ]
-};
-
-
-const chartData = [{
-  month: "January",
-  desktop: 186
-}, {
-  month: "February",
-  desktop: 305
-}, {
-  month: "March",
-  desktop: 237
-}, {
-  month: "April",
-  desktop: 73
-}, {
-  month: "May",
-  desktop: 209
-}, {
-  month: "June",
-  desktop: 214
-}, ]
-
-const chartConfig = {
-  desktop: {
-    label: "Desktop",
-    color: "hsl(var(--chart-1))",
   },
-} satisfies ChartConfig
+  {
+    id: 'rack-02',
+    name: 'Pharma Cold Storage Rack',
+    description: 'Temperature-controlled rack for medical supplies.',
+    device: {
+      id: 'jetson-02',
+      name: 'Jetson Orin - PH-01',
+      status: 'Online',
+      ip: '192.168.1.56'
+    },
+    config: {
+      // Mocked similar data for a second rack
+      "counts": { "pallet": 6, "empty": 3, "obstructed": 0 },
+      "slots": {}
+    }
+  },
+   {
+    id: 'rack-03',
+    name: 'Returns Processing Rack',
+    description: 'Rack for temporary storage of returned goods.',
+    device: {
+      id: 'jetson-03',
+      name: 'Jetson Nano - RET-01',
+      status: 'Offline',
+      ip: '192.168.1.57'
+    },
+    config: {
+      "counts": { "pallet": 0, "empty": 0, "obstructed": 0 },
+      "slots": {}
+    }
+  }
+];
 
 
-export default function SmartRackDetailPage() {
-  const [activeTab, setActiveTab] = useState('live');
-  const [motionSensitivity, setMotionSensitivity] = useState([50]);
-  const [isClient, setIsClient] = useState(false);
-  const [isEditingLayout, setIsEditingLayout] = useState(false);
-  const [rackData, setRackData] = useState(initialMockRackData);
-  const [editedShelves, setEditedShelves] = useState<Shelf[]>([]);
-  const [drawing, setDrawing] = useState(false);
-  const [startPoint, setStartPoint] = useState({ x: 0, y: 0 });
-  const [currentRect, setCurrentRect] = useState<Shelf['boundingBox'] | null>(null);
-  const imageContainerRef = useRef<HTMLDivElement>(null);
+export default function SmartRacksPage() {
+  const [racks, setRacks] = useState(initialRackData);
+  const [liveViewRack, setLiveViewRack] = useState<any | null>(null);
+  const [settingsRack, setSettingsRack] = useState<any | null>(null);
+  const [editedConfig, setEditedConfig] = useState('');
+  const [isTesting, setIsTesting] = useState<string | null>(null);
+  const { toast } = useToast();
 
+  const handleOpenSettings = (rack: any) => {
+    setSettingsRack(rack);
+    setEditedConfig(JSON.stringify(rack.config, null, 2));
+  };
 
-  useEffect(() => {
-    setIsClient(true);
-  }, []);
-
-  const handleEditLayout = () => {
-    setEditedShelves(rackData.shelves);
-    setIsEditingLayout(true);
+  const handleSaveSettings = () => {
+    if (!settingsRack) return;
+    try {
+      const newConfig = JSON.parse(editedConfig);
+      const updatedRacks = racks.map(r => r.id === settingsRack.id ? { ...settingsRack, config: newConfig } : r);
+      setRacks(updatedRacks);
+      setSettingsRack(null);
+      toast({
+        title: "Settings Saved",
+        description: `Configuration for ${settingsRack.name} has been updated.`,
+      });
+    } catch (error) {
+       toast({
+        variant: "destructive",
+        title: "Invalid JSON",
+        description: "The configuration is not valid JSON. Please check the syntax.",
+      });
+    }
   };
   
-  const handleSaveLayout = () => {
-    setRackData(prev => ({ ...prev, shelves: editedShelves }));
-    setIsEditingLayout(false);
-  };
-
-  const handleCancelLayout = () => {
-    setIsEditingLayout(false);
-    setEditedShelves([]);
-  };
-
-  const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!imageContainerRef.current) return;
-    const rect = imageContainerRef.current.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) / rect.width) * 100;
-    const y = ((e.clientY - rect.top) / rect.height) * 100;
-    setStartPoint({ x, y });
-    setDrawing(true);
-  };
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!drawing || !imageContainerRef.current) return;
-    const rect = imageContainerRef.current.getBoundingClientRect();
-    const currentX = ((e.clientX - rect.left) / rect.width) * 100;
-    const currentY = ((e.clientY - rect.top) / rect.height) * 100;
-
-    const newRect = {
-      top: `${'\'\'\''}${Math.min(startPoint.y, currentY)}%${'\'\'\''}`,
-      left: `${'\'\'\''}${Math.min(startPoint.x, currentX)}%${'\'\'\''}`,
-      width: `${'\'\'\''}${Math.abs(currentX - startPoint.x)}%${'\'\'\''}`,
-      height: `${'\'\'\''}${Math.abs(currentY - startPoint.y)}%${'\'\'\''}`,
-    };
-    setCurrentRect(newRect);
-  };
-
-  const handleMouseUp = () => {
-    if (!drawing || !currentRect) return;
-    setDrawing(false);
-    const newShelf: Shelf = {
-      id: `shelf-${'\'\'\''}${Date.now()}${'\'\'\''}`,
-      name: `New Shelf ${'\'\'\''}${editedShelves.length + 1}${'\'\'\''}`,
-      boundingBox: currentRect,
-    };
-    setEditedShelves([...editedShelves, newShelf]);
-    setCurrentRect(null);
-  };
-  
-  const updateShelfName = (id: string, name: string) => {
-    setEditedShelves(shelves => shelves.map(s => s.id === id ? { ...s, name } : s));
-  };
-  
-  const deleteShelf = (id: string) => {
-    setEditedShelves(shelves => shelves.filter(s => s.id !== id));
+  const handleTestConnection = (rackId: string) => {
+    setIsTesting(rackId);
+    setTimeout(() => {
+        const rack = racks.find(r => r.id === rackId);
+        const isSuccess = rack?.device.status === 'Online';
+        toast({
+            title: isSuccess ? "Connection Successful" : "Connection Failed",
+            description: `Ping to ${rack?.device.name} at ${rack?.device.ip} was ${isSuccess ? 'successful' : 'unsuccessful'}.`,
+            variant: isSuccess ? "default" : "destructive",
+        });
+        setIsTesting(null);
+    }, 1500);
   };
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'Online':
-        return 'text-green-500';
-      case 'Offline':
-        return 'text-red-500';
-      default:
-        return 'text-gray-500';
+      case 'Online': return 'text-green-500';
+      case 'Offline': return 'text-red-500';
+      default: return 'text-gray-500';
     }
   };
+  
+  const getDeviceStatusIcon = (status: string) => {
+     switch (status) {
+      case 'Online': return <CheckCircle className="h-4 w-4 text-green-500"/>;
+      case 'Offline': return <XCircle className="h-4 w-4 text-red-500"/>;
+      default: return <HardDrive className="h-4 w-4 text-gray-500" />;
+    }
+  }
 
   return (
     <div className="flex flex-col h-full">
       <Header
-        title="Smart Rack: High Value Cage 1"
-        description="Detailed view, configuration, and analytics for the HV-RACK-01 system."
-      />
+        title="Smart Racks"
+        description="Manage and monitor all AI-powered racks in the facility."
+      >
+        <div className="ml-auto">
+            <Button><Plus className="h-4 w-4 mr-2"/>Add New Rack</Button>
+        </div>
+      </Header>
       <main className="flex-1 p-4 md:p-6 overflow-y-auto">
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-5">
-            <TabsTrigger value="live"><Eye className="mr-2 h-4 w-4"/>Live View</TabsTrigger>
-            <TabsTrigger value="log"><History className="mr-2 h-4 w-4"/>Movement Log</TabsTrigger>
-            <TabsTrigger value="inventory"><Boxes className="mr-2 h-4 w-4"/>Inventory</TabsTrigger>
-            <TabsTrigger value="settings"><Settings className="mr-2 h-4 w-4"/>Settings</TabsTrigger>
-            <TabsTrigger value="analytics"><BarChart2 className="mr-2 h-4 w-4"/>Analytics</TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="live" className="mt-4">
-             <SmartRackWidget />
-          </TabsContent>
-          <TabsContent value="log" className="mt-4">
-             <Card>
-                <CardHeader>
-                    <CardTitle>Movement Log</CardTitle>
-                    <CardDescription>Historical log of all detected movements for this rack.</CardDescription>
-                </CardHeader>
-                 <CardContent>
-                    <p className="text-muted-foreground">Movement log UI would be here.</p>
-                 </CardContent>
-            </Card>
-          </TabsContent>
-          <TabsContent value="inventory" className="mt-4">
-             <Card>
-                <CardHeader>
-                    <CardTitle>Current Inventory</CardTitle>
-                    <CardDescription>A consolidated list of all items currently on the rack.</CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <p className="text-muted-foreground">Inventory list UI would be here.</p>
-                 </CardContent>
-            </Card>
-          </TabsContent>
-
-          <TabsContent value="settings" className="mt-4 space-y-6">
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2"><HardDrive className="h-5 w-5"/>Jetson Nano Device Status</CardTitle>
-              </CardHeader>
-              <CardContent className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <Card className="p-4">
-                  <CardTitle className="text-sm font-medium text-muted-foreground">Status</CardTitle>
-                  <CardDescription className="text-2xl font-bold flex items-center gap-2">
-                    <span className="h-3 w-3 rounded-full bg-green-500 animate-pulse"></span>
-                    Online
-                  </CardDescription>
-                </Card>
-                 <Card className="p-4">
-                  <CardTitle className="text-sm font-medium text-muted-foreground">IP Address</CardTitle>
-                  <CardDescription className="text-2xl font-bold font-mono">192.168.1.55</CardDescription>
-                </Card>
-                <Card className="p-4">
-                  <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2"><Cpu className="h-4 w-4"/>Usage</CardTitle>
-                  <CardDescription className="text-2xl font-bold">34%</CardDescription>
-                </Card>
-                <Card className="p-4">
-                  <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2"><Thermometer className="h-4 w-4"/>Temperature</CardTitle>
-                  <CardDescription className="text-2xl font-bold">58°C</CardDescription>
-                </Card>
-              </CardContent>
-            </Card>
-
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <Card>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {racks.map(rack => (
+                <Card key={rack.id}>
                     <CardHeader>
-                        <CardTitle className="flex items-center gap-2"><Settings className="h-5 w-5"/>Configuration</CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-6">
-                        <div>
-                            <h4 className="font-semibold mb-2 flex items-center gap-2"><Camera className="h-4 w-4"/>Camera Configuration</h4>
-                             <div className="space-y-4">
-                                <div className="space-y-2">
-                                    <Label>Stream Resolution</Label>
-                                    <Select defaultValue="4k">
-                                        <SelectTrigger><SelectValue/></SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="4k">4K (3840x2160)</SelectItem>
-                                            <SelectItem value="1080p">1080p (1920x1080)</SelectItem>
-                                            <SelectItem value="720p">720p (1280x720)</SelectItem>
-                                        </SelectContent>
-                                    </Select>
-                                </div>
-                                <div className="space-y-2">
-                                    <Label>Motion Detection Sensitivity: {motionSensitivity[0]}%</Label>
-                                    <Slider defaultValue={[50]} max={100} step={1} onValueChange={setMotionSensitivity}/>
-                                </div>
+                        <div className="flex justify-between items-start">
+                            <CardTitle>{rack.name}</CardTitle>
+                            <div className="flex items-center gap-2 text-sm font-medium">
+                               {getDeviceStatusIcon(rack.device.status)}
+                                <span className={getStatusColor(rack.device.status)}>{rack.device.status}</span>
                             </div>
                         </div>
-                        <Separator/>
-                        <div>
-                            <h4 className="font-semibold mb-2 flex items-center gap-2"><Bot className="h-4 w-4"/>AI Vision Parameters</h4>
-                             <div className="space-y-4">
-                                <div className="space-y-2">
-                                    <Label>Object Detection Confidence</Label>
-                                    <Slider defaultValue={[85]} max={100} step={1} />
-                                </div>
-                                 <Button variant="outline">Fine-tune Model</Button>
-                            </div>
-                        </div>
-                         <Separator/>
-                        <div>
-                            <h4 className="font-semibold mb-2 flex items-center gap-2"><Bell className="h-4 w-4"/>Alerts & Notifications</h4>
-                             <div className="space-y-3">
-                                <div className="flex items-center justify-between"><Label>Unusual Movement</Label><Switch/></div>
-                                <div className="flex items-center justify-between"><Label>High-Value Item Removal</Label><Switch defaultChecked/></div>
-                                <div className="flex items-center justify-between"><Label>Device Offline</Label><Switch defaultChecked/></div>
-                             </div>
-                        </div>
-                    </CardContent>
-                </Card>
-
-                 <Card>
-                    <CardHeader>
-                        <CardTitle className="flex items-center gap-2"><View className="h-5 w-5"/>Rack Layout Definition</CardTitle>
+                        <CardDescription>{rack.description}</CardDescription>
                     </CardHeader>
                     <CardContent>
-                      {isEditingLayout ? (
-                          <div className="space-y-4">
-                              <Alert>
-                                <MousePointer2 className="h-4 w-4" />
-                                <AlertTitle>Edit Mode</AlertTitle>
-                                <AlertDescription>Click and drag on the image to draw new shelf locations.</AlertDescription>
-                              </Alert>
-                               <div
-                                  ref={imageContainerRef}
-                                  className="relative aspect-[4/3] rounded-lg overflow-hidden bg-secondary border cursor-crosshair"
-                                  onMouseDown={handleMouseDown}
-                                  onMouseMove={handleMouseMove}
-                                  onMouseUp={handleMouseUp}
-                                >
-                                  <Image src={rackData.cameraFeedUrl} layout="fill" objectFit="cover" alt="Warehouse rack configuration view" />
-                                  {editedShelves.map((shelf) => (
-                                    <div key={shelf.id} className="absolute border-2 border-dashed border-yellow-400 bg-yellow-400/20" style={shelf.boundingBox}>
-                                        <div className="absolute -top-px -left-px bg-yellow-400 text-black text-xs font-bold px-1 py-0.5 rounded-br-md rounded-tl-md">
-                                            {shelf.name}
-                                        </div>
-                                    </div>
-                                  ))}
-                                  {currentRect && <div className="absolute border-2 border-blue-500 bg-blue-500/30" style={currentRect} />}
-                              </div>
-                               <div className="max-h-48 overflow-y-auto space-y-2">
-                                  {editedShelves.map((shelf, index) => (
-                                      <div key={shelf.id} className="flex items-center gap-2 p-2 bg-muted/50 rounded-md">
-                                          <Input value={shelf.name} onChange={(e) => updateShelfName(shelf.id, e.target.value)} className="h-8" />
-                                          <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => deleteShelf(shelf.id)}><Trash2 className="h-4 w-4" /></Button>
-                                      </div>
-                                  ))}
-                               </div>
-                              <div className="flex justify-end gap-2">
-                                  <Button variant="ghost" onClick={handleCancelLayout}><X className="h-4 w-4 mr-2" />Cancel</Button>
-                                  <Button onClick={handleSaveLayout}><Save className="h-4 w-4 mr-2" />Save Layout</Button>
-                              </div>
-                          </div>
-                        ) : (
-                          <>
-                            <div className="relative aspect-[4/3] rounded-lg overflow-hidden bg-secondary border">
-                                <Image src={rackData.cameraFeedUrl} layout="fill" objectFit="cover" alt="Warehouse rack configuration view" />
-                                <div className="absolute inset-0 bg-black/30"></div>
-                                {rackData.shelves.map((shelf) => (
-                                    <div key={shelf.id}
-                                        className="absolute group cursor-pointer border-2 border-dashed border-white/50 rounded-md hover:border-primary hover:bg-primary/20"
-                                        style={shelf.boundingBox}
-                                    >
-                                        <div className="absolute -top-px -left-px bg-white/80 text-black text-xs font-bold px-1.5 py-0.5 rounded-br-md rounded-tl-md backdrop-blur-sm">
-                                            {shelf.name}
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                            <Button className="w-full mt-4" onClick={handleEditLayout}>Edit Layout</Button>
-                          </>
-                        )}
+                        <Alert>
+                            <HardDrive className="h-4 w-4" />
+                            <AlertTitle>{rack.device.name}</AlertTitle>
+                            <AlertDescription>IP: {rack.device.ip}</AlertDescription>
+                        </Alert>
+                         <div className="grid grid-cols-3 gap-2 text-center mt-4">
+                             <Card className="p-2">
+                                <h4 className="text-xs font-medium text-muted-foreground">Pallets</h4>
+                                <p className="text-xl font-bold">{rack.config.counts.pallet}</p>
+                             </Card>
+                             <Card className="p-2">
+                                <h4 className="text-xs font-medium text-muted-foreground">Empty</h4>
+                                <p className="text-xl font-bold">{rack.config.counts.empty}</p>
+                             </Card>
+                             <Card className="p-2">
+                                <h4 className="text-xs font-medium text-muted-foreground">Obstructed</h4>
+                                <p className="text-xl font-bold">{rack.config.counts.obstructed}</p>
+                             </Card>
+                        </div>
                     </CardContent>
+                    <CardFooter className="flex gap-2">
+                        <Button variant="outline" className="w-full" onClick={() => setLiveViewRack(rack)}><View className="h-4 w-4 mr-2"/>Live View</Button>
+                        <Button variant="outline" className="w-full" onClick={() => handleOpenSettings(rack)}><Settings className="h-4 w-4 mr-2"/>Configure</Button>
+                        <Button variant="secondary" className="w-full" onClick={() => handleTestConnection(rack.id)} disabled={isTesting === rack.id}>
+                            {isTesting === rack.id ? <Loader2 className="h-4 w-4 mr-2 animate-spin"/> : <Signal className="h-4 w-4 mr-2"/>}
+                            Test
+                        </Button>
+                    </CardFooter>
                 </Card>
-            </div>
-          </TabsContent>
-          <TabsContent value="analytics" className="mt-4">
-             <Card>
-                <CardHeader>
-                    <CardTitle>Analytics</CardTitle>
-                    <CardDescription>Insights into rack activity and inventory turnover.</CardDescription>
-                </CardHeader>
-                <CardContent>
-                     <ChartContainer config={chartConfig} className="min-h-[200px] w-full">
-                        <BarChart accessibilityLayer data={chartData}>
-                            <CartesianGrid vertical={false} />
-                            <XAxis
-                            dataKey="month"
-                            tickLine={false}
-                            tickMargin={10}
-                            axisLine={false}
-                            tickFormatter={(value) => value.slice(0, 3)}
-                            />
-                            <ChartTooltip content={<ChartTooltipContent />} />
-                            <Bar dataKey="desktop" fill="var(--color-desktop)" radius={4} />
-                        </BarChart>
-                    </ChartContainer>
-                </CardContent>
-            </Card>
-          </TabsContent>
-        </Tabs>
+            ))}
+        </div>
       </main>
+
+      {/* Live View Dialog */}
+      <Dialog open={!!liveViewRack} onOpenChange={() => setLiveViewRack(null)}>
+        <DialogContent className="max-w-7xl">
+            <DialogHeader>
+                <DialogTitle>Live View: {liveViewRack?.name}</DialogTitle>
+            </DialogHeader>
+            <SmartRackWidget jetsonData={liveViewRack?.config} />
+        </DialogContent>
+      </Dialog>
+      
+      {/* Settings Dialog */}
+       <Dialog open={!!settingsRack} onOpenChange={() => setSettingsRack(null)}>
+        <DialogContent className="max-w-2xl">
+            <DialogHeader>
+                <DialogTitle>Configure: {settingsRack?.name}</DialogTitle>
+                <DialogDescription>Edit the rack details and its JSON configuration from the Jetson device.</DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4 py-4">
+                <div className="space-y-2">
+                    <Label htmlFor="rack-name">Rack Name</Label>
+                    <Input id="rack-name" defaultValue={settingsRack?.name} />
+                </div>
+                <div className="space-y-2">
+                    <Label htmlFor="rack-json">Jetson JSON Configuration</Label>
+                    <Textarea 
+                        id="rack-json" 
+                        value={editedConfig}
+                        onChange={(e) => setEditedConfig(e.target.value)}
+                        className="font-mono text-xs h-64"
+                        placeholder="Paste the JSON output from the Jetson device here..."
+                    />
+                </div>
+            </div>
+            <DialogFooter>
+                <Button variant="outline" onClick={() => setSettingsRack(null)}>Cancel</Button>
+                <Button onClick={handleSaveSettings}>Save Changes</Button>
+            </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
-
-    
-
-    

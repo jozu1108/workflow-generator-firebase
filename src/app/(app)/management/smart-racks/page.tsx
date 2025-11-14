@@ -155,28 +155,74 @@ export default function SmartRacksPage() {
     });
   };
 
+  const handleAddNewRack = () => {
+    const newRack = {
+      id: `rack-${Date.now()}`,
+      name: 'New Smart Rack',
+      description: '',
+      device: {
+        id: `jetson-${Date.now()}`,
+        name: 'New Jetson Device',
+        type: 'Jetson Nano',
+        status: 'Offline',
+        ip: '',
+        protocol: 'RTSP',
+        port: 8554,
+        endpoint: '/live/stream'
+      },
+      config: {
+        counts: { pallet: 0, empty: 0, obstructed: 0 },
+        slots: {},
+      },
+    };
+    handleOpenSettings(newRack);
+  };
+
   const handleSaveSettings = () => {
     if (!settingsRack) return;
     try {
       const newConfig = JSON.parse(editedSettings.config);
-      const updatedRacks = racks.map(r => 
-        r.id === settingsRack.id 
-          ? { 
-              ...r, 
-              name: editedSettings.name,
-              config: newConfig,
-              device: {
-                  ...r.device,
-                  name: editedSettings.deviceName,
-                  type: editedSettings.deviceType,
-                  ip: editedSettings.deviceIp,
-                  protocol: editedSettings.deviceProtocol,
-                  port: editedSettings.devicePort,
-                  endpoint: editedSettings.deviceEndpoint
-              }
-            } 
-          : r
-      );
+      const isExistingRack = racks.some(r => r.id === settingsRack.id);
+      
+      let updatedRacks;
+      
+      if (isExistingRack) {
+        updatedRacks = racks.map(r => 
+          r.id === settingsRack.id 
+            ? { 
+                ...r, 
+                name: editedSettings.name,
+                config: newConfig,
+                device: {
+                    ...r.device,
+                    name: editedSettings.deviceName,
+                    type: editedSettings.deviceType,
+                    ip: editedSettings.deviceIp,
+                    protocol: editedSettings.deviceProtocol,
+                    port: editedSettings.devicePort,
+                    endpoint: editedSettings.deviceEndpoint
+                }
+              } 
+            : r
+        );
+      } else {
+        const newRack = {
+          ...settingsRack,
+          name: editedSettings.name,
+          config: newConfig,
+          device: {
+            ...settingsRack.device,
+            name: editedSettings.deviceName,
+            type: editedSettings.deviceType,
+            ip: editedSettings.deviceIp,
+            protocol: editedSettings.deviceProtocol,
+            port: editedSettings.devicePort,
+            endpoint: editedSettings.deviceEndpoint
+          }
+        };
+        updatedRacks = [...racks, newRack];
+      }
+
       setRacks(updatedRacks);
       setSettingsRack(null);
       toast({
@@ -246,7 +292,7 @@ export default function SmartRacksPage() {
         description="Manage and monitor all AI-powered racks in the facility."
       >
         <div className="ml-auto">
-            <Button><Plus className="h-4 w-4 mr-2"/>Add New Rack</Button>
+            <Button onClick={handleAddNewRack}><Plus className="h-4 w-4 mr-2"/>Add New Rack</Button>
         </div>
       </Header>
       <main className="flex-1 p-4 md:p-6 overflow-y-auto">
@@ -311,7 +357,7 @@ export default function SmartRacksPage() {
        <Dialog open={!!settingsRack} onOpenChange={() => setSettingsRack(null)}>
         <DialogContent className="max-w-2xl">
             <DialogHeader>
-                <DialogTitle>Configure: {settingsRack?.name}</DialogTitle>
+                <DialogTitle>Configure: {editedSettings.name || 'New Rack'}</DialogTitle>
                 <DialogDescription>Edit the rack details and its JSON configuration from the Jetson device.</DialogDescription>
             </DialogHeader>
             <div className="space-y-4 py-4 max-h-[70vh] overflow-y-auto pr-2">

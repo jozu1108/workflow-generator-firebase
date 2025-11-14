@@ -43,6 +43,7 @@ function ExecutePageComponent() {
   const { user } = useUser();
   const [selectedDevice, setSelectedDevice] = useState(devicePresets[0]);
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
+  const isPreview = false;
 
   useEffect(() => {
     if (workflowId && firestore) {

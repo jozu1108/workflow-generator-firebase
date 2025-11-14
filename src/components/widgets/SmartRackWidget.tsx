@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -56,14 +55,14 @@ const frontViewSlotPositions: { [key: string]: { top: string; left: string; widt
 // Mock recent activity log
 const mockActivityLog = [
   { id: 'act-1', message: 'Item placed on C1.', timestamp: new Date(jetsonData.slots["6"].confirmed_at!).toISOString(), status: 'completed' },
-  { id: 'act-2', message: 'Movement detected near B2.', timestamp: new Date(Date.now() - 3600 * 1000 * 1), status: 'pending' },
+  { id: 'act-2', message: 'Movement detected near B2.', timestamp: new Date(Date.now() - 3600 * 1000 * 1).toISOString(), status: 'pending' },
   { id: 'act-3', message: 'Periodic scan initiated.', timestamp: new Date(Date.now() - 1000 * 60 * 5).toISOString(), status: 'processing' },
 ];
 
 export function SmartRackWidget() {
   const [isProcessing, setIsProcessing] = useState(true);
   const [selectedShelf, setSelectedShelf] = useState<string | null>(null);
-  const [lastUpdated, setLastUpdated] = useState('');
+  const [lastUpdated, setLastUpdated] = useState<string | null>(null);
 
   useEffect(() => {
     // This effect runs only on the client, after hydration
@@ -103,18 +102,24 @@ export function SmartRackWidget() {
 
   return (
     <Card className="overflow-hidden">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <View className="h-6 w-6 text-primary" />
-          <span>Smart Rack Monitor</span>
-        </CardTitle>
-        <CardDescription>Live Vision AI feed from High-Value Cage (Last updated: {lastUpdated || '...'})</CardDescription>
-      </CardHeader>
+        <CardHeader className="flex flex-row items-start justify-between">
+            <div>
+                <CardTitle className="flex items-center gap-2">
+                    <View className="h-6 w-6 text-primary" />
+                    <span>Smart Rack Monitor</span>
+                </CardTitle>
+                <CardDescription>Live Vision AI feed from High-Value Cage (Last updated: {lastUpdated || '...'})</CardDescription>
+            </div>
+            <Button onClick={handleRescan} className="gap-2" disabled={isProcessing}>
+                <Scan className="h-4 w-4" />
+                {isProcessing ? 'Scanning...' : 'Force Rescan'}
+            </Button>
+        </CardHeader>
       <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {/* Camera Feed Column */}
-        <div className="md:col-span-2 relative aspect-video rounded-lg overflow-hidden bg-secondary border">
+        <div className="md:col-span-2 relative aspect-[4/3] rounded-lg overflow-hidden bg-secondary border">
           <Image 
-            src="https://images.unsplash.com/photo-1569982175971-d92b01cf8694?q=80&w=1280&h=853&auto=format&fit=crop"
+            src="https://images.unsplash.com/photo-1586528116311-069241518858?q=80&w=1280&h=853&auto=format&fit=crop"
             width={IMAGE_WIDTH}
             height={IMAGE_HEIGHT}
             alt="Warehouse rack with boxes" 
@@ -184,10 +189,6 @@ export function SmartRackWidget() {
 
         {/* Info Column */}
         <div className="space-y-4">
-          <Button onClick={handleRescan} className="w-full gap-2" disabled={isProcessing}>
-            <Scan className="h-4 w-4" />
-            {isProcessing ? 'Scanning...' : 'Force Rescan'}
-          </Button>
           <div className="grid grid-cols-3 gap-2 text-center">
              <Card className="p-2">
                 <h4 className="text-xs font-medium text-muted-foreground">Pallets</h4>

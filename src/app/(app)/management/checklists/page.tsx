@@ -21,7 +21,7 @@ import { collection, doc, setDoc } from 'firebase/firestore';
 import type { ChecklistTemplate, ChecklistItem } from '@/lib/definitions';
 import { useToast } from '@/hooks/use-toast';
 import { Input } from '@/components/ui/input';
-import { Card } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Badge } from '@/components/ui/badge';
 import { ChecklistTemplateForm } from './ChecklistTemplateForm';
@@ -45,7 +45,7 @@ export default function ChecklistTemplatesPage() {
     [firestore]
   );
   
-  const { data: templates, isLoading, forceUpdate } = useCollection<ChecklistTemplate>(templatesQuery);
+  const { data: templates, isLoading } = useCollection<ChecklistTemplate>(templatesQuery);
 
   const filteredTemplates = useMemo(() => {
     return templates?.filter(template => {
@@ -66,7 +66,6 @@ export default function ChecklistTemplatesPage() {
   const confirmDelete = async () => {
     if (templateToDelete && firestore) {
       try {
-        await setDoc(doc(firestore, 'checklist_templates', templateToDelete.id), { ...templateToDelete, id: undefined }, { merge: true });
         await doc(firestore, 'checklist_templates', templateToDelete.id).delete();
         toast({
           title: "Success",
@@ -103,7 +102,6 @@ export default function ChecklistTemplatesPage() {
         description: `Changes to "${updatedItem.label}" have been saved.`
       });
       setEditingItem(null);
-      forceUpdate();
     } catch (e: any) {
       toast({ variant: 'destructive', title: 'Error', description: 'Could not save item changes.' });
     }
@@ -126,7 +124,6 @@ export default function ChecklistTemplatesPage() {
     try {
       await setDoc(doc(firestore, 'checklist_templates', templateId), updatedTemplate);
       toast({ title: 'Item Duplicated' });
-      forceUpdate();
     } catch (e) {
       toast({ variant: 'destructive', title: 'Error', description: 'Could not duplicate item.' });
     }
@@ -145,7 +142,6 @@ export default function ChecklistTemplatesPage() {
     try {
       await setDoc(doc(firestore, 'checklist_templates', templateId), updatedTemplate);
       toast({ title: 'Item Deleted' });
-      forceUpdate();
     } catch (e: any) {
       console.error("Error deleting item:", e);
       toast({ variant: 'destructive', title: 'Error', description: 'Could not delete item.' });
@@ -169,7 +165,6 @@ export default function ChecklistTemplatesPage() {
     try {
       await setDoc(doc(firestore, 'checklist_templates', templateId), updatedTemplate);
       toast({ title: 'New Item Added' });
-      forceUpdate();
     } catch (e: any) {
        console.error("Error adding new item:", e);
        toast({ variant: 'destructive', title: 'Error', description: 'Could not add new item.' });
@@ -188,7 +183,6 @@ export default function ChecklistTemplatesPage() {
                   template={null}
                   onSuccess={() => {
                     setIsNew(false);
-                    forceUpdate();
                   }}
                   onCancel={() => setIsNew(false)}
                 />

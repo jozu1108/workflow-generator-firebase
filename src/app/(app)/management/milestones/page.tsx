@@ -143,7 +143,7 @@ export default function MilestonesPage() {
               <AccordionItem key={milestone.id} value={milestone.id} className="border-none">
                 <Card className="overflow-hidden">
                     <AccordionTrigger className="p-4 hover:bg-accent/50 [&[data-state=open]]:bg-accent/50 [&[data-state=open]>div>svg]:rotate-180">
-                         <div className="flex items-center gap-4 text-left">
+                         <div className="flex items-center gap-4 text-left flex-1">
                             <div className="p-3 bg-primary/10 rounded-lg text-primary text-2xl flex items-center justify-center h-12 w-12">
                                 {renderIcon(milestone.icon)}
                             </div>

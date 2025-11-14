@@ -90,33 +90,66 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, onStepChange,
   
   const triggerMilestones = useCallback((milestonesToTrigger: any[]) => {
     if (milestonesToTrigger.length === 0 || !user) return;
-  
-    const newMilestones: TriggeredMilestone[] = milestonesToTrigger
-      .filter(m => !milestoneHistory.some(existing => existing.id === m.id)) // Prevent duplicates
-      .map(m => {
-        if (m.updatesTaskStatus) {
-          setFinalStatus(m.updatesTaskStatus);
-        }
-        const newMilestone: TriggeredMilestone = {
-          ...m,
-          // We use the original milestone definition ID to track uniqueness
-          timestamp: new Date().toISOString(),
-          stepId: currentStep.id,
-          userId: user.uid,
-        };
-  
-        toast({
-          title: `Milestone: ${newMilestone.name}`,
-          description: newMilestone.description,
-        });
-  
-        return newMilestone;
-      });
-  
-    if (newMilestones.length > 0) {
-      setMilestoneHistory(prev => [...prev, ...newMilestones]);
-    }
-  }, [currentStep.id, user, milestoneHistory, toast]);
+
+    navigator.geolocation.getCurrentPosition(
+        (position) => {
+            const { latitude, longitude, accuracy } = position.coords;
+            const newMilestones: TriggeredMilestone[] = milestonesToTrigger
+                .filter(m => !milestoneHistory.some(existing => existing.id === m.id)) // Prevent duplicates
+                .map(m => {
+                    if (m.updatesTaskStatus) {
+                        setFinalStatus(m.updatesTaskStatus);
+                    }
+                    const newMilestone: TriggeredMilestone = {
+                        ...m,
+                        timestamp: new Date().toISOString(),
+                        stepId: currentStep.id,
+                        userId: user.uid,
+                        location: { latitude, longitude, accuracy }
+                    };
+
+                    toast({
+                        title: `Milestone: ${newMilestone.name}`,
+                        description: newMilestone.description,
+                    });
+
+                    return newMilestone;
+                });
+            
+            if (newMilestones.length > 0) {
+                setMilestoneHistory(prev => [...prev, ...newMilestones]);
+            }
+        },
+        (error) => {
+            console.warn("Could not get location for milestone:", error);
+            // Trigger milestone without location
+             const newMilestones: TriggeredMilestone[] = milestonesToTrigger
+                .filter(m => !milestoneHistory.some(existing => existing.id === m.id)) // Prevent duplicates
+                .map(m => {
+                    if (m.updatesTaskStatus) {
+                        setFinalStatus(m.updatesTaskStatus);
+                    }
+                    const newMilestone: TriggeredMilestone = {
+                        ...m,
+                        timestamp: new Date().toISOString(),
+                        stepId: currentStep.id,
+                        userId: user.uid,
+                    };
+
+                    toast({
+                        title: `Milestone: ${newMilestone.name}`,
+                        description: newMilestone.description,
+                    });
+
+                    return newMilestone;
+                });
+            if (newMilestones.length > 0) {
+                setMilestoneHistory(prev => [...prev, ...newMilestones]);
+            }
+        },
+        { enableHighAccuracy: true, timeout: 5000, maximumAge: 0 }
+    );
+}, [currentStep.id, user, milestoneHistory, toast]);
 
 
   useEffect(() => {

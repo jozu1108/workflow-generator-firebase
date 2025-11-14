@@ -11,9 +11,10 @@ import { Header } from '@/components/common/Header';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
-import { Loader2, ServerCrash, FileQuestion, Milestone, List, Activity as TimelineIcon, Image as ImageIcon } from 'lucide-react';
+import { Loader2, ServerCrash, FileQuestion, Milestone, List, Activity as TimelineIcon, Image as ImageIcon, MapPin } from 'lucide-react';
 import Image from 'next/image';
 import { UserDisplay } from '@/components/common/UserDisplay';
+import * as LucideIcons from 'lucide-react';
 
 function getStatusColor(status: Task["status"] | undefined) {
     if (!status) return "";
@@ -131,6 +132,18 @@ const formatTaskDate = (date: any): string => {
       return date.toLocaleString();
     }
     return "Invalid Date";
+};
+
+const renderIcon = (iconName?: string) => {
+    if (!iconName) return <Milestone className="h-5 w-5" />;
+    if (iconName.startsWith('data:') || iconName.startsWith('http')) {
+        return <Image src={iconName} alt="milestone icon" width={20} height={20} className="object-contain" />;
+    }
+    const IconComponent = LucideIcons[iconName as keyof typeof LucideIcons];
+    if (IconComponent) {
+        return <IconComponent className="h-5 w-5" />;
+    }
+    return <span className="text-lg">{iconName}</span>;
 };
 
 
@@ -310,12 +323,19 @@ export default function TaskDetailPage() {
                               {sortedMilestones.map((milestone, index) => (
                                   <div key={milestone.id} className="relative mb-8 pl-8">
                                       <div className="absolute left-0 top-0.5 flex h-6 w-6 items-center justify-center rounded-full bg-background ring-4 ring-background text-primary">
-                                          <span className="text-lg">{milestone.icon || '🚩'}</span>
+                                          {renderIcon(milestone.icon)}
                                       </div>
                                       <p className="font-semibold">{milestone.name}</p>
                                       <p className="text-sm text-muted-foreground">{milestone.description}</p>
-                                      <div className="mt-1 text-xs text-muted-foreground">
-                                        {formatTaskDate(milestone.timestamp)} {milestone.userId && <>by <UserDisplay userId={milestone.userId} /></>}
+                                      <div className="mt-1 text-xs text-muted-foreground flex items-center gap-4">
+                                        <span>{formatTaskDate(milestone.timestamp)}</span>
+                                        {milestone.userId && <span>by <UserDisplay userId={milestone.userId} /></span>}
+                                        {milestone.location && (
+                                            <span className="flex items-center gap-1">
+                                                <MapPin className="h-3 w-3" />
+                                                {milestone.location.latitude.toFixed(4)}, {milestone.location.longitude.toFixed(4)}
+                                            </span>
+                                        )}
                                       </div>
                                        {milestone.updatesTaskStatus && (
                                         <Badge variant="outline" className="mt-2">Status set to: {milestone.updatesTaskStatus}</Badge>

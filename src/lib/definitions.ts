@@ -1,5 +1,4 @@
 
-
 import type { LucideIcon } from 'lucide-react';
 
 export type WidgetType = 
@@ -217,6 +216,11 @@ export interface TriggeredMilestone extends MilestoneDefinition {
   stepId: string;
   userId?: string;
   reference?: string;
+  location?: {
+    latitude: number;
+    longitude: number;
+    accuracy?: number;
+  };
 }
 
 

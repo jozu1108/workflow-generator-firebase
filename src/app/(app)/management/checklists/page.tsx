@@ -2,7 +2,7 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import { Plus, Search, ListChecks as ListChecksIcon, Filter, Trash2, ChevronDown } from 'lucide-react';
+import { Plus, Search, ListChecks as ListChecksIcon, Filter, Trash2, ChevronDown, Copy } from 'lucide-react';
 import { Header } from '@/components/common/Header';
 import { Button } from '@/components/ui/button';
 import {
@@ -27,6 +27,7 @@ import { Badge } from '@/components/ui/badge';
 import { ChecklistTemplateForm } from './ChecklistTemplateForm';
 import { Checklist } from '@/components/widgets/Checklist';
 import { ChecklistItemDialog } from './ChecklistItemDialog';
+import { v4 as uuidv4 } from 'uuid';
 
 const categories = ['All', 'Safety', 'Quality', 'Receiving', 'Shipping', 'Maintenance', 'Custom'];
 
@@ -105,6 +106,29 @@ export default function ChecklistTemplatesPage() {
     }
   };
   
+  const handleDuplicateItem = async (templateId: string, itemToDuplicate: ChecklistItem) => {
+    if (!firestore) return;
+    
+    const templateDoc = templates?.find(t => t.id === templateId);
+
+    if (templateDoc) {
+      const newItem = { ...itemToDuplicate, id: uuidv4() };
+      const itemIndex = templateDoc.items.findIndex(i => i.id === itemToDuplicate.id);
+      
+      const updatedItems = [...templateDoc.items];
+      updatedItems.splice(itemIndex + 1, 0, newItem);
+      
+      const updatedTemplate = { ...templateDoc, items: updatedItems };
+
+      try {
+        await setDoc(doc(firestore, 'checklist_templates', templateId), updatedTemplate);
+        toast({ title: "Item Duplicated", description: "Checklist item has been duplicated." });
+      } catch (e: any) {
+        toast({ variant: 'destructive', title: "Error", description: e.message || 'Failed to duplicate item.' });
+      }
+    }
+  };
+
   return (
     <div className="flex flex-col h-full">
       <Header
@@ -166,6 +190,9 @@ export default function ChecklistTemplatesPage() {
                                 </div>
                                 <Badge variant="outline">{template.category}</Badge>
                             </div>
+                            <Button variant="ghost" size="icon" className="mr-2">
+                                <ChevronDown className="h-5 w-5 text-muted-foreground transition-transform duration-200 group-data-[state=open]:rotate-180" />
+                            </Button>
                         </AccordionTrigger>
                         <AccordionContent>
                            <div className="px-6 pb-6 border-t">
@@ -183,6 +210,7 @@ export default function ChecklistTemplatesPage() {
                                 settings={{ items: template.items }}
                                 isEditable={true}
                                 onEditItem={(item) => handleEditItem(template.id, item)}
+                                onDuplicateItem={(item) => handleDuplicateItem(template.id, item)}
                               />
                            </div>
                         </AccordionContent>

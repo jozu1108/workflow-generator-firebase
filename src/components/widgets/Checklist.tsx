@@ -3,7 +3,7 @@
 
 import * as React from 'react';
 import { useState, useMemo, useEffect } from 'react';
-import { Check, Edit, MessageSquare, Plus, Link as LinkIcon, Play, ListChecks, Camera, PenSquare, ScanLine } from 'lucide-react';
+import { Check, Edit, MessageSquare, Plus, Link as LinkIcon, Play, ListChecks, Camera, PenSquare, ScanLine, Copy } from 'lucide-react';
 
 import { Progress } from '@/components/ui/progress';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -36,6 +36,7 @@ interface ChecklistProps {
   };
   isEditable?: boolean;
   onEditItem?: (item: ChecklistItem) => void;
+  onDuplicateItem?: (item: ChecklistItem) => void;
 }
 
 export function Checklist({
@@ -45,6 +46,7 @@ export function Checklist({
   settings,
   isEditable = false,
   onEditItem,
+  onDuplicateItem,
 }: ChecklistProps) {
   const { items = [], displayMode = 'inline', sheetSide = 'bottom' } = settings || {};
   const [open, setOpen] = useState(false);
@@ -190,6 +192,16 @@ export function Checklist({
                   </div>
 
                   <div className="flex items-center gap-1">
+                    {isEditable && onDuplicateItem && (
+                       <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8 flex-shrink-0"
+                        onClick={() => onDuplicateItem(item)}
+                      >
+                        <Copy className="h-4 w-4" />
+                      </Button>
+                    )}
                     {isEditable && onEditItem && (
                       <Button
                         variant="ghost"
@@ -316,7 +328,47 @@ export function Checklist({
   if (displayMode !== 'inline') {
     const completedCount = items.filter(item => value[item.id]?.completed).length;
     
-    // For modal and sheet views
+    if (displayMode === 'modal') {
+        return (
+            <>
+            <Button variant="outline" className="w-full justify-between h-14" onClick={() => setOpen(true)}>
+                <div className="flex items-center gap-2">
+                    <ListChecks className="h-5 w-5 text-primary"/>
+                    <span className="font-semibold">{label}</span>
+                </div>
+                <Badge variant={completedCount === items.length ? 'default' : 'secondary'}>
+                    {completedCount} / {items.length} completed
+                </Badge>
+            </Button>
+            <Dialog open={open} onOpenChange={setOpen}>
+                <DialogContent className="max-w-md max-h-[90vh] flex flex-col p-0">
+                    <DialogHeader className="p-4 border-b">
+                        <DialogTitle>{label || 'Checklist'}</DialogTitle>
+                    </DialogHeader>
+                    <div className="flex-1 overflow-y-auto p-4">
+                        <ChecklistContent />
+                    </div>
+                     <div className="p-4 border-t">
+                        <Button onClick={() => setOpen(false)} className="w-full">Done</Button>
+                    </div>
+                </DialogContent>
+            </Dialog>
+             <Dialog open={!!actionWidgetState} onOpenChange={() => setActionWidgetState(null)}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle className="flex items-center gap-2">
+                          {getActionWidgetIcon()}
+                          {actionWidgetState?.item.action?.label}
+                        </DialogTitle>
+                    </DialogHeader>
+                    {renderActionWidget()}
+                </DialogContent>
+            </Dialog>
+            </>
+        )
+    }
+
+    // For sheet views
     return (
       <>
         <Sheet open={open} onOpenChange={setOpen}>

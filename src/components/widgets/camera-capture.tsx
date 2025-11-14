@@ -1,9 +1,9 @@
+
 'use client';
 
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { Camera, Upload, X, SwitchCamera, Loader2, AlertCircle, Image as ImageIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import Image from 'next/image';
 import { useToast } from '@/hooks/use-toast';
@@ -29,7 +29,6 @@ export function CameraCapture({
   const { maxPhotos = 5, label = 'Capture Images' } = settings;
   const { toast } = useToast();
 
-  const [showCamera, setShowCamera] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [hasPermission, setHasPermission] = useState<boolean | null>(null);
   const [facingMode, setFacingMode] = useState<'environment' | 'user'>('environment');
@@ -42,6 +41,9 @@ export function CameraCapture({
     if (streamRef.current) {
       streamRef.current.getTracks().forEach((track) => track.stop());
       streamRef.current = null;
+    }
+    if (videoRef.current) {
+      videoRef.current.srcObject = null;
     }
   }, []);
 
@@ -64,18 +66,14 @@ export function CameraCapture({
         title: 'Camera Access Denied',
         description: 'Please enable camera permissions in your browser settings.',
       });
-      setShowCamera(false);
     }
   }, [facingMode, stopCamera, toast]);
 
   useEffect(() => {
-    if (showCamera) {
-      startCamera();
-    } else {
-      stopCamera();
-    }
+    startCamera();
     return () => stopCamera();
-  }, [showCamera, startCamera, stopCamera]);
+  }, [startCamera, stopCamera]);
+
 
   const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = event.target.files;
@@ -132,9 +130,6 @@ export function CameraCapture({
             title: 'Photo Uploaded',
           });
 
-          if (value.length + 1 >= maxPhotos) {
-            setShowCamera(false);
-          }
         } catch (error) {
           console.error("Image capture upload failed:", error);
           toast({ variant: 'destructive', title: 'Capture Failed', description: 'Could not upload captured photo.' });
@@ -161,12 +156,11 @@ export function CameraCapture({
   const toggleFacingMode = () => {
     setFacingMode((prev) => (prev === 'user' ? 'environment' : 'user'));
   };
+  
+   useEffect(() => {
+    startCamera();
+  }, [facingMode, startCamera]);
 
-  useEffect(() => {
-    if (showCamera) {
-      startCamera();
-    }
-  }, [facingMode, showCamera, startCamera]);
 
   return (
     <div className="space-y-4">
@@ -179,6 +173,49 @@ export function CameraCapture({
         multiple
         disabled={isUploading}
       />
+      
+       <div className="space-y-2">
+            <div className="relative aspect-video w-full bg-secondary rounded-lg border-2 border-dashed flex items-center justify-center overflow-hidden">
+                <video ref={videoRef} className="w-full h-full object-cover" autoPlay playsInline muted />
+                 <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                    <div className="w-64 h-32 border-4 border-white/50 rounded-lg animate-pulse"></div>
+                </div>
+                 {hasPermission === false && (
+                  <div className="absolute inset-0 flex items-center justify-center bg-background/90 p-4">
+                      <Alert variant="destructive">
+                          <AlertCircle className="h-4 w-4" />
+                          <AlertTitle>Camera Access Denied</AlertTitle>
+                          <AlertDescription>
+                          Please enable camera permissions in your browser settings to continue.
+                          </AlertDescription>
+                      </Alert>
+                  </div>
+                )}
+                 {hasPermission === null && (
+                    <div className="absolute inset-0 flex items-center justify-center bg-background">
+                        <Camera className="h-12 w-12 text-muted-foreground animate-pulse" />
+                        <p className="sr-only">Requesting camera access...</p>
+                    </div>
+                )}
+            </div>
+
+            <div className="flex justify-center items-center p-4 gap-4">
+                <Button variant="ghost" size="icon" onClick={toggleFacingMode} disabled={hasPermission !== true || isUploading}>
+                    <SwitchCamera className="h-6 w-6" />
+                </Button>
+                <Button
+                size="lg"
+                className="w-20 h-20 rounded-full"
+                onClick={handleCapture}
+                disabled={hasPermission !== true || isUploading}
+                >
+                {isUploading ? <Loader2 className="h-8 w-8 animate-spin" /> : <Camera className="h-8 w-8" />}
+                </Button>
+                 <Button variant="ghost" size="icon" onClick={() => fileInputRef.current?.click()} disabled={isUploading}>
+                    <Upload className="h-6 w-6" />
+                </Button>
+            </div>
+      </div>
 
       <div className="p-4 border-2 border-dashed rounded-lg bg-secondary/50">
         <div className={cn('grid gap-4', value.length > 0 ? 'grid-cols-3 sm:grid-cols-4 md:grid-cols-5' : 'grid-cols-1')}>
@@ -201,7 +238,7 @@ export function CameraCapture({
               </Button>
             </div>
           ))}
-          {isUploading && (
+          {isUploading && value.length < maxPhotos && (
             <div className="relative group aspect-square flex items-center justify-center bg-muted rounded-md">
                 <Loader2 className="h-8 w-8 animate-spin text-muted-foreground"/>
             </div>
@@ -210,84 +247,11 @@ export function CameraCapture({
             <div className="text-center text-muted-foreground py-8">
               <ImageIcon className="mx-auto h-12 w-12 mb-2" />
               <p>No images captured yet</p>
-              <p className="text-xs">Use the buttons below to add images.</p>
+              <p className="text-xs">Captured images will appear here.</p>
             </div>
           )}
         </div>
       </div>
-
-      <div className="flex gap-2">
-        <Button
-          variant="outline"
-          className="w-full"
-          onClick={() => fileInputRef.current?.click()}
-          disabled={value.length >= maxPhotos || isUploading}
-        >
-          <Upload className="mr-2" />
-          Upload ({value.length}/{maxPhotos})
-        </Button>
-        <Button
-          variant="outline"
-          className="w-full"
-          onClick={() => setShowCamera(true)}
-          disabled={value.length >= maxPhotos || isUploading}
-        >
-          <Camera className="mr-2" />
-          Use Camera
-        </Button>
-      </div>
-
-      <Dialog open={showCamera} onOpenChange={setShowCamera}>
-        <DialogContent className="max-w-3xl p-0">
-          <DialogHeader className="p-4">
-            <DialogTitle>{label}</DialogTitle>
-            <DialogDescription>
-              {maxPhotos - value.length} photo(s) remaining.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="relative aspect-video bg-black">
-            <video
-              ref={videoRef}
-              autoPlay
-              playsInline
-              muted
-              className="w-full h-full object-contain"
-            />
-            {hasPermission === null && (
-              <div className="absolute inset-0 flex items-center justify-center bg-black/50">
-                <Loader2 className="h-8 w-8 animate-spin text-white" />
-              </div>
-            )}
-            {hasPermission === false && (
-              <div className="absolute inset-0 flex items-center justify-center bg-black/80 p-4">
-                <Alert variant="destructive">
-                  <AlertCircle className="h-4 w-4" />
-                  <AlertTitle>Camera Access Denied</AlertTitle>
-                  <AlertDescription>
-                    Please grant camera permissions in your browser settings to continue.
-                  </AlertDescription>
-                </Alert>
-              </div>
-            )}
-          </div>
-          <div className="flex justify-center items-center p-4 gap-4 bg-background border-t">
-            <Button variant="ghost" size="icon" onClick={() => setShowCamera(false)}>
-              <X className="h-6 w-6" />
-            </Button>
-            <Button
-              size="lg"
-              className="w-20 h-20 rounded-full"
-              onClick={handleCapture}
-              disabled={hasPermission !== true || isUploading}
-            >
-              {isUploading ? <Loader2 className="h-8 w-8 animate-spin" /> : <Camera className="h-8 w-8" />}
-            </Button>
-            <Button variant="ghost" size="icon" onClick={toggleFacingMode} disabled={hasPermission !== true || isUploading}>
-              <SwitchCamera className="h-6 w-6" />
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }

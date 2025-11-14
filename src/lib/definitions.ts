@@ -90,8 +90,8 @@ export interface Workflow {
   steps: WorkflowStep[];
 }
 export type ChecklistAction = 
-  | { type: 'workflow'; workflowId: string; label: string; }
-  | { type: 'widget'; widgetType: WidgetType; label: string; };
+  | { type: 'workflow'; workflowId: string; label: string; trigger?: 'button' | 'onCheck'; }
+  | { type: 'widget'; widgetType: WidgetType; label: string; trigger?: 'button' | 'onCheck'; };
 
 export interface ChecklistItem {
   id: string;

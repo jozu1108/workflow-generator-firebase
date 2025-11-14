@@ -93,16 +93,17 @@ export function ChecklistItemDialog({
     setEditedItem((prev) => {
       if (!prev) return null;
       const newAction: ChecklistAction = type === 'workflow'
-        ? { type: 'workflow', workflowId: '', label: 'Start Workflow' }
-        : { type: 'widget', widgetType: 'camera', label: 'Capture Photo' };
+        ? { type: 'workflow', workflowId: '', label: 'Start Workflow', trigger: 'button' }
+        : { type: 'widget', widgetType: 'camera', label: 'Capture Photo', trigger: 'button' };
       return { ...prev, action: newAction };
     });
   };
 
   const updateAction = (updates: Partial<ChecklistAction>) => {
      setEditedItem((prev) => {
-        if (!prev) return null;
-        return { ...prev, action: { ...(prev.action as any), ...updates } };
+        if (!prev || !prev.action) return prev;
+        const newAction = { ...prev.action, ...updates };
+        return { ...prev, action: newAction as ChecklistAction };
      });
   };
   
@@ -197,6 +198,18 @@ export function ChecklistItemDialog({
                         </Button>
                     </div>
                 </div>
+            )}
+            {editedItem.action && (
+              <div className="space-y-2">
+                <Label htmlFor="action-trigger" className="text-xs">Trigger</Label>
+                <Select value={editedItem.action.trigger || 'button'} onValueChange={(value: 'button' | 'onCheck') => updateAction({ trigger: value })}>
+                    <SelectTrigger><SelectValue/></SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="button">On Button Click</SelectItem>
+                        <SelectItem value="onCheck">On Check</SelectItem>
+                    </SelectContent>
+                </Select>
+              </div>
             )}
              {editedItem.action && <Button variant="destructive-outline" size="sm" className="w-full" onClick={() => setEditedItem({...editedItem, action: undefined})}>Remove Action</Button>}
           </div>

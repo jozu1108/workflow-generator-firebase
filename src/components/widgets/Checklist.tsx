@@ -59,6 +59,15 @@ export function Checklist({
         setOpen(true);
     }
   }, [settings?.autoOpen, settings?.isDesignerPreview]);
+  
+  const handleActionClick = (action: ChecklistAction, item: ChecklistItem) => {
+      if (action.type === 'workflow') {
+          console.log('Triggering workflow:', action.workflowId);
+          alert(`This would start workflow: ${action.workflowId}`);
+      } else if (action.type === 'widget') {
+          setActionWidgetState({ item, data: value[item.id]?.actionData });
+      }
+  };
 
   const ChecklistContent = () => {
     const [openNotesId, setOpenNotesId] = useState<string | null>(null);
@@ -73,6 +82,7 @@ export function Checklist({
     }, [items, value]);
 
     const handleToggle = (itemId: string, checked: boolean) => {
+      const item = items.find(i => i.id === itemId);
       onChange({
         ...value,
         [itemId]: {
@@ -80,6 +90,10 @@ export function Checklist({
           completed: checked,
         },
       });
+
+      if (checked && item?.action?.trigger === 'onCheck') {
+        handleActionClick(item.action, item);
+      }
     };
 
     const handleOpenNotes = (itemId: string) => {
@@ -99,15 +113,6 @@ export function Checklist({
         setOpenNotesId(null);
         setCurrentNotes('');
       }
-    };
-    
-    const handleActionClick = (action: ChecklistAction, item: ChecklistItem) => {
-        if (action.type === 'workflow') {
-            console.log('Triggering workflow:', action.workflowId);
-            alert(`This would start workflow: ${action.workflowId}`);
-        } else if (action.type === 'widget') {
-            setActionWidgetState({ item, data: value[item.id]?.actionData });
-        }
     };
     
     if (items.length === 0) {
@@ -278,7 +283,7 @@ export function Checklist({
                   </div>
                 </div>
 
-                {item.action && (
+                {item.action && (item.action.trigger === 'button' || item.action.trigger === undefined) && (
                   <div className="pl-10">
                     <Button
                       onClick={() => handleActionClick(item.action!, item)}

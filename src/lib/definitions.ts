@@ -89,12 +89,17 @@ export interface Workflow {
   category: string;
   steps: WorkflowStep[];
 }
-
+export interface ChecklistAction {
+  type: 'workflow';
+  workflowId: string;
+  label: string;
+}
 export interface ChecklistItem {
   id: string;
   label: string;
   description?: string;
   required: boolean;
+  action?: ChecklistAction;
 }
 
 export interface ChecklistValue {

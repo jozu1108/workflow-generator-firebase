@@ -3,7 +3,7 @@
 
 import * as React from "react"
 import { useState, useMemo } from "react"
-import { Check, Edit2, MessageSquare, Plus } from "lucide-react"
+import { Check, Edit2, MessageSquare, Plus, Link as LinkIcon, Play } from "lucide-react"
 
 import { Progress } from "@/components/ui/progress"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -74,6 +74,12 @@ export function Checklist({
     }
   }
 
+  const handleActionClick = (action: any) => {
+    // In the next step, this will navigate to the workflow executor
+    console.log("Triggering workflow:", action.workflowId);
+    alert(`This would start workflow: ${action.workflowId}`);
+  };
+
   if (items.length === 0) {
     return (
       <div className="p-4 border rounded-lg bg-secondary/30 text-center text-sm text-muted-foreground">
@@ -103,7 +109,7 @@ export function Checklist({
             <div
               key={item.id}
               className={cn(
-                "p-4 rounded-lg border-2 transition-all",
+                "p-4 rounded-lg border-2 transition-all space-y-3",
                 isCompleted
                   ? "bg-green-500/10 border-green-500/20"
                   : "bg-card"
@@ -187,6 +193,16 @@ export function Checklist({
                   </PopoverContent>
                 </Popover>
               </div>
+
+               {item.action && (
+                <div className="pl-10">
+                  <Button onClick={() => handleActionClick(item.action)} size="sm" className="gap-2">
+                    <Play className="h-4 w-4" />
+                    {item.action.label}
+                  </Button>
+                </div>
+              )}
+
             </div>
           )
         })}

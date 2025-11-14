@@ -190,9 +190,6 @@ export default function ChecklistTemplatesPage() {
                                 </div>
                                 <Badge variant="outline">{template.category}</Badge>
                             </div>
-                            <Button variant="ghost" size="icon" className="mr-2">
-                                <ChevronDown className="h-5 w-5 text-muted-foreground transition-transform duration-200 group-data-[state=open]:rotate-180" />
-                            </Button>
                         </AccordionTrigger>
                         <AccordionContent>
                            <div className="px-6 pb-6 border-t">

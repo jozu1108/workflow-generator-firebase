@@ -89,36 +89,34 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, onStepChange,
   const isFirstStep = currentStepIndex === 0
   
   const triggerMilestones = useCallback((milestonesToTrigger: any[]) => {
-      if (milestonesToTrigger.length === 0 || !user) return;
-
-      const newMilestones: TriggeredMilestone[] = milestonesToTrigger.map(m => {
-          if (m.updatesTaskStatus) {
-              setFinalStatus(m.updatesTaskStatus);
-          }
-          const newMilestone = {
-              ...m,
-              id: uuidv4(),
-              timestamp: new Date().toISOString(),
-              stepId: currentStep.id,
-              userId: user.uid,
-          };
-
-          toast({
-            title: `Milestone: ${newMilestone.name}`,
-            description: newMilestone.description,
-          })
-
-          return newMilestone;
+    if (milestonesToTrigger.length === 0 || !user) return;
+  
+    const newMilestones: TriggeredMilestone[] = milestonesToTrigger
+      .filter(m => !milestoneHistory.some(existing => existing.id === m.id)) // Prevent duplicates
+      .map(m => {
+        if (m.updatesTaskStatus) {
+          setFinalStatus(m.updatesTaskStatus);
+        }
+        const newMilestone: TriggeredMilestone = {
+          ...m,
+          // We use the original milestone definition ID to track uniqueness
+          timestamp: new Date().toISOString(),
+          stepId: currentStep.id,
+          userId: user.uid,
+        };
+  
+        toast({
+          title: `Milestone: ${newMilestone.name}`,
+          description: newMilestone.description,
+        });
+  
+        return newMilestone;
       });
-
-      // Avoid adding duplicate milestones if they were already triggered
-      setMilestoneHistory(prev => {
-        const existingIds = new Set(prev.map(m => m.id));
-        const uniqueNewMilestones = newMilestones.filter(m => !existingIds.has(m.id));
-        return [...prev, ...uniqueNewMilestones];
-      });
-
-  }, [currentStep.id, user, toast]);
+  
+    if (newMilestones.length > 0) {
+      setMilestoneHistory(prev => [...prev, ...newMilestones]);
+    }
+  }, [currentStep.id, user, milestoneHistory, toast]);
 
 
   useEffect(() => {
@@ -323,7 +321,7 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, onStepChange,
 
     switch (widget.type) {
       case "smart-rack":
-        return <SmartRackWidget />;
+        return <SmartRackWidget jetsonData={widgetValue}/>;
       case "seal-verification":
         return <SealVerificationWidget value={widgetValue} onChange={onChangeHandler} label={widget.label} />;
       case "switch-panel":

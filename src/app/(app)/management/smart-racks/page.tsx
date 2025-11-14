@@ -168,14 +168,15 @@ export default function SmartRacksPage() {
     }
   };
   
-  const handleTestConnection = (rackId: string) => {
+  const handleTestConnection = (rackId: string, ip?: string) => {
     setIsTesting(rackId);
     setTimeout(() => {
         const rack = racks.find(r => r.id === rackId);
+        const deviceIp = ip || rack?.device.ip;
         const isSuccess = rack?.device.status === 'Online';
         toast({
             title: isSuccess ? "Connection Successful" : "Connection Failed",
-            description: `Ping to ${rack?.device.name} at ${rack?.device.ip} was ${isSuccess ? 'successful' : 'unsuccessful'}.`,
+            description: `Ping to ${rack?.device.name} at ${deviceIp} was ${isSuccess ? 'successful' : 'unsuccessful'}.`,
             variant: isSuccess ? "default" : "destructive",
         });
         setIsTesting(null);
@@ -287,7 +288,12 @@ export default function SmartRacksPage() {
                     </div>
                     <div className="space-y-2">
                         <Label htmlFor="device-ip">Device IP Address</Label>
-                        <Input id="device-ip" value={editedSettings.deviceIp} onChange={(e) => setEditedSettings(s => ({...s, deviceIp: e.target.value}))}/>
+                        <div className="flex gap-2">
+                            <Input id="device-ip" value={editedSettings.deviceIp} onChange={(e) => setEditedSettings(s => ({...s, deviceIp: e.target.value}))}/>
+                             <Button variant="secondary" onClick={() => handleTestConnection(settingsRack.id, editedSettings.deviceIp)} disabled={isTesting === settingsRack.id}>
+                                {isTesting === settingsRack.id ? <Loader2 className="h-4 w-4 animate-spin"/> : <Signal className="h-4 w-4"/>}
+                            </Button>
+                        </div>
                     </div>
                     <div className="space-y-2 col-span-2">
                         <Label htmlFor="device-type">Device Type</Label>

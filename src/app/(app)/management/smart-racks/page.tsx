@@ -45,6 +45,8 @@ import {
   ZoomIn,
   ZoomOut,
   Wand2,
+  Hand,
+  MousePointer,
 } from 'lucide-react';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
@@ -156,7 +158,9 @@ function RackLayoutEditor({ rack, onSaveLayout, onCancel }: { rack: any, onSaveL
     const [slots, setSlots] = useState<Slot[]>(() =>
         Object.values(rack.config.slots || {}).map((s: any, i: number) => ({ id: i, ...s }))
     );
+    const [tool, setTool] = useState<'draw' | 'pan'>('draw');
     const [drawing, setDrawing] = useState(false);
+    const [panning, setPanning] = useState(false);
     const [startPoint, setStartPoint] = useState({ x: 0, y: 0 });
     const [currentRect, setCurrentRect] = useState<DrawingRect | null>(null);
     const imageContainerRef = useRef<HTMLDivElement>(null);
@@ -165,28 +169,49 @@ function RackLayoutEditor({ rack, onSaveLayout, onCancel }: { rack: any, onSaveL
     const [zoom, setZoom] = useState(1);
     const [imageSize, setImageSize] = useState({ width: 0, height: 0 });
     const [isDetecting, setIsDetecting] = useState(false);
+    const panStartRef = useRef({ x: 0, y: 0, scrollLeft: 0, scrollTop: 0 });
+
 
     const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
         if (!imageContainerRef.current) return;
         const rect = e.currentTarget.getBoundingClientRect();
-        const x = (e.clientX - rect.left) / zoom;
-        const y = (e.clientY - rect.top) / zoom;
-        setStartPoint({ x, y });
-        setDrawing(true);
+        
+        if (tool === 'pan') {
+            setPanning(true);
+            panStartRef.current = {
+                x: e.clientX,
+                y: e.clientY,
+                scrollLeft: imageContainerRef.current.scrollLeft,
+                scrollTop: imageContainerRef.current.scrollTop,
+            };
+            imageContainerRef.current.style.cursor = 'grabbing';
+        } else { // tool === 'draw'
+            const x = (e.clientX - rect.left + imageContainerRef.current.scrollLeft) / zoom;
+            const y = (e.clientY - rect.top + imageContainerRef.current.scrollTop) / zoom;
+            setStartPoint({ x, y });
+            setDrawing(true);
+        }
     };
 
     const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-        if (!drawing || !imageContainerRef.current) return;
-        const rect = e.currentTarget.getBoundingClientRect();
-        const currentX = (e.clientX - rect.left) / zoom;
-        const currentY = (e.clientY - rect.top) / zoom;
-        
-        const x = Math.min(startPoint.x, currentX);
-        const y = Math.min(startPoint.y, currentY);
-        const width = Math.abs(currentX - startPoint.x);
-        const height = Math.abs(currentY - startPoint.y);
-        
-        setCurrentRect({ x, y, width, height });
+        if (!imageContainerRef.current) return;
+        if (panning) {
+            const dx = e.clientX - panStartRef.current.x;
+            const dy = e.clientY - panStartRef.current.y;
+            imageContainerRef.current.scrollLeft = panStartRef.current.scrollLeft - dx;
+            imageContainerRef.current.scrollTop = panStartRef.current.scrollTop - dy;
+        } else if (drawing) {
+            const rect = e.currentTarget.getBoundingClientRect();
+            const currentX = (e.clientX - rect.left + imageContainerRef.current.scrollLeft) / zoom;
+            const currentY = (e.clientY - rect.top + imageContainerRef.current.scrollTop) / zoom;
+            
+            const x = Math.min(startPoint.x, currentX);
+            const y = Math.min(startPoint.y, currentY);
+            const width = Math.abs(currentX - startPoint.x);
+            const height = Math.abs(currentY - startPoint.y);
+            
+            setCurrentRect({ x, y, width, height });
+        }
     };
 
     const handleMouseUp = () => {
@@ -204,6 +229,12 @@ function RackLayoutEditor({ rack, onSaveLayout, onCancel }: { rack: any, onSaveL
         }
         setDrawing(false);
         setCurrentRect(null);
+        if (panning) {
+          setPanning(false);
+          if (imageContainerRef.current) {
+            imageContainerRef.current.style.cursor = 'grab';
+          }
+        }
     };
 
     const handleAIDetection = async () => {
@@ -256,35 +287,47 @@ function RackLayoutEditor({ rack, onSaveLayout, onCancel }: { rack: any, onSaveL
                 <DialogDescription>Draw rectangles to define shelf locations, or use AI to detect them automatically.</DialogDescription>
             </DialogHeader>
             <div className="grid grid-cols-3 gap-6 flex-1 mt-4 overflow-hidden">
-                <div className="col-span-2 relative h-full bg-secondary rounded-lg overflow-hidden flex items-center justify-center" ref={imageContainerRef} onMouseDown={handleMouseDown} onMouseMove={handleMouseMove} onMouseUp={handleMouseUp} onMouseLeave={handleMouseUp}>
-                    <Image
-                      src={imageSrc}
-                      alt="Rack Layout"
-                      fill
-                      style={{ objectFit: 'contain', transform: `scale(${zoom})` }}
-                      onLoadingComplete={(target) => {
-                          setImageSize({ width: target.naturalWidth, height: target.naturalHeight });
-                      }}
-                     />
-                    {slots.map((slot, index) => {
-                        const [x1, y1, x2, y2] = slot.rect;
-                        return (
-                            <div key={index} className="absolute border-2 border-green-500 bg-green-500/20" style={{
-                                left: `${x1 / 10}%`,
-                                top: `${y1 / 10}%`,
-                                width: `${(x2 - x1) / 10}%`,
-                                height: `${(y2 - y1) / 10}%`,
-                                transform: `scale(${zoom})`,
-                                transformOrigin: 'top left',
-                            }}>
-                                <span className="absolute -top-px -left-px bg-green-500 text-white text-xs font-bold px-1.5 py-0.5 rounded-br-md rounded-tl-md">{slot.name}</span>
-                            </div>
-                        )
-                    })}
-                     {currentRect && (
-                        <div className="absolute border-2 border-dashed border-blue-500 bg-blue-500/20" style={{ left: `${currentRect.x * zoom}px`, top: `${currentRect.y * zoom}px`, width: `${currentRect.width * zoom}px`, height: `${currentRect.height * zoom}px` }} />
+                <div 
+                    className={cn(
+                        "col-span-2 relative h-full bg-secondary rounded-lg overflow-auto flex items-center justify-center",
+                        tool === 'pan' ? 'cursor-grab active:cursor-grabbing' : 'cursor-crosshair'
                     )}
+                    ref={imageContainerRef} 
+                    onMouseDown={handleMouseDown} 
+                    onMouseMove={handleMouseMove} 
+                    onMouseUp={handleMouseUp} 
+                    onMouseLeave={handleMouseUp}
+                >
+                    <div className="relative" style={{ width: `${imageSize.width * zoom}px`, height: `${imageSize.height * zoom}px`}}>
+                        <Image
+                        src={imageSrc}
+                        alt="Rack Layout"
+                        fill
+                        style={{ objectFit: 'contain' }}
+                        onLoadingComplete={(target) => {
+                            setImageSize({ width: target.naturalWidth, height: target.naturalHeight });
+                        }}
+                        />
+                        {slots.map((slot, index) => {
+                            const [x1, y1, x2, y2] = slot.rect;
+                            return (
+                                <div key={index} className="absolute border-2 border-green-500 bg-green-500/20" style={{
+                                    left: `${(x1 / 1000) * 100}%`,
+                                    top: `${(y1 / 1000) * 100}%`,
+                                    width: `${((x2 - x1) / 1000) * 100}%`,
+                                    height: `${((y2 - y1) / 1000) * 100}%`,
+                                }}>
+                                    <span className="absolute -top-px -left-px bg-green-500 text-white text-xs font-bold px-1.5 py-0.5 rounded-br-md rounded-tl-md">{slot.name}</span>
+                                </div>
+                            )
+                        })}
+                        {currentRect && tool === 'draw' && (
+                            <div className="absolute border-2 border-dashed border-blue-500 bg-blue-500/20" style={{ left: `${currentRect.x}px`, top: `${currentRect.y}px`, width: `${currentRect.width}px`, height: `${currentRect.height}px` }} />
+                        )}
+                    </div>
                      <div className="absolute bottom-2 left-2 flex gap-2">
+                        <Button variant={tool === 'draw' ? 'secondary' : 'outline'} size="icon" onClick={(e) => { e.stopPropagation(); setTool('draw')}}><MousePointer/></Button>
+                        <Button variant={tool === 'pan' ? 'secondary' : 'outline'} size="icon" onClick={(e) => { e.stopPropagation(); setTool('pan')}}><Hand/></Button>
                         <Button variant="outline" size="icon" onClick={(e) => { e.stopPropagation(); setZoom(z => Math.min(z + 0.2, 3))}}><ZoomIn/></Button>
                         <Button variant="outline" size="icon" onClick={(e) => { e.stopPropagation(); setZoom(z => Math.max(z - 0.2, 0.5))}}><ZoomOut/></Button>
                     </div>
@@ -355,9 +398,9 @@ export default function SmartRacksPage() {
         deviceName: rack.device.name,
         deviceType: rack.device.type,
         deviceIp: rack.device.ip,
-        deviceProtocol: rack.device.protocol || 'RTSP',
-        devicePort: rack.device.port || 8554,
-        deviceEndpoint: rack.device.endpoint || '/live/stream'
+        protocol: rack.device.protocol || 'RTSP',
+        port: rack.device.port || 8554,
+        endpoint: rack.device.endpoint || '/live/stream'
     });
   };
 

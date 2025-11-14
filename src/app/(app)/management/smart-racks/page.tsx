@@ -58,7 +58,10 @@ const initialRackData = [
       name: 'Jetson Nano - HV-01',
       type: 'Jetson Nano',
       status: 'Online',
-      ip: '192.168.1.55'
+      ip: '192.168.1.55',
+      protocol: 'RTSP',
+      port: 8554,
+      endpoint: '/live/stream1'
     },
     config: {
       "updated_at": "2025-11-12T20:48:18.041453+00:00",
@@ -89,7 +92,10 @@ const initialRackData = [
       name: 'Jetson Orin - PH-01',
       type: 'Jetson Orin',
       status: 'Online',
-      ip: '192.168.1.56'
+      ip: '192.168.1.56',
+      protocol: 'HTTP',
+      port: 8080,
+      endpoint: '/mjpeg/stream'
     },
     config: {
       "counts": { "pallet": 6, "empty": 3, "obstructed": 0 },
@@ -105,7 +111,10 @@ const initialRackData = [
       name: 'Jetson Nano - RET-01',
       type: 'Jetson Nano',
       status: 'Offline',
-      ip: '192.168.1.57'
+      ip: '192.168.1.57',
+      protocol: 'RTSP',
+      port: 8554,
+      endpoint: '/live/stream3'
     },
     config: {
       "counts": { "pallet": 0, "empty": 0, "obstructed": 0 },
@@ -119,7 +128,16 @@ export default function SmartRacksPage() {
   const [racks, setRacks] = useState(initialRackData);
   const [liveViewRack, setLiveViewRack] = useState<any | null>(null);
   const [settingsRack, setSettingsRack] = useState<any | null>(null);
-  const [editedSettings, setEditedSettings] = useState({ name: '', config: '', deviceName: '', deviceType: '', deviceIp: '' });
+  const [editedSettings, setEditedSettings] = useState({ 
+      name: '', 
+      config: '', 
+      deviceName: '', 
+      deviceType: '', 
+      deviceIp: '',
+      deviceProtocol: 'RTSP',
+      devicePort: 8554,
+      deviceEndpoint: '/live/stream'
+  });
   const [isTesting, setIsTesting] = useState<string | null>(null);
   const { toast } = useToast();
 
@@ -130,7 +148,10 @@ export default function SmartRacksPage() {
         config: JSON.stringify(rack.config, null, 2),
         deviceName: rack.device.name,
         deviceType: rack.device.type,
-        deviceIp: rack.device.ip
+        deviceIp: rack.device.ip,
+        deviceProtocol: rack.device.protocol || 'RTSP',
+        devicePort: rack.device.port || 8554,
+        deviceEndpoint: rack.device.endpoint || '/live/stream'
     });
   };
 
@@ -149,6 +170,9 @@ export default function SmartRacksPage() {
                   name: editedSettings.deviceName,
                   type: editedSettings.deviceType,
                   ip: editedSettings.deviceIp,
+                  protocol: editedSettings.deviceProtocol,
+                  port: editedSettings.devicePort,
+                  endpoint: editedSettings.deviceEndpoint
               }
             } 
           : r
@@ -168,7 +192,7 @@ export default function SmartRacksPage() {
     }
   };
   
-  const handleTestConnection = (rackId: string, ip?: string) => {
+  const handleTestConnection = (rackId: string) => {
     if (!rackId) {
         console.warn("handleTestConnection called without a rackId.");
         return;
@@ -176,11 +200,23 @@ export default function SmartRacksPage() {
     setIsTesting(rackId);
     setTimeout(() => {
         const rack = racks.find(r => r.id === rackId);
-        const deviceIp = ip || rack?.device.ip;
-        const isSuccess = rack?.device.status === 'Online';
+        if (!rack) return;
+        
+        const device = rack.id === settingsRack?.id ? {
+            ...rack.device,
+            name: editedSettings.deviceName,
+            ip: editedSettings.deviceIp,
+            protocol: editedSettings.deviceProtocol,
+            port: editedSettings.devicePort,
+            endpoint: editedSettings.deviceEndpoint,
+        } : rack.device;
+        
+        const isSuccess = rack.device.status === 'Online';
+        const streamUrl = `${device.protocol.toLowerCase()}://${device.ip}:${device.port}${device.endpoint}`;
+
         toast({
             title: isSuccess ? "Connection Successful" : "Connection Failed",
-            description: `Ping to ${rack?.device.name} at ${deviceIp} was ${isSuccess ? 'successful' : 'unsuccessful'}.`,
+            description: `Ping to ${device.name} at ${streamUrl} was ${isSuccess ? 'successful' : 'unsuccessful'}.`,
             variant: isSuccess ? "default" : "destructive",
         });
         setIsTesting(null);
@@ -278,7 +314,7 @@ export default function SmartRacksPage() {
                 <DialogTitle>Configure: {settingsRack?.name}</DialogTitle>
                 <DialogDescription>Edit the rack details and its JSON configuration from the Jetson device.</DialogDescription>
             </DialogHeader>
-            <div className="space-y-4 py-4">
+            <div className="space-y-4 py-4 max-h-[70vh] overflow-y-auto pr-2">
                 <div className="space-y-2">
                     <Label htmlFor="rack-name">Rack Name</Label>
                     <Input id="rack-name" value={editedSettings.name} onChange={(e) => setEditedSettings(s => ({...s, name: e.target.value}))}/>
@@ -290,16 +326,7 @@ export default function SmartRacksPage() {
                         <Label htmlFor="device-name">Device Name</Label>
                         <Input id="device-name" value={editedSettings.deviceName} onChange={(e) => setEditedSettings(s => ({...s, deviceName: e.target.value}))}/>
                     </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="device-ip">Device IP Address</Label>
-                        <div className="flex gap-2">
-                            <Input id="device-ip" value={editedSettings.deviceIp} onChange={(e) => setEditedSettings(s => ({...s, deviceIp: e.target.value}))}/>
-                             <Button variant="secondary" onClick={() => handleTestConnection(settingsRack.id, editedSettings.deviceIp)} disabled={isTesting === settingsRack.id}>
-                                {isTesting === settingsRack.id ? <Loader2 className="h-4 w-4 animate-spin"/> : <Signal className="h-4 w-4"/>}
-                            </Button>
-                        </div>
-                    </div>
-                    <div className="space-y-2 col-span-2">
+                     <div className="space-y-2">
                         <Label htmlFor="device-type">Device Type</Label>
                         <Select value={editedSettings.deviceType} onValueChange={(value) => setEditedSettings(s => ({...s, deviceType: value}))}>
                             <SelectTrigger id="device-type"><SelectValue/></SelectTrigger>
@@ -312,7 +339,37 @@ export default function SmartRacksPage() {
                         </Select>
                     </div>
                  </div>
-
+                 <Separator />
+                 <h4 className="text-sm font-medium text-muted-foreground">Network Streaming</h4>
+                 <div className="grid grid-cols-3 gap-4">
+                     <div className="space-y-2 col-span-3">
+                        <Label htmlFor="device-ip">Device IP Address</Label>
+                        <div className="flex gap-2">
+                            <Input id="device-ip" value={editedSettings.deviceIp} onChange={(e) => setEditedSettings(s => ({...s, deviceIp: e.target.value}))}/>
+                             <Button variant="secondary" onClick={() => handleTestConnection(settingsRack.id)} disabled={isTesting === settingsRack.id}>
+                                {isTesting === settingsRack.id ? <Loader2 className="h-4 w-4 animate-spin"/> : <Signal className="h-4 w-4"/>}
+                            </Button>
+                        </div>
+                    </div>
+                     <div className="space-y-2">
+                        <Label htmlFor="device-protocol">Protocol</Label>
+                        <Select value={editedSettings.deviceProtocol} onValueChange={(value) => setEditedSettings(s => ({...s, deviceProtocol: value}))}>
+                            <SelectTrigger id="device-protocol"><SelectValue/></SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="RTSP">RTSP</SelectItem>
+                                <SelectItem value="HTTP">HTTP</SelectItem>
+                            </SelectContent>
+                        </Select>
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="device-port">Port</Label>
+                        <Input id="device-port" type="number" value={editedSettings.devicePort} onChange={(e) => setEditedSettings(s => ({...s, devicePort: parseInt(e.target.value, 10)}))}/>
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="device-endpoint">Endpoint Path</Label>
+                        <Input id="device-endpoint" value={editedSettings.deviceEndpoint} onChange={(e) => setEditedSettings(s => ({...s, deviceEndpoint: e.target.value}))}/>
+                    </div>
+                 </div>
                 <Separator />
                 <div className="space-y-2">
                     <Label htmlFor="rack-json">Jetson JSON Configuration</Label>

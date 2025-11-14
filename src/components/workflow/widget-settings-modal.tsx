@@ -12,7 +12,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Separator } from "@/components/ui/separator"
-import { Trash2, ImageIcon, PlusCircle } from "lucide-react"
+import { Trash2, ImageIcon, PlusCircle, Check } from "lucide-react"
 import { Card } from "@/components/ui/card"
 import type { StepWidget, WidgetType, Workflow, ChecklistTemplate } from "@/lib/definitions"
 import * as LucideIcons from "lucide-react"
@@ -22,7 +22,6 @@ import { getWorkflows } from "@/lib/workflow-storage"
 import { collection } from "firebase/firestore"
 import { Badge } from "@/components/ui/badge"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { Check } from "lucide-react"
 
 
 interface WidgetSettingsModalProps {
@@ -1099,78 +1098,89 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIcon
         )
 
       case "checklist":
-        const selectedTemplate = checklistTemplates?.find(t => t.id === settings.templateId);
-        return (
-          <div className="space-y-4">
-            <div className="space-y-2">
-              <Label>Checklist Template</Label>
-              <Select
-                value={settings.templateId || ''}
-                onValueChange={(value) => {
-                  const newSelectedTemplate = checklistTemplates?.find(t => t.id === value);
-                  setSettings({
-                    ...settings,
-                    templateId: value,
-                    items: newSelectedTemplate?.items, // Keep items in sync
-                  });
-                }}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Select a checklist template..." />
-                </SelectTrigger>
-                <SelectContent>
-                  {checklistTemplates?.map(template => (
-                    <SelectItem key={template.id} value={template.id}>
-                      <div className="flex items-center gap-2">
-                        <span>{template.name}</span>
-                        <Badge variant="outline">{template.category}</Badge>
+          const selectedTemplate = checklistTemplates?.find(t => t.id === settings.templateId);
+          return (
+              <div className="space-y-4">
+                  <div className="space-y-2">
+                      <Label>Checklist Template</Label>
+                      <Select
+                          value={settings.templateId || ''}
+                          onValueChange={(value) => {
+                              const newSelectedTemplate = checklistTemplates?.find(t => t.id === value);
+                              setSettings({
+                                  ...settings,
+                                  templateId: value,
+                                  items: newSelectedTemplate?.items,
+                              });
+                          }}
+                      >
+                          <SelectTrigger>
+                              <SelectValue placeholder="Select a checklist template..." />
+                          </SelectTrigger>
+                          <SelectContent>
+                              {checklistTemplates?.map(template => (
+                                  <SelectItem key={template.id} value={template.id}>
+                                      <div className="flex items-center gap-2">
+                                          <span>{template.name}</span>
+                                          <Badge variant="outline">{template.category}</Badge>
+                                      </div>
+                                  </SelectItem>
+                              ))}
+                          </SelectContent>
+                      </Select>
+                  </div>
+                  {selectedTemplate && (
+                      <Accordion type="single" collapsible className="w-full">
+                          <AccordionItem value="items">
+                              <AccordionTrigger>
+                                  View Template Items ({selectedTemplate.items.length})
+                              </AccordionTrigger>
+                              <AccordionContent>
+                                  <div className="p-4 bg-muted/50 rounded-lg max-h-60 overflow-y-auto">
+                                      <ul className="space-y-2 text-sm">
+                                          {selectedTemplate.items.map(item => (
+                                              <li key={item.id} className="flex items-start gap-2">
+                                                  <Check className="h-4 w-4 mt-1 text-primary flex-shrink-0" />
+                                                  <div>
+                                                      <span>{item.label}</span>
+                                                      {item.required && <Badge variant="destructive" className="ml-2 text-xs">Required</Badge>}
+                                                      {item.description && <p className="text-xs text-muted-foreground">{item.description}</p>}
+                                                  </div>
+                                              </li>
+                                          ))}
+                                      </ul>
+                                  </div>
+                              </AccordionContent>
+                          </AccordionItem>
+                      </Accordion>
+                  )}
+                  <div className="space-y-2">
+                      <Label>Display Mode</Label>
+                      <Select value={settings.displayMode || 'inline'} onValueChange={(value) => setSettings({ ...settings, displayMode: value })}>
+                          <SelectTrigger><SelectValue /></SelectTrigger>
+                          <SelectContent>
+                              <SelectItem value="inline">Inline</SelectItem>
+                              <SelectItem value="modal">Modal (Center)</SelectItem>
+                              <SelectItem value="sheet">Sheet (Slide-in Panel)</SelectItem>
+                          </SelectContent>
+                      </Select>
+                  </div>
+                  {settings.displayMode === 'sheet' && (
+                      <div className="space-y-2">
+                          <Label>Sheet Side</Label>
+                          <Select value={settings.sheetSide || 'bottom'} onValueChange={(value) => setSettings({ ...settings, sheetSide: value })}>
+                              <SelectTrigger><SelectValue /></SelectTrigger>
+                              <SelectContent>
+                                  <SelectItem value="top">Top</SelectItem>
+                                  <SelectItem value="bottom">Bottom</SelectItem>
+                                  <SelectItem value="left">Left</SelectItem>
+                                  <SelectItem value="right">Right</SelectItem>
+                              </SelectContent>
+                          </Select>
                       </div>
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            {selectedTemplate && (
-              <Accordion type="single" collapsible className="w-full">
-                <AccordionItem value="items">
-                  <AccordionTrigger>
-                    View Template Items ({selectedTemplate.items.length})
-                  </AccordionTrigger>
-                  <AccordionContent>
-                    <div className="p-4 bg-muted/50 rounded-lg max-h-60 overflow-y-auto">
-                      <ul className="space-y-2 text-sm">
-                        {selectedTemplate.items.map(item => (
-                          <li key={item.id} className="flex items-start gap-2">
-                            <Check className="h-4 w-4 mt-1 text-primary flex-shrink-0" />
-                            <div>
-                                <span>{item.label}</span>
-                                {item.required && <Badge variant="destructive" className="ml-2 text-xs">Required</Badge>}
-                                {item.description && <p className="text-xs text-muted-foreground">{item.description}</p>}
-                            </div>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  </AccordionContent>
-                </AccordionItem>
-              </Accordion>
-            )}
-
-            <div className="space-y-2">
-              <Label>Display Mode</Label>
-              <Select value={settings.displayMode || 'inline'} onValueChange={(value) => setSettings({ ...settings, displayMode: value })}>
-                  <SelectTrigger><SelectValue/></SelectTrigger>
-                  <SelectContent>
-                      <SelectItem value="inline">Inline</SelectItem>
-                      <SelectItem value="modal">Modal</SelectItem>
-                      <SelectItem value="bottom-sheet">Bottom Sheet</SelectItem>
-                  </SelectContent>
-              </Select>
-            </div>
-
-          </div>
-        );
+                  )}
+              </div>
+          );
 
       case "photo-id-verification":
         return (

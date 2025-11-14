@@ -16,6 +16,7 @@ import { cn } from '@/lib/utils';
 import Image from 'next/image';
 import { SelectorWrapper, type SelectorDisplayMode } from './selector-wrapper';
 import { Badge } from '@/components/ui/badge';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '../ui/sheet';
 
 interface ChecklistProps {
   value: ChecklistValue;
@@ -23,7 +24,8 @@ interface ChecklistProps {
   label?: string;
   settings: {
     items?: ChecklistItem[];
-    displayMode?: 'inline' | SelectorDisplayMode;
+    displayMode?: 'inline' | 'modal' | 'sheet';
+    sheetSide?: 'top' | 'bottom' | 'left' | 'right';
     autoOpen?: boolean;
     isDesignerPreview?: boolean;
   };
@@ -39,10 +41,9 @@ export function Checklist({
   isEditable = false,
   onEditItem,
 }: ChecklistProps) {
-  const { items = [], displayMode = 'inline' } = settings || {};
+  const { items = [], displayMode = 'inline', sheetSide = 'bottom' } = settings || {};
   const [open, setOpen] = useState(false);
   
-  // Auto-open if configured and not in designer preview
   useEffect(() => {
     if (settings?.autoOpen && !settings.isDesignerPreview) {
         setOpen(true);
@@ -265,22 +266,33 @@ export function Checklist({
   
   if (displayMode !== 'inline') {
     const completedCount = items.filter(item => value[item.id]?.completed).length;
+    
+    // For modal and sheet views
     return (
-        <div className="space-y-2">
-            <Label>{label}</Label>
-            <Button variant="outline" className="w-full justify-between h-14" onClick={() => setOpen(true)}>
-                <div className="flex items-center gap-2">
-                    <ListChecks className="h-5 w-5 text-primary"/>
-                    <span className="font-semibold">{label}</span>
-                </div>
-                <Badge variant={completedCount === items.length ? 'default' : 'secondary'}>
-                    {completedCount} / {items.length} completed
-                </Badge>
-            </Button>
-            <SelectorWrapper open={open} onOpenChange={setOpen} title={label || 'Checklist'} description="Complete all required items." displayMode={displayMode} icon={<ListChecks className="h-5 w-5 text-primary"/>}>
-                <ChecklistContent />
-            </SelectorWrapper>
-        </div>
+      <Sheet open={open} onOpenChange={setOpen}>
+        <SheetTrigger asChild>
+          <Button variant="outline" className="w-full justify-between h-14" onClick={() => setOpen(true)}>
+            <div className="flex items-center gap-2">
+              <ListChecks className="h-5 w-5 text-primary"/>
+              <span className="font-semibold">{label}</span>
+            </div>
+            <Badge variant={completedCount === items.length ? 'default' : 'secondary'}>
+              {completedCount} / {items.length} completed
+            </Badge>
+          </Button>
+        </SheetTrigger>
+        <SheetContent side={sheetSide} className="w-full sm:max-w-md p-0 flex flex-col">
+          <SheetHeader className="p-4 border-b">
+            <SheetTitle>{label || 'Checklist'}</SheetTitle>
+          </SheetHeader>
+          <div className="flex-1 overflow-y-auto p-4">
+            <ChecklistContent />
+          </div>
+          <div className="p-4 border-t">
+              <Button onClick={() => setOpen(false)} className="w-full">Done</Button>
+          </div>
+        </SheetContent>
+      </Sheet>
     )
   }
 

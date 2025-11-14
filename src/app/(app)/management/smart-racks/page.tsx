@@ -43,7 +43,8 @@ import {
   ArrowLeft,
   Upload,
   ZoomIn,
-  ZoomOut
+  ZoomOut,
+  Wand2,
 } from 'lucide-react';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
@@ -54,6 +55,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Separator } from '@/components/ui/separator';
 import Image from 'next/image';
 import { cn } from '@/lib/utils';
+import { detectRackLocations } from '@/ai/flows/detect-rack-locations';
 
 
 const initialRackData = [
@@ -150,6 +152,7 @@ interface DrawingRect {
 }
 
 function RackLayoutEditor({ rack, onSaveLayout, onCancel }: { rack: any, onSaveLayout: (slots: Slot[], imageUrl: string) => void, onCancel: () => void }) {
+    const { toast } = useToast();
     const [slots, setSlots] = useState<Slot[]>(() =>
         Object.values(rack.config.slots || {}).map((s: any, i: number) => ({ id: i, ...s }))
     );
@@ -161,6 +164,7 @@ function RackLayoutEditor({ rack, onSaveLayout, onCancel }: { rack: any, onSaveL
     const [imageSrc, setImageSrc] = useState(rack.imageUrl);
     const [zoom, setZoom] = useState(1);
     const [imageSize, setImageSize] = useState({ width: 0, height: 0 });
+    const [isDetecting, setIsDetecting] = useState(false);
 
     const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
         if (!imageContainerRef.current) return;
@@ -202,6 +206,28 @@ function RackLayoutEditor({ rack, onSaveLayout, onCancel }: { rack: any, onSaveL
         setCurrentRect(null);
     };
 
+    const handleAIDetection = async () => {
+        if (!imageSrc) {
+            toast({ variant: 'destructive', title: 'No Image', description: 'Please upload an image first.' });
+            return;
+        }
+        setIsDetecting(true);
+        toast({ title: 'AI Detection Started', description: 'Analyzing the image for shelf locations...' });
+        try {
+            const result = await detectRackLocations({ photoDataUri: imageSrc });
+            if (result.slots && result.slots.length > 0) {
+                setSlots(result.slots);
+                toast({ title: 'Success', description: `${result.slots.length} locations detected by AI.` });
+            } else {
+                toast({ variant: 'destructive', title: 'No Locations Found', description: 'The AI could not detect any shelf locations.' });
+            }
+        } catch (error: any) {
+            toast({ variant: 'destructive', title: 'AI Detection Failed', description: error.message || 'An unknown error occurred.' });
+        } finally {
+            setIsDetecting(false);
+        }
+    };
+
     const updateSlot = (index: number, updates: Partial<Slot>) => {
         const newSlots = [...slots];
         newSlots[index] = { ...newSlots[index], ...updates };
@@ -227,7 +253,7 @@ function RackLayoutEditor({ rack, onSaveLayout, onCancel }: { rack: any, onSaveL
         <div className="flex flex-col h-[80vh]">
             <DialogHeader>
                 <DialogTitle>Edit Rack Layout: {rack.name}</DialogTitle>
-                <DialogDescription>Draw rectangles on the image to define shelf locations. Add names, barcodes, and IoT device IDs for each location.</DialogDescription>
+                <DialogDescription>Draw rectangles to define shelf locations, or use AI to detect them automatically.</DialogDescription>
             </DialogHeader>
             <div className="grid grid-cols-3 gap-6 flex-1 mt-4 overflow-hidden">
                 <div className="col-span-2 relative h-full bg-secondary rounded-lg overflow-hidden flex items-center justify-center" ref={imageContainerRef} onMouseDown={handleMouseDown} onMouseMove={handleMouseMove} onMouseUp={handleMouseUp} onMouseLeave={handleMouseUp}>
@@ -264,10 +290,16 @@ function RackLayoutEditor({ rack, onSaveLayout, onCancel }: { rack: any, onSaveL
                     </div>
                 </div>
                 <div className="flex flex-col">
-                    <div className="mb-4">
-                        <Label>Background Image</Label>
-                        <input type="file" ref={imageUploadRef} onChange={handleImageUpload} className="hidden"/>
-                        <Button variant="outline" className="w-full mt-2" onClick={() => imageUploadRef.current?.click()}><Upload className="mr-2 h-4 w-4"/>Upload New Image</Button>
+                    <div className="mb-4 space-y-2">
+                        <Label>Actions</Label>
+                        <div className="flex gap-2">
+                          <input type="file" ref={imageUploadRef} onChange={handleImageUpload} className="hidden"/>
+                          <Button variant="outline" className="w-full" onClick={() => imageUploadRef.current?.click()}><Upload className="mr-2 h-4 w-4"/>Upload Image</Button>
+                          <Button variant="secondary" className="w-full" onClick={handleAIDetection} disabled={isDetecting}>
+                            {isDetecting ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : <Wand2 className="mr-2 h-4 w-4"/>}
+                            AI Detect
+                          </Button>
+                        </div>
                     </div>
                     <Label className="mb-2">Shelf Locations</Label>
                     <div className="flex-1 overflow-y-auto pr-2 -mr-2 space-y-2">

@@ -10,28 +10,36 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
-import { View, Boxes, Scan, Bot, History, CheckCircle, AlertCircle, Clock } from 'lucide-react';
+import { View, Boxes, Scan, Bot, History, CheckCircle, AlertCircle, Clock, Ban, Box } from 'lucide-react';
 
-// Mock data simulating AI Vision output
-const mockRackData = {
-  rackId: 'HV-RACK-01',
-  cameraFeedUrl: 'https://images.unsplash.com/photo-1565610222536-ef125c59da2e?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-  shelves: [
-    { id: 'shelf-1', name: 'Shelf 1', boundingBox: { top: '10%', left: '5%', width: '90%', height: '20%' }, items: [
-      { id: 'item-a', name: 'High-Value Electronics', quantity: 5, lastMoved: new Date(Date.now() - 3600 * 1000 * 2).toISOString() },
-      { id: 'item-b', name: 'Sensitive Components', quantity: 12, lastMoved: new Date(Date.now() - 3600 * 1000 * 5).toISOString() },
-    ]},
-    { id: 'shelf-2', name: 'Shelf 2', boundingBox: { top: '35%', left: '5%', width: '90%', height: '20%' }, items: [
-      { id: 'item-c', name: 'Secure Documents', quantity: 2, lastMoved: new Date(Date.now() - 3600 * 1000 * 24).toISOString() },
-    ]},
-    { id: 'shelf-3', name: 'Shelf 3', boundingBox: { top: '60%', left: '5%', width: '90%', height: '20%' }, items: []},
-  ]
+// Real data from the Jetson device
+const jetsonData = {
+  "updated_at": "2025-11-12T20:48:18.041453+00:00",
+  "counts": {
+    "pallet": 3,
+    "empty": 5,
+    "obstructed": 1
+  },
+  "slots": {
+    "0": { "name": "A1", "rect": [298, 1, 517, 216], "state": "pallet", "confirmed_at": "2025-11-12T20:48:07.324201+00:00", "detected_box": [352, 18, 508, 204] },
+    "1": { "name": "A2", "rect": [515, 1, 735, 216], "state": "empty", "confirmed_at": null, "detected_box": null },
+    "2": { "name": "A3", "rect": [736, 1, 951, 216], "state": "pallet", "confirmed_at": "2025-11-12T20:48:07.324270+00:00", "detected_box": [751, 2, 932, 202] },
+    "3": { "name": "B1", "rect": [298, 218, 517, 486], "state": "empty", "confirmed_at": null, "detected_box": null },
+    "4": { "name": "B2", "rect": [517, 218, 735, 483], "state": "obstructed", "confirmed_at": "2025-11-12T20:48:07.324305+00:00", "detected_box": [516, 215, 735, 484] },
+    "5": { "name": "B3", "rect": [736, 220, 951, 482], "state": "empty", "confirmed_at": null, "detected_box": null },
+    "6": { "name": "C1", "rect": [298, 485, 517, 719], "state": "pallet", "confirmed_at": "2025-11-12T20:48:13.771585+00:00", "detected_box": [348, 488, 511, 681] },
+    "7": { "name": "C2", "rect": [520, 485, 733, 719], "state": "empty", "confirmed_at": "2025-11-12T20:48:14.986450+00:00", "detected_box": [519, 484, 734, 718] },
+    "8": { "name": "C3", "rect": [734, 485, 949, 719], "state": "empty", "confirmed_at": "2025-11-12T20:48:14.821555+00:00", "detected_box": [734, 485, 953, 718] }
+  }
 };
+
+const IMAGE_WIDTH = 1247;
+const IMAGE_HEIGHT = 719;
 
 // Mock recent activity log
 const mockActivityLog = [
-  { id: 'act-1', message: 'Item "High-Value Electronics" placed on Shelf 1.', timestamp: new Date(Date.now() - 3600 * 1000 * 2), status: 'completed' },
-  { id: 'act-2', message: 'Movement detected near Shelf 3 (Empty).', timestamp: new Date(Date.now() - 3600 * 1000 * 1), status: 'pending' },
+  { id: 'act-1', message: 'Item placed on C1.', timestamp: new Date(jetsonData.slots["6"].confirmed_at!).toISOString(), status: 'completed' },
+  { id: 'act-2', message: 'Movement detected near B2.', timestamp: new Date(Date.now() - 3600 * 1000 * 1), status: 'pending' },
   { id: 'act-3', message: 'Periodic scan initiated.', timestamp: new Date(Date.now() - 1000 * 60 * 5).toISOString(), status: 'processing' },
 ];
 
@@ -40,7 +48,7 @@ export function SmartRackWidget() {
   const [selectedShelf, setSelectedShelf] = useState<string | null>(null);
 
   useEffect(() => {
-    const timer = setTimeout(() => setIsProcessing(false), 2500); // Simulate initial AI processing
+    const timer = setTimeout(() => setIsProcessing(false), 1500); // Simulate initial AI processing
     return () => clearTimeout(timer);
   }, []);
 
@@ -60,6 +68,17 @@ export function SmartRackWidget() {
     }
   }
 
+  const getStateStyling = (state: string) => {
+    switch(state) {
+        case 'pallet': return 'bg-blue-500/20 border-blue-500 hover:bg-blue-500/30';
+        case 'empty': return 'bg-gray-500/20 border-gray-500 hover:bg-gray-500/30';
+        case 'obstructed': return 'bg-yellow-500/20 border-yellow-500 hover:bg-yellow-500/30';
+        default: return 'bg-white/10 border-white/40 hover:bg-white/20';
+    }
+  };
+
+  const slots = Object.values(jetsonData.slots);
+
   return (
     <Card className="overflow-hidden">
       <CardHeader>
@@ -67,12 +86,19 @@ export function SmartRackWidget() {
           <View className="h-6 w-6 text-primary" />
           <span>Smart Rack Monitor</span>
         </CardTitle>
-        <CardDescription>Live Vision AI feed from High-Value Cage (Rack: {mockRackData.rackId})</CardDescription>
+        <CardDescription>Live Vision AI feed from High-Value Cage (Last updated: {new Date(jetsonData.updated_at).toLocaleTimeString()})</CardDescription>
       </CardHeader>
       <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {/* Camera Feed Column */}
-        <div className="md:col-span-2 relative aspect-[4/3] rounded-lg overflow-hidden bg-secondary border">
-          <Image src={mockRackData.cameraFeedUrl} layout="fill" objectFit="cover" alt="Warehouse rack camera feed" data-ai-hint="warehouse rack" />
+        <div className="md:col-span-2 relative aspect-video rounded-lg overflow-hidden bg-secondary border">
+          <Image 
+            src="https://images.unsplash.com/photo-1565610222536-ef125c59da2e?q=80&w=1247&h=719&auto=format&fit=crop" 
+            width={IMAGE_WIDTH}
+            height={IMAGE_HEIGHT}
+            alt="Warehouse rack camera feed" 
+            data-ai-hint="warehouse rack"
+            className="absolute inset-0 w-full h-full object-cover"
+          />
           <AnimatePresence>
             {isProcessing && (
               <motion.div
@@ -87,39 +113,55 @@ export function SmartRackWidget() {
               </motion.div>
             )}
           </AnimatePresence>
-          {!isProcessing && mockRackData.shelves.map((shelf) => (
-            <TooltipProvider key={shelf.id}>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <motion.div
-                    initial={{ opacity: 0, scale: 0.95 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ delay: 0.2 }}
-                    className={cn(
-                      "absolute group cursor-pointer border-2 rounded-md transition-all duration-300",
-                      selectedShelf === shelf.id ? 'bg-primary/30 border-primary z-10' : 'bg-white/10 hover:bg-white/20 border-white/40',
-                    )}
-                    style={shelf.boundingBox}
-                    onMouseEnter={() => setSelectedShelf(shelf.id)}
-                    onMouseLeave={() => setSelectedShelf(null)}
-                  >
-                    <div className="absolute -top-px -left-px bg-white/80 text-black text-xs font-bold px-1.5 py-0.5 rounded-br-md rounded-tl-md backdrop-blur-sm">
-                      {shelf.name}
-                    </div>
-                    {shelf.items.length > 0 && (
-                      <div className="absolute -bottom-px -right-px bg-primary/80 text-white text-xs font-bold px-1.5 py-0.5 rounded-tl-md rounded-br-md backdrop-blur-sm flex items-center gap-1">
-                        <Boxes className="h-3 w-3" />
-                        {shelf.items.reduce((acc, item) => acc + item.quantity, 0)} Items
-                      </div>
-                    )}
-                  </motion.div>
-                </TooltipTrigger>
-                <TooltipContent>
-                  <p>{shelf.name}: {shelf.items.length > 0 ? `${shelf.items.reduce((acc, item) => acc + item.quantity, 0)} items detected` : 'Empty'}</p>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-          ))}
+          {!isProcessing && slots.map((slot) => {
+              const [x1, y1, x2, y2] = slot.rect;
+              const style = {
+                  left: `${(x1 / IMAGE_WIDTH) * 100}%`,
+                  top: `${(y1 / IMAGE_HEIGHT) * 100}%`,
+                  width: `${((x2 - x1) / IMAGE_WIDTH) * 100}%`,
+                  height: `${((y2 - y1) / IMAGE_HEIGHT) * 100}%`,
+              };
+
+              return (
+                <TooltipProvider key={slot.name}>
+                <Tooltip>
+                    <TooltipTrigger asChild>
+                    <motion.div
+                        initial={{ opacity: 0, scale: 0.95 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        transition={{ delay: 0.2 }}
+                        className={cn(
+                        "absolute group cursor-pointer border-2 rounded-md transition-all duration-300",
+                        getStateStyling(slot.state),
+                        selectedShelf === slot.name && 'z-10'
+                        )}
+                        style={style}
+                        onMouseEnter={() => setSelectedShelf(slot.name)}
+                        onMouseLeave={() => setSelectedShelf(null)}
+                    >
+                        <div className="absolute -top-px -left-px bg-white/80 text-black text-xs font-bold px-1.5 py-0.5 rounded-br-md rounded-tl-md backdrop-blur-sm">
+                            {slot.name}
+                        </div>
+                         {slot.state === 'pallet' && (
+                            <div className="absolute inset-0 flex items-center justify-center">
+                               <Box className="h-8 w-8 text-blue-300 opacity-50" />
+                            </div>
+                         )}
+                         {slot.state === 'obstructed' && (
+                            <div className="absolute inset-0 flex items-center justify-center">
+                               <Ban className="h-8 w-8 text-yellow-300 opacity-60" />
+                            </div>
+                         )}
+                    </motion.div>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                    <p>{slot.name}: {slot.state.charAt(0).toUpperCase() + slot.state.slice(1)}</p>
+                    {slot.confirmed_at && <p className="text-xs text-muted-foreground">Last change: {new Date(slot.confirmed_at).toLocaleTimeString()}</p>}
+                    </TooltipContent>
+                </Tooltip>
+                </TooltipProvider>
+              );
+          })}
         </div>
 
         {/* Info Column */}
@@ -128,6 +170,20 @@ export function SmartRackWidget() {
             <Scan className="h-4 w-4" />
             {isProcessing ? 'Scanning...' : 'Force Rescan'}
           </Button>
+          <div className="grid grid-cols-3 gap-2 text-center">
+             <Card className="p-2">
+                <h4 className="text-xs font-medium text-muted-foreground">Pallets</h4>
+                <p className="text-xl font-bold">{jetsonData.counts.pallet}</p>
+             </Card>
+             <Card className="p-2">
+                <h4 className="text-xs font-medium text-muted-foreground">Empty</h4>
+                <p className="text-xl font-bold">{jetsonData.counts.empty}</p>
+             </Card>
+             <Card className="p-2">
+                <h4 className="text-xs font-medium text-muted-foreground">Obstructed</h4>
+                <p className="text-xl font-bold">{jetsonData.counts.obstructed}</p>
+             </Card>
+          </div>
           <div className="space-y-3">
              <h4 className="font-semibold flex items-center gap-2 text-muted-foreground"><History className="h-4 w-4"/>Recent Activity</h4>
              <div className="space-y-2 text-sm">
@@ -147,3 +203,5 @@ export function SmartRackWidget() {
     </Card>
   );
 }
+
+    

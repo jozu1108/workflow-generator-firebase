@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -35,7 +36,7 @@ const jetsonData = {
 const IMAGE_WIDTH = 1280;
 const IMAGE_HEIGHT = 853;
 
-// NEW: Hand-mapped coordinates for the front-view image
+// Hand-mapped coordinates for the front-view image
 const frontViewSlotPositions: { [key: string]: { top: string; left: string; width: string; height: string } } = {
   // Top Row
   "A1": { top: '15%', left: '19.5%', width: '22%', height: '24%' },
@@ -108,11 +109,11 @@ export function SmartRackWidget() {
         {/* Camera Feed Column */}
         <div className="md:col-span-2 relative aspect-video rounded-lg overflow-hidden bg-secondary border">
           <Image 
-            src="https://images.unsplash.com/photo-1569982175971-d92b01cf8694?q=80&w=1280&h=853&auto=format&fit=crop"
+            src="https://images.unsplash.com/photo-1586528116311-069241518858?q=80&w=1280&h=853&auto=format&fit=crop"
             width={IMAGE_WIDTH}
             height={IMAGE_HEIGHT}
             alt="Warehouse rack with boxes" 
-            data-ai-hint="warehouse rack"
+            data-ai-hint="warehouse rack boxes"
             className="absolute inset-0 w-full h-full object-cover"
           />
           <AnimatePresence>
@@ -214,3 +215,5 @@ export function SmartRackWidget() {
     </Card>
   );
 }
+
+    

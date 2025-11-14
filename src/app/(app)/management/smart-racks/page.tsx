@@ -169,6 +169,10 @@ export default function SmartRacksPage() {
   };
   
   const handleTestConnection = (rackId: string, ip?: string) => {
+    if (!rackId) {
+        console.warn("handleTestConnection called without a rackId.");
+        return;
+    }
     setIsTesting(rackId);
     setTimeout(() => {
         const rack = racks.find(r => r.id === rackId);

@@ -37,11 +37,13 @@ const itemActionSchema = z.union([
         type: z.literal('workflow'),
         workflowId: z.string().min(1, 'Workflow must be selected'),
         label: z.string().min(1, 'Action label is required'),
+        trigger: z.enum(['button', 'onCheck']).optional(),
     }),
     z.object({
         type: z.literal('widget'),
         widgetType: z.custom<WidgetType>(),
         label: z.string().min(1, 'Action label is required'),
+        trigger: z.enum(['button', 'onCheck']).optional(),
     })
 ]).optional();
 
@@ -127,7 +129,18 @@ export function ChecklistTemplateForm({ template, onSuccess, onCancel }: Checkli
       return;
     }
     try {
-      const { id, ...dataToSave } = values;
+      const { id, ...data } = values;
+      
+      // Create a clean data object to save, ensuring no `undefined` values are sent.
+      const dataToSave = {
+        ...data,
+        items: data.items.map(item => {
+          const { action, ...restOfItem } = item;
+          // If action is undefined, it won't be included in the final object.
+          // If it exists, it will be included.
+          return action ? { ...restOfItem, action } : restOfItem;
+        })
+      };
       
       let docId = id;
       if (docId) {

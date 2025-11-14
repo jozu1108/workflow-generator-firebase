@@ -12,7 +12,7 @@ import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
 import { CameraCapture } from '@/components/widgets/camera-capture';
-import { Check, X, ShieldAlert, ShieldCheck, Eye, Search, MoveVertical, RotateCw } from 'lucide-react';
+import { Check, X, ShieldAlert, ShieldCheck } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export interface SealVerificationValue {
@@ -27,6 +27,19 @@ export interface SealVerificationValue {
   isFinalized?: boolean;
 }
 
+const initialValue: SealVerificationValue = {
+  status: 'pending',
+  docSealNumber: '',
+  physicalSealNumber: '',
+  viewed: false,
+  tugged: false,
+  twisted: false,
+  photos: [],
+  notes: '',
+  isFinalized: false,
+};
+
+
 interface SealVerificationWidgetProps {
   value: SealVerificationValue | null;
   onChange: (value: SealVerificationValue | null) => void;
@@ -35,20 +48,11 @@ interface SealVerificationWidgetProps {
 
 export function SealVerificationWidget({ value, onChange, label = "Seal Verification (VVTT)" }: SealVerificationWidgetProps) {
   
-  const [internalValue, setInternalValue] = useState<SealVerificationValue>(
-    value || {
-      status: 'pending',
-      matches: { docSealNumber: null, physicalSealNumber: null },
-    }
-  );
+  const internalValue = value || initialValue;
 
-  useEffect(() => {
-    onChange(internalValue);
-  }, [internalValue, onChange]);
-  
   const updateValue = (updates: Partial<SealVerificationValue>) => {
     if (internalValue.isFinalized) return;
-    setInternalValue(prev => ({ ...prev, ...updates }));
+    onChange({ ...internalValue, ...updates });
   };
   
   const sealNumbersMatch = internalValue.docSealNumber && internalValue.physicalSealNumber && internalValue.docSealNumber === internalValue.physicalSealNumber;

@@ -122,8 +122,8 @@ export function Checklist({
             >
               <div className="flex items-start gap-4">
                 {item.icon && (
-                  <div className="relative h-10 w-10 flex-shrink-0 bg-secondary rounded-md">
-                    <Image src={item.icon} alt={item.label} layout="fill" objectFit="cover" className="rounded-md" data-ai-hint="checklist item" />
+                  <div className="relative h-10 w-10 flex-shrink-0 bg-secondary rounded-md" data-ai-hint="checklist item">
+                    <Image src={item.icon} alt={item.label} layout="fill" objectFit="cover" className="rounded-md" />
                   </div>
                 )}
                 <Checkbox

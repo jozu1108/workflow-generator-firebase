@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import {
   Header
 } from '@/components/common/Header';
@@ -37,7 +37,10 @@ import {
   Signal,
   CheckCircle,
   XCircle,
-  Loader2
+  Loader2,
+  Trash2,
+  Pencil,
+  ArrowLeft
 } from 'lucide-react';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
@@ -46,6 +49,8 @@ import { SmartRackWidget } from '@/components/widgets/SmartRackWidget';
 import { useToast } from '@/hooks/use-toast';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
+import Image from 'next/image';
+import { cn } from '@/lib/utils';
 
 
 const initialRackData = [
@@ -53,6 +58,7 @@ const initialRackData = [
     id: 'rack-01',
     name: 'High Value Cage Rack 1',
     description: 'Primary rack for high-value electronics and pharmaceuticals.',
+    imageUrl: 'https://images.unsplash.com/photo-1586528116311-069241518858?q=80&w=1280&h=853&auto=format&fit=crop',
     device: {
       id: 'jetson-01',
       name: 'Jetson Nano - HV-01',
@@ -87,6 +93,7 @@ const initialRackData = [
     id: 'rack-02',
     name: 'Pharma Cold Storage Rack',
     description: 'Temperature-controlled rack for medical supplies.',
+    imageUrl: 'https://images.unsplash.com/photo-1569982175971-d92b01cf8694?q=80&w=1935&auto=format&fit=crop',
     device: {
       id: 'jetson-02',
       name: 'Jetson Orin - PH-01',
@@ -106,6 +113,7 @@ const initialRackData = [
     id: 'rack-03',
     name: 'Returns Processing Rack',
     description: 'Rack for temporary storage of returned goods.',
+    imageUrl: 'https://images.unsplash.com/photo-1616428643243-265963a55fee?q=80&w=1287&auto=format&fit=crop',
     device: {
       id: 'jetson-03',
       name: 'Jetson Nano - RET-01',
@@ -124,6 +132,127 @@ const initialRackData = [
 ];
 
 
+interface Slot {
+    name: string;
+    rect: [number, number, number, number];
+    barcode?: string;
+    iotDeviceId?: string;
+}
+
+interface DrawingRect {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+}
+
+function RackLayoutEditor({ rack, onSaveLayout, onCancel }: { rack: any, onSaveLayout: (slots: Slot[]) => void, onCancel: () => void }) {
+    const [slots, setSlots] = useState<Slot[]>(() => 
+        Object.values(rack.config.slots || {}).map((s: any, i: number) => ({ id: i, ...s }))
+    );
+    const [drawing, setDrawing] = useState(false);
+    const [startPoint, setStartPoint] = useState({ x: 0, y: 0 });
+    const [currentRect, setCurrentRect] = useState<DrawingRect | null>(null);
+    const imageContainerRef = useRef<HTMLDivElement>(null);
+
+    const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
+        if (!imageContainerRef.current) return;
+        const rect = imageContainerRef.current.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width;
+        const y = (e.clientY - rect.top) / rect.height;
+        setStartPoint({ x, y });
+        setDrawing(true);
+    };
+
+    const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+        if (!drawing || !imageContainerRef.current) return;
+        const rect = imageContainerRef.current.getBoundingClientRect();
+        const currentX = (e.clientX - rect.left) / rect.width;
+        const currentY = (e.clientY - rect.top) / rect.height;
+        
+        const x = Math.min(startPoint.x, currentX);
+        const y = Math.min(startPoint.y, currentY);
+        const width = Math.abs(currentX - startPoint.x);
+        const height = Math.abs(currentY - startPoint.y);
+        
+        setCurrentRect({ x, y, width, height });
+    };
+
+    const handleMouseUp = () => {
+        if (drawing && currentRect) {
+            const newSlot: Slot = {
+                name: `Slot ${slots.length + 1}`,
+                rect: [
+                    Math.round(currentRect.x * 100),
+                    Math.round(currentRect.y * 100),
+                    Math.round((currentRect.x + currentRect.width) * 100),
+                    Math.round((currentRect.y + currentRect.height) * 100),
+                ]
+            };
+            setSlots([...slots, newSlot]);
+        }
+        setDrawing(false);
+        setCurrentRect(null);
+    };
+    
+    const updateSlot = (index: number, updates: Partial<Slot>) => {
+        const newSlots = [...slots];
+        newSlots[index] = { ...newSlots[index], ...updates };
+        setSlots(newSlots);
+    };
+
+    const removeSlot = (index: number) => {
+        setSlots(slots.filter((_, i) => i !== index));
+    };
+
+    return (
+        <div className="flex flex-col h-[80vh]">
+            <DialogHeader>
+                <DialogTitle>Edit Rack Layout: {rack.name}</DialogTitle>
+                <DialogDescription>Draw rectangles on the image to define shelf locations. Add names, barcodes, and IoT device IDs for each location.</DialogDescription>
+            </DialogHeader>
+            <div className="grid grid-cols-3 gap-6 flex-1 mt-4 overflow-hidden">
+                <div className="col-span-2 relative h-full bg-secondary rounded-lg" ref={imageContainerRef} onMouseDown={handleMouseDown} onMouseMove={handleMouseMove} onMouseUp={handleMouseUp} onMouseLeave={handleMouseUp}>
+                    <Image src={rack.imageUrl} alt="Rack Layout" layout="fill" objectFit="contain" />
+                    {slots.map((slot, index) => {
+                        const [x1, y1, x2, y2] = slot.rect;
+                        return (
+                            <div key={index} className="absolute border-2 border-green-500 bg-green-500/20" style={{ left: `${x1}%`, top: `${y1}%`, width: `${x2 - x1}%`, height: `${y2 - y1}%` }}>
+                                <span className="absolute -top-px -left-px bg-green-500 text-white text-xs font-bold px-1.5 py-0.5 rounded-br-md rounded-tl-md">{slot.name}</span>
+                            </div>
+                        )
+                    })}
+                     {currentRect && (
+                        <div className="absolute border-2 border-dashed border-blue-500 bg-blue-500/20" style={{ left: `${currentRect.x * 100}%`, top: `${currentRect.y * 100}%`, width: `${currentRect.width * 100}%`, height: `${currentRect.height * 100}%` }} />
+                    )}
+                </div>
+                <div className="flex flex-col">
+                    <Label className="mb-2">Shelf Locations</Label>
+                    <div className="flex-1 overflow-y-auto pr-2 -mr-2 space-y-2">
+                        {slots.map((slot, index) => (
+                            <Card key={index} className="p-3 bg-card">
+                                <div className="space-y-2">
+                                     <div className="flex items-center gap-2">
+                                        <Input value={slot.name} onChange={(e) => updateSlot(index, { name: e.target.value })} placeholder="Slot Name" className="flex-1"/>
+                                        <Button variant="ghost" size="icon" onClick={() => removeSlot(index)}><Trash2 className="h-4 w-4 text-destructive"/></Button>
+                                    </div>
+                                    <Input value={slot.barcode || ''} onChange={(e) => updateSlot(index, { barcode: e.target.value })} placeholder="Barcode (optional)"/>
+                                    <Input value={slot.iotDeviceId || ''} onChange={(e) => updateSlot(index, { iotDeviceId: e.target.value })} placeholder="IoT Device ID (optional)"/>
+                                </div>
+                            </Card>
+                        ))}
+                    </div>
+                </div>
+            </div>
+            <DialogFooter className="pt-4 mt-4 border-t">
+                <Button variant="outline" onClick={onCancel}>Cancel</Button>
+                <Button onClick={() => onSaveLayout(slots)}>Save Layout</Button>
+            </DialogFooter>
+        </div>
+    )
+}
+
+
 export default function SmartRacksPage() {
   const [racks, setRacks] = useState(initialRackData);
   const [liveViewRack, setLiveViewRack] = useState<any | null>(null);
@@ -140,6 +269,7 @@ export default function SmartRacksPage() {
   });
   const [isTesting, setIsTesting] = useState<string | null>(null);
   const { toast } = useToast();
+  const [isLayoutEditorOpen, setIsLayoutEditorOpen] = useState(false);
 
   const handleOpenSettings = (rack: any) => {
     setSettingsRack(rack);
@@ -160,6 +290,7 @@ export default function SmartRacksPage() {
       id: `rack-${Date.now()}`,
       name: 'New Smart Rack',
       description: '',
+      imageUrl: 'https://images.unsplash.com/photo-1565610212239-12341b5b597a?q=80&w=1287&auto=format&fit=crop',
       device: {
         id: `jetson-${Date.now()}`,
         name: 'New Jetson Device',
@@ -176,6 +307,35 @@ export default function SmartRacksPage() {
       },
     };
     handleOpenSettings(newRack);
+  };
+  
+  const handleSaveLayout = (newSlots: Slot[]) => {
+      if (!settingsRack) return;
+
+      const newSlotsObject = newSlots.reduce((obj, slot, index) => {
+          obj[index] = {
+              name: slot.name,
+              rect: slot.rect,
+              state: 'empty', // Default state
+              confirmed_at: null,
+              detected_box: null,
+              ...(slot.barcode && { barcode: slot.barcode }),
+              ...(slot.iotDeviceId && { iotDeviceId: slot.iotDeviceId })
+          };
+          return obj;
+      }, {} as any);
+
+      const newConfig = {
+          ...settingsRack.config,
+          slots: newSlotsObject,
+      };
+
+      setEditedSettings(prev => ({
+          ...prev,
+          config: JSON.stringify(newConfig, null, 2),
+      }));
+
+      setIsLayoutEditorOpen(false);
   };
 
   const handleSaveSettings = () => {
@@ -354,11 +514,11 @@ export default function SmartRacksPage() {
       </Dialog>
       
       {/* Settings Dialog */}
-       <Dialog open={!!settingsRack} onOpenChange={() => setSettingsRack(null)}>
+       <Dialog open={!!settingsRack && !isLayoutEditorOpen} onOpenChange={() => setSettingsRack(null)}>
         <DialogContent className="max-w-2xl">
             <DialogHeader>
                 <DialogTitle>Configure: {editedSettings.name || 'New Rack'}</DialogTitle>
-                <DialogDescription>Edit the rack details and its JSON configuration from the Jetson device.</DialogDescription>
+                <DialogDescription>Edit the rack details, device settings, and layout configuration.</DialogDescription>
             </DialogHeader>
             <div className="space-y-4 py-4 max-h-[70vh] overflow-y-auto pr-2">
                 <div className="space-y-2">
@@ -418,13 +578,16 @@ export default function SmartRacksPage() {
                  </div>
                 <Separator />
                 <div className="space-y-2">
-                    <Label htmlFor="rack-json">Jetson JSON Configuration</Label>
+                    <div className="flex items-center justify-between">
+                         <Label htmlFor="rack-json">Rack Layout</Label>
+                         <Button variant="outline" size="sm" onClick={() => setIsLayoutEditorOpen(true)}><Pencil className="h-3 w-3 mr-2"/>Edit Layout</Button>
+                    </div>
                     <Textarea 
                         id="rack-json" 
                         value={editedSettings.config}
                         onChange={(e) => setEditedSettings(s => ({...s, config: e.target.value}))}
-                        className="font-mono text-xs h-64"
-                        placeholder="Paste the JSON output from the Jetson device here..."
+                        className="font-mono text-xs h-40"
+                        placeholder="Define shelf slots and other configuration here, or use the visual editor."
                     />
                 </div>
             </div>
@@ -434,6 +597,14 @@ export default function SmartRacksPage() {
             </DialogFooter>
         </DialogContent>
       </Dialog>
+      
+      <Dialog open={isLayoutEditorOpen} onOpenChange={setIsLayoutEditorOpen}>
+        <DialogContent className="max-w-7xl h-[90vh]">
+            {settingsRack && <RackLayoutEditor rack={settingsRack} onSaveLayout={handleSaveLayout} onCancel={() => setIsLayoutEditorOpen(false)}/>}
+        </DialogContent>
+      </Dialog>
+
     </div>
   );
 }
+

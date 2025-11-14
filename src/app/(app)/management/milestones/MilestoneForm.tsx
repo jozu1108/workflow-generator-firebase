@@ -66,13 +66,10 @@ export function MilestoneForm({ milestone, onSuccess, isInline = false }: Milest
   const handleIconUpload = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file && file.type.startsWith("image/")) {
-      console.log(`[handleIconUpload] File selected for milestone:`, file.name);
       try {
         const downloadURL = await uploadImage(file, 'milestone-icons');
-        console.log(`[handleIconUpload] Upload success, URL:`, downloadURL);
         form.setValue('icon', downloadURL);
       } catch (error) {
-        console.error("Milestone icon upload failed:", error);
         toast({
           variant: 'destructive',
           title: 'Icon Upload Failed',

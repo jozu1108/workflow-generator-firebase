@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { IconPicker } from "@/components/workflow/IconPicker"
 import { uploadImage } from "@/lib/image-upload"
 import type { Workflow } from "@/lib/definitions"
+import { useToast } from "@/hooks/use-toast"
 
 interface WorkflowSettingsPanelProps {
     workflow: Workflow;
@@ -16,20 +17,24 @@ interface WorkflowSettingsPanelProps {
 }
 
 export function WorkflowSettingsPanel({ workflow, onUpdate }: WorkflowSettingsPanelProps) {
+  const { toast } = useToast();
   
   const handleWorkflowIconUpload = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      console.log('[handleWorkflowIconUpload] File selected:', file.name);
       try {
         const downloadURL = await uploadImage(file, 'workflow-icons');
-        console.log('[handleWorkflowIconUpload] Upload success, URL:', downloadURL);
         onUpdate({ icon: downloadURL });
       } catch (error) {
         console.error("Workflow icon upload failed:", error);
+        toast({
+          variant: 'destructive',
+          title: 'Icon Upload Failed',
+          description: error instanceof Error ? error.message : 'Could not upload the icon.',
+        });
       }
     }
-  }, [onUpdate]);
+  }, [onUpdate, toast]);
 
   return (
     <div className="border-r border-border/40 bg-card/20 backdrop-blur-sm overflow-y-auto">

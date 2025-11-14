@@ -312,8 +312,6 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, onStepChange,
             console.warn(`Attempted to jump to a non-existent step: ${action.stepId}`);
         }
     } else if (action.type === 'jumpToWorkflow' && action.workflowId) {
-        // Here we'll navigate to the new workflow execution page.
-        // In a real app, you might want to pass some context from the current workflow.
         router.push(`/workflows/execute?id=${action.workflowId}`);
     }
   };

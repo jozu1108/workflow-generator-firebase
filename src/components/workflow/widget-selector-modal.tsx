@@ -27,6 +27,13 @@ interface WidgetInfo {
 
 const widgets: WidgetInfo[] = [
   {
+    type: "workflow",
+    name: "Start Workflow",
+    description: "Adds a button to start another workflow.",
+    icon: "PlayCircle",
+    category: "Automation",
+  },
+  {
     type: "textInput",
     name: "Text Input",
     description: "A single-line text field.",

@@ -1,4 +1,5 @@
 
+
 import type { LucideIcon } from 'lucide-react';
 
 export type WidgetType = 
@@ -35,7 +36,8 @@ export type WidgetType =
   | 'seal-verification'
   | 'photoGallery'
   | 'audioRecorder'
-  | 'smart-rack';
+  | 'smart-rack'
+  | 'workflow';
 
 export interface StepWidget {
   id: string;
@@ -622,5 +624,3 @@ export interface Manifest {
   eta?: Date;
   timestamp: Date;
 }
-
-    

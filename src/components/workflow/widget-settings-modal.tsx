@@ -1,4 +1,5 @@
 
+
 "use client"
 
 import type React from "react"
@@ -63,7 +64,7 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIcon
   }, [widget])
   
    useEffect(() => {
-    if (open && firestore && widget.type === 'switch-panel') {
+    if (open && firestore && (widget.type === 'switch-panel' || widget.type === 'workflow')) {
       getWorkflows(firestore).then(workflows => {
         setAvailableWorkflows(workflows);
       });
@@ -94,6 +95,28 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIcon
 
   const renderWidgetSpecificSettings = () => {
     switch (widget.type) {
+      case "workflow":
+        return (
+          <div className="space-y-4">
+            <div className="space-y-2">
+                <Label>Workflow to Start</Label>
+                <Select value={settings.workflowId || ''} onValueChange={(value) => setSettings({ ...settings, workflowId: value })}>
+                    <SelectTrigger><SelectValue placeholder="Select workflow..." /></SelectTrigger>
+                    <SelectContent>
+                        {availableWorkflows.map(w => <SelectItem key={w.id} value={w.id}>{w.name}</SelectItem>)}
+                    </SelectContent>
+                </Select>
+            </div>
+            <div className="space-y-2">
+                <Label>Button Text</Label>
+                <Input
+                    value={settings.buttonText || "Start Workflow"}
+                    onChange={(e) => setSettings({ ...settings, buttonText: e.target.value })}
+                    placeholder="e.g., Start Inspection"
+                />
+            </div>
+          </div>
+        )
       case "smart-rack":
         return (
             <div className="space-y-4">
@@ -1789,5 +1812,3 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIcon
     </Dialog>
   )
 }
-
-    

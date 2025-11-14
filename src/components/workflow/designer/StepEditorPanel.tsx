@@ -68,7 +68,7 @@ import { useToast } from '@/hooks/use-toast';
 import { ManifestsWidget } from '@/components/widgets/ManifestsWidget';
 import { PhotoGallery } from '@/components/widgets/PhotoGallery';
 import { AudioRecorder } from '@/components/widgets/AudioRecorder';
-import SmartRackWidget from '@/components/widgets/SmartRackWidget';
+import { SmartRackWidget } from '@/components/widgets/SmartRackWidget';
 import { SealVerificationWidget } from '@/components/widgets/SealVerificationWidget';
 
 const DeliveryOrderCaptureWidget = lazy(() => import('@/components/widgets/DeliveryOrderCaptureWidget').then(m => ({ default: m.DeliveryOrderCaptureWidget })));
@@ -1062,10 +1062,10 @@ function MilestoneSettings({ selectedStep, selectedStepIndex, workflowSteps, han
                                     <div className="space-y-2">
                                         <Label className="text-xs">Target Location Widget</Label>
                                         <Select value={milestone.trigger.targetLocationWidgetId || ''} onValueChange={(value) => handleTriggerDetailChange(index, { targetLocationWidgetId: value })}>
-                                            <SelectTrigger><SelectValue placeholder="Select location widget..."/></SelectTrigger>
+                                            <SelectTrigger><SelectValue placeholder="Select location widget from a step..."/></SelectTrigger>
                                             <SelectContent>
                                                 {previousLocationWidgets.map(w => (
-                                                    <SelectItem key={w.id} value={w.id}>{w.label}</SelectItem>
+                                                    <SelectItem key={w.id} value={w.id}>{w.label} (from step: {w.stepName})</SelectItem>
                                                 ))}
                                             </SelectContent>
                                         </Select>
@@ -1114,5 +1114,3 @@ function MilestoneSettings({ selectedStep, selectedStepIndex, workflowSteps, han
       </>
     )
   }
-
-    

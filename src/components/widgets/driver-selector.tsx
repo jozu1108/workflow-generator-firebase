@@ -20,6 +20,8 @@ import type { Driver, Carrier } from "@/lib/definitions"
 import { useToast } from "@/hooks/use-toast"
 import { LicenseScanner } from "./license-scanner"
 import { SelectorWrapper, SelectorDisplayMode } from "./selector-wrapper"
+import { useCollection, useFirestore, useMemoFirebase } from "@/firebase"
+import { addDoc, collection } from 'firebase/firestore'
 
 
 interface DriverSelectorProps {
@@ -38,93 +40,12 @@ interface DriverSelectorProps {
   }
 }
 
-// Mock driver data
-const initialDrivers: Driver[] = [
-  {
-    id: "DRV-001",
-    name: "John Smith",
-    licenseNumber: "CDL-123456",
-    phone: "555-0101",
-    email: "john.smith@email.com",
-    employmentType: "company",
-    carriers: ["CAR-001"], // Works for FedEx
-    status: "available",
-    cdlClass: "A",
-  },
-  {
-    id: "DRV-002",
-    name: "Sarah Johnson",
-    licenseNumber: "CDL-234567",
-    phone: "555-0102",
-    email: "sarah.j@email.com",
-    employmentType: "freelance",
-    carriers: ["CAR-001", "CAR-002", "CAR-003"], // Works for multiple carriers
-    status: "available",
-    cdlClass: "A",
-  },
-  {
-    id: "DRV-003",
-    name: "Mike Williams",
-    licenseNumber: "CDL-345678",
-    phone: "555-0103",
-    email: "mike.w@email.com",
-    employmentType: "company",
-    carriers: ["CAR-002"], // Works for UPS
-    status: "on-duty",
-    cdlClass: "B",
-  },
-  {
-    id: "DRV-004",
-    name: "Emily Davis",
-    licenseNumber: "CDL-456789",
-    phone: "555-0104",
-    email: "emily.d@email.com",
-    employmentType: "freelance",
-    carriers: ["CAR-003", "CAR-004", "CAR-005"],
-    status: "available",
-    cdlClass: "A",
-  },
-  {
-    id: "DRV-005",
-    name: "Robert Brown",
-    licenseNumber: "CDL-567890",
-    phone: "555-0105",
-    email: "robert.b@email.com",
-    employmentType: "company",
-    carriers: ["CAR-004"], // Works for J.B. Hunt
-    status: "available",
-    cdlClass: "A",
-  },
-  {
-    id: "DRV-006",
-    name: "Lisa Martinez",
-    licenseNumber: "CDL-678901",
-    phone: "555-0106",
-    email: "lisa.m@email.com",
-    employmentType: "freelance",
-    carriers: ["CAR-001", "CAR-005", "CAR-006"],
-    status: "off-duty",
-    cdlClass: "B",
-  },
-  {
-    id: "DRV-007",
-    name: "David Wilson",
-    licenseNumber: "CDL-789012",
-    phone: "555-0107",
-    email: "david.w@email.com",
-    employmentType: "company",
-    carriers: ["CAR-007"], // Works for Schneider National
-    status: "available",
-    cdlClass: "A",
-  },
-]
-
 export function DriverSelector({ value, onChange, label = "Driver", required, selectedCarrier, settings }: DriverSelectorProps) {
   const [open, setOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState("")
   const [filterType, setFilterType] = useState<string>("all")
-  const [drivers, setDrivers] = useState<Driver[]>(initialDrivers)
   const { toast } = useToast()
+  const firestore = useFirestore();
 
   const [showLicenseScanner, setShowLicenseScanner] = useState(false)
  
@@ -134,16 +55,22 @@ export function DriverSelector({ value, onChange, label = "Driver", required, se
     }
   }, [settings?.autoOpen, settings?.isDesignerPreview]);
 
-  const filteredDrivers = drivers.filter((driver) => {
+  const driversQuery = useMemoFirebase(() => 
+    firestore ? collection(firestore, 'drivers') : null, 
+    [firestore]
+  );
+  const { data: drivers, forceUpdate } = useCollection<Driver>(driversQuery);
+
+  const filteredDrivers = (drivers || []).filter((driver) => {
     const matchesSearch =
       driver.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       driver.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      driver.licenseNumber.toLowerCase().includes(searchQuery.toLowerCase())
+      (driver.licenseNumber && driver.licenseNumber.toLowerCase().includes(searchQuery.toLowerCase()));
 
     const matchesType = filterType === "all" || driver.employmentType === filterType
 
     // Filter by selected carrier if provided
-    const matchesCarrier = !selectedCarrier || driver.carriers.includes(selectedCarrier.id)
+    const matchesCarrier = !selectedCarrier || (driver.carriers && driver.carriers.includes(selectedCarrier.id))
 
     const isAvailable = driver.status === "available" || driver.status === "on-duty"
 
@@ -158,11 +85,10 @@ export function DriverSelector({ value, onChange, label = "Driver", required, se
     setSearchQuery("")
   }
 
-  const handleAddNew = () => {
-    if (!searchQuery.trim()) return
+  const handleAddNew = async () => {
+    if (!searchQuery.trim() || !firestore) return
 
-    const newDriver: Driver = {
-      id: `DRV-${String(drivers.length + 1).padStart(3, "0")}`,
+    const newDriverData: Omit<Driver, 'id'> = {
       name: searchQuery.trim(),
       licenseNumber: "CDL-NEW",
       phone: "",
@@ -172,10 +98,13 @@ export function DriverSelector({ value, onChange, label = "Driver", required, se
       status: "available",
     }
 
-    setDrivers([...drivers, newDriver])
-    onChange(newDriver)
+    const docRef = await addDoc(collection(firestore, 'drivers'), newDriverData);
+    const newDriverWithId = { ...newDriverData, id: docRef.id };
+
+    onChange(newDriverWithId as Driver)
     setOpen(false)
     setSearchQuery("")
+    forceUpdate(); // Re-fetch drivers to include the new one
   }
 
   const getStatusColor = (status: string) => {
@@ -198,14 +127,13 @@ export function DriverSelector({ value, onChange, label = "Driver", required, se
   }
   
 
-  const handleLicenseScanned = (licenseData: any) => {
-    if (!licenseData) {
+  const handleLicenseScanned = async (licenseData: any) => {
+    if (!licenseData || !firestore) {
       setShowLicenseScanner(false);
       return;
     };
     
-    const newDriver: Driver = {
-      id: `DRV-${String(drivers.length + 1).padStart(3, "0")}`,
+    const newDriverData: Omit<Driver, 'id'> = {
       name: licenseData.fullName,
       licenseNumber: licenseData.licenseNumber,
       phone: "",
@@ -219,9 +147,12 @@ export function DriverSelector({ value, onChange, label = "Driver", required, se
       licenseExpiration: licenseData.expirationDate,
       licensePhoto: licenseData.photo,
     }
+    
+    const docRef = await addDoc(collection(firestore, 'drivers'), newDriverData);
+    const newDriverWithId = { ...newDriverData, id: docRef.id };
+    onChange(newDriverWithId as Driver);
+    forceUpdate();
 
-    setDrivers([...drivers, newDriver])
-    onChange(newDriver)
     setShowLicenseScanner(false)
     setOpen(false)
 
@@ -416,3 +347,5 @@ export function DriverSelector({ value, onChange, label = "Driver", required, se
     </div>
   )
 }
+
+    

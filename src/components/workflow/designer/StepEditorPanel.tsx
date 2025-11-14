@@ -21,7 +21,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Switch } from "@/components/ui/switch";
-import { Edit3, Eye, LayoutTemplate, Milestone, Settings2, Braces, GripVertical, Move, Trash2, PlusCircle, ChevronDown, Check, Smartphone, Tablet, HardDrive, Plus } from "lucide-react";
+import { Edit3, Eye, LayoutTemplate, Milestone, Settings2, Braces, GripVertical, Move, Trash2, PlusCircle, ChevronDown, Check, Smartphone, Tablet, HardDrive, Plus, ChevronsUpDown } from "lucide-react";
 
 import { WorkflowExecutor } from "@/components/workflow/workflow-executor";
 import { MobileDeviceFrame } from "@/components/mobile-device-frame";
@@ -29,6 +29,7 @@ import { WidgetSelectorModal } from "@/components/workflow/widget-selector-modal
 import { WidgetSettingsModal } from "@/components/workflow/widget-settings-modal";
 import { MilestoneDialog } from "@/app/(app)/management/milestones/MilestoneDialog";
 import { ChecklistItemDialog } from '@/app/(app)/management/checklists/ChecklistItemDialog';
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 
 
 import type { Workflow, WorkflowStep, StepWidget, MilestoneDefinition, Task, Milestone as GlobalMilestone, MilestoneTrigger, WidgetType, ChecklistItem } from "@/lib/definitions";
@@ -36,6 +37,7 @@ import { useCollection, useFirestore, useMemoFirebase } from "@/firebase";
 import { collection, setDoc } from 'firebase/firestore';
 import { v4 as uuidv4 } from 'uuid';
 import { uploadImage } from '@/lib/image-upload';
+import { cn } from '@/lib/utils';
 
 import { CameraCapture } from "@/components/widgets/camera-capture";
 import { BarcodeScanner } from "@/components/widgets/barcode-scanner";
@@ -64,6 +66,10 @@ import { IconPicker } from "@/components/workflow/IconPicker"
 import { SwitchPanel } from "@/components/widgets/SwitchPanel"
 import { useToast } from '@/hooks/use-toast';
 import { ManifestsWidget } from '@/components/widgets/ManifestsWidget';
+import { PhotoGallery } from '@/components/widgets/PhotoGallery';
+import { AudioRecorder } from '@/components/widgets/AudioRecorder';
+import SmartRackWidget from '@/components/widgets/SmartRackWidget';
+import { SealVerificationWidget } from '@/components/widgets/SealVerificationWidget';
 
 const DeliveryOrderCaptureWidget = lazy(() => import('@/components/widgets/DeliveryOrderCaptureWidget').then(m => ({ default: m.DeliveryOrderCaptureWidget })));
 
@@ -543,6 +549,14 @@ function SortableWidgetCard({
   
   
       switch (widget.type) {
+        case "seal-verification":
+          return <SealVerificationWidget value={null} onChange={dummyOnChange} />;
+        case "smart-rack":
+          return <SmartRackWidget />;
+        case "audioRecorder":
+          return <AudioRecorder onChange={() => {}} />;
+        case "photoGallery":
+          return <PhotoGallery value={[]} />;
         case "switch-panel":
           return <SwitchPanel onAction={() => {}} settings={widget.settings} />;
         case "step-header":
@@ -803,6 +817,7 @@ function MilestoneSettings({ selectedStep, selectedStepIndex, workflowSteps, han
     const firestore = useFirestore();
     const [milestoneDialogOpen, setMilestoneDialogOpen] = useState(false);
     const [pendingMilestoneData, setPendingMilestoneData] = useState<{ stepIndex: number; milestoneIndex: number } | null>(null);
+    const [milestoneComboboxOpen, setMilestoneComboboxOpen] = useState(false);
 
     const milestonesQuery = useMemoFirebase(() =>
         firestore ? collection(firestore, 'milestones') : null,
@@ -817,6 +832,18 @@ function MilestoneSettings({ selectedStep, selectedStepIndex, workflowSteps, han
         .slice(0, selectedStepIndex)
         .flatMap(s => s.widgets)
         .filter(w => w.type === 'location');
+    
+    const groupedMilestones = React.useMemo(() => {
+        if (!globalMilestones) return {};
+        return globalMilestones.reduce((acc, milestone) => {
+            const group = milestone.event || 'Uncategorized';
+            if (!acc[group]) {
+                acc[group] = [];
+            }
+            acc[group].push(milestone);
+            return acc;
+        }, {} as Record<string, GlobalMilestone[]>);
+    }, [globalMilestones]);
 
     const handleAddMilestone = () => {
         const newMilestone: MilestoneDefinition = {
@@ -837,6 +864,7 @@ function MilestoneSettings({ selectedStep, selectedStepIndex, workflowSteps, han
     };
 
     const handleSelectGlobalMilestone = (index: number, milestoneId: string) => {
+        setMilestoneComboboxOpen(false);
         if (milestoneId === 'new-milestone') {
             setPendingMilestoneData({ stepIndex: selectedStepIndex, milestoneIndex: index });
             setMilestoneDialogOpen(true);
@@ -950,22 +978,42 @@ function MilestoneSettings({ selectedStep, selectedStepIndex, workflowSteps, han
                                 </Button>
                             </div>
                            
-                            <Select value={globalMilestones?.find(m => m.code === milestone.code)?.id || ''} onValueChange={(value) => handleSelectGlobalMilestone(index, value)}>
-                                <SelectTrigger><SelectValue placeholder="Select a pre-defined milestone..." /></SelectTrigger>
-                                <SelectContent>
-                                    {globalMilestones?.map(m => (
-                                        <SelectItem key={m.id} value={m.id}>
-                                            <div className="flex items-center gap-2">
-                                                <span>{m.icon || '🚩'}</span>
-                                                <span>{m.name} ({m.code})</span>
-                                            </div>
-                                        </SelectItem>
-                                    ))}
-                                    <SelectItem value="new-milestone" className="text-primary">
-                                        + Create New Milestone...
-                                    </SelectItem>
-                                </SelectContent>
-                            </Select>
+                             <Popover open={milestoneComboboxOpen} onOpenChange={setMilestoneComboboxOpen}>
+                                <PopoverTrigger asChild>
+                                    <Button variant="outline" role="combobox" aria-expanded={milestoneComboboxOpen} className="w-full justify-between">
+                                    {milestone.code ? globalMilestones?.find(m => m.code === milestone.code)?.name : "Select a pre-defined milestone..."}
+                                    <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                                    </Button>
+                                </PopoverTrigger>
+                                <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
+                                    <Command>
+                                    <CommandInput placeholder="Search milestones..." />
+                                    <CommandList>
+                                        <CommandEmpty>No milestone found.</CommandEmpty>
+                                        <CommandGroup>
+                                             <CommandItem onSelect={() => handleSelectGlobalMilestone(index, 'new-milestone')}>
+                                                <PlusCircle className="mr-2 h-4 w-4" />
+                                                Create New Milestone
+                                            </CommandItem>
+                                        </CommandGroup>
+                                        {Object.entries(groupedMilestones).map(([group, milestones]) => (
+                                        <CommandGroup key={group} heading={group}>
+                                            {milestones.map(m => (
+                                            <CommandItem
+                                                key={m.id}
+                                                value={`${m.name} ${m.code}`}
+                                                onSelect={() => handleSelectGlobalMilestone(index, m.id)}
+                                            >
+                                                <Check className={cn("mr-2 h-4 w-4", milestone.code === m.code ? "opacity-100" : "opacity-0")} />
+                                                {m.name} ({m.code})
+                                            </CommandItem>
+                                            ))}
+                                        </CommandGroup>
+                                        ))}
+                                    </CommandList>
+                                    </Command>
+                                </PopoverContent>
+                            </Popover>
 
                             <div className="space-y-2">
                                 <Label className="text-xs">Trigger</Label>
@@ -1066,3 +1114,5 @@ function MilestoneSettings({ selectedStep, selectedStepIndex, workflowSteps, han
       </>
     )
   }
+
+    

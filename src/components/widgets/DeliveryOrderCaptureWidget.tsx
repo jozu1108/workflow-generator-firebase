@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { processDeliveryOrder, type DeliveryOrderState } from '@/app/(app)/delivery-order/actions';
@@ -29,6 +30,21 @@ const deliveryOrderImage = PlaceHolderImages.find(img => img.id === 'packing-sli
 const initialState: DeliveryOrderState = {};
 
 const formSchema = z.object({}); // Dynamic schema
+
+const fieldOrder = [
+    'carrierName',
+    'proNumber',
+    'bolNumber',
+    'poNumber',
+    'packageCount',
+    'totalWeight',
+    'shipperName',
+    'consigneeName',
+    'shipperAddress',
+    'consigneeAddress',
+    'goodsDescription',
+];
+
 
 export function DeliveryOrderCaptureWidget({ value, onChange, label, onConfirm }: { value: any, onChange: (v: any) => void, label?: string, onConfirm?: () => void }) {
   const [state, formAction] = useActionState(processDeliveryOrder, initialState);
@@ -199,9 +215,13 @@ export function DeliveryOrderCaptureWidget({ value, onChange, label, onConfirm }
                         </AlertDescription>
                     </Alert>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        {Object.entries(state.fields).map(([key, value]) => {
+                        {fieldOrder.map((key) => {
+                            if (!state.fields || !(key in state.fields)) return null;
+
                              const label = key.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase());
+                             const value = state.fields[key as keyof typeof state.fields];
                              const isTextArea = key.toLowerCase().includes('address') || key.toLowerCase().includes('description');
+                             
                              return (
                                 <FormField
                                     key={key}

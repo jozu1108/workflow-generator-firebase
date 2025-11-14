@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useMemo } from 'react';
@@ -90,6 +91,7 @@ import {
   YAxis,
   CartesianGrid
 } from "recharts"
+import { Separator } from '@/components/ui/separator';
 
 
 const mockRackData = {

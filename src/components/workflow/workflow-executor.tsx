@@ -30,7 +30,7 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { ChevronLeft, ChevronRight, Check, X, Edit3 } from "lucide-react"
+import { ChevronLeft, ChevronRight, Check, X, Edit3, PlayCircle } from "lucide-react"
 import { CarrierSelector } from "@/components/widgets/carrier-selector"
 import { DriverSelector } from "@/components/widgets/driver-selector"
 import { PhotoIDVerification } from "@/components/widgets/photo-id-verification"
@@ -336,6 +336,17 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, onStepChange,
     const onChangeHandler = isDialog ? handleDialogWidgetChange : (value: any) => handleFieldChange(widget.id, value);
 
     switch (widget.type) {
+      case "workflow":
+        return (
+            <Button
+                onClick={() => handleSwitchPanelAction({ type: 'jumpToWorkflow', workflowId: widget.settings?.workflowId })}
+                disabled={!widget.settings?.workflowId}
+                className="w-full"
+            >
+                <PlayCircle className="mr-2 h-4 w-4" />
+                {widget.settings?.buttonText || "Start Workflow"}
+            </Button>
+        );
       case "smart-rack":
         return <SmartRackWidget jetsonData={widgetValue}/>;
       case "seal-verification":

@@ -15,6 +15,7 @@ import { type ChecklistItem, type ChecklistValue } from '@/lib/definitions';
 import { cn } from '@/lib/utils';
 import Image from 'next/image';
 import { SelectorWrapper, type SelectorDisplayMode } from './selector-wrapper';
+import { Badge } from '@/components/ui/badge';
 
 interface ChecklistProps {
   value: ChecklistValue;
@@ -23,6 +24,8 @@ interface ChecklistProps {
   settings: {
     items?: ChecklistItem[];
     displayMode?: 'inline' | SelectorDisplayMode;
+    autoOpen?: boolean;
+    isDesignerPreview?: boolean;
   };
   isEditable?: boolean;
   onEditItem?: (item: ChecklistItem) => void;
@@ -274,7 +277,7 @@ export function Checklist({
                     {completedCount} / {items.length} completed
                 </Badge>
             </Button>
-            <SelectorWrapper open={open} onOpenChange={setOpen} title={label} description="Complete all required items." displayMode={displayMode} icon={<ListChecks className="h-5 w-5 text-primary"/>}>
+            <SelectorWrapper open={open} onOpenChange={setOpen} title={label || 'Checklist'} description="Complete all required items." displayMode={displayMode} icon={<ListChecks className="h-5 w-5 text-primary"/>}>
                 <ChecklistContent />
             </SelectorWrapper>
         </div>

@@ -1042,6 +1042,16 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIcon
                 Show License Information
               </Label>
             </div>
+            <div className="flex items-center gap-2">
+                <Switch
+                    id="enable-license-scan"
+                    checked={settings.enableLicenseScan || false}
+                    onCheckedChange={(checked) => setSettings({ ...settings, enableLicenseScan: checked })}
+                />
+                <Label htmlFor="enable-license-scan" className="text-sm cursor-pointer">
+                    Enable License Scanning
+                </Label>
+            </div>
           </div>
         )
 
@@ -1779,3 +1789,5 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIcon
     </Dialog>
   )
 }
+
+    

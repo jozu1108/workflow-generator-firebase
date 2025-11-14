@@ -36,6 +36,7 @@ interface DriverSelectorProps {
     fullScreen?: boolean;
     inline?: boolean;
     isDesignerPreview?: boolean;
+    enableLicenseScan?: boolean;
     [key: string]: any;
   }
 }
@@ -321,6 +322,12 @@ export function DriverSelector({ value, onChange, label = "Driver", required, se
               </Button>
           )}
 
+          {settings?.enableLicenseScan && (
+             <Button variant="outline" size="icon" className="h-12 w-12 flex-shrink-0" onClick={() => setShowLicenseScanner(true)}>
+                <ScanLine className="h-5 w-5" />
+            </Button>
+          )}
+
           <SelectorWrapper
             open={open}
             onOpenChange={setOpen}
@@ -343,3 +350,5 @@ export function DriverSelector({ value, onChange, label = "Driver", required, se
     </div>
   )
 }
+
+    

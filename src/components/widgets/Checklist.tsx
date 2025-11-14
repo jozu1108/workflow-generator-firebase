@@ -3,7 +3,7 @@
 
 import * as React from 'react';
 import { useState, useMemo, useEffect } from 'react';
-import { Check, Edit, MessageSquare, Plus, Link as LinkIcon, Play, ListChecks, Camera, PenSquare, ScanLine, Copy } from 'lucide-react';
+import { Check, Edit, MessageSquare, Plus, Link as LinkIcon, Play, ListChecks, Camera, PenSquare, ScanLine, Copy, Trash2 } from 'lucide-react';
 
 import { Progress } from '@/components/ui/progress';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -37,6 +37,7 @@ interface ChecklistProps {
   isEditable?: boolean;
   onEditItem?: (item: ChecklistItem) => void;
   onDuplicateItem?: (item: ChecklistItem) => void;
+  onDeleteItem?: (itemId: string) => void;
 }
 
 export function Checklist({
@@ -47,6 +48,7 @@ export function Checklist({
   isEditable = false,
   onEditItem,
   onDuplicateItem,
+  onDeleteItem
 }: ChecklistProps) {
   const { items = [], displayMode = 'inline', sheetSide = 'bottom' } = settings || {};
   const [open, setOpen] = useState(false);
@@ -210,6 +212,16 @@ export function Checklist({
                         onClick={() => onEditItem(item)}
                       >
                         <Edit className="h-4 w-4" />
+                      </Button>
+                    )}
+                     {isEditable && onDeleteItem && (
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8 flex-shrink-0 text-destructive hover:text-destructive"
+                        onClick={() => onDeleteItem(item.id)}
+                      >
+                        <Trash2 className="h-4 w-4" />
                       </Button>
                     )}
                     <Popover

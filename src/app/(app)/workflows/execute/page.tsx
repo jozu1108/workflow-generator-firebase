@@ -97,7 +97,7 @@ function ExecutePageComponent() {
             steps: data.stepData,
         },
         milestoneHistory: data.milestoneHistory,
-        sourceImageUrl: sourceImageUrl,
+        ...(sourceImageUrl && { sourceImageUrl }), // Conditionally add the field
     };
 
     try {

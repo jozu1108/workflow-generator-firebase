@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
@@ -8,7 +9,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Mic, Pause, Play, Trash2, Loader2, Save, AlertCircle, RefreshCw } from 'lucide-react';
 import { transcribeAudio } from '@/ai/flows/transcribe-audio-flow';
-import { uploadFileAction } from '@/app/(app)/actions/upload-actions';
+import { uploadImage } from '@/lib/image-upload';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 
@@ -98,17 +99,12 @@ export function AudioRecorder({ value, onChange, label = "Audio Memo" }: AudioRe
     setIsProcessing(true);
     
     try {
-        const formData = new FormData();
-        formData.append('file', audioBlob, 'audio.webm');
-        formData.append('path', 'audio-memos');
+        const audioFile = new File([audioBlob], "audio.webm", { type: 'audio/webm' });
+        const uploadedUrl = await uploadImage(audioFile, 'audio-memos');
 
-        const uploadResult = await uploadFileAction(formData);
-
-        if (uploadResult.error || !uploadResult.downloadURL) {
-            throw new Error(uploadResult.error || 'Upload failed');
+        if (!uploadedUrl) {
+            throw new Error('Upload failed and did not return a URL.');
         }
-
-        const uploadedUrl = uploadResult.downloadURL;
         
         toast({ title: "Transcribing audio...", description: "This may take a moment." });
 

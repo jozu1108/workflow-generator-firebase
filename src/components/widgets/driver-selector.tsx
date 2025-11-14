@@ -1,4 +1,5 @@
 
+
 "use client"
 
 import { useState, useRef, useEffect } from "react"
@@ -60,7 +61,7 @@ export function DriverSelector({ value, onChange, label = "Driver", required, se
     firestore ? collection(firestore, 'drivers') : null, 
     [firestore]
   );
-  const { data: drivers, forceUpdate } = useCollection<Driver>(driversQuery);
+  const { data: drivers } = useCollection<Driver>(driversQuery);
 
   const filteredDrivers = (drivers || []).filter((driver) => {
     const matchesSearch =
@@ -104,7 +105,6 @@ export function DriverSelector({ value, onChange, label = "Driver", required, se
     onChange(newDriverWithId as Driver)
     setOpen(false)
     setSearchQuery("")
-    forceUpdate(); // Re-fetch drivers to include the new one
   }
 
   const getStatusColor = (status: string) => {
@@ -151,7 +151,6 @@ export function DriverSelector({ value, onChange, label = "Driver", required, se
     const docRef = await addDoc(collection(firestore, 'drivers'), newDriverData);
     const newDriverWithId = { ...newDriverData, id: docRef.id };
     onChange(newDriverWithId as Driver);
-    forceUpdate();
 
     setShowLicenseScanner(false)
     setOpen(false)

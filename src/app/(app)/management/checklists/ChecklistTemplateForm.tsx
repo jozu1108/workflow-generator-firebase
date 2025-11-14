@@ -152,11 +152,11 @@ export function ChecklistTemplateForm({ template, onSuccess, onCancel }: Checkli
                                 </div>
                                 <div className="space-y-2">
                                     <Label htmlFor={`action-label-${index}`}>Action Button Label</Label>
-                                    <Input id={`action-label-${index}`} value={field.action?.label || ''} onChange={(e) => update(index, {...field, action: {...field.action, type: 'workflow', label: e.target.value}})} />
+                                    <Input id={`action-label-${index}`} value={field.action?.label || ''} onChange={(e) => update(index, {...field, action: {...(field.action || { type: 'workflow', workflowId: ''}), label: e.target.value}})} />
                                 </div>
                                  <div className="space-y-2">
                                     <Label htmlFor={`action-workflow-${index}`}>Workflow</Label>
-                                    <Select value={field.action?.workflowId || ''} onValueChange={(value) => update(index, {...field, action: {...field.action, type: 'workflow', workflowId: value, label: field.action?.label || 'Start Workflow'}})}>
+                                    <Select value={field.action?.workflowId || ''} onValueChange={(value) => update(index, {...field, action: { ...(field.action || { label: 'Start Workflow' }), type: 'workflow', workflowId: value}})}>
                                         <SelectTrigger><SelectValue placeholder="Select a workflow..." /></SelectTrigger>
                                         <SelectContent>
                                             {workflows.map(wf => (

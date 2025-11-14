@@ -9,10 +9,10 @@
  */
 
 import { ai } from '@/ai/genkit';
-import { z } from 'genkit';
+import { z } from 'zod';
 import { v4 as uuidv4 } from 'uuid';
 
-export const GenerateChecklistItemsInputSchema = z.object({
+const GenerateChecklistItemsInputSchema = z.object({
   topic: z.string().describe('The topic for the checklist, e.g., "forklift safety inspection" or "receiving perishable goods".'),
 });
 
@@ -22,16 +22,12 @@ const GeneratedChecklistItemSchema = z.object({
     category: z.enum(['Safety', 'Quality', 'Receiving', 'Shipping', 'Maintenance', 'Operations', 'Custom']).describe("A suggested category for the checklist item.")
 });
 
-export const GenerateChecklistItemsOutputSchema = z.object({
+const GenerateChecklistItemsOutputSchema = z.object({
   items: z.array(GeneratedChecklistItemSchema).describe('An array of generated checklist items.'),
 });
 
 export type GenerateChecklistItemsInput = z.infer<typeof GenerateChecklistItemsInputSchema>;
 export type GenerateChecklistItemsOutput = z.infer<typeof GenerateChecklistItemsOutputSchema>;
-
-export async function generateChecklistItems(input: GenerateChecklistItemsInput): Promise<GenerateChecklistItemsOutput> {
-  return generateChecklistItemsFlow(input);
-}
 
 const prompt = ai.definePrompt({
   name: 'generateChecklistItemsPrompt',
@@ -59,3 +55,7 @@ const generateChecklistItemsFlow = ai.defineFlow(
     return output || { items: [] };
   }
 );
+
+export async function generateChecklistItems(input: GenerateChecklistItemsInput): Promise<GenerateChecklistItemsOutput> {
+  return generateChecklistItemsFlow(input);
+}

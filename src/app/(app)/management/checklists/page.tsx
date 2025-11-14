@@ -2,7 +2,7 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import { Plus, Search, ListChecks as ListChecksIcon, Filter, Trash2, ChevronDown, Edit, Wand2 } from 'lucide-react';
+import { Plus, Search, ListChecks as ListChecksIcon, Filter, Trash2, ChevronDown } from 'lucide-react';
 import { Header } from '@/components/common/Header';
 import { Button } from '@/components/ui/button';
 import {
@@ -155,8 +155,8 @@ export default function ChecklistTemplatesPage() {
                 {filteredTemplates.map(template => (
                   <AccordionItem key={template.id} value={template.id} className="border-none">
                     <Card className="overflow-hidden">
-                        <AccordionTrigger className="p-4 hover:bg-accent/50 [&[data-state=open]]:bg-accent/50 [&[data-state=open]>div>svg]:rotate-180">
-                             <div className="flex items-center gap-4 text-left">
+                        <AccordionTrigger className="p-4 hover:bg-accent/50 [&[data-state=open]]:bg-accent/50">
+                             <div className="flex items-center gap-4 text-left flex-1">
                                 <div className="p-3 bg-primary/10 rounded-lg text-primary text-2xl flex items-center justify-center h-12 w-12">
                                     <ListChecksIcon className="h-6 w-6" />
                                 </div>
@@ -166,7 +166,6 @@ export default function ChecklistTemplatesPage() {
                                 </div>
                                 <Badge variant="outline">{template.category}</Badge>
                             </div>
-                            <ChevronDown className="h-5 w-5 text-muted-foreground transition-transform duration-200" />
                         </AccordionTrigger>
                         <AccordionContent>
                            <div className="px-6 pb-6 border-t">

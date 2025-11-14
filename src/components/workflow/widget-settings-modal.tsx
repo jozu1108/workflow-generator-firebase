@@ -1156,6 +1156,19 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIcon
                 </AccordionItem>
               </Accordion>
             )}
+
+            <div className="space-y-2">
+              <Label>Display Mode</Label>
+              <Select value={settings.displayMode || 'inline'} onValueChange={(value) => setSettings({ ...settings, displayMode: value })}>
+                  <SelectTrigger><SelectValue/></SelectTrigger>
+                  <SelectContent>
+                      <SelectItem value="inline">Inline</SelectItem>
+                      <SelectItem value="modal">Modal</SelectItem>
+                      <SelectItem value="bottom-sheet">Bottom Sheet</SelectItem>
+                  </SelectContent>
+              </Select>
+            </div>
+
           </div>
         );
 

@@ -34,7 +34,7 @@ import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, Command
 
 import type { Workflow, WorkflowStep, StepWidget, MilestoneDefinition, Task, Milestone as GlobalMilestone, MilestoneTrigger, WidgetType, ChecklistItem } from "@/lib/definitions";
 import { useCollection, useFirestore, useMemoFirebase } from "@/firebase";
-import { collection, setDoc } from 'firebase/firestore';
+import { collection, setDoc } from "firebase/firestore";
 import { v4 as uuidv4 } from 'uuid';
 import { uploadImage } from '@/lib/image-upload';
 import { cn } from '@/lib/utils';
@@ -122,11 +122,13 @@ export function StepEditorPanel({ workflow, selectedStepIndex, onUpdateWorkflow 
         if (selectedStepIndex === null) return;
         const file = e.target.files?.[0];
         if (file) {
-          console.log(`[handleStepIconUpload] File selected for step ${selectedStepIndex}:`, file.name);
           try {
             const downloadURL = await uploadImage(file, 'step-icons');
-            console.log(`[handleStepIconUpload] Upload success for step, URL:`, downloadURL);
             handleUpdateStep(selectedStepIndex, { icon: downloadURL });
+            toast({
+                title: 'Icon Uploaded',
+                description: 'The step icon has been updated.',
+            });
           } catch (error) {
             console.error("Step icon upload failed:", error);
             toast({
@@ -142,13 +144,15 @@ export function StepEditorPanel({ workflow, selectedStepIndex, onUpdateWorkflow 
         if (selectedWidgetIndex === null || selectedStepIndex === null) return;
         const file = e.target.files?.[0];
         if (file) {
-          console.log(`[handleWidgetIconUpload] File selected for widget ${selectedWidgetIndex}:`, file.name);
           try {
             const downloadURL = await uploadImage(file, 'widget-icons');
-            console.log(`[handleWidgetIconUpload] Upload success for widget, URL:`, downloadURL);
             const currentWidget = workflow.steps[selectedStepIndex].widgets[selectedWidgetIndex];
             const updatedSettings = { ...currentWidget.settings, icon: downloadURL };
             handleUpdateWidget(selectedWidgetIndex, { settings: updatedSettings });
+            toast({
+                title: 'Icon Uploaded',
+                description: 'The widget icon has been updated.',
+            });
           } catch (error) {
             console.error("Widget icon upload failed:", error);
             toast({
@@ -549,14 +553,10 @@ function SortableWidgetCard({
   
   
       switch (widget.type) {
+        case "smart-rack":
+          return <SmartRackWidget jetsonData={null} />;
         case "seal-verification":
           return <SealVerificationWidget value={null} onChange={dummyOnChange} />;
-        case "smart-rack":
-          return <SmartRackWidget />;
-        case "audioRecorder":
-          return <AudioRecorder onChange={() => {}} />;
-        case "photoGallery":
-          return <PhotoGallery value={[]} />;
         case "switch-panel":
           return <SwitchPanel onAction={() => {}} settings={widget.settings} />;
         case "step-header":
@@ -724,6 +724,10 @@ function SortableWidgetCard({
             return <div>Route Map Preview</div>;
         case "manifests":
             return <ManifestsWidget />;
+        case 'photoGallery':
+            return <PhotoGallery value={[]} />;
+        case 'audioRecorder':
+            return <AudioRecorder onChange={() => {}} />;
         default:
           return (
             <div className="p-3 text-center text-sm text-muted-foreground">

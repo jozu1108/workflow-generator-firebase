@@ -19,6 +19,10 @@ export function IconPicker({ value, onChange, onIconUpload, uploadInputId }: Ico
   const handleRemoveIcon = (e: React.MouseEvent) => {
     e.stopPropagation();
     onChange('');
+    // Also clear the file input
+    if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+    }
   }
 
   return (

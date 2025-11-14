@@ -2,7 +2,7 @@
 
 'use client';
 
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useState, useCallback } from "react";
 import { useSearchParams } from "next/navigation";
 import { Header } from "@/components/common/Header";
 import { WorkflowExecutor } from "@/components/workflow/workflow-executor";
@@ -66,13 +66,13 @@ function ExecutePageComponent() {
     const placeholderBranchId = "north-america-division";
     const placeholderWarehouseId = "jfk-international-hub";
 
-    // Find the source image URL from the step data
+    // Find the source image URL from any widget in the step data
     let sourceImageUrl: string | undefined = undefined;
     for (const stepId in data.stepData) {
         const step = data.stepData[stepId];
         for (const widgetId in step) {
             const widgetData = step[widgetId];
-            if (typeof widgetData === 'object' && widgetData !== null && 'sourceImageUrl' in widgetData) {
+            if (typeof widgetData === 'object' && widgetData !== null && 'sourceImageUrl' in widgetData && typeof widgetData.sourceImageUrl === 'string') {
                 sourceImageUrl = widgetData.sourceImageUrl;
                 break;
             }
@@ -239,6 +239,7 @@ function ExecutePageComponent() {
               onComplete={handleComplete}
               onCancel={handleCancel}
               inlineSelectors={true}
+              isPreview={isPreview}
               onStepChange={setCurrentStepIndex}
             />
         </MobileDeviceFrame>

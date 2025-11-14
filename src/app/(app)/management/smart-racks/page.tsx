@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import {
   Header
 } from '@/components/common/Header';
@@ -168,6 +168,11 @@ const chartConfig = {
 export default function SmartRackDetailPage() {
   const [activeTab, setActiveTab] = useState('live');
   const [motionSensitivity, setMotionSensitivity] = useState([50]);
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   const getStatusColor = (status: string) => {
     switch (status) {

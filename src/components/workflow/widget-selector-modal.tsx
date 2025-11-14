@@ -222,6 +222,13 @@ const widgets: WidgetInfo[] = [
     icon: 'GalleryHorizontal',
     category: 'Display',
   },
+  {
+    type: 'smart-rack',
+    name: 'Smart Rack',
+    description: 'Simulates a vision AI-powered rack for live inventory.',
+    icon: 'View',
+    category: 'Display',
+  },
 ]
 
 export interface WidgetSelectorModalProps {

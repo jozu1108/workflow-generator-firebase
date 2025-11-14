@@ -35,7 +35,8 @@ export type WidgetType =
   | 'manifests'
   | 'seal-verification'
   | 'photoGallery'
-  | 'audioRecorder';
+  | 'audioRecorder'
+  | 'smart-rack';
 
 export interface StepWidget {
   id: string;

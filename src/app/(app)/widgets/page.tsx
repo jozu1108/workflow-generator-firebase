@@ -32,8 +32,9 @@ import {
                                             PenSquare,
                                             Route,
                                             Container,
-                                            Image as ImageIcon,
+                                            ImageIcon,
                                             Mic,
+                                            View,
                                             } from "lucide-react"
 import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -70,6 +71,7 @@ const RouteMapWidget = lazy(() => import('@/components/widgets/RouteMapWidget').
 const ManifestsWidget = lazy(() => import('@/components/widgets/ManifestsWidget').then(m => ({ default: m.ManifestsWidget })));
 const PhotoGallery = lazy(() => import('@/components/widgets/PhotoGallery').then(m => ({ default: m.PhotoGallery })));
 const AudioRecorder = lazy(() => import('@/components/widgets/AudioRecorder').then(m => ({ default: m.AudioRecorder })));
+const SmartRackWidget = lazy(() => import('@/components/widgets/SmartRackWidget').then(m => ({ default: m.SmartRackWidget })));
 
 
 
@@ -316,6 +318,14 @@ const widgetShowcases: WidgetShowcase[] = [
         category: "automation",
         features: ["Geofence Entry Trigger", "Background Monitoring", "Radius Configuration", "Automated Event Firing"],
     },
+    {
+        type: "smart-rack",
+        name: "Smart Rack",
+        description: "Simulates a vision AI-powered rack for live inventory monitoring.",
+        icon: <View className="h-8 w-8" />,
+        category: "display",
+        features: ["Live Camera Feed Simulation", "Real-time Inventory Overlay", "Location Highlighting", "Movement Logging"],
+    },
 ]
 
 function WidgetPreview({ widgetType }: { widgetType: WidgetType }) {
@@ -380,6 +390,8 @@ function WidgetPreview({ widgetType }: { widgetType: WidgetType }) {
   
   const renderWidget = () => {
     switch (widgetType) {
+      case "smart-rack":
+        return <SmartRackWidget />;
       case "audioRecorder":
         return <AudioRecorder value={value} onChange={mockOnChange} />;
       case "photoGallery":

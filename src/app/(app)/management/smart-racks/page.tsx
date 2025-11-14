@@ -158,8 +158,8 @@ function RackLayoutEditor({ rack, onSaveLayout, onCancel }: { rack: any, onSaveL
     const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
         if (!imageContainerRef.current) return;
         const rect = imageContainerRef.current.getBoundingClientRect();
-        const x = (e.clientX - rect.left) / rect.width;
-        const y = (e.clientY - rect.top) / rect.height;
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
         setStartPoint({ x, y });
         setDrawing(true);
     };
@@ -167,8 +167,8 @@ function RackLayoutEditor({ rack, onSaveLayout, onCancel }: { rack: any, onSaveL
     const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
         if (!drawing || !imageContainerRef.current) return;
         const rect = imageContainerRef.current.getBoundingClientRect();
-        const currentX = (e.clientX - rect.left) / rect.width;
-        const currentY = (e.clientY - rect.top) / rect.height;
+        const currentX = e.clientX - rect.left;
+        const currentY = e.clientY - rect.top;
         
         const x = Math.min(startPoint.x, currentX);
         const y = Math.min(startPoint.y, currentY);
@@ -179,14 +179,15 @@ function RackLayoutEditor({ rack, onSaveLayout, onCancel }: { rack: any, onSaveL
     };
 
     const handleMouseUp = () => {
-        if (drawing && currentRect) {
+        if (drawing && currentRect && imageContainerRef.current) {
+            const containerRect = imageContainerRef.current.getBoundingClientRect();
             const newSlot: Slot = {
                 name: `Slot ${slots.length + 1}`,
                 rect: [
-                    Math.round(currentRect.x * 100),
-                    Math.round(currentRect.y * 100),
-                    Math.round((currentRect.x + currentRect.width) * 100),
-                    Math.round((currentRect.y + currentRect.height) * 100),
+                    Math.round((currentRect.x / containerRect.width) * 1000),
+                    Math.round((currentRect.y / containerRect.height) * 1000),
+                    Math.round(((currentRect.x + currentRect.width) / containerRect.width) * 1000),
+                    Math.round(((currentRect.y + currentRect.height) / containerRect.height) * 1000),
                 ]
             };
             setSlots([...slots, newSlot]);
@@ -212,18 +213,18 @@ function RackLayoutEditor({ rack, onSaveLayout, onCancel }: { rack: any, onSaveL
                 <DialogDescription>Draw rectangles on the image to define shelf locations. Add names, barcodes, and IoT device IDs for each location.</DialogDescription>
             </DialogHeader>
             <div className="grid grid-cols-3 gap-6 flex-1 mt-4 overflow-hidden">
-                <div className="col-span-2 relative h-full bg-secondary rounded-lg" ref={imageContainerRef} onMouseDown={handleMouseDown} onMouseMove={handleMouseMove} onMouseUp={handleMouseUp} onMouseLeave={handleMouseUp}>
+                <div className="col-span-2 relative h-full bg-secondary rounded-lg overflow-hidden" ref={imageContainerRef} onMouseDown={handleMouseDown} onMouseMove={handleMouseMove} onMouseUp={handleMouseUp} onMouseLeave={handleMouseUp}>
                     <Image src={rack.imageUrl} alt="Rack Layout" layout="fill" objectFit="contain" />
                     {slots.map((slot, index) => {
                         const [x1, y1, x2, y2] = slot.rect;
                         return (
-                            <div key={index} className="absolute border-2 border-green-500 bg-green-500/20" style={{ left: `${x1}%`, top: `${y1}%`, width: `${x2 - x1}%`, height: `${y2 - y1}%` }}>
+                            <div key={index} className="absolute border-2 border-green-500 bg-green-500/20" style={{ left: `${x1/10}%`, top: `${y1/10}%`, width: `${(x2-x1)/10}%`, height: `${(y2-y1)/10}%` }}>
                                 <span className="absolute -top-px -left-px bg-green-500 text-white text-xs font-bold px-1.5 py-0.5 rounded-br-md rounded-tl-md">{slot.name}</span>
                             </div>
                         )
                     })}
                      {currentRect && (
-                        <div className="absolute border-2 border-dashed border-blue-500 bg-blue-500/20" style={{ left: `${currentRect.x * 100}%`, top: `${currentRect.y * 100}%`, width: `${currentRect.width * 100}%`, height: `${currentRect.height * 100}%` }} />
+                        <div className="absolute border-2 border-dashed border-blue-500 bg-blue-500/20" style={{ left: `${currentRect.x}px`, top: `${currentRect.y}px`, width: `${currentRect.width}px`, height: `${currentRect.height}px` }} />
                     )}
                 </div>
                 <div className="flex flex-col">
@@ -325,8 +326,9 @@ export default function SmartRacksPage() {
           return obj;
       }, {} as any);
 
+      const currentConfig = JSON.parse(editedSettings.config || '{}');
       const newConfig = {
-          ...settingsRack.config,
+          ...currentConfig,
           slots: newSlotsObject,
       };
 
@@ -607,4 +609,3 @@ export default function SmartRacksPage() {
     </div>
   );
 }
-

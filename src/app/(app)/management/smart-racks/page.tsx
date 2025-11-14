@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
@@ -40,7 +41,9 @@ import {
   Trash2,
   Pencil,
   ArrowLeft,
-  Upload
+  Upload,
+  ZoomIn,
+  ZoomOut
 } from 'lucide-react';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
@@ -147,7 +150,7 @@ interface DrawingRect {
 }
 
 function RackLayoutEditor({ rack, onSaveLayout, onCancel }: { rack: any, onSaveLayout: (slots: Slot[], imageUrl: string) => void, onCancel: () => void }) {
-    const [slots, setSlots] = useState<Slot[]>(() => 
+    const [slots, setSlots] = useState<Slot[]>(() =>
         Object.values(rack.config.slots || {}).map((s: any, i: number) => ({ id: i, ...s }))
     );
     const [drawing, setDrawing] = useState(false);
@@ -156,21 +159,23 @@ function RackLayoutEditor({ rack, onSaveLayout, onCancel }: { rack: any, onSaveL
     const imageContainerRef = useRef<HTMLDivElement>(null);
     const imageUploadRef = useRef<HTMLInputElement>(null);
     const [imageSrc, setImageSrc] = useState(rack.imageUrl);
+    const [zoom, setZoom] = useState(1);
+    const [imageSize, setImageSize] = useState({ width: 0, height: 0 });
 
     const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
         if (!imageContainerRef.current) return;
-        const rect = imageContainerRef.current.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        const y = e.clientY - rect.top;
+        const rect = e.currentTarget.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / zoom;
+        const y = (e.clientY - rect.top) / zoom;
         setStartPoint({ x, y });
         setDrawing(true);
     };
 
     const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
         if (!drawing || !imageContainerRef.current) return;
-        const rect = imageContainerRef.current.getBoundingClientRect();
-        const currentX = e.clientX - rect.left;
-        const currentY = e.clientY - rect.top;
+        const rect = e.currentTarget.getBoundingClientRect();
+        const currentX = (e.clientX - rect.left) / zoom;
+        const currentY = (e.clientY - rect.top) / zoom;
         
         const x = Math.min(startPoint.x, currentX);
         const y = Math.min(startPoint.y, currentY);
@@ -181,15 +186,14 @@ function RackLayoutEditor({ rack, onSaveLayout, onCancel }: { rack: any, onSaveL
     };
 
     const handleMouseUp = () => {
-        if (drawing && currentRect && imageContainerRef.current) {
-            const containerRect = imageContainerRef.current.getBoundingClientRect();
+        if (drawing && currentRect && imageContainerRef.current && imageSize.width > 0) {
             const newSlot: Slot = {
                 name: `Slot ${slots.length + 1}`,
                 rect: [
-                    Math.round((currentRect.x / containerRect.width) * 1000),
-                    Math.round((currentRect.y / containerRect.height) * 1000),
-                    Math.round(((currentRect.x + currentRect.width) / containerRect.width) * 1000),
-                    Math.round(((currentRect.y + currentRect.height) / containerRect.height) * 1000),
+                    Math.round((currentRect.x / imageSize.width) * 1000),
+                    Math.round((currentRect.y / imageSize.height) * 1000),
+                    Math.round(((currentRect.x + currentRect.width) / imageSize.width) * 1000),
+                    Math.round(((currentRect.y + currentRect.height) / imageSize.height) * 1000),
                 ]
             };
             setSlots([...slots, newSlot]);
@@ -197,7 +201,7 @@ function RackLayoutEditor({ rack, onSaveLayout, onCancel }: { rack: any, onSaveL
         setDrawing(false);
         setCurrentRect(null);
     };
-    
+
     const updateSlot = (index: number, updates: Partial<Slot>) => {
         const newSlots = [...slots];
         newSlots[index] = { ...newSlots[index], ...updates };
@@ -226,19 +230,38 @@ function RackLayoutEditor({ rack, onSaveLayout, onCancel }: { rack: any, onSaveL
                 <DialogDescription>Draw rectangles on the image to define shelf locations. Add names, barcodes, and IoT device IDs for each location.</DialogDescription>
             </DialogHeader>
             <div className="grid grid-cols-3 gap-6 flex-1 mt-4 overflow-hidden">
-                <div className="col-span-2 relative h-full bg-secondary rounded-lg overflow-hidden" ref={imageContainerRef} onMouseDown={handleMouseDown} onMouseMove={handleMouseMove} onMouseUp={handleMouseUp} onMouseLeave={handleMouseUp}>
-                    <Image src={imageSrc} alt="Rack Layout" layout="fill" objectFit="contain" />
+                <div className="col-span-2 relative h-full bg-secondary rounded-lg overflow-hidden flex items-center justify-center" ref={imageContainerRef} onMouseDown={handleMouseDown} onMouseMove={handleMouseMove} onMouseUp={handleMouseUp} onMouseLeave={handleMouseUp}>
+                    <Image
+                      src={imageSrc}
+                      alt="Rack Layout"
+                      fill
+                      style={{ objectFit: 'contain', transform: `scale(${zoom})` }}
+                      onLoadingComplete={(target) => {
+                          setImageSize({ width: target.naturalWidth, height: target.naturalHeight });
+                      }}
+                     />
                     {slots.map((slot, index) => {
                         const [x1, y1, x2, y2] = slot.rect;
                         return (
-                            <div key={index} className="absolute border-2 border-green-500 bg-green-500/20" style={{ left: `${x1/10}%`, top: `${y1/10}%`, width: `${(x2-x1)/10}%`, height: `${(y2-y1)/10}%` }}>
+                            <div key={index} className="absolute border-2 border-green-500 bg-green-500/20" style={{
+                                left: `${x1 / 10}%`,
+                                top: `${y1 / 10}%`,
+                                width: `${(x2 - x1) / 10}%`,
+                                height: `${(y2 - y1) / 10}%`,
+                                transform: `scale(${zoom})`,
+                                transformOrigin: 'top left',
+                            }}>
                                 <span className="absolute -top-px -left-px bg-green-500 text-white text-xs font-bold px-1.5 py-0.5 rounded-br-md rounded-tl-md">{slot.name}</span>
                             </div>
                         )
                     })}
                      {currentRect && (
-                        <div className="absolute border-2 border-dashed border-blue-500 bg-blue-500/20" style={{ left: `${currentRect.x}px`, top: `${currentRect.y}px`, width: `${currentRect.width}px`, height: `${currentRect.height}px` }} />
+                        <div className="absolute border-2 border-dashed border-blue-500 bg-blue-500/20" style={{ left: `${currentRect.x * zoom}px`, top: `${currentRect.y * zoom}px`, width: `${currentRect.width * zoom}px`, height: `${currentRect.height * zoom}px` }} />
                     )}
+                     <div className="absolute bottom-2 left-2 flex gap-2">
+                        <Button variant="outline" size="icon" onClick={(e) => { e.stopPropagation(); setZoom(z => Math.min(z + 0.2, 3))}}><ZoomIn/></Button>
+                        <Button variant="outline" size="icon" onClick={(e) => { e.stopPropagation(); setZoom(z => Math.max(z - 0.2, 0.5))}}><ZoomOut/></Button>
+                    </div>
                 </div>
                 <div className="flex flex-col">
                     <div className="mb-4">

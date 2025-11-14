@@ -35,7 +35,7 @@ const mockActivityLog = [
   { id: 'act-3', message: 'Periodic scan initiated.', timestamp: new Date(Date.now() - 1000 * 60 * 5).toISOString(), status: 'processing' },
 ];
 
-export default function SmartRackWidget() {
+export function SmartRackWidget() {
   const [isProcessing, setIsProcessing] = useState(true);
   const [selectedShelf, setSelectedShelf] = useState<string | null>(null);
 

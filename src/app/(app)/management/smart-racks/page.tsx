@@ -44,6 +44,8 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { SmartRackWidget } from '@/components/widgets/SmartRackWidget';
 import { useToast } from '@/hooks/use-toast';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Separator } from '@/components/ui/separator';
 
 
 const initialRackData = [
@@ -54,6 +56,7 @@ const initialRackData = [
     device: {
       id: 'jetson-01',
       name: 'Jetson Nano - HV-01',
+      type: 'Jetson Nano',
       status: 'Online',
       ip: '192.168.1.55'
     },
@@ -84,11 +87,11 @@ const initialRackData = [
     device: {
       id: 'jetson-02',
       name: 'Jetson Orin - PH-01',
+      type: 'Jetson Orin',
       status: 'Online',
       ip: '192.168.1.56'
     },
     config: {
-      // Mocked similar data for a second rack
       "counts": { "pallet": 6, "empty": 3, "obstructed": 0 },
       "slots": {}
     }
@@ -100,6 +103,7 @@ const initialRackData = [
     device: {
       id: 'jetson-03',
       name: 'Jetson Nano - RET-01',
+      type: 'Jetson Nano',
       status: 'Offline',
       ip: '192.168.1.57'
     },
@@ -115,25 +119,45 @@ export default function SmartRacksPage() {
   const [racks, setRacks] = useState(initialRackData);
   const [liveViewRack, setLiveViewRack] = useState<any | null>(null);
   const [settingsRack, setSettingsRack] = useState<any | null>(null);
-  const [editedConfig, setEditedConfig] = useState('');
+  const [editedSettings, setEditedSettings] = useState({ name: '', config: '', deviceName: '', deviceType: '', deviceIp: '' });
   const [isTesting, setIsTesting] = useState<string | null>(null);
   const { toast } = useToast();
 
   const handleOpenSettings = (rack: any) => {
     setSettingsRack(rack);
-    setEditedConfig(JSON.stringify(rack.config, null, 2));
+    setEditedSettings({
+        name: rack.name,
+        config: JSON.stringify(rack.config, null, 2),
+        deviceName: rack.device.name,
+        deviceType: rack.device.type,
+        deviceIp: rack.device.ip
+    });
   };
 
   const handleSaveSettings = () => {
     if (!settingsRack) return;
     try {
-      const newConfig = JSON.parse(editedConfig);
-      const updatedRacks = racks.map(r => r.id === settingsRack.id ? { ...settingsRack, config: newConfig } : r);
+      const newConfig = JSON.parse(editedSettings.config);
+      const updatedRacks = racks.map(r => 
+        r.id === settingsRack.id 
+          ? { 
+              ...r, 
+              name: editedSettings.name,
+              config: newConfig,
+              device: {
+                  ...r.device,
+                  name: editedSettings.deviceName,
+                  type: editedSettings.deviceType,
+                  ip: editedSettings.deviceIp,
+              }
+            } 
+          : r
+      );
       setRacks(updatedRacks);
       setSettingsRack(null);
       toast({
         title: "Settings Saved",
-        description: `Configuration for ${settingsRack.name} has been updated.`,
+        description: `Configuration for ${editedSettings.name} has been updated.`,
       });
     } catch (error) {
        toast({
@@ -252,14 +276,40 @@ export default function SmartRacksPage() {
             <div className="space-y-4 py-4">
                 <div className="space-y-2">
                     <Label htmlFor="rack-name">Rack Name</Label>
-                    <Input id="rack-name" defaultValue={settingsRack?.name} />
+                    <Input id="rack-name" value={editedSettings.name} onChange={(e) => setEditedSettings(s => ({...s, name: e.target.value}))}/>
                 </div>
+                <Separator />
+                <h4 className="text-sm font-medium text-muted-foreground">Device Settings</h4>
+                 <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                        <Label htmlFor="device-name">Device Name</Label>
+                        <Input id="device-name" value={editedSettings.deviceName} onChange={(e) => setEditedSettings(s => ({...s, deviceName: e.target.value}))}/>
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="device-ip">Device IP Address</Label>
+                        <Input id="device-ip" value={editedSettings.deviceIp} onChange={(e) => setEditedSettings(s => ({...s, deviceIp: e.target.value}))}/>
+                    </div>
+                    <div className="space-y-2 col-span-2">
+                        <Label htmlFor="device-type">Device Type</Label>
+                        <Select value={editedSettings.deviceType} onValueChange={(value) => setEditedSettings(s => ({...s, deviceType: value}))}>
+                            <SelectTrigger id="device-type"><SelectValue/></SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="Jetson Nano">NVIDIA Jetson Nano</SelectItem>
+                                <SelectItem value="Jetson Orin">NVIDIA Jetson Orin</SelectItem>
+                                <SelectItem value="Raspberry Pi">Raspberry Pi</SelectItem>
+                                <SelectItem value="Other">Other</SelectItem>
+                            </SelectContent>
+                        </Select>
+                    </div>
+                 </div>
+
+                <Separator />
                 <div className="space-y-2">
                     <Label htmlFor="rack-json">Jetson JSON Configuration</Label>
                     <Textarea 
                         id="rack-json" 
-                        value={editedConfig}
-                        onChange={(e) => setEditedConfig(e.target.value)}
+                        value={editedSettings.config}
+                        onChange={(e) => setEditedSettings(s => ({...s, config: e.target.value}))}
                         className="font-mono text-xs h-64"
                         placeholder="Paste the JSON output from the Jetson device here..."
                     />

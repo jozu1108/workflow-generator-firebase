@@ -11,7 +11,7 @@ import { Header } from '@/components/common/Header';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
-import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogTrigger, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Loader2, ServerCrash, FileQuestion, Milestone, List, Activity as TimelineIcon, Image as ImageIcon, MapPin } from 'lucide-react';
 import Image from 'next/image';
 import { UserDisplay } from '@/components/common/UserDisplay';
@@ -103,6 +103,9 @@ function renderValue(value: any, widget: any) {
                 </div>
               </DialogTrigger>
               <DialogContent className="max-w-4xl max-h-[90vh]">
+                <DialogHeader>
+                    <DialogTitle>Source Document for {value.name}</DialogTitle>
+                </DialogHeader>
                 <div className="relative w-full h-[80vh]">
                   <Image src={value.sourceImageUrl} alt="Source document" layout="fill" objectFit="contain" />
                 </div>
@@ -321,6 +324,9 @@ export default function TaskDetailPage() {
                             </div>
                            </DialogTrigger>
                            <DialogContent className="max-w-4xl max-h-[90vh]">
+                            <DialogHeader>
+                                <DialogTitle>Source Document</DialogTitle>
+                            </DialogHeader>
                              <div className="relative w-full h-[80vh]">
                                 <Image src={task.sourceImageUrl} alt="Source document" layout="fill" objectFit="contain" />
                              </div>
@@ -422,5 +428,3 @@ export default function TaskDetailPage() {
     </div>
   );
 }
-
-    

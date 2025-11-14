@@ -25,6 +25,7 @@ const SlotSchema = z.object({
   rect: z.tuple([z.number(), z.number(), z.number(), z.number()]).describe('The bounding box of the slot as [x_min, y_min, x_max, y_max], normalized from 0 to 1000.'),
 });
 
+// The final output structure our application expects.
 const DetectRackLocationsOutputSchema = z.object({
   slots: z.array(SlotSchema).describe('An array of detected shelf locations in the image.'),
 });
@@ -35,11 +36,13 @@ export async function detectRackLocations(input: DetectRackLocationsInput): Prom
   return detectRackLocationsFlow(input);
 }
 
+// Define a simpler output schema for the AI model itself.
+const AiOutputSchema = z.array(SlotSchema);
 
 const prompt = ai.definePrompt({
   name: 'detectRackLocationsPrompt',
   input: { schema: DetectRackLocationsInputSchema },
-  output: { schema: DetectRackLocationsOutputSchema },
+  output: { schema: AiOutputSchema }, // The model should return just the array.
   prompt: `You are an expert at analyzing images of warehouse racking systems. Your task is to identify every individual shelf location or slot in the provided image.
 
   Analyze the image and perform the following actions:
@@ -47,7 +50,7 @@ const prompt = ai.definePrompt({
   2.  Assign a logical, sequential name to each location (e.g., A1, A2, B1, B2, starting from the top-left).
   3.  Determine the bounding box for each location. The coordinates must be normalized to a 1000x1000 grid. The format for the bounding box must be an array of four numbers: [x_min, y_min, x_max, y_max].
 
-  Return the result as a JSON object containing a list of 'slots'.
+  Return the result as a JSON array of slot objects.
 
   Image: {{media url=photoDataUri}}`,
 });
@@ -56,10 +59,12 @@ const detectRackLocationsFlow = ai.defineFlow(
   {
     name: 'detectRackLocationsFlow',
     inputSchema: DetectRackLocationsInputSchema,
-    outputSchema: DetectRackLocationsOutputSchema,
+    outputSchema: DetectRackLocationsOutputSchema, // The flow still returns the final, wrapped object.
   },
   async (input) => {
     const { output } = await prompt(input);
-    return output || { slots: [] };
+    
+    // Wrap the AI's array output into the final expected object structure.
+    return { slots: output || [] };
   }
 );

@@ -34,6 +34,7 @@ import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, Command
 
 import type { Workflow, WorkflowStep, StepWidget, MilestoneDefinition, Task, Milestone as GlobalMilestone, MilestoneTrigger, WidgetType, ChecklistItem } from "@/lib/definitions";
 import { useCollection, useFirestore, useMemoFirebase } from "@/firebase";
+import { getWorkflows } from "@/lib/workflow-storage";
 import { collection, setDoc } from "firebase/firestore";
 import { v4 as uuidv4 } from 'uuid';
 import { uploadImage } from '@/lib/image-upload';
@@ -70,6 +71,7 @@ import { PhotoGallery } from '@/components/widgets/PhotoGallery';
 import { AudioRecorder } from '@/components/widgets/AudioRecorder';
 import { SmartRackWidget } from '@/components/widgets/SmartRackWidget';
 import { SealVerificationWidget } from '@/components/widgets/SealVerificationWidget';
+import { RouteMapWidget } from '@/components/widgets/RouteMapWidget';
 
 const DeliveryOrderCaptureWidget = lazy(() => import('@/components/widgets/DeliveryOrderCaptureWidget').then(m => ({ default: m.DeliveryOrderCaptureWidget })));
 
@@ -556,14 +558,15 @@ function SortableWidgetCard({
   
   
       switch (widget.type) {
-        case "workflow":
-            const targetWorkflow = (workflow.steps as any[]).find(w => w.id === widget.settings?.workflowId);
+        case "workflow": {
+            const targetWorkflow = workflow.steps.find(w => w.id === widget.settings?.workflowId);
             return (
                 <div className="p-3">
                     <Button
-                        disabled={!widget.settings?.workflowId}
+                        disabled
                         className="w-full"
                         variant="secondary"
+                        onClick={(e) => e.stopPropagation()} // Prevent card click
                     >
                         <PlayCircle className="mr-2 h-4 w-4" />
                         <div className="flex flex-col items-start">
@@ -575,6 +578,7 @@ function SortableWidgetCard({
                     </Button>
                 </div>
             );
+        }
         case "smart-rack":
           return <SmartRackWidget jetsonData={null} />;
         case "seal-verification":
@@ -743,7 +747,7 @@ function SortableWidgetCard({
           return <GeoLocationTracker widget={widget} stepMilestones={[]} workflowData={{}} onMilestoneTrigger={() => {}}/>
   
         case "routeMap":
-            return <div>Route Map Preview</div>;
+            return <RouteMapWidget value={{awb: '123-45678901', origin: 'JFK', destination: 'LAX', milestones: []}} />;
         case "manifests":
             return <ManifestsWidget />;
         case 'photoGallery':

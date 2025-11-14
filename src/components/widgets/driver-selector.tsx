@@ -64,7 +64,6 @@ export function DriverSelector({ value, onChange, label = "Driver", required, se
   const filteredDrivers = (drivers || []).filter((driver) => {
     const matchesSearch =
       driver.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      driver.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
       (driver.licenseNumber && driver.licenseNumber.toLowerCase().includes(searchQuery.toLowerCase()));
 
     const matchesType = filterType === "all" || driver.employmentType === filterType
@@ -257,9 +256,6 @@ export function DriverSelector({ value, onChange, label = "Driver", required, se
                 </div>
                 <div className="grid grid-cols-2 gap-2 text-sm text-muted-foreground">
                     <div>
-                    <span className="font-medium">ID:</span> {driver.id}
-                    </div>
-                    <div>
                     <span className="font-medium">License:</span> {driver.licenseNumber}
                     </div>
                     <div>
@@ -347,5 +343,3 @@ export function DriverSelector({ value, onChange, label = "Driver", required, se
     </div>
   )
 }
-
-    

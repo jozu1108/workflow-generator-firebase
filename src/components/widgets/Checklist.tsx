@@ -3,7 +3,7 @@
 
 import * as React from "react"
 import { useState, useMemo } from "react"
-import { Check, Edit2, MessageSquare, Plus, Link as LinkIcon, Play } from "lucide-react"
+import { Check, Edit, MessageSquare, Plus, Link as LinkIcon, Play } from "lucide-react"
 
 import { Progress } from "@/components/ui/progress"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/popover"
 import { type ChecklistItem, type ChecklistValue } from "@/lib/definitions"
 import { cn } from "@/lib/utils"
+import Image from 'next/image';
 
 interface ChecklistProps {
   value: ChecklistValue
@@ -24,7 +25,9 @@ interface ChecklistProps {
   label?: string
   settings: {
     items?: ChecklistItem[]
-  }
+  };
+  isEditable?: boolean;
+  onEditItem?: (item: ChecklistItem) => void;
 }
 
 export function Checklist({
@@ -32,6 +35,8 @@ export function Checklist({
   onChange,
   label = "Checklist",
   settings,
+  isEditable = false,
+  onEditItem,
 }: ChecklistProps) {
   const { items = [] } = settings
   const [openNotesId, setOpenNotesId] = useState<string | null>(null)
@@ -116,6 +121,11 @@ export function Checklist({
               )}
             >
               <div className="flex items-start gap-4">
+                {item.icon && (
+                  <div className="relative h-10 w-10 flex-shrink-0 bg-secondary rounded-md">
+                    <Image src={item.icon} alt={item.label} layout="fill" objectFit="cover" className="rounded-md" data-ai-hint="checklist item" />
+                  </div>
+                )}
                 <Checkbox
                   id={`checklist-item-${item.id}`}
                   checked={isCompleted}
@@ -145,53 +155,65 @@ export function Checklist({
                   )}
                 </div>
 
-                <Popover
-                  open={openNotesId === item.id}
-                  onOpenChange={(open) => {
-                    if (!open) {
-                      setOpenNotesId(null)
-                    } else {
-                      handleOpenNotes(item.id)
-                    }
-                  }}
-                >
-                  <PopoverTrigger asChild>
-                    <Button
+                <div className="flex items-center gap-1">
+                  {isEditable && onEditItem && (
+                     <Button
                       variant="ghost"
                       size="icon"
                       className="h-8 w-8 flex-shrink-0"
+                      onClick={() => onEditItem(item)}
                     >
-                      <MessageSquare
-                        className={cn(
-                          "h-4 w-4",
-                          notes ? "text-primary" : "text-muted-foreground"
-                        )}
-                      />
-                      {notes && (
-                        <span className="absolute -top-1 -right-1 h-2.5 w-2.5 rounded-full bg-primary flex items-center justify-center text-white text-[8px]">
-                           <Check className="h-2 w-2"/>
-                        </span>
-                      )}
+                      <Edit className="h-4 w-4" />
                     </Button>
-                  </PopoverTrigger>
-                  <PopoverContent className="w-80">
-                    <div className="grid gap-4">
-                      <div className="space-y-2">
-                        <h4 className="font-medium leading-none">Notes for "{item.label}"</h4>
-                        <p className="text-sm text-muted-foreground">
-                          Add any relevant notes for this item.
-                        </p>
+                  )}
+                  <Popover
+                    open={openNotesId === item.id}
+                    onOpenChange={(open) => {
+                      if (!open) {
+                        setOpenNotesId(null)
+                      } else {
+                        handleOpenNotes(item.id)
+                      }
+                    }}
+                  >
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8 flex-shrink-0"
+                      >
+                        <MessageSquare
+                          className={cn(
+                            "h-4 w-4",
+                            notes ? "text-primary" : "text-muted-foreground"
+                          )}
+                        />
+                        {notes && (
+                          <span className="absolute -top-1 -right-1 h-2.5 w-2.5 rounded-full bg-primary flex items-center justify-center text-white text-[8px]">
+                            <Check className="h-2 w-2"/>
+                          </span>
+                        )}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-80">
+                      <div className="grid gap-4">
+                        <div className="space-y-2">
+                          <h4 className="font-medium leading-none">Notes for "{item.label}"</h4>
+                          <p className="text-sm text-muted-foreground">
+                            Add any relevant notes for this item.
+                          </p>
+                        </div>
+                        <Textarea
+                          value={currentNotes}
+                          onChange={(e) => setCurrentNotes(e.target.value)}
+                          className="min-h-[120px]"
+                          placeholder="Type your notes here..."
+                        />
+                        <Button onClick={handleSaveNotes}>Save Notes</Button>
                       </div>
-                      <Textarea
-                        value={currentNotes}
-                        onChange={(e) => setCurrentNotes(e.target.value)}
-                        className="min-h-[120px]"
-                        placeholder="Type your notes here..."
-                      />
-                      <Button onClick={handleSaveNotes}>Save Notes</Button>
-                    </div>
-                  </PopoverContent>
-                </Popover>
+                    </PopoverContent>
+                  </Popover>
+                </div>
               </div>
 
                {item.action && (

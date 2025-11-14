@@ -2,7 +2,7 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import { Plus, Search, ListChecks as ListChecksIcon, Filter, Trash2, ChevronDown } from 'lucide-react';
+import { Plus, Search, ListChecks as ListChecksIcon, Filter, Trash2, ChevronDown, Edit } from 'lucide-react';
 import { Header } from '@/components/common/Header';
 import { Button } from '@/components/ui/button';
 import {
@@ -17,15 +17,16 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import { collection, doc, deleteDoc } from 'firebase/firestore';
-import type { ChecklistTemplate } from '@/lib/definitions';
+import { collection, doc, deleteDoc, setDoc } from 'firebase/firestore';
+import type { ChecklistTemplate, ChecklistItem } from '@/lib/definitions';
 import { useToast } from '@/hooks/use-toast';
 import { Input } from '@/components/ui/input';
 import { Card } from '@/components/ui/card';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Badge } from '@/components/ui/badge';
 import { ChecklistTemplateForm } from './ChecklistTemplateForm';
-import * as LucideIcons from "lucide-react";
+import { Checklist } from '@/components/widgets/Checklist';
+import { ChecklistItemDialog } from './ChecklistItemDialog';
 
 const categories = ['All', 'Safety', 'Quality', 'Receiving', 'Shipping', 'Maintenance', 'Custom'];
 
@@ -35,6 +36,7 @@ export default function ChecklistTemplatesPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('All');
   const [isNew, setIsNew] = useState(false);
+  const [editingItem, setEditingItem] = useState<{templateId: string, item: ChecklistItem} | null>(null);
   
   const firestore = useFirestore();
   const templatesQuery = useMemoFirebase(() => 
@@ -48,7 +50,7 @@ export default function ChecklistTemplatesPage() {
     return templates?.filter(template => {
       const matchesSearch = 
         template.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        template.description.toLowerCase().includes(searchQuery.toLowerCase());
+        template.description?.toLowerCase().includes(searchQuery.toLowerCase());
       
       const matchesFilter = categoryFilter === 'All' || template.category === categoryFilter;
 
@@ -76,6 +78,30 @@ export default function ChecklistTemplatesPage() {
         });
       }
       setTemplateToDelete(null);
+    }
+  };
+
+  const handleEditItem = (templateId: string, item: ChecklistItem) => {
+    setEditingItem({templateId, item});
+  };
+
+  const handleSaveItem = async (updatedItem: ChecklistItem) => {
+    if (!editingItem || !firestore) return;
+    
+    const { templateId } = editingItem;
+    const templateDoc = templates?.find(t => t.id === templateId);
+
+    if (templateDoc) {
+      const updatedItems = templateDoc.items.map(i => i.id === updatedItem.id ? updatedItem : i);
+      const updatedTemplate = { ...templateDoc, items: updatedItems };
+
+      try {
+        await setDoc(doc(firestore, 'checklist_templates', templateId), updatedTemplate);
+        toast({ title: "Item Updated", description: "Checklist item has been saved." });
+        setEditingItem(null);
+      } catch (e: any) {
+        toast({ variant: 'destructive', title: "Error", description: e.message || 'Failed to save item.' });
+      }
     }
   };
   
@@ -143,16 +169,23 @@ export default function ChecklistTemplatesPage() {
                             <ChevronDown className="h-5 w-5 text-muted-foreground transition-transform duration-200" />
                         </AccordionTrigger>
                         <AccordionContent>
-                            <div className="p-6 border-t">
-                                <div className="flex justify-between items-center mb-4">
-                                    <h4 className="font-semibold">Edit Template</h4>
-                                    <Button variant="destructive-outline" size="sm" onClick={() => handleDelete(template)}>
-                                        <Trash2 className="h-4 w-4 mr-2"/>
-                                        Delete
-                                    </Button>
-                                </div>
-                                <ChecklistTemplateForm template={template} onSuccess={() => forceUpdate()} />
-                            </div>
+                           <div className="px-6 pb-6 border-t">
+                             <div className="flex justify-between items-center my-4">
+                                <h4 className="font-semibold">Edit Template Items</h4>
+                                 <Button variant="destructive-outline" size="sm" onClick={() => handleDelete(template)}>
+                                    <Trash2 className="h-4 w-4 mr-2"/>
+                                    Delete Template
+                                </Button>
+                              </div>
+                              <Checklist
+                                value={{}}
+                                onChange={() => {}}
+                                label="Items Preview (Click to Edit)"
+                                settings={{ items: template.items }}
+                                isEditable={true}
+                                onEditItem={(item) => handleEditItem(template.id, item)}
+                              />
+                           </div>
                         </AccordionContent>
                     </Card>
                   </AccordionItem>
@@ -187,6 +220,14 @@ export default function ChecklistTemplatesPage() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      <ChecklistItemDialog
+        open={!!editingItem}
+        onOpenChange={() => setEditingItem(null)}
+        item={editingItem?.item || null}
+        onSave={handleSaveItem}
+      />
+
     </div>
   );
 }

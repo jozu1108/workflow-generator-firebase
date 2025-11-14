@@ -100,6 +100,7 @@ export interface ChecklistItem {
   description?: string;
   required: boolean;
   action?: ChecklistAction;
+  icon?: string;
 }
 
 export interface ChecklistValue {

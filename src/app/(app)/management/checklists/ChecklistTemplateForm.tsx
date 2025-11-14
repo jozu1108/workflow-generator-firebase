@@ -18,7 +18,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import type { ChecklistTemplate, ChecklistItem, Workflow } from '@/lib/definitions';
 import { useFirestore } from '@/firebase';
-import { collection, doc, addDoc, setDoc, serverTimestamp } from 'firebase/firestore';
+import { collection, doc, addDoc, setDoc } from 'firebase/firestore';
 import { PlusCircle, Trash2, Link as LinkIcon, X } from 'lucide-react';
 import { v4 as uuidv4 } from 'uuid';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';

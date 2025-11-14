@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
@@ -40,7 +39,8 @@ import {
   Loader2,
   Trash2,
   Pencil,
-  ArrowLeft
+  ArrowLeft,
+  Upload
 } from 'lucide-react';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
@@ -146,7 +146,7 @@ interface DrawingRect {
     height: number;
 }
 
-function RackLayoutEditor({ rack, onSaveLayout, onCancel }: { rack: any, onSaveLayout: (slots: Slot[]) => void, onCancel: () => void }) {
+function RackLayoutEditor({ rack, onSaveLayout, onCancel }: { rack: any, onSaveLayout: (slots: Slot[], imageUrl: string) => void, onCancel: () => void }) {
     const [slots, setSlots] = useState<Slot[]>(() => 
         Object.values(rack.config.slots || {}).map((s: any, i: number) => ({ id: i, ...s }))
     );
@@ -154,6 +154,8 @@ function RackLayoutEditor({ rack, onSaveLayout, onCancel }: { rack: any, onSaveL
     const [startPoint, setStartPoint] = useState({ x: 0, y: 0 });
     const [currentRect, setCurrentRect] = useState<DrawingRect | null>(null);
     const imageContainerRef = useRef<HTMLDivElement>(null);
+    const imageUploadRef = useRef<HTMLInputElement>(null);
+    const [imageSrc, setImageSrc] = useState(rack.imageUrl);
 
     const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
         if (!imageContainerRef.current) return;
@@ -205,6 +207,17 @@ function RackLayoutEditor({ rack, onSaveLayout, onCancel }: { rack: any, onSaveL
     const removeSlot = (index: number) => {
         setSlots(slots.filter((_, i) => i !== index));
     };
+    
+    const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onloadend = () => {
+                setImageSrc(reader.result as string);
+            };
+            reader.readAsDataURL(file);
+        }
+    };
 
     return (
         <div className="flex flex-col h-[80vh]">
@@ -214,7 +227,7 @@ function RackLayoutEditor({ rack, onSaveLayout, onCancel }: { rack: any, onSaveL
             </DialogHeader>
             <div className="grid grid-cols-3 gap-6 flex-1 mt-4 overflow-hidden">
                 <div className="col-span-2 relative h-full bg-secondary rounded-lg overflow-hidden" ref={imageContainerRef} onMouseDown={handleMouseDown} onMouseMove={handleMouseMove} onMouseUp={handleMouseUp} onMouseLeave={handleMouseUp}>
-                    <Image src={rack.imageUrl} alt="Rack Layout" layout="fill" objectFit="contain" />
+                    <Image src={imageSrc} alt="Rack Layout" layout="fill" objectFit="contain" />
                     {slots.map((slot, index) => {
                         const [x1, y1, x2, y2] = slot.rect;
                         return (
@@ -228,6 +241,11 @@ function RackLayoutEditor({ rack, onSaveLayout, onCancel }: { rack: any, onSaveL
                     )}
                 </div>
                 <div className="flex flex-col">
+                    <div className="mb-4">
+                        <Label>Background Image</Label>
+                        <input type="file" ref={imageUploadRef} onChange={handleImageUpload} className="hidden"/>
+                        <Button variant="outline" className="w-full mt-2" onClick={() => imageUploadRef.current?.click()}><Upload className="mr-2 h-4 w-4"/>Upload New Image</Button>
+                    </div>
                     <Label className="mb-2">Shelf Locations</Label>
                     <div className="flex-1 overflow-y-auto pr-2 -mr-2 space-y-2">
                         {slots.map((slot, index) => (
@@ -247,7 +265,7 @@ function RackLayoutEditor({ rack, onSaveLayout, onCancel }: { rack: any, onSaveL
             </div>
             <DialogFooter className="pt-4 mt-4 border-t">
                 <Button variant="outline" onClick={onCancel}>Cancel</Button>
-                <Button onClick={() => onSaveLayout(slots)}>Save Layout</Button>
+                <Button onClick={() => onSaveLayout(slots, imageSrc)}>Save Layout</Button>
             </DialogFooter>
         </div>
     )
@@ -260,6 +278,7 @@ export default function SmartRacksPage() {
   const [settingsRack, setSettingsRack] = useState<any | null>(null);
   const [editedSettings, setEditedSettings] = useState({ 
       name: '', 
+      imageUrl: '',
       config: '', 
       deviceName: '', 
       deviceType: '', 
@@ -276,6 +295,7 @@ export default function SmartRacksPage() {
     setSettingsRack(rack);
     setEditedSettings({
         name: rack.name,
+        imageUrl: rack.imageUrl,
         config: JSON.stringify(rack.config, null, 2),
         deviceName: rack.device.name,
         deviceType: rack.device.type,
@@ -310,7 +330,7 @@ export default function SmartRacksPage() {
     handleOpenSettings(newRack);
   };
   
-  const handleSaveLayout = (newSlots: Slot[]) => {
+  const handleSaveLayout = (newSlots: Slot[], newImageUrl: string) => {
       if (!settingsRack) return;
 
       const newSlotsObject = newSlots.reduce((obj, slot, index) => {
@@ -334,6 +354,7 @@ export default function SmartRacksPage() {
 
       setEditedSettings(prev => ({
           ...prev,
+          imageUrl: newImageUrl,
           config: JSON.stringify(newConfig, null, 2),
       }));
 
@@ -354,6 +375,7 @@ export default function SmartRacksPage() {
             ? { 
                 ...r, 
                 name: editedSettings.name,
+                imageUrl: editedSettings.imageUrl,
                 config: newConfig,
                 device: {
                     ...r.device,
@@ -371,6 +393,7 @@ export default function SmartRacksPage() {
         const newRack = {
           ...settingsRack,
           name: editedSettings.name,
+          imageUrl: editedSettings.imageUrl,
           config: newConfig,
           device: {
             ...settingsRack.device,
@@ -527,6 +550,10 @@ export default function SmartRacksPage() {
                     <Label htmlFor="rack-name">Rack Name</Label>
                     <Input id="rack-name" value={editedSettings.name} onChange={(e) => setEditedSettings(s => ({...s, name: e.target.value}))}/>
                 </div>
+                 <div className="space-y-2">
+                    <Label htmlFor="rack-imageUrl">Image URL</Label>
+                    <Input id="rack-imageUrl" value={editedSettings.imageUrl} onChange={(e) => setEditedSettings(s => ({...s, imageUrl: e.target.value}))}/>
+                </div>
                 <Separator />
                 <h4 className="text-sm font-medium text-muted-foreground">Device Settings</h4>
                  <div className="grid grid-cols-2 gap-4">
@@ -602,7 +629,7 @@ export default function SmartRacksPage() {
       
       <Dialog open={isLayoutEditorOpen} onOpenChange={setIsLayoutEditorOpen}>
         <DialogContent className="max-w-7xl h-[90vh]">
-            {settingsRack && <RackLayoutEditor rack={settingsRack} onSaveLayout={handleSaveLayout} onCancel={() => setIsLayoutEditorOpen(false)}/>}
+            {settingsRack && <RackLayoutEditor rack={{...settingsRack, imageUrl: editedSettings.imageUrl}} onSaveLayout={handleSaveLayout} onCancel={() => setIsLayoutEditorOpen(false)}/>}
         </DialogContent>
       </Dialog>
 

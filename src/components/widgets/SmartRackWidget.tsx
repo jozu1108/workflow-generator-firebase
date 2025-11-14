@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
-import { View, Bot, Ban, Box } from 'lucide-react';
+import { View, Bot, Ban, Box, AlertCircle } from 'lucide-react';
 
 const IMAGE_WIDTH = 1280;
 const IMAGE_HEIGHT = 853;
@@ -41,6 +41,19 @@ export function SmartRackWidget({ jetsonData }: SmartRackWidgetProps) {
     const timer = setTimeout(() => setIsProcessing(false), 500); // Simulate processing delay
     return () => clearTimeout(timer);
   }, [jetsonData]);
+
+  if (!jetsonData || !jetsonData.slots) {
+    return (
+      <div className="relative aspect-[4/3] rounded-lg overflow-hidden bg-secondary border flex items-center justify-center">
+        <div className="text-center text-muted-foreground p-4">
+            <AlertCircle className="mx-auto h-12 w-12 mb-4" />
+            <p className="font-semibold">No Rack Data</p>
+            <p className="text-sm">The rack configuration is missing or has not been loaded.</p>
+        </div>
+      </div>
+    );
+  }
+
 
   const getStateStyling = (state: string) => {
     switch(state) {

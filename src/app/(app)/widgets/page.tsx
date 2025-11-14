@@ -392,7 +392,7 @@ function WidgetPreview({ widgetType }: { widgetType: WidgetType }) {
   const renderWidget = () => {
     switch (widgetType) {
       case "smart-rack":
-        return <SmartRackWidget />;
+        return <SmartRackWidget jetsonData={undefined} />;
       case "audioRecorder":
         return <AudioRecorder value={value} onChange={mockOnChange} />;
       case "photoGallery":

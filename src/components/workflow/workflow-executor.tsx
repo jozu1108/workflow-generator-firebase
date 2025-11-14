@@ -1,5 +1,4 @@
 
-
 "use client"
 
 import { useState, useEffect, useCallback } from "react"
@@ -303,16 +302,18 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, onStepChange,
     }
   };
 
-  const handleSwitchPanelAction = (action: { type: string, stepId?: string, workflowId?: string }) => {
+  const handleSwitchPanelAction = (action: { type: string; stepId?: string; workflowId?: string }) => {
+    console.log("Switch panel action triggered:", action);
     if (action.type === 'jumpToStep' && action.stepId) {
-        const targetStepIndex = workflow.steps.findIndex(step => step.id === action.stepId);
-        if (targetStepIndex !== -1) {
-            setCurrentStepIndex(targetStepIndex);
-        } else {
-            console.warn(`Attempted to jump to a non-existent step: ${action.stepId}`);
-        }
+      const targetStepIndex = workflow.steps.findIndex(step => step.id === action.stepId);
+      if (targetStepIndex !== -1) {
+        setCurrentStepIndex(targetStepIndex);
+      } else {
+        console.warn(`Attempted to jump to a non-existent step: ${action.stepId}`);
+      }
     } else if (action.type === 'jumpToWorkflow' && action.workflowId) {
-        router.push(`/workflows/execute?id=${action.workflowId}`);
+      console.log(`Navigating to workflow: /workflows/execute?id=${action.workflowId}`);
+      router.push(`/workflows/execute?id=${action.workflowId}`);
     }
   };
 

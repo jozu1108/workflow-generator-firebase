@@ -29,8 +29,8 @@ import { WorkflowExecutor } from "@/components/workflow/workflow-executor";
 import { MobileDeviceFrame } from "@/components/mobile-device-frame";
 import { WidgetSelectorModal } from "@/components/workflow/widget-selector-modal";
 import { WidgetSettingsModal } from "@/components/workflow/widget-settings-modal";
-import { MilestoneDialog } from "@/app/(app)/management/milestones/MilestoneDialog";
-import { ChecklistItemDialog } from '@/app/(app)/management/checklists/ChecklistItemDialog';
+import { MilestoneDialog } from "@/app/[locale]/management/milestones/MilestoneDialog";
+import { ChecklistItemDialog } from '@/app/[locale]/management/checklists/ChecklistItemDialog';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 
 

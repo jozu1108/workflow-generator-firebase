@@ -1,8 +1,6 @@
-
-
 'use client';
 
-import { processDeliveryOrder, type DeliveryOrderState } from '@/app/(app)/delivery-order/actions';
+import { processDeliveryOrder, type DeliveryOrderState } from '@/app/delivery-order/actions';
 import { useActionState, useEffect, useRef, useState, useId, useTransition } from 'react';
 import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
@@ -162,7 +160,7 @@ export function DeliveryOrderCaptureWidget({ value, onChange, label, onConfirm }
           <CardContent className="space-y-4">
             <div className="relative aspect-[4/3] w-full bg-secondary rounded-lg border-2 border-dashed flex items-center justify-center overflow-hidden">
                 {imagePreview ? (
-                    <Image src={imagePreview} alt="Delivery order preview" layout="fill" objectFit="contain" data-ai-hint={deliveryOrderImage?.imageHint} />
+                    <Image src={imagePreview} alt="Delivery order preview" fill={true} objectFit="contain" data-ai-hint={deliveryOrderImage?.imageHint} />
                 ) : (
                     <div className="text-center text-muted-foreground p-4">
                         <Camera className="mx-auto h-12 w-12 mb-2" />

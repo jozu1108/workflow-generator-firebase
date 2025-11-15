@@ -2,8 +2,25 @@
 export default {
   dashboard: {
     title: 'Tablero',
-    description:
-      'Bienvenido a LogiFlow. Aquí tiene un resumen rápido de su espacio de trabajo.',
+    description: 'Bienvenido a LogiFlow. Aquí tiene un resumen rápido de su espacio de trabajo.',
+    features: {
+      heading: 'Características',
+      ai_data_capture: {
+        title: 'Captura de Datos con IA',
+        description: 'Use su cámara para extraer y mapear datos de albaranes automáticamente.',
+        button: 'Ir a Captura',
+      },
+      workflows: {
+        title: 'Flujos de Trabajo',
+        description: 'Cree, gestione y ejecute flujos de trabajo de almacén personalizados.',
+        button: 'Ir a Flujos',
+      },
+      workflow_designer: {
+        title: 'Diseñador de Flujos',
+        description: 'Cree flujos de trabajo de almacén personalizados con una interfaz de arrastrar y soltar.',
+        button: 'Ir al Diseñador',
+      },
+    },
   },
   nav: {
     dashboard: 'Tablero',

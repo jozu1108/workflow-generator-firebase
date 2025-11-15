@@ -1,82 +1,39 @@
+
 'use client';
 
 import { Header } from "@/components/common/Header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { ArrowRight, Camera, FolderCog, PencilRuler, PlayCircle, Database, RotateCw } from "lucide-react";
+import { ArrowRight, Camera, FolderCog, PencilRuler } from "lucide-react";
 import Link from "next/link";
-import { useFirestore } from "@/firebase";
-import { seedDatabase } from "@/lib/seed-db";
-import { useToast } from "@/hooks/use-toast";
-import { useState, useEffect } from "react";
 import { useI18n } from '@/i18n/client';
 
-const features = [
-  {
-    title: "AI Data Capture",
-    description: "Use your camera to automatically extract and map data from packing slips.",
-    href: "/capture",
-    icon: <Camera className="size-6 text-primary" />,
-  },
-  {
-    title: "Workflows",
-    description: "Create, manage, and execute custom warehouse workflows.",
-    href: "/workflows",
-    icon: <FolderCog className="size-6 text-primary" />,
-  },
-  {
-    title: "Workflow Designer",
-    description: "Create custom warehouse workflows with a drag-and-drop interface.",
-    href: "/workflows/designer",
-    icon: <PencilRuler className="size-6 text-primary" />,
-  },
-];
-
-
 export default function DashboardPage() {
-  const firestore = useFirestore();
-  const { toast } = useToast();
-  const [isSeeding, setIsSeeding] = useState(false);
-  const [seedingDone, setSeedingDone] = useState(false);
   const t = useI18n();
 
-  useEffect(() => {
-    const seedingStatus = localStorage.getItem('db_seeded');
-    if (seedingStatus === 'true') {
-      setSeedingDone(true);
-    }
-  }, []);
-
-  const handleSeedDatabase = async () => {
-    setIsSeeding(true);
-    try {
-      if(!firestore) {
-        toast({
-          variant: "destructive",
-          title: "Seeding Failed",
-          description: "Firestore is not available. Please try again later.",
-        });
-        setIsSeeding(false);
-        return;
-      }
-      await seedDatabase(firestore);
-      toast({
-        title: "Database Seeded",
-        description: "Your database has been populated with sample data.",
-      });
-      localStorage.setItem('db_seeded', 'true');
-      setSeedingDone(true);
-    } catch (error: any) {
-      toast({
-        variant: "destructive",
-        title: "Seeding Failed",
-        description: error.message || "An unexpected error occurred.",
-      });
-    } finally {
-      setIsSeeding(false);
-    }
-  };
-
+  const features = [
+    {
+      title: t('dashboard.features.ai_data_capture.title'),
+      description: t('dashboard.features.ai_data_capture.description'),
+      href: "/capture",
+      icon: <Camera className="size-6 text-primary" />,
+      buttonText: t('dashboard.features.ai_data_capture.button'),
+    },
+    {
+      title: t('dashboard.features.workflows.title'),
+      description: t('dashboard.features.workflows.description'),
+      href: "/workflows",
+      icon: <FolderCog className="size-6 text-primary" />,
+      buttonText: t('dashboard.features.workflows.button'),
+    },
+    {
+      title: t('dashboard.features.workflow_designer.title'),
+      description: t('dashboard.features.workflow_designer.description'),
+      href: "/workflows/designer",
+      icon: <PencilRuler className="size-6 text-primary" />,
+      buttonText: t('dashboard.features.workflow_designer.button'),
+    },
+  ];
 
   return (
     <div className="flex flex-col h-full">
@@ -89,7 +46,7 @@ export default function DashboardPage() {
         <div className="max-w-7xl mx-auto">
           
           <section className="mb-8">
-            <h2 className="text-xl font-semibold mb-4">Features</h2>
+            <h2 className="text-xl font-semibold mb-4">{t('dashboard.features.heading')}</h2>
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {features.map((feature) => (
                 <Card key={feature.title} className="flex flex-col">
@@ -107,7 +64,7 @@ export default function DashboardPage() {
                   <div className="p-6 pt-0">
                     <Button asChild className="w-full">
                       <Link href={feature.href}>
-                        Go to {feature.title.split(" ")[0]} <ArrowRight className="ml-2" />
+                        {feature.buttonText} <ArrowRight className="ml-2" />
                       </Link>
                     </Button>
                   </div>

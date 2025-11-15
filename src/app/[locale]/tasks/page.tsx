@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useMemo } from 'react';
@@ -10,8 +11,10 @@ import { Input } from "@/components/ui/input";
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Search } from 'lucide-react';
 import type { Task } from '@/lib/definitions';
+import { useI18n } from '@/i18n/client';
 
 export default function TasksPage() {
+    const t = useI18n();
     const firestore = useFirestore();
     const [statusFilter, setStatusFilter] = useState('in-progress');
     const [searchTerm, setSearchTerm] = useState('');
@@ -34,7 +37,7 @@ export default function TasksPage() {
             task.workflowName.toLowerCase().includes(searchTerm.toLowerCase()) ||
             task.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
             task.assignedTo?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            (task.data?.proNumber && task.data.proNumber.toLowerCase().includes(searchTerm.toLowerCase()))
+            (task.data?.proNumber && String(task.data.proNumber).toLowerCase().includes(searchTerm.toLowerCase()))
         );
     }, [tasks, searchTerm]);
     
@@ -42,7 +45,7 @@ export default function TasksPage() {
     return (
         <div className="flex flex-col h-full">
             <Header
-                title="Tasks"
+                title={t('nav.tasks')}
                 description="View and manage all active and completed tasks."
             />
             <main className="flex-1 p-4 md:p-6 space-y-4">

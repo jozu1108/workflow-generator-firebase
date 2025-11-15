@@ -72,32 +72,25 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
     const unsubscribe = onAuthStateChanged(
       auth,
       (firebaseUser) => {
-        if (firebaseUser) {
-          // User is signed in. Services are now fully available.
-          setContextValue({
+        // The first auth state event has fired. We now have a user or know there isn't one.
+        // It's now safe to make services available.
+        setContextValue({
             servicesAvailable: true,
             firebaseApp,
             firestore,
             auth,
             storage,
-            user: firebaseUser,
+            user: firebaseUser, // This will be null if no user is signed in, which is correct
             isUserLoading: false,
-          });
-        } else {
-          // No user, attempt anonymous sign-in.
-          signInAnonymously(auth).catch((error) => {
-            console.error("Anonymous sign-in failed:", error);
-            // Even on failure, we stop loading and mark services as unavailable.
-            setContextValue({
-              servicesAvailable: false,
-              firebaseApp,
-              firestore,
-              auth,
-              storage,
-              user: null,
-              isUserLoading: false,
+        });
+
+        // If no user is found after the initial check, sign in anonymously.
+        if (!firebaseUser) {
+            signInAnonymously(auth).catch((error) => {
+                console.error("FirebaseProvider: Anonymous sign-in failed:", error);
+                // In case of sign-in failure, we might want to update the state again,
+                // though `onAuthStateChanged` should fire again upon failure/success.
             });
-          });
         }
       },
       (error) => {
@@ -135,28 +128,31 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
   );
 };
 
+
 /**
  * Hook to access core Firebase services. Throws an error if used outside the provider
  * or if services are not yet available. This hook guarantees that returned services are non-null.
  */
-export const useFirebase = (): Omit<FirebaseServicesAndUser, 'isUserLoading'> => {
+export const useFirebase = (): Omit<FirebaseServicesAndUser, 'isUserLoading' | 'user'> & { user: User | null } => {
   const context = useContext(FirebaseContext);
 
   if (context === undefined) {
     throw new Error('useFirebase must be used within a FirebaseProvider.');
   }
 
-  if (!context.servicesAvailable) {
-    // This case should theoretically not be hit if the provider's loading gate is working,
-    // but it's a good safeguard.
-    throw new Error('useFirebase was called before Firebase services were available. This indicates a problem with the provider setup.');
+  // This hook should now only be called by components that are children of the provider,
+  // which will only render after services are available.
+  if (!context.servicesAvailable || !context.firebaseApp || !context.firestore || !context.auth || !context.storage) {
+     // This state should theoretically not be reachable due to the loading gate in the provider.
+     // Throw an error to fail fast if it ever is.
+    throw new Error('useFirebase was called before Firebase services were fully available. This indicates a critical error in the application structure.');
   }
 
   return {
-    firebaseApp: context.firebaseApp!,
-    firestore: context.firestore!,
-    auth: context.auth!,
-    storage: context.storage!,
+    firebaseApp: context.firebaseApp,
+    firestore: context.firestore,
+    auth: context.auth,
+    storage: context.storage,
     user: context.user,
   };
 };

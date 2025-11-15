@@ -1,39 +1,60 @@
 
-import { I18nProviderClient } from '@/i18n/client';
-import type { ReactNode } from 'react';
-import { ThemeProvider } from '@/components/theme-provider';
-import { Toaster } from '@/components/ui/toaster';
-import { cn } from '@/lib/utils';
-import '../globals.css'
+import {
+  SidebarProvider,
+  Sidebar,
+  SidebarHeader,
+  SidebarContent,
+  SidebarInset,
+  SidebarFooter,
+} from '@/components/ui/sidebar';
+import { LogiFlowIcon } from '@/components/common/Icons';
+import { Nav } from '@/components/nav';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { FirebaseClientProvider } from '@/firebase/client-provider';
+import { ThemeToggle } from '@/components/common/ThemeToggle';
+import { LocaleSwitcher } from '@/components/common/LocaleSwitcher';
 
-export default function SubLayout({
-  params: { locale },
+export default function AppLayout({
   children,
 }: {
-  params: { locale: string };
-  children: ReactNode;
+  children: React.ReactNode;
 }) {
   return (
-     <html lang={locale} suppressHydrationWarning>
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-        <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro&display=swap" rel="stylesheet" />
-      </head>
-      <body className={cn('font-body antialiased min-h-screen bg-background')}>
-        <I18nProviderClient locale={locale}>
-            <ThemeProvider
-                attribute="class"
-                defaultTheme="system"
-                enableSystem
-                disableTransitionOnChange
-            >
-            {children}
-            <Toaster />
-            </ThemeProvider>
-        </I18nProviderClient>
-      </body>
-    </html>
+    <FirebaseClientProvider>
+      <SidebarProvider>
+        <Sidebar collapsible="icon" side="left" variant="sidebar">
+          <SidebarHeader className="items-center justify-center p-4">
+            <div className="flex items-center gap-2">
+              <LogiFlowIcon className="size-8 text-sidebar-primary" />
+              <span className="text-xl font-semibold text-sidebar-foreground group-data-[collapsible=icon]:hidden">
+                LogiFlow
+              </span>
+            </div>
+          </SidebarHeader>
+          <SidebarContent>
+            <Nav />
+          </SidebarContent>
+          <SidebarFooter>
+            <div className="flex items-center justify-between gap-3 p-2">
+              <div className="flex items-center gap-3">
+                <Avatar className="size-8">
+                  <AvatarImage src="https://picsum.photos/seed/user/40/40" alt="User" />
+                  <AvatarFallback>JD</AvatarFallback>
+                </Avatar>
+                <div className="flex flex-col group-data-[collapsible=icon]:hidden">
+                    <span className="text-sm font-medium text-sidebar-foreground">John Doe</span>
+                    <span className="text-xs text-sidebar-foreground/70">Admin</span>
+                </div>
+              </div>
+              <div className="flex items-center gap-1 group-data-[collapsible=icon]:hidden">
+                <LocaleSwitcher />
+                <ThemeToggle />
+              </div>
+            </div>
+          </SidebarFooter>
+        </Sidebar>
+        <SidebarInset>{children}</SidebarInset>
+      </SidebarProvider>
+    </FirebaseClientProvider>
   );
 }

@@ -7,6 +7,7 @@ import { Firestore } from 'firebase/firestore';
 import { FirebaseStorage } from 'firebase/storage';
 import { Auth, User, onAuthStateChanged, signInAnonymously } from 'firebase/auth';
 import { FirebaseErrorListener } from '@/components/FirebaseErrorListener'
+import { Loader2 } from 'lucide-react';
 
 interface FirebaseProviderProps {
   children: ReactNode;
@@ -105,18 +106,27 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
 
   // Memoize the context value
   const contextValue = useMemo((): FirebaseContextState => {
+    // Services are only considered available AFTER the initial user loading is complete.
     const servicesAvailable = !!(firebaseApp && firestore && auth && storage) && !userAuthState.isUserLoading;
     return {
       areServicesAvailable: servicesAvailable,
-      firebaseApp: servicesAvailable ? firebaseApp : null,
-      firestore: servicesAvailable ? firestore : null,
-      auth: servicesAvailable ? auth : null,
-      storage: servicesAvailable ? storage : null,
+      firebaseApp: firebaseApp, // Always pass the instances
+      firestore: firestore,
+      auth: auth,
+      storage: storage,
       user: userAuthState.user,
       isUserLoading: userAuthState.isUserLoading,
       userError: userAuthState.userError,
     };
   }, [firebaseApp, firestore, auth, storage, userAuthState]);
+
+  if (userAuthState.isUserLoading) {
+      return (
+        <div className="flex h-screen w-full items-center justify-center bg-background">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        </div>
+      );
+  }
 
   return (
     <FirebaseContext.Provider value={contextValue}>
@@ -141,6 +151,10 @@ export const useFirebase = (): Partial<FirebaseServicesAndUser> => {
   // Components should handle this case gracefully.
   if (!context.areServicesAvailable) {
     return {
+        firebaseApp: null,
+        firestore: null,
+        auth: null,
+        storage: null,
         user: context.user,
         isUserLoading: context.isUserLoading,
         userError: context.userError,

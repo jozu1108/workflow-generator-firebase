@@ -16,6 +16,7 @@ import { ThemeToggle } from '@/components/common/ThemeToggle';
 import { LocaleSwitcher } from '@/components/common/LocaleSwitcher';
 
 function UserProfile() {
+  'use client';
   const t = useI18n();
 
   return (

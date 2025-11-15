@@ -26,7 +26,7 @@ const widgets = [
     { title: 'Handling Codes Selector', component: HandlingCodesSelector, props: { onChange: () => {} } },
     { title: 'Location Selector', component: LocationSelector, props: { onChange: () => {} } },
     { title: 'User Selector', component: UserSelector, props: { onChange: () => {} } },
-    { title: 'Delivery Order Capture', component: DeliveryOrderCaptureWidget, props: { onChange: () => {} } },
+    { title: 'Delivery Order Capture', component: DeliveryOrderCaptureWidget, props: { value: null, onChange: () => {} } },
     { title: 'Tasks List', component: TasksList, props: { onTaskSelect: () => {} } },
     { title: 'Seal Verification', component: SealVerificationWidget, props: { value: null, onChange: () => {} } },
 ]

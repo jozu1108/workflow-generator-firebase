@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useMemo } from 'react';
@@ -19,6 +20,7 @@ export default function TasksPage() {
     const [searchTerm, setSearchTerm] = useState('');
 
     const tasksQuery = useMemoFirebase(() => {
+        if (!firestore) return null;
         let q = query(collectionGroup(firestore, 'tasks'), orderBy('createdAt', 'desc'));
         if (statusFilter !== 'all') {
             q = query(q, where('status', '==', statusFilter));

@@ -535,6 +535,7 @@ export function StepEditorPanel({ workflow, selectedStepIndex, onUpdateWorkflow 
                     onOpenChange={() => setEditingChecklistItem(null)}
                     item={editingChecklistItem?.item || null}
                     onSave={handleSaveChecklistItem}
+                    t={() => ''}
                 />
             </div>
         </DndContext>
@@ -1028,6 +1029,7 @@ function MilestoneSettings({ selectedStep, selectedStepIndex, workflowSteps, han
             onOpenChange={setMilestoneDialogOpen}
             milestone={null}
             onSuccess={handleNewMilestoneSaved}
+            t={() => ''}
          />
       </>
     )

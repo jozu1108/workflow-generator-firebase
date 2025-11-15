@@ -1,3 +1,4 @@
+
 'use client';
 
 import { ColumnDef } from '@tanstack/react-table';
@@ -8,6 +9,7 @@ import type { Task } from '@/lib/definitions';
 import { UserDisplay } from '@/components/common/UserDisplay';
 import Link from 'next/link';
 import { format } from 'date-fns';
+import type { ScopedI18n } from 'next-international/client';
 
 function getStatusColor(status: Task['status']) {
     switch (status) {
@@ -28,7 +30,7 @@ function getPriorityColor(priority: Task['priority']) {
     }
 }
 
-export const columns: ColumnDef<Task>[] = [
+export const columns = (t: ScopedI18n<any>): ColumnDef<Task>[] => [
   {
     accessorKey: 'workflowName',
     header: ({ column }) => (
@@ -36,7 +38,7 @@ export const columns: ColumnDef<Task>[] = [
         variant="ghost"
         onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
       >
-        Workflow
+        {t('tasks.columns.workflow')}
         <ArrowUpDown className="ml-2 h-4 w-4" />
       </Button>
     ),
@@ -49,7 +51,7 @@ export const columns: ColumnDef<Task>[] = [
   },
   {
     accessorKey: 'proNumber',
-    header: 'PRO Number',
+    header: t('tasks.columns.pro_number'),
     cell: ({ row }) => {
         const proNumber = row.original.data?.steps?.['proNumber'] || row.original.data?.['proNumber'];
         return proNumber ? <span className="font-mono">{String(proNumber)}</span> : <span className="text-muted-foreground">N/A</span>;
@@ -57,7 +59,7 @@ export const columns: ColumnDef<Task>[] = [
   },
   {
     accessorKey: 'status',
-    header: 'Status',
+    header: t('tasks.columns.status'),
     cell: ({ row }) => (
         <Badge className={getStatusColor(row.original.status)}>{row.original.status}</Badge>
     ),
@@ -67,16 +69,16 @@ export const columns: ColumnDef<Task>[] = [
   },
   {
     accessorKey: 'priority',
-    header: 'Priority',
+    header: t('tasks.columns.priority'),
     cell: ({ row }) => (
         <Badge variant="outline" className={getPriorityColor(row.original.priority)}>{row.original.priority}</Badge>
     ),
   },
   {
     accessorKey: 'assignedTo',
-    header: 'Assigned To',
+    header: t('tasks.columns.assigned_to'),
     cell: ({ row }) => (
-        row.original.assignedTo ? <UserDisplay userId={row.original.assignedTo} /> : <span className="text-muted-foreground">Unassigned</span>
+        row.original.assignedTo ? <UserDisplay userId={row.original.assignedTo} /> : <span className="text-muted-foreground">{t('tasks.unassigned')}</span>
     ),
   },
   {
@@ -86,7 +88,7 @@ export const columns: ColumnDef<Task>[] = [
           variant="ghost"
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
         >
-          Created At
+          {t('tasks.columns.created_at')}
           <ArrowUpDown className="ml-2 h-4 w-4" />
         </Button>
       ),
@@ -105,7 +107,7 @@ export const columns: ColumnDef<Task>[] = [
           <Button asChild variant="outline" size="icon">
              <Link href={`/tasks/${taskPath}`}>
                 <Eye className="h-4 w-4" />
-                <span className="sr-only">View Task</span>
+                <span className="sr-only">{t('tasks.view_task')}</span>
              </Link>
           </Button>
         );

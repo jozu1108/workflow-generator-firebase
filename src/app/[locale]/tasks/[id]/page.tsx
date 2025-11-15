@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useMemo, useState } from 'react';
@@ -210,7 +209,7 @@ export default function TaskDetailPage() {
 
   const { data: workflow, isLoading: isLoadingWorkflow } = useDoc<Workflow>(workflowRef);
 
-  const isLoading = isLoadingTask || isLoadingWorkflow;
+  const isLoading = isLoadingTask || isLoadingWorkflow || !firestore;
   
   const mainReferences = useMemo(() => {
     if (!task?.data?.steps) return { proNumber: null, bolNumber: null };

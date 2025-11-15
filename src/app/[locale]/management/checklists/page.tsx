@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useEffect, useCallback, useTransition } from 'react';
@@ -97,7 +98,7 @@ export default function ChecklistsPage() {
     };
 
     const handleSaveTemplate = async () => {
-        if (!selectedTemplate?.name) {
+        if (!firestore || !selectedTemplate?.name) {
             toast({ variant: 'destructive', title: "Validation Error", description: "Template name cannot be empty." });
             return;
         }
@@ -110,7 +111,7 @@ export default function ChecklistsPage() {
     };
 
     const handleDeleteTemplate = async () => {
-        if (!selectedTemplate || isNewTemplate) return;
+        if (!firestore || !selectedTemplate || isNewTemplate) return;
         if (confirm(`Are you sure you want to delete "${selectedTemplate.name}"?`)) {
             await deleteDocumentNonBlocking(doc(firestore, 'checklist_templates', selectedTemplate.id));
             toast({ title: "Template Deleted", description: `"${selectedTemplate.name}" has been deleted.` });
@@ -119,7 +120,7 @@ export default function ChecklistsPage() {
     };
     
     const handleDuplicateTemplate = async () => {
-        if (!selectedTemplate || isNewTemplate) return;
+        if (!firestore || !selectedTemplate || isNewTemplate) return;
         const newTemplate = {
             ...selectedTemplate,
             id: `template-${Date.now()}`,
@@ -161,7 +162,7 @@ export default function ChecklistsPage() {
     
     const handleDragEnd = (event: DragEndEvent) => {
         const { active, over } = event;
-        if (selectedTemplate && active.id !== over?.id) {
+        if (selectedTemplate && over && active.id !== over.id) {
             const oldIndex = selectedTemplate.items.findIndex(item => item.id === active.id);
             const newIndex = selectedTemplate.items.findIndex(item => item.id === over!.id);
             handleUpdateTemplate('items', arrayMove(selectedTemplate.items, oldIndex, newIndex));

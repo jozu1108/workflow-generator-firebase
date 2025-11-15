@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect, useTransition } from 'react';
@@ -135,6 +136,7 @@ export default function TemplatesPage() {
   };
   
   async function onSubmit(values: z.infer<typeof formSchema>) {
+    if (!firestore) return;
     const isNew = !values.id;
     const templateData = { ...values, id: values.id || `template-${Date.now()}` };
 
@@ -148,6 +150,7 @@ export default function TemplatesPage() {
   }
   
   const handleDelete = async (id: string) => {
+    if(!firestore) return;
     if(confirm('Are you sure you want to delete this template?')) {
         await deleteDocumentNonBlocking(doc(firestore, 'document_templates', id));
         toast({ title: 'Template Deleted' });
@@ -158,6 +161,7 @@ export default function TemplatesPage() {
   }
   
    const handleDuplicate = async (template: DocumentTemplate) => {
+    if (!firestore) return;
     const newTemplate = {
         ...template,
         id: `template-${Date.now()}`,

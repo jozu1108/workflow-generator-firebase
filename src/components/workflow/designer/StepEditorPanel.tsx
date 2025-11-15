@@ -3,9 +3,11 @@
 "use client"
 
 import React, { useState, useEffect, useCallback, lazy } from 'react';
-import { useSortable, SortableContext } from '@dnd-kit/sortable';
+import { useSortable, SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import * as LucideIcons from "lucide-react";
+import { DndContext, type DragEndEvent } from "@dnd-kit/core"
+import { arrayMove } from "@dnd-kit/sortable"
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -119,6 +121,33 @@ export function StepEditorPanel({ workflow, selectedStepIndex, onUpdateWorkflow 
         widgets[widgetIndex] = { ...widgets[widgetIndex], ...updates };
         handleUpdateStep(selectedStepIndex, { widgets });
     }, [selectedStepIndex, workflow.steps, handleUpdateStep]);
+
+    const handleDragEnd = (event: DragEndEvent) => {
+        const { active, over } = event;
+        if (!over || active.id === over.id) return;
+    
+        if (selectedStep) {
+            const widgets = selectedStep.widgets || [];
+            const milestones = selectedStep.milestones || [];
+    
+            const activeIsWidget = widgets.some(w => w.id === active.id);
+            const overIsWidget = widgets.some(w => w.id === over.id);
+            const activeIsMilestone = milestones.some(m => m.id === active.id);
+            const overIsMilestone = milestones.some(m => m.id === over.id);
+    
+            if (activeIsWidget && overIsWidget) {
+                const oldIndex = widgets.findIndex(w => w.id === active.id);
+                const newIndex = widgets.findIndex(w => w.id === over.id);
+                const newWidgets = arrayMove(widgets, oldIndex, newIndex);
+                handleUpdateStep(selectedStepIndex!, { widgets: newWidgets });
+            } else if (activeIsMilestone && overIsMilestone) {
+                const oldIndex = milestones.findIndex(m => m.id === active.id);
+                const newIndex = milestones.findIndex(m => m.id === over.id);
+                const newMilestones = arrayMove(milestones, oldIndex, newIndex);
+                handleUpdateStep(selectedStepIndex!, { milestones: newMilestones });
+            }
+        }
+    };
 
     const handleStepIconUpload = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
         if (selectedStepIndex === null) return;
@@ -250,263 +279,265 @@ export function StepEditorPanel({ workflow, selectedStepIndex, onUpdateWorkflow 
     const jsonSize = getBlobSize(jsonString);
 
     return (
-        <div className="border-l border-border/40 bg-card/20 backdrop-blur-sm overflow-y-auto">
-          <div className="p-4 border-b border-border/40 bg-card/30">
-            <div className="flex items-center gap-2">
-              <Button
-                variant={!previewMode ? "default" : "ghost"}
-                size="sm"
-                onClick={() => setPreviewMode(false)}
-                className="flex-1 gap-1.5"
-              >
-                <Edit3 className="h-3.5 w-3.5" />
-                Edit
-              </Button>
-              <Button
-                variant={previewMode ? "default" : "ghost"}
-                size="sm"
-                onClick={() => setPreviewMode(true)}
-                className="flex-1 gap-1.5"
-              >
-                <Eye className="h-3.5 w-3.5" />
-                Preview
-              </Button>
-            </div>
-          </div>
-
-          {previewMode ? (
-             <div className="flex flex-col items-center justify-start p-4 space-y-4">
-                <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                        <Button variant="outline" className="w-full">
-                            <Smartphone className="mr-2 h-4 w-4" />
-                            <span>{selectedDevice.name}</span>
-                        </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent className="w-64">
-                         <DropdownMenuGroup>
-                            <DropdownMenuLabel>Consumer Phones</DropdownMenuLabel>
-                            {devicePresets.filter(d => d.type === 'phone').map(device => (
-                                <DropdownMenuItem key={device.name} onClick={() => setSelectedDevice(device)}>
-                                    <Smartphone className="mr-2 h-4 w-4" />
-                                    <span>{device.name}</span>
-                                </DropdownMenuItem>
-                            ))}
-                        </DropdownMenuGroup>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuGroup>
-                            <DropdownMenuLabel>Tablets</DropdownMenuLabel>
-                             {devicePresets.filter(d => d.type === 'tablet').map(device => (
-                                <DropdownMenuItem key={device.name} onClick={() => setSelectedDevice(device)}>
-                                    <Tablet className="mr-2 h-4 w-4" />
-                                    <span>{device.name}</span>
-                                </DropdownMenuItem>
-                            ))}
-                        </DropdownMenuGroup>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuGroup>
-                             <DropdownMenuLabel>Industrial Devices</DropdownMenuLabel>
-                             {devicePresets.filter(d => d.type === 'industrial').map(device => (
-                                <DropdownMenuItem key={device.name} onClick={() => setSelectedDevice(device)}>
-                                    <HardDrive className="mr-2 h-4 w-4" />
-                                    <span>{device.name}</span>
-                                </DropdownMenuItem>
-                            ))}
-                        </DropdownMenuGroup>
-                    </DropdownMenuContent>
-                </DropdownMenu>
-
-              {workflow.steps.length > 0 ? (
-                <MobileDeviceFrame device={selectedDevice}>
-                    <WorkflowExecutor
-                        workflow={workflow}
-                        onComplete={() => {}}
-                        onCancel={() => {}}
-                        inlineSelectors={true}
-                        isPreview={true}
-                        onEditStep={(stepIndex) => {
-                            onUpdateWorkflow({ ...workflow }); // Force re-render of parent if needed
-                            setPreviewMode(false);
-                        }}
-                    />
-                </MobileDeviceFrame>
-              ) : (
-                <div className="flex items-center justify-center h-full text-center py-12 text-muted-foreground text-sm">
-                  <div>
-                    <div className="text-4xl mb-4">📱</div>
-                    <p>Add steps to preview workflow</p>
-                    <p className="text-xs mt-2">Preview will show in mobile device frame</p>
-                  </div>
-                </div>
-              )}
-            </div>
-          ) : selectedStep ? (
-            <Tabs defaultValue="form" className="h-full">
-              <div className="px-6 pt-4 pb-2 border-b border-border/40">
-                <TabsList className="grid w-full grid-cols-4">
-                  <TabsTrigger value="form" className="gap-2">
-                    <LayoutTemplate className="h-3.5 w-3.5" />
-                    Form
-                  </TabsTrigger>
-                  <TabsTrigger value="milestones" className="gap-2">
-                    <Milestone className="h-3.5 w-3.5" />
-                    Milestones
-                  </TabsTrigger>
-                  <TabsTrigger value="settings" className="gap-2">
-                    <Settings2 className="h-3.5 w-3.5" />
-                    Settings
-                  </TabsTrigger>
-                  <TabsTrigger value="json" className="gap-2">
-                    <Braces className="h-3.5 w-3.5" />
-                    JSON
-                  </TabsTrigger>
-                </TabsList>
-              </div>
-
-              <TabsContent value="form" className="p-6 space-y-4 mt-0">
-                <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-semibold">Step Widgets</h3>
-                  <Button onClick={handleAddWidget} size="sm" variant="outline" className="gap-1.5 bg-transparent">
-                    <Plus className="h-3.5 w-3.5" />
-                    Add Widget
+        <DndContext onDragEnd={handleDragEnd}>
+            <div className="border-l border-border/40 bg-card/20 backdrop-blur-sm overflow-y-auto">
+              <div className="p-4 border-b border-border/40 bg-card/30">
+                <div className="flex items-center gap-2">
+                  <Button
+                    variant={!previewMode ? "default" : "ghost"}
+                    size="sm"
+                    onClick={() => setPreviewMode(false)}
+                    className="flex-1 gap-1.5"
+                  >
+                    <Edit3 className="h-3.5 w-3.5" />
+                    Edit
+                  </Button>
+                  <Button
+                    variant={previewMode ? "default" : "ghost"}
+                    size="sm"
+                    onClick={() => setPreviewMode(true)}
+                    className="flex-1 gap-1.5"
+                  >
+                    <Eye className="h-3.5 w-3.5" />
+                    Preview
                   </Button>
                 </div>
-                <SortableContext items={selectedStep.widgets?.map((w) => w.id) || []}>
-                  <div className="space-y-3">
-                    {selectedStep.widgets?.map((widget, widgetIndex) => (
-                      <SortableWidgetCard
-                        key={widget.id}
-                        widget={widget}
-                        index={widgetIndex}
-                        onOpenSettings={() => handleOpenWidgetSettings(widgetIndex)}
-                        onDelete={() => handleDeleteWidget(widgetIndex)}
-                        onMove={(targetStepId) => handleMoveWidget(widgetIndex, targetStepId)}
-                        step={selectedStep}
-                        otherSteps={workflow.steps.filter(s => s.id !== selectedStep.id)}
-                        onEditChecklistItem={(item) => handleEditChecklistItem(widget.id, item)}
-                        workflow={workflow}
-                      />
-                    ))}
-                    {(!selectedStep.widgets || selectedStep.widgets.length === 0) && (
-                      <div className="text-center py-8 text-sm text-muted-foreground">
-                        <p>No widgets added yet</p>
-                        <p className="text-xs mt-1">Click "Add Widget" to get started</p>
+              </div>
+    
+              {previewMode ? (
+                 <div className="flex flex-col items-center justify-start p-4 space-y-4">
+                    <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <Button variant="outline" className="w-full">
+                                <Smartphone className="mr-2 h-4 w-4" />
+                                <span>{selectedDevice.name}</span>
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent className="w-64">
+                             <DropdownMenuGroup>
+                                <DropdownMenuLabel>Consumer Phones</DropdownMenuLabel>
+                                {devicePresets.filter(d => d.type === 'phone').map(device => (
+                                    <DropdownMenuItem key={device.name} onClick={() => setSelectedDevice(device)}>
+                                        <Smartphone className="mr-2 h-4 w-4" />
+                                        <span>{device.name}</span>
+                                    </DropdownMenuItem>
+                                ))}
+                            </DropdownMenuGroup>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuGroup>
+                                <DropdownMenuLabel>Tablets</DropdownMenuLabel>
+                                 {devicePresets.filter(d => d.type === 'tablet').map(device => (
+                                    <DropdownMenuItem key={device.name} onClick={() => setSelectedDevice(device)}>
+                                        <Tablet className="mr-2 h-4 w-4" />
+                                        <span>{device.name}</span>
+                                    </DropdownMenuItem>
+                                ))}
+                            </DropdownMenuGroup>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuGroup>
+                                 <DropdownMenuLabel>Industrial Devices</DropdownMenuLabel>
+                                 {devicePresets.filter(d => d.type === 'industrial').map(device => (
+                                    <DropdownMenuItem key={device.name} onClick={() => setSelectedDevice(device)}>
+                                        <HardDrive className="mr-2 h-4 w-4" />
+                                        <span>{device.name}</span>
+                                    </DropdownMenuItem>
+                                ))}
+                            </DropdownMenuGroup>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+    
+                  {workflow.steps.length > 0 ? (
+                    <MobileDeviceFrame device={selectedDevice}>
+                        <WorkflowExecutor
+                            workflow={workflow}
+                            onComplete={() => {}}
+                            onCancel={() => {}}
+                            inlineSelectors={true}
+                            isPreview={true}
+                            onEditStep={(stepIndex) => {
+                                onUpdateWorkflow({ ...workflow }); // Force re-render of parent if needed
+                                setPreviewMode(false);
+                            }}
+                        />
+                    </MobileDeviceFrame>
+                  ) : (
+                    <div className="flex items-center justify-center h-full text-center py-12 text-muted-foreground text-sm">
+                      <div>
+                        <div className="text-4xl mb-4">📱</div>
+                        <p>Add steps to preview workflow</p>
+                        <p className="text-xs mt-2">Preview will show in mobile device frame</p>
                       </div>
-                    )}
+                    </div>
+                  )}
+                </div>
+              ) : selectedStep ? (
+                <Tabs defaultValue="form" className="h-full">
+                  <div className="px-6 pt-4 pb-2 border-b border-border/40">
+                    <TabsList className="grid w-full grid-cols-4">
+                      <TabsTrigger value="form" className="gap-2">
+                        <LayoutTemplate className="h-3.5 w-3.5" />
+                        Form
+                      </TabsTrigger>
+                      <TabsTrigger value="milestones" className="gap-2">
+                        <Milestone className="h-3.5 w-3.5" />
+                        Milestones
+                      </TabsTrigger>
+                      <TabsTrigger value="settings" className="gap-2">
+                        <Settings2 className="h-3.5 w-3.5" />
+                        Settings
+                      </TabsTrigger>
+                      <TabsTrigger value="json" className="gap-2">
+                        <Braces className="h-3.5 w-3.5" />
+                        JSON
+                      </TabsTrigger>
+                    </TabsList>
                   </div>
-                </SortableContext>
-              </TabsContent>
-
-              <TabsContent value="milestones" className="p-6 space-y-6 mt-0">
-                <MilestoneSettings 
-                    selectedStep={selectedStep} 
-                    selectedStepIndex={selectedStepIndex!} 
-                    workflowSteps={workflow.steps}
-                    handleUpdateStep={handleUpdateStep}
+    
+                  <TabsContent value="form" className="p-6 space-y-4 mt-0">
+                    <div className="flex items-center justify-between">
+                      <h3 className="text-sm font-semibold">Step Widgets</h3>
+                      <Button onClick={handleAddWidget} size="sm" variant="outline" className="gap-1.5 bg-transparent">
+                        <Plus className="h-3.5 w-3.5" />
+                        Add Widget
+                      </Button>
+                    </div>
+                    <SortableContext items={selectedStep.widgets?.map((w) => w.id) || []}>
+                      <div className="space-y-3">
+                        {selectedStep.widgets?.map((widget, widgetIndex) => (
+                          <SortableWidgetCard
+                            key={widget.id}
+                            widget={widget}
+                            index={widgetIndex}
+                            onOpenSettings={() => handleOpenWidgetSettings(widgetIndex)}
+                            onDelete={() => handleDeleteWidget(widgetIndex)}
+                            onMove={(targetStepId) => handleMoveWidget(widgetIndex, targetStepId)}
+                            step={selectedStep}
+                            otherSteps={workflow.steps.filter(s => s.id !== selectedStep.id)}
+                            onEditChecklistItem={(item) => handleEditChecklistItem(widget.id, item)}
+                            workflow={workflow}
+                          />
+                        ))}
+                        {(!selectedStep.widgets || selectedStep.widgets.length === 0) && (
+                          <div className="text-center py-8 text-sm text-muted-foreground">
+                            <p>No widgets added yet</p>
+                            <p className="text-xs mt-1">Click "Add Widget" to get started</p>
+                          </div>
+                        )}
+                      </div>
+                    </SortableContext>
+                  </TabsContent>
+    
+                  <TabsContent value="milestones" className="p-6 space-y-6 mt-0">
+                    <MilestoneSettings 
+                        selectedStep={selectedStep} 
+                        selectedStepIndex={selectedStepIndex!} 
+                        workflowSteps={workflow.steps}
+                        handleUpdateStep={handleUpdateStep}
+                    />
+                  </TabsContent>
+    
+                  <TabsContent value="settings" className="p-6 space-y-6 mt-0">
+                    <div>
+                      <h3 className="text-sm font-semibold mb-4">Step Settings</h3>
+                      <div className="space-y-4">
+                        <div className="space-y-2">
+                          <Label>Step Icon</Label>
+                           <IconPicker 
+                            value={selectedStep.icon}
+                            onChange={(value) => handleUpdateStep(selectedStepIndex!, { icon: value })}
+                            onIconUpload={handleStepIconUpload}
+                            uploadInputId={`step-icon-upload-${selectedStep.id}`}
+                           />
+                        </div>
+                        <div className="space-y-2">
+                          <Label>Step Name</Label>
+                          <Input
+                            value={selectedStep.name}
+                            onChange={(e) => handleUpdateStep(selectedStepIndex!, { name: e.target.value })}
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <Label>Description</Label>
+                          <Textarea
+                            value={selectedStep.description}
+                            onChange={(e) => handleUpdateStep(selectedStepIndex!, { description: e.target.value })}
+                            rows={2}
+                          />
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Switch
+                            id="fullscreen"
+                            checked={selectedStep.fullScreen}
+                            onCheckedChange={(checked) =>
+                              handleUpdateStep(selectedStepIndex!, { fullScreen: checked as boolean })
+                            }
+                          />
+                          <Label htmlFor="fullscreen" className="text-sm cursor-pointer">
+                            Full Screen Mode
+                          </Label>
+                        </div>
+                         <div className="flex items-center gap-2">
+                          <Switch
+                            id="autoAdvance"
+                            checked={selectedStep.autoAdvance || false}
+                            onCheckedChange={(checked) =>
+                              handleUpdateStep(selectedStepIndex!, { autoAdvance: checked as boolean })
+                            }
+                          />
+                          <Label htmlFor="autoAdvance" className="text-sm cursor-pointer">
+                            Auto-Advance When Valid
+                          </Label>
+                        </div>
+                      </div>
+                    </div>
+                  </TabsContent>
+    
+                   <TabsContent value="json" className="p-6 space-y-4 mt-0 h-full flex flex-col">
+                    <div className="flex items-center justify-between">
+                        <h3 className="text-sm font-semibold">Workflow JSON</h3>
+                        <Badge variant="outline">Size: ~{jsonSize} KB</Badge>
+                    </div>
+                    <div className="flex-1 relative bg-muted/50 rounded-lg">
+                        <pre className="absolute inset-0 p-4 text-xs font-code overflow-auto">
+                            <code>
+                                {jsonString}
+                            </code>
+                        </pre>
+                    </div>
+                   </TabsContent>
+    
+                </Tabs>
+              ) : (
+                <div className="flex items-center justify-center h-full text-sm text-muted-foreground">
+                  Select a step to configure
+                </div>
+              )}
+    
+                <WidgetSelectorModal
+                    open={widgetSelectorOpen}
+                    onOpenChange={setWidgetSelectorOpen}
+                    onSelect={handleWidgetSelect}
                 />
-              </TabsContent>
-
-              <TabsContent value="settings" className="p-6 space-y-6 mt-0">
-                <div>
-                  <h3 className="text-sm font-semibold mb-4">Step Settings</h3>
-                  <div className="space-y-4">
-                    <div className="space-y-2">
-                      <Label>Step Icon</Label>
-                       <IconPicker 
-                        value={selectedStep.icon}
-                        onChange={(value) => handleUpdateStep(selectedStepIndex!, { icon: value })}
-                        onIconUpload={handleStepIconUpload}
-                        uploadInputId={`step-icon-upload-${selectedStep.id}`}
-                       />
-                    </div>
-                    <div className="space-y-2">
-                      <Label>Step Name</Label>
-                      <Input
-                        value={selectedStep.name}
-                        onChange={(e) => handleUpdateStep(selectedStepIndex!, { name: e.target.value })}
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label>Description</Label>
-                      <Textarea
-                        value={selectedStep.description}
-                        onChange={(e) => handleUpdateStep(selectedStepIndex!, { description: e.target.value })}
-                        rows={2}
-                      />
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Switch
-                        id="fullscreen"
-                        checked={selectedStep.fullScreen}
-                        onCheckedChange={(checked) =>
-                          handleUpdateStep(selectedStepIndex!, { fullScreen: checked as boolean })
-                        }
-                      />
-                      <Label htmlFor="fullscreen" className="text-sm cursor-pointer">
-                        Full Screen Mode
-                      </Label>
-                    </div>
-                     <div className="flex items-center gap-2">
-                      <Switch
-                        id="autoAdvance"
-                        checked={selectedStep.autoAdvance || false}
-                        onCheckedChange={(checked) =>
-                          handleUpdateStep(selectedStepIndex!, { autoAdvance: checked as boolean })
-                        }
-                      />
-                      <Label htmlFor="autoAdvance" className="text-sm cursor-pointer">
-                        Auto-Advance When Valid
-                      </Label>
-                    </div>
-                  </div>
-                </div>
-              </TabsContent>
-
-               <TabsContent value="json" className="p-6 space-y-4 mt-0 h-full flex flex-col">
-                <div className="flex items-center justify-between">
-                    <h3 className="text-sm font-semibold">Workflow JSON</h3>
-                    <Badge variant="outline">Size: ~{jsonSize} KB</Badge>
-                </div>
-                <div className="flex-1 relative bg-muted/50 rounded-lg">
-                    <pre className="absolute inset-0 p-4 text-xs font-code overflow-auto">
-                        <code>
-                            {jsonString}
-                        </code>
-                    </pre>
-                </div>
-               </TabsContent>
-
-            </Tabs>
-          ) : (
-            <div className="flex items-center justify-center h-full text-sm text-muted-foreground">
-              Select a step to configure
+    
+                {selectedWidgetIndex !== null && selectedStep?.widgets?.[selectedWidgetIndex] && (
+                    <WidgetSettingsModal
+                    open={widgetSettingsOpen}
+                    onOpenChange={setWidgetSettingsOpen}
+                    widget={selectedStep.widgets[selectedWidgetIndex]}
+                    onSave={(updates) => handleUpdateWidget(selectedWidgetIndex, updates)}
+                    onIconUpload={handleWidgetIconUpload}
+                    workflowSteps={workflow.steps.map(s => ({ id: s.id, name: s.name, widgets: s.widgets }))}
+                    />
+                )}
+    
+                <ChecklistItemDialog
+                    open={!!editingChecklistItem}
+                    onOpenChange={() => setEditingChecklistItem(null)}
+                    item={editingChecklistItem?.item || null}
+                    onSave={handleSaveChecklistItem}
+                />
             </div>
-          )}
-
-            <WidgetSelectorModal
-                open={widgetSelectorOpen}
-                onOpenChange={setWidgetSelectorOpen}
-                onSelect={handleWidgetSelect}
-            />
-
-            {selectedWidgetIndex !== null && selectedStep?.widgets?.[selectedWidgetIndex] && (
-                <WidgetSettingsModal
-                open={widgetSettingsOpen}
-                onOpenChange={setWidgetSettingsOpen}
-                widget={selectedStep.widgets[selectedWidgetIndex]}
-                onSave={(updates) => handleUpdateWidget(selectedWidgetIndex, updates)}
-                onIconUpload={handleWidgetIconUpload}
-                workflowSteps={workflow.steps.map(s => ({ id: s.id, name: s.name, widgets: s.widgets }))}
-                />
-            )}
-
-            <ChecklistItemDialog
-                open={!!editingChecklistItem}
-                onOpenChange={() => setEditingChecklistItem(null)}
-                item={editingChecklistItem?.item || null}
-                onSave={handleSaveChecklistItem}
-            />
-        </div>
+        </DndContext>
     );
 }
 
@@ -956,15 +987,6 @@ function MilestoneSettings({ selectedStep, selectedStepIndex, workflowSteps, han
         }
     };
 
-    const renderIcon = (iconName?: string) => {
-        if (!iconName) return <Milestone className="h-5 w-5" />;
-        if (iconName.startsWith('data:') || iconName.startsWith('http')) {
-            return <img src={iconName} alt="milestone icon" className="h-5 w-5 object-contain" />;
-        }
-        const IconComponent = LucideIcons[iconName as keyof typeof LucideIcons];
-        return IconComponent ? <IconComponent className="h-5 w-5" /> : <Milestone className="h-5 w-5" />;
-    };
-
     return (
       <>
         <div className="space-y-4">
@@ -978,12 +1000,84 @@ function MilestoneSettings({ selectedStep, selectedStepIndex, workflowSteps, han
             {milestones.length === 0 ? (
                 <p className="text-sm text-muted-foreground">No milestones defined for this step. Add one to mark key events.</p>
             ) : (
-                <Accordion type="multiple" className="space-y-2">
-                {milestones.map((milestone, index) => (
-                  <AccordionItem key={milestone.id} value={milestone.id} className="border-none">
-                    <Card className="overflow-hidden">
-                       <AccordionTrigger className="p-3 hover:bg-accent/50 [&[data-state=open]]:bg-accent/50 [&[data-state=open]>div>svg]:rotate-180">
+                <SortableContext items={milestones.map(m => m.id)} strategy={verticalListSortingStrategy}>
+                    <div className="space-y-2">
+                        {milestones.map((milestone, index) => (
+                            <SortableMilestoneCard 
+                                key={milestone.id}
+                                milestone={milestone}
+                                globalMilestones={globalMilestones}
+                                groupedMilestones={groupedMilestones}
+                                onSelectGlobalMilestone={(milestoneId) => handleSelectGlobalMilestone(index, milestoneId)}
+                                onUpdate={updates => handleUpdateMilestone(index, updates)}
+                                onTriggerChange={triggerType => handleTriggerChange(index, triggerType)}
+                                onTriggerWidgetIdToggle={widgetId => handleTriggerWidgetIdToggle(index, widgetId)}
+                                onTriggerDetailChange={details => handleTriggerDetailChange(index, details)}
+                                onStatusUpdate={status => handleUpdateMilestoneStatus(index, status)}
+                                onDelete={() => handleDeleteMilestone(index)}
+                                stepWidgets={stepWidgets}
+                                previousLocationWidgets={previousLocationWidgets}
+                            />
+                        ))}
+                    </div>
+                </SortableContext>
+            )}
+        </div>
+        <MilestoneDialog
+            open={milestoneDialogOpen}
+            onOpenChange={setMilestoneDialogOpen}
+            milestone={null}
+            onSuccess={handleNewMilestoneSaved}
+         />
+      </>
+    )
+}
+
+
+function SortableMilestoneCard({
+    milestone, globalMilestones, groupedMilestones, onSelectGlobalMilestone, onDelete,
+    onUpdate, onTriggerChange, onTriggerWidgetIdToggle, onTriggerDetailChange, onStatusUpdate,
+    stepWidgets, previousLocationWidgets
+}: {
+    milestone: MilestoneDefinition;
+    globalMilestones: GlobalMilestone[] | null;
+    groupedMilestones: Record<string, GlobalMilestone[]>;
+    onSelectGlobalMilestone: (milestoneId: string) => void;
+    onDelete: () => void;
+    onUpdate: (updates: Partial<MilestoneDefinition>) => void;
+    onTriggerChange: (triggerType: MilestoneTrigger['type']) => void;
+    onTriggerWidgetIdToggle: (widgetId: string) => void;
+    onTriggerDetailChange: (detail: Partial<Omit<MilestoneTrigger, 'type'>>) => void;
+    onStatusUpdate: (status?: Task['status']) => void;
+    stepWidgets: StepWidget[];
+    previousLocationWidgets: (StepWidget & { stepName?: string })[];
+}) {
+    const { attributes, listeners, setNodeRef, transform, transition } = useSortable({ id: milestone.id });
+    const [milestoneComboboxOpen, setMilestoneComboboxOpen] = useState(false);
+    
+    const style = {
+      transform: CSS.Transform.toString(transform),
+      transition,
+    };
+
+    const renderIcon = (iconName?: string) => {
+        if (!iconName) return <Milestone className="h-5 w-5" />;
+        if (iconName.startsWith('data:') || iconName.startsWith('http')) {
+            return <img src={iconName} alt="milestone icon" className="h-5 w-5 object-contain" />;
+        }
+        const IconComponent = LucideIcons[iconName as keyof typeof LucideIcons];
+        return IconComponent ? <IconComponent className="h-5 w-5" /> : <Milestone className="h-5 w-5" />;
+    };
+
+    return (
+        <div ref={setNodeRef} style={style}>
+            <AccordionItem value={milestone.id} className="border-none">
+                <Card className="overflow-hidden">
+                    <AccordionTrigger className="p-3 hover:bg-accent/50 [&[data-state=open]]:bg-accent/50 [&[data-state=open]>div>svg]:rotate-180">
                          <div className="flex items-center gap-3 text-left flex-1">
+                            <div {...attributes} {...listeners} className="cursor-grab p-1" onClick={(e) => e.stopPropagation()}>
+                                <GripVertical className="h-5 w-5 text-muted-foreground" />
+                            </div>
                             <div className="p-2 bg-primary/10 rounded-lg text-primary text-2xl flex items-center justify-center">
                                 {renderIcon(milestone.icon)}
                             </div>
@@ -1002,7 +1096,7 @@ function MilestoneSettings({ selectedStep, selectedStepIndex, workflowSteps, han
                         <div className="p-4 border-t space-y-4">
                             <div className="flex justify-between items-center">
                                 <h5 className="font-semibold text-sm">Milestone Configuration</h5>
-                                <Button variant="destructive-outline" size="sm" onClick={() => handleDeleteMilestone(index)}>
+                                <Button variant="destructive-outline" size="sm" onClick={onDelete}>
                                     <Trash2 className="h-3 w-3 mr-1.5"/>
                                     Delete
                                 </Button>
@@ -1021,7 +1115,7 @@ function MilestoneSettings({ selectedStep, selectedStepIndex, workflowSteps, han
                                     <CommandList>
                                         <CommandEmpty>No milestone found.</CommandEmpty>
                                         <CommandGroup>
-                                             <CommandItem onSelect={() => handleSelectGlobalMilestone(index, 'new-milestone')}>
+                                             <CommandItem onSelect={() => onSelectGlobalMilestone('new-milestone')}>
                                                 <PlusCircle className="mr-2 h-4 w-4" />
                                                 Create New Milestone
                                             </CommandItem>
@@ -1032,7 +1126,7 @@ function MilestoneSettings({ selectedStep, selectedStepIndex, workflowSteps, han
                                             <CommandItem
                                                 key={m.id}
                                                 value={`${m.name} ${m.code}`}
-                                                onSelect={() => handleSelectGlobalMilestone(index, m.id)}
+                                                onSelect={() => onSelectGlobalMilestone(m.id)}
                                             >
                                                 <Check className={cn("mr-2 h-4 w-4", milestone.code === m.code ? "opacity-100" : "opacity-0")} />
                                                 {m.name} ({m.code})
@@ -1047,7 +1141,7 @@ function MilestoneSettings({ selectedStep, selectedStepIndex, workflowSteps, han
 
                             <div className="space-y-2">
                                 <Label className="text-xs">Trigger</Label>
-                                <Select value={milestone.trigger?.type || 'onStepValid'} onValueChange={(value) => handleTriggerChange(index, value as MilestoneTrigger['type'])}>
+                                <Select value={milestone.trigger?.type || 'onStepValid'} onValueChange={(value) => onTriggerChange(value as MilestoneTrigger['type'])}>
                                     <SelectTrigger><SelectValue /></SelectTrigger>
                                     <SelectContent>
                                         <SelectItem value="onStepEntry">On Step Entry</SelectItem>
@@ -1078,7 +1172,7 @@ function MilestoneSettings({ selectedStep, selectedStepIndex, workflowSteps, han
                                                 <DropdownMenuCheckboxItem
                                                     key={w.id}
                                                     checked={milestone.trigger.widgetIds?.includes(w.id)}
-                                                    onCheckedChange={() => handleTriggerWidgetIdToggle(index, w.id)}
+                                                    onCheckedChange={() => onTriggerWidgetIdToggle(w.id)}
                                                 >
                                                     {w.label}
                                                 </DropdownMenuCheckboxItem>
@@ -1091,7 +1185,7 @@ function MilestoneSettings({ selectedStep, selectedStepIndex, workflowSteps, han
                                 <div className="space-y-3">
                                     <div className="space-y-2">
                                         <Label className="text-xs">Target Location Widget</Label>
-                                        <Select value={milestone.trigger.targetLocationWidgetId || ''} onValueChange={(value) => handleTriggerDetailChange(index, { targetLocationWidgetId: value })}>
+                                        <Select value={milestone.trigger.targetLocationWidgetId || ''} onValueChange={(value) => onTriggerDetailChange({ targetLocationWidgetId: value })}>
                                             <SelectTrigger><SelectValue placeholder="Select location widget from a step..."/></SelectTrigger>
                                             <SelectContent>
                                                 {previousLocationWidgets.map(w => (
@@ -1102,21 +1196,21 @@ function MilestoneSettings({ selectedStep, selectedStepIndex, workflowSteps, han
                                     </div>
                                      <div className="space-y-2">
                                         <Label className="text-xs">Radius (meters)</Label>
-                                        <Input type="number" value={milestone.trigger.radius || 100} onChange={e => handleTriggerDetailChange(index, { radius: parseInt(e.target.value, 10) || 0 })} placeholder="e.g. 100"/>
+                                        <Input type="number" value={milestone.trigger.radius || 100} onChange={e => onTriggerDetailChange({ radius: parseInt(e.target.value, 10) || 0 })} placeholder="e.g. 100"/>
                                     </div>
                                 </div>
                             )}
                             {milestone.trigger?.type === 'custom' && (
                                 <div className="space-y-2">
                                     <Label className="text-xs">Custom Event Name</Label>
-                                    <Input value={milestone.trigger.customEventName || ''} onChange={e => handleTriggerDetailChange(index, { customEventName: e.target.value })} placeholder="e.g., 'item-scanned'"/>
+                                    <Input value={milestone.trigger.customEventName || ''} onChange={e => onTriggerDetailChange({ customEventName: e.target.value })} placeholder="e.g., 'item-scanned'"/>
                                 </div>
                             )}
                             <div className="space-y-2">
                                 <Label className="text-xs">Set Task Status (Optional)</Label>
                                 <Select
                                     value={milestone.updatesTaskStatus || 'none'}
-                                    onValueChange={value => handleUpdateMilestoneStatus(index, value === 'none' ? undefined : (value as Task['status']))}
+                                    onValueChange={value => onStatusUpdate(value === 'none' ? undefined : (value as Task['status']))}
                                 >
                                     <SelectTrigger><SelectValue placeholder="Don't change status" /></SelectTrigger>
                                     <SelectContent>
@@ -1129,18 +1223,8 @@ function MilestoneSettings({ selectedStep, selectedStepIndex, workflowSteps, han
                             </div>
                         </div>
                     </AccordionContent>
-                    </Card>
-                  </AccordionItem>
-                ))}
-                </Accordion>
-            )}
+                </Card>
+            </AccordionItem>
         </div>
-        <MilestoneDialog
-            open={milestoneDialogOpen}
-            onOpenChange={setMilestoneDialogOpen}
-            milestone={null}
-            onSuccess={handleNewMilestoneSaved}
-         />
-      </>
-    )
-  }
+    );
+}

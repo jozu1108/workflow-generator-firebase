@@ -1000,8 +1000,8 @@ function MilestoneSettings({ selectedStep, selectedStepIndex, workflowSteps, han
             {milestones.length === 0 ? (
                 <p className="text-sm text-muted-foreground">No milestones defined for this step. Add one to mark key events.</p>
             ) : (
-                <SortableContext items={milestones.map(m => m.id)} strategy={verticalListSortingStrategy}>
-                    <div className="space-y-2">
+                <Accordion type="single" collapsible className="w-full space-y-2">
+                    <SortableContext items={milestones.map(m => m.id)} strategy={verticalListSortingStrategy}>
                         {milestones.map((milestone, index) => (
                             <SortableMilestoneCard 
                                 key={milestone.id}
@@ -1019,8 +1019,8 @@ function MilestoneSettings({ selectedStep, selectedStepIndex, workflowSteps, han
                                 previousLocationWidgets={previousLocationWidgets}
                             />
                         ))}
-                    </div>
-                </SortableContext>
+                    </SortableContext>
+                </Accordion>
             )}
         </div>
         <MilestoneDialog

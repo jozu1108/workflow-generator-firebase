@@ -1,6 +1,6 @@
 
 
-"use client"
+'use client';
 
 import React, { useState, useEffect, useCallback, lazy } from 'react';
 import { useSortable, SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';

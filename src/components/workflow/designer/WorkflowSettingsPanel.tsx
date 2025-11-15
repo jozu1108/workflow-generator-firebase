@@ -25,6 +25,10 @@ export function WorkflowSettingsPanel({ workflow, onUpdate }: WorkflowSettingsPa
       try {
         const downloadURL = await uploadImage(file, 'workflow-icons');
         onUpdate({ icon: downloadURL });
+         toast({
+          title: "Icon Uploaded",
+          description: "The workflow icon has been successfully updated.",
+        });
       } catch (error) {
         console.error("Workflow icon upload failed:", error);
         toast({
@@ -53,7 +57,7 @@ export function WorkflowSettingsPanel({ workflow, onUpdate }: WorkflowSettingsPa
                     onIconUpload={handleWorkflowIconUpload}
                     uploadInputId="workflow-icon-upload"
                   />
-                  <p className="text-xs text-muted-foreground">Select a preset icon or upload your own.</p>
+                  <p className="text-xs text-muted-foreground">Upload a custom icon for your workflow.</p>
                 </div>
                 <div className="space-y-2">
                   <Label>Name</Label>

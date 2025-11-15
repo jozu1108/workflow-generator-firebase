@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from 'react';
@@ -11,14 +10,17 @@ import { UserDialog } from "./UserDialog";
 import { DataTable } from "./data-table";
 import { columns } from "./columns";
 import type { UserProfile } from "@/lib/definitions";
+import { useI18n } from '@/i18n/client';
+
 
 export default function UsersPage() {
+  const t = useI18n();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<UserProfile | null>(null);
   const firestore = useFirestore();
 
   const usersQuery = useMemoFirebase(
-    () => (firestore ? query(collection(firestore, 'users'), orderBy('full_name')) : null),
+    () => query(collection(firestore!, 'users'), orderBy('full_name')),
     [firestore]
   );
   const { data: users, isLoading } = useCollection<UserProfile>(usersQuery);
@@ -36,18 +38,18 @@ export default function UsersPage() {
   return (
     <div className="flex flex-col h-full">
       <Header
-        title="Users"
-        description="Manage all users in your organization."
+        title={t('nav.users')}
+        description={t('management.users.description')}
       >
         <Button onClick={handleAddUser} className="ml-auto">
           <Plus className="mr-2 h-4 w-4" />
-          Add User
+          {t('management.users.add_button')}
         </Button>
       </Header>
       <main className="flex-1 p-4 md:p-6">
         <div className="max-w-7xl mx-auto">
           <DataTable 
-            columns={columns(handleEditUser)} 
+            columns={columns(handleEditUser, t)} 
             data={users || []}
             isLoading={isLoading} 
           />
@@ -57,6 +59,7 @@ export default function UsersPage() {
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         user={selectedUser}
+        t={t}
       />
     </div>
   );

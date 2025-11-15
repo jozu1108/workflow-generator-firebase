@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useEffect, useCallback, useTransition } from 'react';
@@ -23,6 +22,7 @@ import { Badge } from '@/components/ui/badge';
 import { generateChecklistItems } from '@/ai/flows/generate-checklist-items';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import type { ChecklistTemplate, ChecklistItem } from '@/lib/definitions';
+import { useI18n } from '@/i18n/client';
 
 
 function SortableChecklistItem({ item, onEdit, onDuplicate, onDelete }: { item: ChecklistItem; onEdit: () => void; onDuplicate: () => void; onDelete: () => void; }) {
@@ -49,6 +49,7 @@ function SortableChecklistItem({ item, onEdit, onDuplicate, onDelete }: { item: 
 }
 
 export default function ChecklistsPage() {
+    const t = useI18n();
     const firestore = useFirestore();
     const { data: templates, isLoading } = useCollection<ChecklistTemplate>(useMemoFirebase(() => firestore ? collection(firestore, 'checklist_templates') : null, [firestore]));
     const [selectedTemplate, setSelectedTemplate] = useState<ChecklistTemplate | null>(null);
@@ -173,9 +174,9 @@ export default function ChecklistsPage() {
         <div className="space-y-3">
              <Button onClick={handleNewTemplate} className="w-full">
                 <FilePlus className="mr-2 h-4 w-4" />
-                New Checklist Template
+                {t('management.checklists.new_template_button')}
             </Button>
-            <h3 className="text-sm font-semibold text-muted-foreground px-2 pt-2">Existing Templates</h3>
+            <h3 className="text-sm font-semibold text-muted-foreground px-2 pt-2">{t('management.checklists.existing_templates')}</h3>
             <div className="space-y-2">
                 {isLoading && <p>Loading templates...</p>}
                 {templates?.map(template => (
@@ -194,8 +195,8 @@ export default function ChecklistsPage() {
             <CardHeader>
                 <div className="flex justify-between items-start">
                     <div>
-                        <CardTitle>{isNewTemplate ? "New Checklist Template" : "Edit Template"}</CardTitle>
-                        <CardDescription>Define the name, category, and items for this checklist.</CardDescription>
+                        <CardTitle>{isNewTemplate ? t('management.checklists.new_template_title') : t('management.checklists.edit_template_title')}</CardTitle>
+                        <CardDescription>{t('management.checklists.template_editor_description')}</CardDescription>
                     </div>
                     <div className="flex gap-2">
                          { !isNewTemplate && 
@@ -204,18 +205,18 @@ export default function ChecklistsPage() {
                                     <TooltipTrigger asChild>
                                         <Button variant="outline" size="icon" onClick={handleDuplicateTemplate}><Copy className="h-4 w-4" /></Button>
                                     </TooltipTrigger>
-                                    <TooltipContent><p>Duplicate Template</p></TooltipContent>
+                                    <TooltipContent><p>{t('management.checklists.duplicate_template_tooltip')}</p></TooltipContent>
                                 </Tooltip>
                                 <Tooltip>
                                     <TooltipTrigger asChild>
                                         <Button variant="destructive-outline" size="icon" onClick={handleDeleteTemplate}><Trash2 className="h-4 w-4" /></Button>
                                     </TooltipTrigger>
-                                    <TooltipContent><p>Delete Template</p></TooltipContent>
+                                    <TooltipContent><p>{t('management.checklists.delete_template_tooltip')}</p></TooltipContent>
                                 </Tooltip>
                             </TooltipProvider>
                          }
                          <Button onClick={handleSaveTemplate} disabled={isSaving}>
-                            {isSaving ? "Saving..." : "Save Template"}
+                            {isSaving ? t('management.checklists.saving') : t('management.checklists.save_template')}
                         </Button>
                     </div>
                 </div>
@@ -223,11 +224,11 @@ export default function ChecklistsPage() {
             <CardContent className="flex-1 overflow-y-auto space-y-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="space-y-2">
-                        <Label htmlFor="template-name">Template Name</Label>
+                        <Label htmlFor="template-name">{t('management.checklists.template_name_label')}</Label>
                         <Input id="template-name" value={selectedTemplate!.name} onChange={(e) => handleUpdateTemplate('name', e.target.value)} />
                     </div>
                     <div className="space-y-2">
-                        <Label htmlFor="template-category">Category</Label>
+                        <Label htmlFor="template-category">{t('management.checklists.category_label')}</Label>
                         <Select value={selectedTemplate!.category} onValueChange={(value) => handleUpdateTemplate('category', value)}>
                             <SelectTrigger id="template-category"><SelectValue /></SelectTrigger>
                             <SelectContent>
@@ -236,28 +237,28 @@ export default function ChecklistsPage() {
                         </Select>
                     </div>
                     <div className="md:col-span-2 space-y-2">
-                        <Label htmlFor="template-description">Description</Label>
+                        <Label htmlFor="template-description">{t('management.checklists.description_label')}</Label>
                         <Textarea id="template-description" value={selectedTemplate!.description} onChange={(e) => handleUpdateTemplate('description', e.target.value)} />
                     </div>
                 </div>
                 <div className="space-y-4">
                     <div className="flex justify-between items-center">
-                        <h3 className="font-semibold">Checklist Items ({selectedTemplate?.items?.length || 0})</h3>
+                        <h3 className="font-semibold">{t('management.checklists.items_heading')} ({selectedTemplate?.items?.length || 0})</h3>
                         <Button variant="outline" size="sm" onClick={() => { setItemToEdit(null); setItemDialogOpen(true); }}>
-                            <Plus className="mr-2 h-4 w-4" /> Add Item
+                            <Plus className="mr-2 h-4 w-4" /> {t('management.checklists.add_item_button')}
                         </Button>
                     </div>
 
                     <Card className="bg-muted/30">
                         <CardHeader className="p-4">
-                             <h4 className="text-sm font-semibold flex items-center gap-2"><Sparkles className="h-4 w-4 text-purple-500" /> AI Suggestions</h4>
-                             <CardDescription className="text-xs">Describe the checklist you need, and AI will generate item suggestions.</CardDescription>
+                             <h4 className="text-sm font-semibold flex items-center gap-2"><Sparkles className="h-4 w-4 text-purple-500" /> {t('management.checklists.ai_suggestions_title')}</h4>
+                             <CardDescription className="text-xs">{t('management.checklists.ai_suggestions_description')}</CardDescription>
                         </CardHeader>
                         <CardContent className="p-4 pt-0">
                            <div className="flex gap-2">
-                                <Input placeholder="e.g., forklift safety, receiving perishable goods..." value={aiPrompt} onChange={(e) => setAiPrompt(e.target.value)} />
+                                <Input placeholder={t('management.checklists.ai_prompt_placeholder')} value={aiPrompt} onChange={(e) => setAiPrompt(e.target.value)} />
                                 <Button onClick={handleGenerateWithAI} disabled={isAiGenerating || !aiPrompt}>
-                                    {isAiGenerating ? 'Generating...' : 'Generate'}
+                                    {isAiGenerating ? t('management.checklists.ai_generating') : t('management.checklists.ai_generate_button')}
                                 </Button>
                             </div>
                         </CardContent>
@@ -280,8 +281,8 @@ export default function ChecklistsPage() {
                            </DndContext>
                         ) : (
                              <div className="text-center py-12 text-muted-foreground border-2 border-dashed rounded-lg">
-                                <p>No items in this checklist yet.</p>
-                                <p className="text-xs">Add items manually or use the AI generator.</p>
+                                <p>{t('management.checklists.no_items_yet')}</p>
+                                <p className="text-xs">{t('management.checklists.no_items_yet_description')}</p>
                             </div>
                         )}
                     </div>
@@ -292,7 +293,7 @@ export default function ChecklistsPage() {
 
     return (
         <div className="flex flex-col h-full">
-            <Header title="Checklist Management" description="Create and manage checklist templates for your workflows." />
+            <Header title={t('nav.checklists')} description={t('management.checklists.description_header')} />
             <main className="flex-1 grid grid-cols-[300px_1fr] gap-6 p-6">
                 <Card>
                     <CardContent className="p-4">
@@ -304,8 +305,8 @@ export default function ChecklistsPage() {
                     <div className="flex items-center justify-center h-full border-2 border-dashed rounded-lg bg-card">
                         <div className="text-center text-muted-foreground">
                             <BookCopy className="h-12 w-12 mx-auto mb-4"/>
-                            <p className="font-semibold">Select a template to edit</p>
-                            <p className="text-sm">or create a new one to get started.</p>
+                            <p className="font-semibold">{t('management.checklists.select_template_prompt')}</p>
+                            <p className="text-sm">{t('management.checklists.create_new_prompt')}</p>
                         </div>
                     </div>
                 )}
@@ -315,6 +316,7 @@ export default function ChecklistsPage() {
                 onOpenChange={setItemDialogOpen}
                 item={itemToEdit}
                 onSave={handleItemSave}
+                t={t}
             />
         </div>
     );

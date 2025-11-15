@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -11,14 +10,17 @@ import { OrganizationDialog } from "./OrganizationDialog";
 import { DataTable } from "./data-table";
 import { columns } from "./columns";
 import type { Organization } from "@/lib/definitions";
+import { useI18n } from '@/i18n/client';
+
 
 export default function OrganizationsPage() {
+  const t = useI18n();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [selectedOrg, setSelectedOrg] = useState<Organization | null>(null);
   const firestore = useFirestore();
 
   const orgsQuery = useMemoFirebase(
-    () => (firestore ? query(collection(firestore, 'organizations'), orderBy('name')) : null),
+    () => query(collection(firestore!, 'organizations'), orderBy('name')),
     [firestore]
   );
   const { data: organizations, isLoading } = useCollection<Organization>(orgsQuery);
@@ -43,18 +45,18 @@ export default function OrganizationsPage() {
   return (
     <div className="flex flex-col h-full">
       <Header
-        title="Organizations"
-        description="Manage all customer organizations."
+        title={t('nav.organizations')}
+        description={t('management.organizations.description')}
       >
         <Button onClick={handleAddOrg} className="ml-auto">
           <Plus className="mr-2 h-4 w-4" />
-          Add Organization
+          {t('management.organizations.add_button')}
         </Button>
       </Header>
       <main className="flex-1 p-4 md:p-6">
         <div className="max-w-7xl mx-auto">
           <DataTable 
-            columns={columns(handleEditOrg)} 
+            columns={columns(handleEditOrg, t)} 
             data={organizations || []}
             isLoading={isLoading} 
           />
@@ -64,6 +66,7 @@ export default function OrganizationsPage() {
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         organization={selectedOrg}
+        t={t}
       />
     </div>
   );

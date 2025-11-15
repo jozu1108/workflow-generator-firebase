@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect, useTransition } from 'react';
@@ -22,6 +21,8 @@ import { Input } from '@/components/ui/input';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
+import { Label } from '@/components/ui/label';
+import { useI18n } from '@/i18n/client';
 
 const formSchema = z.object({
   id: z.string().optional(),
@@ -38,6 +39,7 @@ const formSchema = z.object({
 
 
 export default function TemplatesPage() {
+  const t = useI18n();
   const [selectedTemplate, setSelectedTemplate] = useState<DocumentTemplate | null>(null);
   const [suggestionState, setSuggestionState] = useState<SuggestionState>({});
   const [isSuggesting, startSuggestion] = useTransition();
@@ -47,7 +49,7 @@ export default function TemplatesPage() {
   const firestore = useFirestore();
 
   const templatesQuery = useMemoFirebase(() => 
-    firestore ? query(collection(firestore, 'document_templates'), orderBy('name')) : null, 
+    query(collection(firestore!, 'document_templates'), orderBy('name')), 
     [firestore]
   );
   const { data: templates, isLoading } = useCollection<DocumentTemplate>(templatesQuery);
@@ -179,44 +181,44 @@ export default function TemplatesPage() {
         <CardHeader>
             <div className="flex justify-between items-start">
                 <div>
-                <CardTitle>{selectedTemplate ? 'Edit AI Template' : 'New AI Template'}</CardTitle>
+                <CardTitle>{selectedTemplate ? t('management.templates.edit_title') : t('management.templates.new_title')}</CardTitle>
                 <CardDescription>
                     {suggestionState.templateName 
-                    ? `Generated from your uploaded document. Review and save.`
-                    : 'Define a template for extracting data from documents.'}
+                    ? t('management.templates.generated_description')
+                    : t('management.templates.editor_description')}
                 </CardDescription>
                 </div>
                  <Button type="submit" disabled={form.formState.isSubmitting}>
                     <Check className="mr-2 h-4 w-4" />
-                    Save Template
+                    {t('management.templates.save_button')}
                 </Button>
             </div>
         </CardHeader>
         <CardContent className="flex-1 overflow-y-auto space-y-6">
              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                    <Label htmlFor="name">Template Name</Label>
+                    <Label htmlFor="name">{t('management.templates.name_label')}</Label>
                     <Input id="name" {...form.register('name')} />
                     {form.formState.errors.name && <p className="text-sm text-destructive">{form.formState.errors.name.message}</p>}
                 </div>
                 <div className="space-y-2">
-                    <Label htmlFor="description">Description</Label>
+                    <Label htmlFor="description">{t('management.templates.description_label')}</Label>
                     <Input id="description" {...form.register('description')} />
                 </div>
             </div>
             
             <div className="space-y-4">
                  <div className="flex justify-between items-center">
-                    <h3 className="font-semibold">Data Fields ({fields.length})</h3>
+                    <h3 className="font-semibold">{t('management.templates.fields_heading')} ({fields.length})</h3>
                     <Button type="button" variant="outline" size="sm" onClick={handleAddField}>
-                        <Plus className="mr-2 h-4 w-4" /> Add Field
+                        <Plus className="mr-2 h-4 w-4" /> {t('management.templates.add_field_button')}
                     </Button>
                 </div>
 
                 {fields.length === 0 ? (
                     <div className="text-center py-12 text-muted-foreground border-2 border-dashed rounded-lg">
-                        <p>No fields defined.</p>
-                        <p className="text-xs">Add fields to be extracted by the AI.</p>
+                        <p>{t('management.templates.no_fields_placeholder')}</p>
+                        <p className="text-xs">{t('management.templates.no_fields_description')}</p>
                     </div>
                 ) : (
                     <div className="space-y-2">
@@ -239,13 +241,13 @@ export default function TemplatesPage() {
   return (
     <div className="flex flex-col h-full">
       <Header
-        title="AI Document Templates"
-        description="Manage templates for AI-powered data extraction from documents."
+        title={t('nav.templates')}
+        description={t('management.templates.header_description')}
       />
       <main className="flex-1 grid grid-cols-1 lg:grid-cols-[1fr_450px] gap-6 p-6">
         <Card className="flex flex-col">
             <CardHeader>
-                <CardTitle>Template Editor</CardTitle>
+                <CardTitle>{t('management.templates.editor_title')}</CardTitle>
             </CardHeader>
             <CardContent className="flex-1">
                 {TemplateEditor}
@@ -257,9 +259,9 @@ export default function TemplatesPage() {
                 <CardHeader>
                     <CardTitle className="flex items-center gap-2">
                         <Sparkles className="h-5 w-5 text-purple-500" />
-                        Create from Document
+                        {t('management.templates.ai_create_title')}
                     </CardTitle>
-                    <CardDescription>Upload a sample document and let AI suggest a template for you.</CardDescription>
+                    <CardDescription>{t('management.templates.ai_create_description')}</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
                      <input
@@ -271,23 +273,23 @@ export default function TemplatesPage() {
                     />
                     <div className="relative aspect-[4/3] w-full bg-secondary rounded-lg border-2 border-dashed flex items-center justify-center overflow-hidden">
                         {imagePreview ? (
-                            <Image src={imagePreview} alt="Document preview" layout="fill" objectFit="contain" />
+                            <Image src={imagePreview} alt="Document preview" fill={true} objectFit="contain" />
                         ) : (
                             <div className="text-center text-muted-foreground p-4">
                                 <FileText className="mx-auto h-12 w-12 mb-2" />
-                                <p>Upload a document to start</p>
+                                <p>{t('management.templates.upload_prompt')}</p>
                             </div>
                         )}
                     </div>
                     <Button variant="outline" className="w-full" onClick={() => fileInputRef.current?.click()} disabled={isSuggesting}>
-                        {isSuggesting ? 'Analyzing...' : 'Upload Document'}
+                        {isSuggesting ? t('management.templates.analyzing_button') : t('management.templates.upload_button')}
                     </Button>
                 </CardContent>
             </Card>
 
             <Card>
                 <CardHeader>
-                    <CardTitle>Existing Templates</CardTitle>
+                    <CardTitle>{t('management.templates.existing_templates_title')}</CardTitle>
                 </CardHeader>
                 <CardContent>
                     <DataTable 

@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from 'react';
@@ -11,14 +10,16 @@ import { DataTable } from "./data-table";
 import { columns } from "./columns";
 import type { Device } from "@/lib/definitions";
 import { DeviceDialog } from './DeviceDialog';
+import { useI18n } from '@/i18n/client';
 
 export default function DevicesPage() {
+  const t = useI18n();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [selectedDevice, setSelectedDevice] = useState<Device | null>(null);
   const firestore = useFirestore();
 
   const devicesQuery = useMemoFirebase(
-    () => (firestore ? query(collection(firestore, 'devices'), orderBy('name')) : null),
+    () => query(collection(firestore!, 'devices'), orderBy('name')),
     [firestore]
   );
   const { data: devices, isLoading } = useCollection<Device>(devicesQuery);
@@ -36,18 +37,18 @@ export default function DevicesPage() {
   return (
     <div className="flex flex-col h-full">
       <Header
-        title="Devices"
-        description="Manage all devices across your organization."
+        title={t('nav.devices')}
+        description={t('management.devices.description')}
       >
         <Button onClick={handleAddDevice} className="ml-auto">
           <Plus className="mr-2 h-4 w-4" />
-          Add Device
+          {t('management.devices.add_button')}
         </Button>
       </Header>
       <main className="flex-1 p-4 md:p-6">
         <div className="max-w-7xl mx-auto">
           <DataTable 
-            columns={columns(handleEditDevice)} 
+            columns={columns(handleEditDevice, t)} 
             data={devices || []}
             isLoading={isLoading} 
           />
@@ -57,6 +58,7 @@ export default function DevicesPage() {
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         device={selectedDevice}
+        t={t}
       />
     </div>
   );

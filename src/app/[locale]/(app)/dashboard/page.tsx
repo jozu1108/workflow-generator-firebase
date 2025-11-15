@@ -89,26 +89,6 @@ export default function DashboardPage() {
       <main className="flex-1 p-4 md:p-6 bg-secondary/50">
         <div className="max-w-7xl mx-auto">
           
-           <section className="mb-8">
-              <Card>
-                <CardHeader>
-                  <CardTitle>Get Started with Sample Data</CardTitle>
-                  <CardDescription>
-                    {seedingDone 
-                      ? "You can re-seed your database at any time to repopulate it with the latest sample data. This will overwrite existing sample data."
-                      : "Your database is currently empty. Click the button below to populate it with sample data for organizations, warehouses, devices, and more. This will allow you to test all the application's features."
-                    }
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <Button onClick={handleSeedDatabase} disabled={isSeeding}>
-                    {seedingDone ? <RotateCw className="mr-2" /> : <Database className="mr-2" />}
-                    {isSeeding ? "Seeding..." : (seedingDone ? "Re-seed Database" : "Seed Database")}
-                  </Button>
-                </CardContent>
-              </Card>
-          </section>
-
           <section className="mb-8">
             <h2 className="text-xl font-semibold mb-4">Features</h2>
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">

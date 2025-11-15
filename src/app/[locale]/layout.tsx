@@ -1,5 +1,5 @@
 
-import { I18nProviderClient, useI18n } from '@/i18n/client';
+import { I18nProviderClient } from '@/i18n/client';
 import {
   SidebarProvider,
   Sidebar,
@@ -10,34 +10,8 @@ import {
 } from '@/components/ui/sidebar';
 import { LogiFlowIcon } from '@/components/common/Icons';
 import { Nav } from '@/components/nav';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
-import { ThemeToggle } from '@/components/common/ThemeToggle';
-import { LocaleSwitcher } from '@/components/common/LocaleSwitcher';
-
-function UserProfile() {
-  'use client';
-  const t = useI18n();
-
-  return (
-    <div className="flex items-center justify-between gap-3 p-2">
-      <div className="flex items-center gap-3">
-        <Avatar className="size-8">
-          <AvatarImage src="https://picsum.photos/seed/user/40/40" alt="User" />
-          <AvatarFallback>JD</AvatarFallback>
-        </Avatar>
-        <div className="flex flex-col group-data-[collapsible=icon]:hidden">
-          <span className="text-sm font-medium text-sidebar-foreground">{t('user.name')}</span>
-          <span className="text-xs text-sidebar-foreground/70">{t('user.role')}</span>
-        </div>
-      </div>
-      <div className="flex items-center gap-1 group-data-[collapsible=icon]:hidden">
-        <LocaleSwitcher />
-        <ThemeToggle />
-      </div>
-    </div>
-  );
-}
+import { UserProfile } from '@/components/common/UserProfile';
 
 export default function AppLayout({
   children,

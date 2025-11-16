@@ -1,3 +1,4 @@
+'use client';
 
 import { I18nProviderClient } from '@/i18n/client';
 import {

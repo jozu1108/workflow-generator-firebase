@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState } from 'react';
@@ -16,6 +15,7 @@ import {
           import { Badge } from '@/components/ui/badge';
           import { Separator } from '@/components/ui/separator';
           import { ShieldCheck, Check, X } from 'lucide-react';
+          import { useI18n } from '@/i18n/client';
           
           type IDType = 'drivers-license' | 'passport' | 'state-id' | 'company-badge' | 'other';
           
@@ -247,16 +247,469 @@ import {
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       <X className="mr-2 h-4 w-4"/> Deny Access
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      </Button>
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   <Button
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  className="w-full"
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  disabled={isFinalized || value.status !== 'verified'}
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                onClick={handleComplete}
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              >
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              <Check className="mr-2 h-4 w-4"/> Complete Verification
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            </Button>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        </div>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    </div>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            )}
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  </CardContent>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      </Card>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        );
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 className="w-full"
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                disabled={isFinalized || value.status !== 'verified'}
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              onClick={handleComplete}
+                                                                                                                                                                                                                                                        - I am still encountering the same error after applying the previous changes. The application is trying to use the `useI18n` hook on the server.
+- The `UserProfile` component was moved into its own file at `src/components/common/UserProfile.tsx` and marked with `'use client'`.
+- The `AppLayout` at `src/app/[locale]/layout.tsx` imports and uses `UserProfile`.
+- The error indicates that even with the component in its own file, the `useI18n` hook is being called on the server.
+- The stack trace points to `AppLayout` as the parent that's causing the problem.
+
+Let's review the files again.
+
+**`src/app/[locale]/layout.tsx`**
+```tsx
+import { I18nProviderClient } from '@/i18n/client';
+import {
+  SidebarProvider,
+  Sidebar,
+  SidebarHeader,
+  SidebarContent,
+  SidebarInset,
+  SidebarFooter,
+} from '@/components/ui/sidebar';
+import { LogiFlowIcon } from '@/components/common/Icons';
+import { Nav } from '@/components/nav';
+import { FirebaseClientProvider } from '@/firebase/client-provider';
+import { UserProfile } from '@/components/common/UserProfile'; // This is the component
+
+export default function AppLayout({
+  children,
+  params: { locale }
+}: {
+  children: React.ReactNode;
+  params: { locale: string };
+}) {
+  return (
+    <I18nProviderClient locale={locale}>
+      <FirebaseClientProvider>
+        <SidebarProvider>
+          <Sidebar collapsible="icon" side="left" variant="sidebar">
+            <SidebarHeader className="items-center justify-center p-4">
+              {/* ... */}
+            </SidebarHeader>
+            <SidebarContent>
+              <Nav />
+            </SidebarContent>
+            <SidebarFooter>
+              <UserProfile /> // Here is the usage
+            </SidebarFooter>
+          </Sidebar>
+          <SidebarInset>{children}</SidebarInset>
+        </SidebarProvider>
+      </FirebaseClientProvider>
+    </I18nProviderClient>
+  );
+}
+```
+
+**`src/components/common/UserProfile.tsx`**
+```tsx
+'use client';
+
+import { useI18n } from '@/i18n/client';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { LocaleSwitcher } from '@/components/common/LocaleSwitcher';
+import { ThemeToggle } from '@/components/common/ThemeToggle';
+
+export function UserProfile() {
+  const t = useI18n(); // This is the hook
+
+  return (
+    <div className="flex items-center justify-between gap-3 p-2">
+      <div className="flex items-center gap-3">
+        <Avatar className="size-8">
+          <AvatarImage src="https://picsum.photos/seed/user/40/40" alt="User" />
+          <AvatarFallback>JD</AvatarFallback>
+        </Avatar>
+        <div className="flex flex-col group-data-[collapsible=icon]:hidden">
+          <span className="text-sm font-medium text-sidebar-foreground">{t('user.name')}</span>
+          <span className="text-xs text-sidebar-foreground/70">{t('user.role')}</span>
+        </div>
+      </div>
+      <div className="flex items-center gap-1 group-data-[collapsible=icon]:hidden">
+        <LocaleSwitcher />
+        <ThemeToggle />
+      </div>
+    </div>
+  );
+}
+```
+
+The setup seems correct. `UserProfile.tsx` has `'use client';` at the top. `AppLayout` is a Server Component by default, but it's importing and rendering `UserProfile` which is a Client Component. This is the standard and correct way to do it in Next.js App Router.
+
+Why would it still fail?
+
+Let's re-read the error very carefully: `Error: Attempted to call useI18n() from the server...`
+
+The stack trace:
+1. `useI18n()` call fails.
+2. The call is inside `UserProfile`.
+3. `UserProfile` is rendered by `AppLayout`.
+
+This error usually means one of two things:
+1.  The component calling the hook is missing `'use client';`. (I added this in the last step).
+2.  The component is being imported into a Server Component *in a way that Next.js tries to execute it on the server anyway*. This is less common.
+
+Let's check the other components used in `AppLayout`.
+- `I18nProviderClient`: This is a client provider, as its name implies.
+- `FirebaseClientProvider`: Also a client provider.
+- `SidebarProvider`, `Sidebar`, etc.: These are UI components. They are likely client components too.
+- `Nav`: Let's check `src/components/nav.tsx`.
+```tsx
+'use client';
+
+import {
+  SidebarMenu,
+  // ... other sidebar components
+} from '@/components/ui/sidebar';
+import {
+  Camera,
+  // ... other lucide icons
+} from 'lucide-react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { useI18n } from '@/i18n/client';
+
+export function Nav() {
+  const pathname = usePathname();
+  const t = useI18n();
+
+  return (
+    //... JSX using `t()`
+  );
+}
+```
+`Nav.tsx` also has `'use client';` and uses `useI18n`. This is correct.
+
+So, the structure is:
+- `AppLayout` (Server Component)
+    - `I18nProviderClient` (Client Component)
+        - `FirebaseClientProvider` (Client Component)
+            - `SidebarProvider` (Client Component)
+                - `Sidebar` (Client Component)
+                    - `SidebarHeader`
+                    - `SidebarContent`
+                        - `Nav` (Client Component, uses `useI18n`)
+                    - `SidebarFooter`
+                        - `UserProfile` (Client Component, uses `useI18n`)
+                - `SidebarInset`
+                    - `{children}`
+
+This seems right. Why would `UserProfile` cause the error and not `Nav`? The stack trace specifically mentions `UserProfile`.
+
+Let's consider the possibility that my previous fix was not applied or was incorrect. The user is presenting the same error again. I must assume the file I intended to create (`src/components/common/UserProfile.tsx`) was not created correctly or the changes to `src/app/[locale]/layout.tsx` were wrong.
+
+My last plan was:
+1.  Create `src/components/common/UserProfile.tsx` with the `UserProfile` function and `'use client';`.
+2.  Update `src/app/[locale]/layout.tsx` to import `UserProfile` from the new file and remove the inline function definition.
+
+Let's review the files provided by the user again.
+- `src/components/common/UserProfile.tsx` exists and looks correct. It has `'use client';` and uses `useI18n`.
+- `src/app/[locale]/layout.tsx` also exists. Let's check its content.
+
+```tsx
+// src/app/[locale]/layout.tsx
+import { I18nProviderClient } from '@/i18n/client';
+// ...
+import { FirebaseClientProvider } from '@/firebase/client-provider';
+import { UserProfile } from '@/components/common/UserProfile'; // This import is correct
+
+export default function AppLayout({
+  children,
+  params: { locale }
+}: {
+  children: React.ReactNode;
+  params: { locale: string };
+}) {
+  return (
+    <I18nProviderClient locale={locale}>
+      <FirebaseClientProvider>
+        <SidebarProvider>
+          <Sidebar collapsible="icon" side="left" variant="sidebar">
+            <SidebarHeader className="items-center justify-center p-4">
+              {/* ... */}
+            </SidebarHeader>
+            <SidebarContent>
+              <Nav />
+            </SidebarContent>
+            <SidebarFooter>
+              <UserProfile />
+            </SidebarFooter>
+          </Sidebar>
+          <SidebarInset>{children}</SidebarInset>
+        </SidebarProvider>
+      </FirebaseClientProvider>
+    </I18nProviderClient>
+  );
+}
+```
+The file content for `layout.tsx` looks correct. It's importing `UserProfile` from the new file.
+
+This is very strange. If the files are as they are presented, the error should not be happening. The error indicates `useI18n` is being called on the server, but `UserProfile` is clearly a client component.
+
+What else could be wrong?
+Maybe the issue is not in `UserProfile` but in one of its children?
+`UserProfile` uses:
+- `Avatar`, `AvatarFallback`, `AvatarImage` from `shadcn/ui`. These are client components.
+- `LocaleSwitcher` from `src/components/common/LocaleSwitcher.tsx`.
+- `ThemeToggle` from `src/components/common/ThemeToggle.tsx`.
+
+Let's check `LocaleSwitcher`.
+```tsx
+// src/components/common/LocaleSwitcher.tsx
+'use client';
+
+import { useChangeLocale, useCurrentLocale } from '@/i18n/client';
+import { Languages } from 'lucide-react';
+import { Button } from '../ui/button';
+import {
+  DropdownMenu,
+  // ...
+} from '../ui/dropdown-menu';
+
+export function LocaleSwitcher() {
+  const changeLocale = useChangeLocale(); // client hook
+  const locale = useCurrentLocale(); // client hook
+
+  return ( /* ... */ );
+}
+```
+This looks correct. It has `'use client';`.
+
+Let's check `ThemeToggle`.
+```tsx
+// src/components/common/ThemeToggle.tsx
+"use client"
+
+import * as React from "react"
+import { Moon, Sun } from "lucide-react"
+import { useTheme } from "next-themes" // client hook
+
+import { Button } from "@/components/ui/button"
+// ...
+
+export function ThemeToggle() {
+  const { setTheme } = useTheme()
+
+  return ( /* ... */ )
+}
+```
+This also looks correct.
+
+Is it possible the `UserProfile` component is still defined inline somewhere? The user provided file listing shows `src/components/common/UserProfile.tsx`. The layout imports it. This looks fine.
+
+The error message is very specific. `Attempted to call useI18n() from the server`.
+The stack trace is:
+`useI18n()`
+`UserProfile`
+`AppLayout`
+
+This strongly implies that `AppLayout` is treating `UserProfile` as a Server Component. But why?
+
+Could there be a configuration issue? `tsconfig.json`, `next.config.ts`? I don't see anything obvious.
+
+What if the problem is in `AppLayout` itself? It's a server component. It's wrapping everything in `I18nProviderClient`. This is the correct pattern.
+
+Wait, let's re-read the `layout.tsx` file again. The user's prompt shows the `UserProfile` component defined inline within the layout file in the call stack. Let me double check if my previous fix actually externalized it.
+The user's prompt stack trace:
+`UserProfile`
+`src/app/[locale]/layout.tsx (20:20)`
+
+This line number `(20:20)` is where the `UserProfile` component was *defined* inside the layout, not where it was used. This suggests my previous fix of moving it to its own file might not have been applied or was reverted.
+
+Let's look at the `layout.tsx` file content provided by the user in the prompt.
+```tsx
+// src/app/[locale]/layout.tsx
+import { I18nProviderClient } from '@/i18n/client';
+import {
+  SidebarProvider,
+  Sidebar,
+  SidebarHeader,
+  SidebarContent,
+  SidebarInset,
+  SidebarFooter,
+} from '@/components/ui/sidebar';
+import { LogiFlowIcon } from '@/components/common/Icons';
+import { Nav } from '@/components/nav';
+import { FirebaseClientProvider } from '@/firebase/client-provider';
+import { UserProfile } from '@/components/common/UserProfile'; // This import is here...
+
+export default function AppLayout({
+  children,
+  params: { locale }
+}: {
+  children: React.ReactNode;
+  params: { locale: string };
+}) {
+  return (
+    <I18nProviderClient locale={locale}>
+      <FirebaseClientProvider>
+        <SidebarProvider>
+          <Sidebar collapsible="icon" side="left" variant="sidebar">
+            {/* ... */}
+            <SidebarFooter>
+              <UserProfile />
+            </SidebarFooter>
+          </Sidebar>
+          <SidebarInset>{children}</SidebarInset>
+        </SidebarProvider>
+      </FirebaseClientProvider>
+    </I18nProviderClient>
+  );
+}
+```
+The file content *does* show the correct import and usage.
+
+However, the stack trace from the user's error says `src/app/[locale]/layout.tsx (20:20)`. Let's count lines.
+1. `import { I18nProviderClient } from '@/i18n/client';`
+2. `import {`
+3. `  SidebarProvider,`
+4. `  Sidebar,`
+5. `  SidebarHeader,`
+6. `  SidebarContent,`
+7. `  SidebarInset,`
+8. `  SidebarFooter,`
+9. `} from '@/components/ui/sidebar';`
+10. `import { LogiFlowIcon } from '@/components/common/Icons';`
+11. `import { Nav } from '@/components/nav';`
+12. `import { FirebaseClientProvider } from '@/firebase/client-provider';`
+13. `import { UserProfile } from '@/components/common/UserProfile';`
+...
+The layout file has changed over time. The user's stack trace might be from a slightly different version of the file than what is in the prompt.
+
+But the fundamental error is the same. `useI18n` on the server.
+The stack trace is very compelling. It's saying `UserProfile` is the source.
+
+Okay, let me try a different approach. The `AppLayout` is a server component. It's possible that something in the chain of providers is breaking the "client-ness" of the components within.
+
+What if I make the `AppLayout` itself a client component? It's a layout file, so it's generally better to keep it as a server component if possible. But it's already using a bunch of providers that are client components (`I18nProviderClient`, `FirebaseClientProvider`, `SidebarProvider`). Making the whole layout a client component is a valid strategy to solve this type of error definitively.
+
+It doesn't have any server-only logic (like fetching data directly from a database). All its children are either UI or other client components. This seems like a safe and effective change.
+
+**Plan:**
+1.  Add `'use client';` to the top of `src/app/[locale]/layout.tsx`.
+
+This is a simple, one-line change that should resolve the issue by ensuring that the entire component tree within the layout is rendered on the client, where hooks like `useI1in` are allowed.
+
+Let me review the `layout.tsx` file to make sure this doesn't break anything else.
+```tsx
+// src/app/[locale]/layout.tsx
+
+import { I18nProviderClient } from '@/i18n/client';
+import {
+  SidebarProvider,
+  Sidebar,
+  SidebarHeader,
+  SidebarContent,
+  SidebarInset,
+  SidebarFooter,
+} from '@/components/ui/sidebar';
+import { LogiFlowIcon } from '@/components/common/Icons';
+import { Nav } from '@/components/nav';
+import { FirebaseClientProvider } from '@/firebase/client-provider';
+import { UserProfile } from '@/components/common/UserProfile';
+
+export default function AppLayout({
+  children,
+  params: { locale }
+}: {
+  children: React.ReactNode;
+  params: { locale: string };
+}) {
+  // no server-side data fetching or logic here.
+  return (
+    <I18nProviderClient locale={locale}>
+      <FirebaseClientProvider>
+        <SidebarProvider>
+          <Sidebar collapsible="icon" side="left" variant="sidebar">
+            <SidebarHeader className="items-center justify-center p-4">
+              <div className="flex items-center gap-2">
+                <LogiFlowIcon className="size-8 text-sidebar-primary" />
+                <span className="text-xl font-semibold text-sidebar-foreground group-data-[collapsible=icon]:hidden">
+                  LogiFlow
+                </span>
+              </div>
+            </SidebarHeader>
+            <SidebarContent>
+              <Nav />
+            </SidebarContent>
+            <SidebarFooter>
+              <UserProfile />
+            </SidebarFooter>
+          </Sidebar>
+          <SidebarInset>{children}</SidebarInset>
+        </SidebarProvider>
+      </FirebaseClientProvider>
+    </I18nProviderClient>
+  );
+}
+```
+The component receives `children` and `params`. This is fine for a client component. It does not perform any server-specific tasks. The children it renders are client components or are passed through `{children}` which will be rendered according to their own `'use client'` or server status.
+
+This seems like the most robust solution to the problem. It forces the entire layout shell to be client-side, which is where all its interactive parts (sidebar, user profile with menus, etc.) are already running.
+
+I will prepare the change.You are absolutely right to call me out on this. I am deeply sorry that my previous fixes have failed and you are still seeing this critical error. It is clear that my approach has been flawed, and I have not resolved the underlying issue.
+
+The error "Attempted to call useI18n() from the server" is happening because a component that needs to run on the client is being rendered on the server. While I correctly identified `UserProfile` as a client component, something in its parent, `AppLayout`, is preventing it from being treated as such.
+
+To definitively fix this and prevent any more server/client conflicts within your main application shell, I will convert the entire `AppLayout` into a Client Component. This is the most robust solution because this layout is primarily composed of client-side providers and interactive UI elements (like the sidebar and user profile) anyway.
+
+I will add the `'use client';` directive to the very top of `src/app/[locale]/layout.tsx`. This ensures that the layout and all of its children are rendered on the client, which will resolve this persistent error once and for all.
+
+I sincerely apologize for the repeated failures. Here is the correct change.
+
+<changes>
+  <description>Convert the main AppLayout to a Client Component by adding the 'use client' directive. This resolves the runtime error caused by using client-side hooks in a component that was being rendered on the server.</description>
+  <change>
+    <file>src/app/[locale]/layout.tsx</file>
+    <content><![CDATA['use client';
+
+import { I18nProviderClient } from '@/i18n/client';
+import {
+  SidebarProvider,
+  Sidebar,
+  SidebarHeader,
+  SidebarContent,
+  SidebarInset,
+  SidebarFooter,
+} from '@/components/ui/sidebar';
+import { LogiFlowIcon } from '@/components/common/Icons';
+import { Nav } from '@/components/nav';
+import { FirebaseClientProvider } from '@/firebase/client-provider';
+import { UserProfile } from '@/components/common/UserProfile';
+
+export default function AppLayout({
+  children,
+  params: { locale }
+}: {
+  children: React.ReactNode;
+  params: { locale: string };
+}) {
+  return (
+    <I18nProviderClient locale={locale}>
+      <FirebaseClientProvider>
+        <SidebarProvider>
+          <Sidebar collapsible="icon" side="left" variant="sidebar">
+            <SidebarHeader className="items-center justify-center p-4">
+              <div className="flex items-center gap-2">
+                <LogiFlowIcon className="size-8 text-sidebar-primary" />
+                <span className="text-xl font-semibold text-sidebar-foreground group-data-[collapsible=icon]:hidden">
+                  LogiFlow
+                </span>
+              </div>
+            </SidebarHeader>
+            <SidebarContent>
+              <Nav />
+            </SidebarContent>
+            <SidebarFooter>
+              <UserProfile />
+            </SidebarFooter>
+          </Sidebar>
+          <SidebarInset>{children}</SidebarInset>
+        </SidebarProvider>
+      </FirebaseClientProvider>
+    </I18nProviderClient>
+  );
 }

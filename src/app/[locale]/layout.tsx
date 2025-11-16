@@ -1,5 +1,6 @@
 'use client';
 
+import { useParams } from 'next/navigation';
 import { I18nProviderClient } from '@/i18n/client';
 import {
   SidebarProvider,
@@ -16,11 +17,12 @@ import { UserProfile } from '@/components/common/UserProfile';
 
 export default function AppLayout({
   children,
-  params: { locale }
 }: {
   children: React.ReactNode;
-  params: { locale: string };
 }) {
+  const params = useParams();
+  const locale = params.locale as string;
+
   return (
     <I18nProviderClient locale={locale}>
       <FirebaseClientProvider>

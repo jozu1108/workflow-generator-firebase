@@ -44,6 +44,23 @@ export const sampleCarriers: Omit<Carrier, 'id'>[] = [
     { name: 'UPS', type: 'parcel', status: 'active', contact: 'Jane Smith', phone: '123-456-7891', email: 'jane.smith@ups.com' },
     { name: 'XPO Logistics', type: 'ftl', status: 'active', contact: 'Jim Brown', phone: '123-456-7892', email: 'jim.brown@xpo.com' },
     { name: 'Old Dominion', type: 'ltl', status: 'active', contact: 'Susan White', phone: '123-456-7893', email: 'susan.white@odfl.com' },
+    { name: 'DHL', type: 'parcel', status: 'active', contact: 'Carlos Ray', phone: '234-567-8901', email: 'carlos.r@dhl.com' },
+    { name: 'Saia', type: 'ltl', status: 'active', contact: 'Maria Garcia', phone: '345-678-9012', email: 'maria.g@saia.com' },
+    { name: 'Estes Express Lines', type: 'ltl', status: 'active', contact: 'David Lee', phone: '456-789-0123', email: 'david.l@estes.com' },
+    { name: 'YRC Freight', type: 'ltl', status: 'inactive', contact: 'Chen Wang', phone: '567-890-1234', email: 'chen.w@yrc.com' },
+    { name: 'Knight-Swift Transportation', type: 'ftl', status: 'active', contact: 'Emily Clark', phone: '678-901-2345', email: 'emily.c@swifttrans.com' },
+    { name: 'Schneider National', type: 'ftl', status: 'active', contact: 'Brian Hall', phone: '789-012-3456', email: 'brian.h@schneider.com' },
+    { name: 'J.B. Hunt', type: 'ftl', status: 'active', contact: 'Laura Scott', phone: '890-123-4567', email: 'laura.s@jbhunt.com' },
+    { name: 'TFI International', type: 'ftl', status: 'active', contact: 'Kevin Baker', phone: '901-234-5678', email: 'kevin.b@tfiintl.com' },
+    { name: 'USPS', type: 'parcel', status: 'active', contact: 'Postmaster', phone: '800-275-8777', email: 'postmaster@usps.gov' },
+    { name: 'C.H. Robinson', type: 'freight', status: 'active', contact: 'Linda Adams', phone: '012-345-6789', email: 'linda.a@chrobinson.com' },
+    { name: 'Kuehne + Nagel', type: 'freight', status: 'active', contact: 'Peter Miller', phone: '111-222-3333', email: 'peter.m@kuehne-nagel.com' },
+    { name: 'DB Schenker', type: 'freight', status: 'active', contact: 'Heidi Klum', phone: '222-333-4444', email: 'heidi.k@dbschenker.com' },
+    { name: 'OnTrac', type: 'parcel', status: 'active', contact: 'Support', phone: '800-334-5000', email: 'support@ontrac.com' },
+    { name: 'LaserShip', type: 'parcel', status: 'active', contact: 'Help Desk', phone: '800-527-3764', email: 'help@lasership.com' },
+    { name: 'DSV', type: 'freight', status: 'active', contact: 'Jens Bjørn', phone: '444-555-6666', email: 'jens.b@dsv.com' },
+    { name: 'Maersk', type: 'freight', status: 'active', contact: 'Søren Skou', phone: '555-666-7777', email: 'soren.s@maersk.com' },
+    { name: 'CMA CGM', type: 'freight', status: 'active', contact: 'Rodolphe Saadé', phone: '666-777-8888', email: 'rodolphe.s@cma-cgm.com' }
 ];
 
 export const sampleDrivers: Omit<Driver, 'id'>[] = [

@@ -897,7 +897,10 @@ function MilestoneSettings({ selectedStep, selectedStepIndex, workflowSteps, han
     
     const groupedMilestones = React.useMemo(() => {
         if (!globalMilestones) return {};
+        const seen = new Set();
         return globalMilestones.reduce((acc, milestone) => {
+            if (seen.has(milestone.id)) return acc;
+            seen.add(milestone.id);
             const group = milestone.event || 'Uncategorized';
             if (!acc[group]) {
                 acc[group] = [];

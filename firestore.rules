@@ -63,6 +63,11 @@ service cloud.firestore {
     match /screening_devices/{deviceId} {
        allow read, write: if isSignedIn();
     }
+
+    // Smart Racks: Allow read/write for now for the vision system
+    match /smart_racks/{rackId} {
+      allow read, write: if isSignedIn();
+    }
     
     // Organizations and their nested sub-collections
     match /organizations/{orgId} {

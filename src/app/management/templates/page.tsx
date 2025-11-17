@@ -1,6 +1,7 @@
+
 'use client';
 
-import { useState, useEffect, useTransition } from 'react';
+import React, { useState, useEffect, useTransition } from 'react';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection, doc, query, orderBy } from 'firebase/firestore';
 import { Header } from "@/components/common/Header";
@@ -46,7 +47,7 @@ export default function TemplatesPage() {
   const firestore = useFirestore();
 
   const templatesQuery = useMemoFirebase(() => 
-    query(collection(firestore!, 'document_templates'), orderBy('name')), 
+    query(collection(firestore, 'document_templates'), orderBy('name')), 
     [firestore]
   );
   const { data: templates, isLoading } = useCollection<DocumentTemplate>(templatesQuery);
@@ -238,8 +239,8 @@ export default function TemplatesPage() {
   return (
     <div className="flex flex-col h-full">
       <Header
-        title='Document Templates'
-        description='Design and manage document extraction templates for the AI.'
+        title={'Document Templates'}
+        description={'Design and manage document extraction templates for the AI.'}
       />
       <main className="flex-1 grid grid-cols-1 lg:grid-cols-[1fr_450px] gap-6 p-6">
         <Card className="flex flex-col">

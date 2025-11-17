@@ -4,6 +4,19 @@ import { ThemeProvider } from '@/components/theme-provider';
 import { Toaster } from '@/components/ui/toaster';
 import { cn } from '@/lib/utils';
 import './globals.css';
+import {
+  SidebarProvider,
+  Sidebar,
+  SidebarHeader,
+  SidebarContent,
+  SidebarInset,
+  SidebarFooter,
+} from '@/components/ui/sidebar';
+import { LogiFlowIcon } from '@/components/common/Icons';
+import { Nav } from '@/components/nav';
+import { FirebaseClientProvider } from '@/firebase/client-provider';
+import { UserProfile } from '@/components/common/UserProfile';
+
 
 export const metadata: Metadata = {
   title: 'LogiFlow',
@@ -30,7 +43,27 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          {children}
+          <FirebaseClientProvider>
+            <SidebarProvider>
+              <Sidebar collapsible="icon" side="left" variant="sidebar">
+                <SidebarHeader className="items-center justify-center p-4">
+                  <div className="flex items-center gap-2">
+                    <LogiFlowIcon className="size-8 text-sidebar-primary" />
+                    <span className="text-xl font-semibold text-sidebar-foreground group-data-[collapsible=icon]:hidden">
+                      LogiFlow
+                    </span>
+                  </div>
+                </SidebarHeader>
+                <SidebarContent>
+                  <Nav />
+                </SidebarContent>
+                <SidebarFooter>
+                  <UserProfile />
+                </SidebarFooter>
+              </Sidebar>
+              <SidebarInset>{children}</SidebarInset>
+            </SidebarProvider>
+          </FirebaseClientProvider>
           <Toaster />
         </ThemeProvider>
       </body>

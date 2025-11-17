@@ -1,4 +1,3 @@
-
 import type { Metadata } from 'next';
 import { ThemeProvider } from '@/components/theme-provider';
 import { Toaster } from '@/components/ui/toaster';
@@ -16,7 +15,7 @@ import { LogiFlowIcon } from '@/components/common/Icons';
 import { Nav } from '@/components/nav';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
 import { UserProfile } from '@/components/common/UserProfile';
-
+import { ReactNode } from 'react';
 
 export const metadata: Metadata = {
   title: 'LogiFlow',
@@ -26,7 +25,7 @@ export const metadata: Metadata = {
 export default function RootLayout({
   children,
 }: Readonly<{
-  children: React.ReactNode;
+  children: ReactNode;
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>

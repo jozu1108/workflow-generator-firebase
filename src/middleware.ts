@@ -1,8 +1,7 @@
-import type { NextRequest } from 'next/server';
+import { type NextRequest, NextResponse } from 'next/server';
 
-// This middleware is now disabled and does nothing.
 export function middleware(request: NextRequest) {
-  return;
+  return NextResponse.next();
 }
 
 export const config = {

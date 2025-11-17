@@ -1,6 +1,6 @@
 'use client';
 
-import { processDeliveryOrder, type DeliveryOrderState } from '@/app/[locale]/delivery-order/actions';
+import { processDeliveryOrder, type DeliveryOrderState } from '@/app/delivery-order/actions';
 import { useActionState, useEffect, useRef, useState, useId, useTransition } from 'react';
 import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';

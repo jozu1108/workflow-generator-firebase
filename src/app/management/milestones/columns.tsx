@@ -8,8 +8,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { ArrowUpDown, MoreHorizontal, Edit, Trash2 } from 'lucide-react';
-import type { Milestone } from '@/lib/definitions';
+import { ArrowUpDown, MoreHorizontal, Edit, Trash2, Milestone } from 'lucide-react';
+import type { Milestone as MilestoneType } from '@/lib/definitions';
 import { Badge } from '@/components/ui/badge';
 import * as LucideIcons from 'lucide-react';
 
@@ -27,8 +27,8 @@ const renderIcon = (iconName?: string) => {
 };
 
 export const columns = (
-  onEdit: (milestone: Milestone) => void
-): ColumnDef<Milestone>[] => [
+  onEdit: (milestone: MilestoneType) => void
+): ColumnDef<MilestoneType>[] => [
   {
     accessorKey: 'icon',
     header: '',

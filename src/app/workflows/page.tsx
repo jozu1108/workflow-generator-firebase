@@ -1,6 +1,7 @@
+
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
@@ -10,10 +11,9 @@ import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { MoreVertical, Edit, Trash2, Copy, FilePlus, Play, Loader2 } from 'lucide-react';
 import type { Workflow } from '@/lib/definitions';
-import { v4 as uuidv4 } from 'uuid';
 import { WorkflowTemplates } from '@/components/workflow/workflow-templates';
 import { addDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { useToast } from '@/hooks/use-toast';
@@ -110,13 +110,13 @@ export default function WorkflowsPage() {
                                                 <Button variant="ghost" size="icon"><MoreVertical className="h-4 w-4" /></Button>
                                             </DropdownMenuTrigger>
                                             <DropdownMenuContent align="end">
-                                                <DropdownMenuItem onSelect={() => router.push(`/workflows/designer?id=${workflow.id}`)}>
+                                                <DropdownMenuItem onClick={() => router.push(`/workflows/designer?id=${workflow.id}`)}>
                                                     <Edit className="mr-2 h-4 w-4" /> Edit
                                                 </DropdownMenuItem>
-                                                <DropdownMenuItem onSelect={() => handleDuplicateWorkflow(workflow)}>
+                                                <DropdownMenuItem onClick={() => handleDuplicateWorkflow(workflow)}>
                                                     <Copy className="mr-2 h-4 w-4" /> Duplicate
                                                 </DropdownMenuItem>
-                                                <DropdownMenuItem onSelect={() => handleDeleteWorkflow(workflow.id, workflow.name)} className="text-destructive">
+                                                <DropdownMenuItem onClick={() => handleDeleteWorkflow(workflow.id, workflow.name)} className="text-destructive">
                                                     <Trash2 className="mr-2 h-4 w-4" /> Delete
                                                 </DropdownMenuItem>
                                             </DropdownMenuContent>

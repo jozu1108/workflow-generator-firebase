@@ -69,6 +69,10 @@ service cloud.firestore {
       allow read, write: if isSignedIn();
     }
     
+    match /smart_rack_events/{eventId} {
+      allow read, write: if isSignedIn();
+    }
+    
     // Organizations and their nested sub-collections
     match /organizations/{orgId} {
       allow read, write: if isSignedIn();

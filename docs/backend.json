@@ -194,6 +194,49 @@
         "distributionGroups": { "type": "array", "items": { "type": "string" }, "description": "A list of groups to notify when this milestone is triggered." }
       },
       "required": ["code", "name"]
+    },
+    "SmartRackSlot": {
+      "title": "SmartRackSlot",
+      "type": "object",
+      "description": "A single shelf location within a smart rack.",
+      "properties": {
+        "name": { "type": "string", "description": "The unique name of the slot, e.g., 'A1', 'B2'." },
+        "rect": {
+          "type": "array",
+          "items": { "type": "number" },
+          "description": "The bounding box coordinates [x_min, y_min, x_max, y_max]."
+        }
+      }
+    },
+    "SmartRack": {
+      "title": "SmartRack",
+      "type": "object",
+      "description": "Configuration for a vision-enabled smart rack.",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string", "description": "Human-readable name for the rack, e.g., 'Aisle 1, Bay 3'." },
+        "warehouseId": { "type": "string" },
+        "view": { "type": "string", "description": "The camera's perspective, e.g., 'front', 'back'." },
+        "imageUrl": { "type": "string", "format": "uri", "description": "URL of the background image for visualization." },
+        "slots": {
+          "type": "array",
+          "items": { "$ref": "#/entities/SmartRackSlot" }
+        }
+      }
+    },
+    "SmartRackEvent": {
+      "title": "SmartRackEvent",
+      "type": "object",
+      "description": "An event representing a change in a smart rack slot.",
+      "properties": {
+        "id": { "type": "string" },
+        "rackId": { "type": "string" },
+        "slotName": { "type": "string" },
+        "previousState": { "type": "string", "enum": ["pallet", "empty", "obstructed", "unknown"] },
+        "newState": { "type": "string", "enum": ["pallet", "empty", "obstructed", "unknown"] },
+        "confidence": { "type": "number" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      }
     }
   },
   "auth": {
@@ -282,6 +325,24 @@
             "$ref": "#/entities/Device"
           },
           "description": "Global list of all devices across all warehouses."
+        }
+      },
+       {
+        "path": "/smart_racks/{rackId}",
+        "definition": {
+          "schema": {
+            "$ref": "#/entities/SmartRack"
+          },
+          "description": "Vision-enabled smart rack configurations."
+        }
+      },
+      {
+        "path": "/smart_rack_events/{eventId}",
+        "definition": {
+          "schema": {
+            "$ref": "#/entities/SmartRackEvent"
+          },
+          "description": "Change events for smart rack slots."
         }
       }
     ]

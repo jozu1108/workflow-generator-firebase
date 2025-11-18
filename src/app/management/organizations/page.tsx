@@ -18,10 +18,7 @@ export default function OrganizationsPage() {
   const firestore = useFirestore();
 
   const orgsQuery = useMemoFirebase(
-    () => {
-        if (!firestore) return null;
-        return query(collection(firestore, 'organizations'), orderBy('name'))
-    },
+    () => firestore ? query(collection(firestore, 'organizations'), orderBy('name')) : null,
     [firestore]
   );
   const { data: organizations, isLoading } = useCollection<Organization>(orgsQuery);
@@ -68,7 +65,6 @@ export default function OrganizationsPage() {
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         organization={selectedOrg}
-        t={(key) => key}
       />
     </div>
   );

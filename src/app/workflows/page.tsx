@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -160,7 +159,7 @@ export default function WorkflowsPage() {
                                 <h3 className="font-semibold">Start from Scratch</h3>
                                 <p className="text-sm text-muted-foreground">Build a custom workflow from the ground up.</p>
                             </Card>
-                            <WorkflowTemplates onUseTemplate={handleCreateWorkflow} t={(key: string) => key} />
+                            <WorkflowTemplates onUseTemplate={handleCreateWorkflow} />
                         </div>
                     </div>
                 </DialogContent>

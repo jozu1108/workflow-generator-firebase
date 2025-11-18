@@ -624,3 +624,29 @@ export interface Manifest {
   eta?: Date;
   timestamp: Date;
 }
+
+
+// Smart Racks
+export interface SmartRackSlot {
+  name: string;
+  rect: [number, number, number, number]; // [x_min, y_min, x_max, y_max]
+}
+
+export interface SmartRack {
+  id: string;
+  name: string;
+  warehouseId: string;
+  view: string;
+  imageUrl: string;
+  slots: SmartRackSlot[];
+}
+
+export interface SmartRackEvent {
+  id: string;
+  rackId: string;
+  slotName: string;
+  previousState: 'pallet' | 'empty' | 'obstructed' | 'unknown';
+  newState: 'pallet' | 'empty' | 'obstructed' | 'unknown';
+  confidence: number;
+  timestamp: Date;
+}

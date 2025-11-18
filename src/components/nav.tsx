@@ -26,39 +26,41 @@ import {
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
-const navItems = [
-    { href: '/', icon: LayoutGrid, label: 'Dashboard' },
-    { href: '/workflows', icon: FolderCog, label: 'Workflows' },
-    { href: '/tasks', icon: ListChecks, label: 'Tasks' },
-];
-
-const managementItems = [
-    { href: '/management/organizations', icon: Building, label: 'Organizations' },
-    { href: '/management/branches', icon: GitBranch, label: 'Branches' },
-    { href: '/management/warehouses', icon: Warehouse, label: 'Warehouses' },
-    { href: '/management/users', icon: Users, label: 'Users' },
-    { href: '/management/devices', icon: HardDrive, label: 'Devices' },
-    { href: '/management/smart-racks', icon: View, label: 'Smart Racks' },
-    { href: '/management/templates', icon: Library, label: 'Templates' },
-    { href: '/management/milestones', icon: Milestone, label: 'Milestones' },
-    { href: '/management/checklists', icon: ListChecks, label: 'Checklists' },
-];
-
-const libraryItems = [
-    { href: '/capture', icon: Camera, label: 'AI Capture' },
-    { href: '/widgets', icon: LayoutTemplate, label: 'Widgets' },
-];
-
-
 export function Nav() {
   const pathname = usePathname();
 
   const isActive = (href: string) => {
-    if (href === '/') {
-        return pathname === '/' || pathname.startsWith('/dashboard');
+    // Handle nested routes like /management/smart-racks/designer
+    if (href.startsWith('/management/')) {
+        const baseHref = href.split('/').slice(0, 3).join('/');
+        return pathname.startsWith(baseHref);
     }
     return pathname.startsWith(href);
   }
+
+  const navItems = [
+      { href: '/dashboard', icon: LayoutGrid, label: 'Dashboard' },
+      { href: '/workflows', icon: FolderCog, label: 'Workflows' },
+      { href: '/tasks', icon: ListChecks, label: 'Tasks' },
+  ];
+
+  const managementItems = [
+      { href: '/management/organizations', icon: Building, label: 'Organizations' },
+      { href: '/management/branches', icon: GitBranch, label: 'Branches' },
+      { href: '/management/warehouses', icon: Warehouse, label: 'Warehouses' },
+      { href: '/management/users', icon: Users, label: 'Users' },
+      { href: '/management/devices', icon: HardDrive, label: 'Devices' },
+      { href: '/management/smart-racks', icon: View, label: 'Smart Racks' },
+      { href: '/management/templates', icon: Library, label: 'Templates' },
+      { href: '/management/milestones', icon: Milestone, label: 'Milestones' },
+      { href: '/management/checklists', icon: ListChecks, label: 'Checklists' },
+  ];
+
+  const libraryItems = [
+      { href: '/capture', icon: Camera, label: 'AI Capture' },
+      { href: '/widgets', icon: LayoutTemplate, label: 'Widgets' },
+  ];
+
 
   return (
     <div className="w-full">

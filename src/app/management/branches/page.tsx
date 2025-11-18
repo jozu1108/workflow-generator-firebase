@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -18,10 +17,7 @@ export default function BranchesPage() {
   const firestore = useFirestore();
 
   const branchesQuery = useMemoFirebase(
-    () => {
-        if (!firestore) return null;
-        return query(collection(firestore, 'branches'), orderBy('name'))
-    },
+    () => firestore ? query(collection(firestore, 'branches'), orderBy('name')) : null,
     [firestore]
   );
   const { data: branches, isLoading } = useCollection<Branch>(branchesQuery);

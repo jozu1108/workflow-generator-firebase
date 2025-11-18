@@ -13,9 +13,11 @@ import { ArrowUpDown, MoreHorizontal, Edit, Trash2 } from 'lucide-react';
 import type { Branch } from '@/lib/definitions';
 import { deleteBranch } from './actions';
 import { useToast } from '@/hooks/use-toast';
+import type { ScopedI18n } from 'next-international/client';
 
 export const columns = (
-  onEdit: (branch: Branch) => void
+  onEdit: (branch: Branch) => void,
+  t: ScopedI18n<any>
 ): ColumnDef<Branch>[] => {
   const { toast } = useToast();
   
@@ -23,9 +25,9 @@ export const columns = (
       if (confirm(`Are you sure you want to delete "${name}"?`)) {
         const result = await deleteBranch(id);
         if (result.success) {
-            toast({ title: "Branch Deleted" });
+            toast({ title: t('management.branches.toast_delete_success_title') });
         } else {
-            toast({ variant: 'destructive', title: "Error", description: result.error });
+            toast({ variant: 'destructive', title: t('common.error'), description: result.error });
         }
       }
   }
@@ -38,7 +40,7 @@ export const columns = (
           variant="ghost"
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
         >
-          Name
+          {t('management.branches.name_label')}
           <ArrowUpDown className="ml-2 h-4 w-4" />
         </Button>
       ),
@@ -46,15 +48,15 @@ export const columns = (
     },
     {
         accessorKey: 'orgId',
-        header: 'Organization ID',
+        header: t('management.branches.organization_id_label'),
     },
     {
       accessorKey: 'region',
-      header: 'Region',
+      header: t('management.branches.region_label'),
     },
     {
         accessorKey: 'address',
-        header: 'Address',
+        header: t('management.branches.address_label'),
         cell: ({ row }) => {
             const address = row.original.address;
             if (!address || (!address.street && !address.city)) return 'N/A';
@@ -76,14 +78,14 @@ export const columns = (
             <DropdownMenuContent align="end">
               <DropdownMenuItem onClick={() => onEdit(branch)}>
                 <Edit className="mr-2 h-4 w-4" />
-                Edit
+                {t('common.edit')}
               </DropdownMenuItem>
               <DropdownMenuItem
                 onClick={() => handleDelete(branch.id, branch.name)}
                 className="text-destructive"
               >
                 <Trash2 className="mr-2 h-4 w-4" />
-                Delete
+                {t('common.delete')}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>

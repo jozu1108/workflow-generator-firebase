@@ -1,3 +1,4 @@
+
 'use client';
 
 import { ColumnDef } from '@tanstack/react-table';
@@ -12,6 +13,9 @@ import { ArrowUpDown, MoreHorizontal, Edit, Trash2, Milestone } from 'lucide-rea
 import type { Milestone as MilestoneType } from '@/lib/definitions';
 import { Badge } from '@/components/ui/badge';
 import * as LucideIcons from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
+import { deleteDoc, doc } from 'firebase/firestore';
+import { useFirestore } from '@/firebase';
 
 const renderIcon = (iconName?: string) => {
     if (!iconName) return <Milestone className="h-4 w-4" />;
@@ -27,8 +31,24 @@ const renderIcon = (iconName?: string) => {
 };
 
 export const columns = (
-  onEdit: (milestone: MilestoneType) => void
-): ColumnDef<MilestoneType>[] => [
+  onEdit: (milestone: MilestoneType) => void,
+): ColumnDef<MilestoneType>[] => {
+  const firestore = useFirestore();
+  const { toast } = useToast();
+
+  const handleDelete = async (id: string, name: string) => {
+    if(!firestore) return;
+    if (confirm(`Are you sure you want to delete "${name}"?`)) {
+        try {
+            await deleteDoc(doc(firestore, 'milestones', id));
+            toast({ title: 'Milestone Deleted' });
+        } catch(e: any) {
+            toast({ variant: 'destructive', title: 'Error', description: e.message });
+        }
+    }
+  }
+
+  return [
   {
     accessorKey: 'icon',
     header: '',
@@ -59,7 +79,7 @@ export const columns = (
   },
   {
     accessorKey: 'updatesTaskStatus',
-    header: 'Task Status',
+    header: 'Updates Task Status',
     cell: ({ row }) => row.original.updatesTaskStatus ? <Badge variant="secondary">{row.original.updatesTaskStatus}</Badge> : <span className="text-xs text-muted-foreground">N/A</span>,
   },
   {
@@ -79,9 +99,16 @@ export const columns = (
               <Edit className="mr-2 h-4 w-4" />
               Edit
             </DropdownMenuItem>
+             <DropdownMenuItem
+                onClick={() => handleDelete(milestone.id, milestone.name)}
+                className="text-destructive"
+              >
+                <Trash2 className="mr-2 h-4 w-4" />
+                Delete
+              </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       );
     },
   },
-];
+]};

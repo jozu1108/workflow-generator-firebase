@@ -7,7 +7,6 @@ import { collection, doc, query, orderBy } from 'firebase/firestore';
 import { Header } from "@/components/common/Header";
 import { Button } from "@/components/ui/button";
 import { Plus, Edit, Trash2, Copy, Sparkles, Wand2, FileText, Check } from "lucide-react";
-import { TemplateDialog } from "./TemplateDialog";
 import { DataTable } from "./data-table";
 import { columns as createColumns } from "./columns";
 import type { DocumentTemplate, DocumentTemplateField } from "@/lib/definitions";
@@ -47,7 +46,7 @@ export default function TemplatesPage() {
   const firestore = useFirestore();
 
   const templatesQuery = useMemoFirebase(() => 
-    query(collection(firestore, 'document_templates'), orderBy('name')), 
+    firestore ? query(collection(firestore, 'document_templates'), orderBy('name')) : null, 
     [firestore]
   );
   const { data: templates, isLoading } = useCollection<DocumentTemplate>(templatesQuery);
@@ -239,8 +238,8 @@ export default function TemplatesPage() {
   return (
     <div className="flex flex-col h-full">
       <Header
-        title={'Document Templates'}
-        description={'Design and manage document extraction templates for the AI.'}
+        title='Document Templates'
+        description='Design and manage document extraction templates for the AI.'
       />
       <main className="flex-1 grid grid-cols-1 lg:grid-cols-[1fr_450px] gap-6 p-6">
         <Card className="flex flex-col">

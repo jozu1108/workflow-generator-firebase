@@ -18,10 +18,7 @@ export default function WarehousesPage() {
   const firestore = useFirestore();
 
   const warehousesQuery = useMemoFirebase(
-    () => {
-        if (!firestore) return null;
-        return query(collection(firestore, 'warehouses'), orderBy('name'))
-    },
+    () => firestore ? query(collection(firestore, 'warehouses'), orderBy('name')) : null,
     [firestore]
   );
   const { data: warehouses, isLoading } = useCollection<Warehouse>(warehousesQuery);
@@ -47,7 +44,7 @@ export default function WarehousesPage() {
     <div className="flex flex-col h-full">
       <Header
         title='Warehouses'
-        description='Manage individual warehouse sites.'
+        description='Manage all warehouse sites.'
       >
         <Button onClick={handleAddWarehouse} className="ml-auto">
           <Plus className="mr-2 h-4 w-4" />

@@ -12,17 +12,13 @@ import { DataTable } from "./data-table";
 import { columns } from "./columns";
 import type { UserProfile } from "@/lib/definitions";
 
-
 export default function UsersPage() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<UserProfile | null>(null);
   const firestore = useFirestore();
 
   const usersQuery = useMemoFirebase(
-    () => {
-        if (!firestore) return null;
-        return query(collection(firestore, 'users'), orderBy('full_name'))
-    },
+    () => firestore ? query(collection(firestore, 'users'), orderBy('full_name')) : null,
     [firestore]
   );
   const { data: users, isLoading } = useCollection<UserProfile>(usersQuery);
@@ -41,7 +37,7 @@ export default function UsersPage() {
     <div className="flex flex-col h-full">
       <Header
         title='Users'
-        description='Manage user accounts and permissions.'
+        description='Manage warehouse employees and their roles.'
       >
         <Button onClick={handleAddUser} className="ml-auto">
           <Plus className="mr-2 h-4 w-4" />

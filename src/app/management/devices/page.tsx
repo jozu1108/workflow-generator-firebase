@@ -18,10 +18,7 @@ export default function DevicesPage() {
   const firestore = useFirestore();
 
   const devicesQuery = useMemoFirebase(
-    () => {
-        if (!firestore) return null;
-        return query(collection(firestore, 'devices'), orderBy('name'))
-    },
+    () => firestore ? query(collection(firestore, 'devices'), orderBy('name')) : null,
     [firestore]
   );
   const { data: devices, isLoading } = useCollection<Device>(devicesQuery);
@@ -40,7 +37,7 @@ export default function DevicesPage() {
     <div className="flex flex-col h-full">
       <Header
         title='Devices'
-        description='Manage all connected hardware and devices.'
+        description='Manage all devices across your warehouses.'
       >
         <Button onClick={handleAddDevice} className="ml-auto">
           <Plus className="mr-2 h-4 w-4" />
@@ -60,7 +57,6 @@ export default function DevicesPage() {
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         device={selectedDevice}
-        t={(key) => key}
       />
     </div>
   );

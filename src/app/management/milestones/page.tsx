@@ -18,7 +18,7 @@ export default function MilestonesPage() {
   const firestore = useFirestore();
 
   const milestonesQuery = useMemoFirebase(
-    () => query(collection(firestore!, 'milestones'), orderBy('name')),
+    () => firestore ? query(collection(firestore, 'milestones'), orderBy('name')) : null,
     [firestore]
   );
   const { data: milestones, isLoading } = useCollection<Milestone>(milestonesQuery);
@@ -44,7 +44,7 @@ export default function MilestonesPage() {
     <div className="flex flex-col h-full">
       <Header
         title='Milestones'
-        description='Define and manage global business milestones for workflows.'
+        description='Manage global business milestones for workflows.'
       >
         <Button onClick={handleAddMilestone} className="ml-auto">
           <Plus className="mr-2 h-4 w-4" />

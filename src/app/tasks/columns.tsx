@@ -1,4 +1,3 @@
-
 'use client';
 
 import { ColumnDef } from '@tanstack/react-table';
@@ -29,7 +28,7 @@ function getPriorityColor(priority: Task['priority']) {
     }
 }
 
-export const columns = (): ColumnDef<Task>[] => [
+export const columns: ColumnDef<Task>[] = [
   {
     accessorKey: 'workflowName',
     header: ({ column }) => (

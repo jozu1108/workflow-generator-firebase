@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useMemo } from 'react';
@@ -68,7 +67,7 @@ export default function TasksPage() {
                     </Tabs>
                 </div>
                 <DataTable 
-                    columns={columns()} 
+                    columns={columns} 
                     data={filteredTasks}
                     isLoading={isLoading} 
                 />

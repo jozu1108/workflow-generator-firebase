@@ -31,7 +31,7 @@ function ExecuteWorkflowPage() {
 
     const handleComplete = async (data: {stepData: Record<string, any>, milestoneHistory: TriggeredMilestone[], finalStatus: Task['status']}) => {
         if (!workflow || !user || !firestore) {
-            toast({ variant: 'destructive', title: "Error", description: "Cannot save task, workflow or user not found."});
+            toast({ variant: 'destructive', title: "Error", description: "Cannot save task, workflow, user or firestore not found."});
             return;
         }
 

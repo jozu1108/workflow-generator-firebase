@@ -30,7 +30,7 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { ChevronLeft, ChevronRight, Check, X, Edit3, PlayCircle } from "lucide-react"
+import { ChevronLeft, ChevronRight, Check, X, Edit3, PlayCircle, FolderX } from "lucide-react"
 import { CarrierSelector } from "@/components/widgets/carrier-selector"
 import { DriverSelector } from "@/components/widgets/driver-selector"
 import { PhotoIDVerification } from "@/components/widgets/photo-id-verification"
@@ -87,9 +87,9 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, onStepChange,
   const currentStep = workflow.steps[currentStepIndex]
   const isLastStep = currentStepIndex === workflow.steps.length - 1
   const isFirstStep = currentStepIndex === 0
-  
+
   const triggerMilestones = useCallback((milestonesToTrigger: any[]) => {
-      if (milestonesToTrigger.length === 0 || !user) return;
+      if (milestonesToTrigger.length === 0 || !user || !currentStep) return;
 
       const newMilestonesWithLocation = (milestones: any[], position?: GeolocationPosition) => {
         const newTriggeredMilestones: TriggeredMilestone[] = milestones
@@ -132,14 +132,16 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, onStepChange,
         },
         { enableHighAccuracy: true, timeout: 5000, maximumAge: 0 }
     );
-}, [currentStep.id, user, milestoneHistory, toast]);
+  }, [currentStep, user, milestoneHistory, toast]);
 
 
   useEffect(() => {
     // Trigger 'onStepEntry' milestones
-    const entryMilestones = currentStep.milestones?.filter(m => m.trigger?.type === 'onStepEntry') || [];
-    triggerMilestones(entryMilestones);
-  }, [currentStepIndex, currentStep.milestones, triggerMilestones]);
+    if (currentStep) {
+        const entryMilestones = currentStep.milestones?.filter(m => m.trigger?.type === 'onStepEntry') || [];
+        triggerMilestones(entryMilestones);
+    }
+  }, [currentStepIndex, currentStep, triggerMilestones]);
 
   useEffect(() => {
     onStepChange?.(currentStepIndex);
@@ -168,6 +170,8 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, onStepChange,
 
   const canProceed = () => {
     const step = currentStep;
+    if (!step) return false;
+
     const NON_INPUT_WIDGETS = ["step-header", "step-footer", "progress-bar", "toolbar", "geoLocationTracker"];
 
     if (step.widgets) {
@@ -509,6 +513,20 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, onStepChange,
     }
   }
 
+  if (!currentStep) {
+    return (
+        <div className="flex h-full w-full items-center justify-center p-8 text-center">
+            <div className="space-y-3">
+                <FolderX className="mx-auto h-12 w-12 text-muted-foreground" />
+                <h2 className="text-xl font-semibold">Workflow Has No Steps</h2>
+                <p className="text-muted-foreground">This workflow cannot be executed because it has not been configured with any steps.</p>
+                <Button onClick={onCancel}>Go Back</Button>
+            </div>
+        </div>
+    );
+  }
+
+
   const renderStepContent = (step: WorkflowStep) => {
     const hasWidgets = step.widgets && step.widgets.length > 0;
     const hasFields = step.fields && step.fields.length > 0;
@@ -619,3 +637,5 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, onStepChange,
     </div>
   )
 }
+
+    

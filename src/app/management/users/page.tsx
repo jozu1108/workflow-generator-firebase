@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -18,7 +19,10 @@ export default function UsersPage() {
   const firestore = useFirestore();
 
   const usersQuery = useMemoFirebase(
-    () => query(collection(firestore!, 'users'), orderBy('full_name')),
+    () => {
+        if (!firestore) return null;
+        return query(collection(firestore, 'users'), orderBy('full_name'))
+    },
     [firestore]
   );
   const { data: users, isLoading } = useCollection<UserProfile>(usersQuery);

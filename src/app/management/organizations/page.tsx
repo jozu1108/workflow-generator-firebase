@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -18,7 +19,10 @@ export default function OrganizationsPage() {
   const firestore = useFirestore();
 
   const orgsQuery = useMemoFirebase(
-    () => query(collection(firestore!, 'organizations'), orderBy('name')),
+    () => {
+        if (!firestore) return null;
+        return query(collection(firestore, 'organizations'), orderBy('name'))
+    },
     [firestore]
   );
   const { data: organizations, isLoading } = useCollection<Organization>(orgsQuery);

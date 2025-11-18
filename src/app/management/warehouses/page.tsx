@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -17,7 +18,10 @@ export default function WarehousesPage() {
   const firestore = useFirestore();
 
   const warehousesQuery = useMemoFirebase(
-    () => query(collection(firestore!, 'warehouses'), orderBy('name')),
+    () => {
+        if (!firestore) return null;
+        return query(collection(firestore, 'warehouses'), orderBy('name'))
+    },
     [firestore]
   );
   const { data: warehouses, isLoading } = useCollection<Warehouse>(warehousesQuery);

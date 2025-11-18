@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -17,7 +18,10 @@ export default function DevicesPage() {
   const firestore = useFirestore();
 
   const devicesQuery = useMemoFirebase(
-    () => query(collection(firestore!, 'devices'), orderBy('name')),
+    () => {
+        if (!firestore) return null;
+        return query(collection(firestore, 'devices'), orderBy('name'))
+    },
     [firestore]
   );
   const { data: devices, isLoading } = useCollection<Device>(devicesQuery);

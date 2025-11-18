@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -9,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
 import { OrganizationDialog } from "./OrganizationDialog";
 import { DataTable } from "./data-table";
-import { columns } from "./columns";
+import { columns as createColumns } from "./columns";
 import type { Organization } from "@/lib/definitions";
 
 
@@ -26,13 +25,14 @@ export default function OrganizationsPage() {
     [firestore]
   );
   const { data: organizations, isLoading } = useCollection<Organization>(orgsQuery);
+  const columns = createColumns(handleEditOrg);
 
-  const handleAddOrg = () => {
+  function handleAddOrg() {
     setSelectedOrg(null);
     setDialogOpen(true);
   };
 
-  const handleEditOrg = (org: Organization) => {
+  function handleEditOrg(org: Organization) {
     setSelectedOrg(org);
     setDialogOpen(true);
   };
@@ -47,18 +47,18 @@ export default function OrganizationsPage() {
   return (
     <div className="flex flex-col h-full">
       <Header
-        title='Organizations'
-        description='Manage all customer organizations.'
+        title={'Organizations'}
+        description={'Manage all customer organizations.'}
       >
         <Button onClick={handleAddOrg} className="ml-auto">
           <Plus className="mr-2 h-4 w-4" />
-          Add Organization
+          {'Add Organization'}
         </Button>
       </Header>
       <main className="flex-1 p-4 md:p-6">
         <div className="max-w-7xl mx-auto">
           <DataTable 
-            columns={columns(handleEditOrg)} 
+            columns={columns} 
             data={organizations || []}
             isLoading={isLoading} 
           />
@@ -68,6 +68,7 @@ export default function OrganizationsPage() {
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         organization={selectedOrg}
+        t={(key) => key}
       />
     </div>
   );

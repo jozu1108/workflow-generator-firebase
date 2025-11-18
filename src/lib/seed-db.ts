@@ -16,7 +16,8 @@ export async function seedDatabase(db: Firestore) {
   // Seed Milestones
   const milestonesCollection = collection(db, 'milestones');
   sampleMilestones.forEach(milestone => {
-    const docRef = doc(milestonesCollection);
+    // Use the milestone's 'code' as the document ID to prevent duplicates
+    const docRef = doc(milestonesCollection, milestone.code);
     batch.set(docRef, { ...milestone, id: docRef.id });
   });
 

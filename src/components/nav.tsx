@@ -27,7 +27,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 const navItems = [
-    { href: '/dashboard', icon: LayoutGrid, label: 'Dashboard' },
+    { href: '/', icon: LayoutGrid, label: 'Dashboard' },
     { href: '/workflows', icon: FolderCog, label: 'Workflows' },
     { href: '/tasks', icon: ListChecks, label: 'Tasks' },
 ];
@@ -53,12 +53,19 @@ const libraryItems = [
 export function Nav() {
   const pathname = usePathname();
 
+  const isActive = (href: string) => {
+    if (href === '/') {
+        return pathname === '/' || pathname.startsWith('/dashboard');
+    }
+    return pathname.startsWith(href);
+  }
+
   return (
     <div className="w-full">
       <SidebarMenu>
         {navItems.map(item => (
             <SidebarMenuItem key={item.href}>
-                <SidebarMenuButton asChild isActive={pathname.startsWith(item.href)} tooltip={item.label}>
+                <SidebarMenuButton asChild isActive={isActive(item.href)} tooltip={item.label}>
                     <Link href={item.href}>
                     <item.icon />
                     <span className="whitespace-nowrap">{item.label}</span>
@@ -71,7 +78,7 @@ export function Nav() {
           <SidebarGroupLabel>Management</SidebarGroupLabel>
           {managementItems.map(item => (
             <SidebarMenuItem key={item.href}>
-              <SidebarMenuButton asChild isActive={pathname.startsWith(item.href)} tooltip={item.label}>
+              <SidebarMenuButton asChild isActive={isActive(item.href)} tooltip={item.label}>
                 <Link href={item.href}>
                   <item.icon />
                   <span className="whitespace-nowrap">{item.label}</span>
@@ -85,7 +92,7 @@ export function Nav() {
             <SidebarGroupLabel>Library</SidebarGroupLabel>
             {libraryItems.map(item => (
                 <SidebarMenuItem key={item.href}>
-                    <SidebarMenuButton asChild isActive={pathname.startsWith(item.href)} tooltip={item.label}>
+                    <SidebarMenuButton asChild isActive={isActive(item.href)} tooltip={item.label}>
                         <Link href={item.href}>
                         <item.icon />
                         <span className="whitespace-nowrap">{item.label}</span>

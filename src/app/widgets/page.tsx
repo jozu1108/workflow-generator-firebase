@@ -1,4 +1,6 @@
 
+'use client';
+
 import { Header } from "@/components/common/Header";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { SuspenseWrapper } from "@/components/common/SuspenseWrapper";

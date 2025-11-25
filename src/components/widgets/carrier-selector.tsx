@@ -5,6 +5,13 @@ import { useState, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
 import { Badge } from "@/components/ui/badge"
 import { Truck, Search, Plus, Check, FileScan } from "lucide-react"
 import type { Carrier } from "@/lib/definitions"
@@ -13,7 +20,6 @@ import { useCollection } from "@/firebase/firestore/use-collection"
 import { useFirestore, useMemoFirebase } from "@/firebase"
 import { collection, query } from "firebase/firestore"
 import { addDocumentNonBlocking } from "@/firebase/non-blocking-updates"
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog"
 import { DeliveryOrderCaptureWidget } from "./DeliveryOrderCaptureWidget"
 
 interface CarrierSelectorProps {
@@ -49,6 +55,7 @@ export function CarrierSelector({ value, onChange, label = "Carrier", required, 
   }, [settings?.autoOpen, settings?.isDesignerPreview])
 
   const carriersQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
     return query(collection(firestore, 'carriers'));
   }, [firestore]);
 

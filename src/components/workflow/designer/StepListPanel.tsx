@@ -8,8 +8,9 @@ import { CSS } from "@dnd-kit/utilities"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { Eye, Plus, Trash2, GripVertical, Copy, ChevronLeft, ChevronRight, Milestone } from "lucide-react"
+import { Eye, Plus, Trash2, GripVertical, Copy, ChevronLeft, ChevronRight, Milestone, Smartphone, Tablet, HardDrive } from "lucide-react"
 import * as LucideIcons from "lucide-react"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 
 import type { Workflow, WorkflowStep } from "@/lib/definitions"
 import { WorkflowExecutor } from "@/components/workflow/workflow-executor"
@@ -36,10 +37,8 @@ const devicePresets = [
 
 export function StepListPanel({ steps, selectedStepIndex, onSelectStep, onUpdateWorkflow }: StepListPanelProps) {
     const [viewMode, setViewMode] = useState<"vertical" | "horizontal">("vertical")
-    const [horizontalPreviewMode, setHorizontalPreviewMode] = useState(false)
-    const [horizontalPreviewStep, setHorizontalPreviewStep] = useState(0)
-    const scrollContainerRef = useRef<HTMLDivElement>(null)
     const [selectedDevice, setSelectedDevice] = useState(devicePresets[0]);
+    const scrollContainerRef = useRef<HTMLDivElement>(null)
 
     const handleAddStep = () => {
         const newStep: WorkflowStep = {
@@ -84,29 +83,11 @@ export function StepListPanel({ steps, selectedStepIndex, onSelectStep, onUpdate
 
     const scrollHorizontal = (direction: "left" | "right") => {
         if (scrollContainerRef.current) {
-            const scrollAmount = 400
+            const scrollAmount = selectedDevice.width + 100;
             scrollContainerRef.current.scrollBy({
                 left: direction === "left" ? -scrollAmount : scrollAmount,
                 behavior: "smooth",
             })
-        }
-    }
-    
-    // This is a minimal version for preview, since the real one is in the editor panel
-    const renderStepWidgetsPreview = (step: WorkflowStep) => {
-      return (
-        <div className="p-4 space-y-2">
-            <h3 className="font-semibold">{step.name}</h3>
-            <p className="text-xs text-muted-foreground">{step.widgets?.length || 0} widgets</p>
-        </div>
-      );
-    }
-    
-    const navigateHorizontalPreview = (direction: "next" | "prev") => {
-        if (direction === "next" && horizontalPreviewStep < steps.length - 1) {
-          setHorizontalPreviewStep(horizontalPreviewStep + 1)
-        } else if (direction === "prev" && horizontalPreviewStep > 0) {
-          setHorizontalPreviewStep(horizontalPreviewStep - 1)
         }
     }
 
@@ -120,10 +101,7 @@ export function StepListPanel({ steps, selectedStepIndex, onSelectStep, onUpdate
                   <Button
                     variant={viewMode === "vertical" ? "default" : "ghost"}
                     size="sm"
-                    onClick={() => {
-                      setViewMode("vertical")
-                      setHorizontalPreviewMode(false)
-                    }}
+                    onClick={() => setViewMode("vertical")}
                     className="h-7 px-2 text-xs"
                   >
                     Vertical
@@ -137,21 +115,46 @@ export function StepListPanel({ steps, selectedStepIndex, onSelectStep, onUpdate
                     Horizontal
                   </Button>
                 </div>
-                {viewMode === "horizontal" && (
-                  <Button
-                    variant={horizontalPreviewMode ? "default" : "outline"}
-                    size="sm"
-                    onClick={() => {
-                      setHorizontalPreviewMode(!horizontalPreviewMode)
-                      setHorizontalPreviewStep(0)
-                    }}
-                    className="gap-1.5"
-                  >
-                    <Eye className="h-3.5 w-3.5" />
-                    {horizontalPreviewMode ? "Exit Preview" : "Live Preview"}
-                  </Button>
-                )}
-                <Button onClick={handleAddStep} size="sm" className="gap-1.5">
+                 <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                        <Button variant="outline" size="sm" className="gap-1.5 h-8">
+                            <Smartphone className="h-3.5 w-3.5" />
+                            {selectedDevice.name}
+                        </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent className="w-64">
+                            <DropdownMenuGroup>
+                            <DropdownMenuLabel>Consumer Phones</DropdownMenuLabel>
+                            {devicePresets.filter(d => d.type === 'phone').map(device => (
+                                <DropdownMenuItem key={device.name} onClick={() => setSelectedDevice(device)}>
+                                    <Smartphone className="mr-2 h-4 w-4" />
+                                    <span>{device.name}</span>
+                                </DropdownMenuItem>
+                            ))}
+                        </DropdownMenuGroup>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuGroup>
+                            <DropdownMenuLabel>Tablets</DropdownMenuLabel>
+                                {devicePresets.filter(d => d.type === 'tablet').map(device => (
+                                <DropdownMenuItem key={device.name} onClick={() => setSelectedDevice(device)}>
+                                    <Tablet className="mr-2 h-4 w-4" />
+                                    <span>{device.name}</span>
+                                </DropdownMenuItem>
+                            ))}
+                        </DropdownMenuGroup>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuGroup>
+                                <DropdownMenuLabel>Industrial Devices</DropdownMenuLabel>
+                                {devicePresets.filter(d => d.type === 'industrial').map(device => (
+                                <DropdownMenuItem key={device.name} onClick={() => setSelectedDevice(device)}>
+                                    <HardDrive className="mr-2 h-4 w-4" />
+                                    <span>{device.name}</span>
+                                </DropdownMenuItem>
+                            ))}
+                        </DropdownMenuGroup>
+                    </DropdownMenuContent>
+                </DropdownMenu>
+                <Button onClick={handleAddStep} size="sm" className="gap-1.5 h-8">
                   <Plus className="h-3.5 w-3.5" />
                   Add Step
                 </Button>
@@ -190,17 +193,8 @@ export function StepListPanel({ steps, selectedStepIndex, onSelectStep, onUpdate
                     ))}
                   </div>
                 </SortableContext>
-            ) : horizontalPreviewMode ? (
-              <div className="relative h-full flex items-center justify-center">
-                <div className="w-full max-w-md">
-                    {/* Minimal workflow executor for preview */}
-                  <MobileDeviceFrame device={selectedDevice}>
-                     <WorkflowExecutor workflow={{ id: 'preview', name: 'Preview', steps: steps, category: 'preview', description: '', icon: '' }} onComplete={() => {}} onCancel={() => {}} inlineSelectors={true} />
-                  </MobileDeviceFrame>
-                </div>
-              </div>
             ) : (
-              <div className="relative h-full">
+              <div className="relative h-full flex items-center">
                 <Button
                   variant="outline"
                   size="icon"
@@ -211,22 +205,30 @@ export function StepListPanel({ steps, selectedStepIndex, onSelectStep, onUpdate
                 </Button>
                 <div
                   ref={scrollContainerRef}
-                  className="flex gap-6 overflow-x-auto hide-scrollbar h-full px-12 items-center"
+                  className="flex gap-12 overflow-x-auto hide-scrollbar h-full w-full items-center justify-start px-12"
                 >
                   {steps.map((step, index) => (
-                    <div key={step.id} className="flex items-center gap-4 shrink-0">
-                      <Card
-                        className={`w-[360px] h-[640px] cursor-pointer transition-all ${
-                          selectedStepIndex === index
-                            ? "ring-2 ring-primary shadow-xl shadow-primary/20"
-                            : "hover:shadow-lg"
-                        }`}
-                        onClick={() => onSelectStep(index)}
-                      >
-                         {renderStepWidgetsPreview(step)}
-                      </Card>
-                      {index < steps.length - 1 && <div className="h-0.5 w-8 bg-border" />}
-                    </div>
+                     <div key={step.id} className="flex items-center gap-12 shrink-0">
+                       <div
+                            className={`cursor-pointer transition-all rounded-[2.5rem] ${
+                                selectedStepIndex === index
+                                ? "ring-2 ring-primary ring-offset-4 ring-offset-background shadow-2xl shadow-primary/20"
+                                : ""
+                            }`}
+                            onClick={() => onSelectStep(index)}
+                        >
+                            <MobileDeviceFrame device={selectedDevice}>
+                                <WorkflowExecutor
+                                    workflow={{...workflow, steps: [step]}}
+                                    onComplete={() => {}}
+                                    onCancel={() => {}}
+                                    inlineSelectors={true}
+                                    isPreview={true}
+                                    onEditStep={(i) => onSelectStep(index)}
+                                />
+                            </MobileDeviceFrame>
+                        </div>
+                     </div>
                   ))}
                 </div>
                 <Button

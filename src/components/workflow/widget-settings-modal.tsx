@@ -1510,18 +1510,6 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIcon
         return (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label>Counter Label</Label>
-              <Input
-                value={settings.counterLabel || "Package Count"}
-                onChange={(e) => setSettings({ ...settings, counterLabel: e.target.value })}
-                placeholder="e.g., Total Pieces, Cartons, Pallets"
-              />
-              <p className="text-xs text-muted-foreground">
-                Customize the label for the counter (e.g., "Total Pieces", "Pallets")
-              </p>
-            </div>
-
-            <div className="space-y-2">
               <Label>Step Increment</Label>
               <Input
                 type="number"

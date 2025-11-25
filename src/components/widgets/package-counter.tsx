@@ -1,3 +1,4 @@
+
 "use client"
 import { Minus, Plus } from "lucide-react"
 import type React from "react"
@@ -6,9 +7,14 @@ import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import { Input } from "@/components/ui/input"
 
+interface PackageCounterValue {
+  count?: number;
+  stcCount?: number;
+}
+
 interface PackageCounterProps {
-  value?: number
-  onChange: (count: number) => void
+  value?: PackageCounterValue
+  onChange: (value: PackageCounterValue) => void
   label?: string
   required?: boolean
   min?: number
@@ -20,13 +26,11 @@ interface PackageCounterProps {
     showLabel?: boolean
     stcEnabled?: boolean
     stcLabel?: string
-    stcValue?: number
-    onStcChange?: (value: number) => void
   }
 }
 
 export function PackageCounter({
-  value = 0,
+  value = { count: 0, stcCount: 0 },
   onChange,
   label = "Package Count",
   required = false,
@@ -34,63 +38,61 @@ export function PackageCounter({
   max,
   settings,
 }: PackageCounterProps) {
+  const {
+    count = 0,
+    stcCount = 0
+  } = value || { count: 0, stcCount: 0 };
+  
   const minValue = settings?.minValue ?? min ?? 0
   const maxValue = settings?.maxValue ?? max ?? 999
   const step = settings?.step ?? 1
   const showLabel = settings?.showLabel !== false
   const stcEnabled = settings?.stcEnabled || false
   const stcLabel = settings?.stcLabel || "STC (Said to Contain)"
-  const stcValue = settings?.stcValue ?? 0
 
   const handleDecrement = () => {
-    const newValue = Math.max(minValue, value - step)
-    onChange(newValue)
+    const newValue = Math.max(minValue, count - step)
+    onChange({ count: newValue, stcCount })
   }
 
   const handleIncrement = () => {
-    const newValue = Math.min(maxValue, value + step)
-    onChange(newValue)
+    const newValue = Math.min(maxValue, count + step)
+    onChange({ count: newValue, stcCount })
   }
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const inputValue = e.target.value
     if (inputValue === "") {
-      onChange(0)
+      onChange({ count: 0, stcCount })
       return
     }
     const numValue = Number.parseInt(inputValue, 10)
     if (!isNaN(numValue)) {
       const clampedValue = Math.max(minValue, Math.min(maxValue, numValue))
-      onChange(clampedValue)
+      onChange({ count: clampedValue, stcCount })
     }
   }
 
   const handleStcDecrement = () => {
-    if (settings?.onStcChange) {
-      const newValue = Math.max(minValue, stcValue - step)
-      settings.onStcChange(newValue)
-    }
+    const newStcValue = Math.max(minValue, stcCount - step)
+    onChange({ count, stcCount: newStcValue })
   }
 
   const handleStcIncrement = () => {
-    if (settings?.onStcChange) {
-      const newValue = Math.min(maxValue, stcValue + step)
-      settings.onStcChange(newValue)
-    }
+    const newStcValue = Math.min(maxValue, stcCount + step)
+    onChange({ count, stcCount: newStcValue })
   }
 
   const handleStcInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (!settings?.onStcChange) return
-
     const inputValue = e.target.value
     if (inputValue === "") {
-      settings.onStcChange(0)
+      onChange({ count, stcCount: 0 })
       return
     }
     const numValue = Number.parseInt(inputValue, 10)
     if (!isNaN(numValue)) {
       const clampedValue = Math.max(minValue, Math.min(maxValue, numValue))
-      settings.onStcChange(clampedValue)
+      onChange({ count, stcCount: clampedValue })
     }
   }
 
@@ -115,7 +117,7 @@ export function PackageCounter({
             variant="outline"
             size="icon"
             onClick={handleDecrement}
-            disabled={value <= minValue}
+            disabled={count <= minValue}
             className="h-12 w-12 rounded-lg border-2 hover:bg-accent/50 disabled:opacity-30 bg-transparent"
           >
             <Minus className="h-5 w-5" />
@@ -124,7 +126,7 @@ export function PackageCounter({
           {/* Counter Display */}
           <Input
             type="number"
-            value={value}
+            value={count}
             onChange={handleInputChange}
             min={minValue}
             max={maxValue}
@@ -136,7 +138,7 @@ export function PackageCounter({
             type="button"
             size="icon"
             onClick={handleIncrement}
-            disabled={value >= maxValue}
+            disabled={count >= maxValue}
             className="h-12 w-12 rounded-lg bg-primary hover:bg-primary/90 disabled:opacity-30"
           >
             <Plus className="h-5 w-5" />
@@ -161,7 +163,7 @@ export function PackageCounter({
               variant="outline"
               size="icon"
               onClick={handleStcDecrement}
-              disabled={stcValue <= minValue}
+              disabled={stcCount <= minValue}
               className="h-12 w-12 rounded-lg border-2 hover:bg-accent/50 disabled:opacity-30 bg-transparent"
             >
               <Minus className="h-5 w-5" />
@@ -170,7 +172,7 @@ export function PackageCounter({
             {/* STC Counter Display */}
             <Input
               type="number"
-              value={stcValue}
+              value={stcCount}
               onChange={handleStcInputChange}
               min={minValue}
               max={maxValue}
@@ -182,7 +184,7 @@ export function PackageCounter({
               type="button"
               size="icon"
               onClick={handleStcIncrement}
-              disabled={stcValue >= maxValue}
+              disabled={stcCount >= maxValue}
               className="h-12 w-12 rounded-lg bg-orange-500 hover:bg-orange-600 disabled:opacity-30 text-white"
             >
               <Plus className="h-5 w-5" />

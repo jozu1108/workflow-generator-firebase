@@ -19,12 +19,10 @@ import { WorkflowTemplates } from '@/components/workflow/workflow-templates';
 import { addDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { useToast } from '@/hooks/use-toast';
 import { collection } from 'firebase/firestore';
-import { useI18n } from '@/i18n/client';
 
 
 export default function WorkflowsPage() {
     const router = useRouter();
-    const t = useI18n();
     const firestore = useFirestore();
     const { toast } = useToast();
     const [showNewWorkflowDialog, setShowNewWorkflowDialog] = useState(false);
@@ -83,10 +81,10 @@ export default function WorkflowsPage() {
 
     return (
         <div className="flex flex-col h-full">
-            <Header title={t('nav.workflows')} description={t('workflows.description')}>
+            <Header title={'Workflows'} description={'Execute workflows, or create and design new ones.'}>
                 <Button onClick={() => setShowNewWorkflowDialog(true)} className="ml-auto">
                     <FilePlus className="mr-2 h-4 w-4" />
-                    {t('workflows.new_workflow_button')}
+                    {'New Workflow'}
                 </Button>
             </Header>
 
@@ -105,7 +103,7 @@ export default function WorkflowsPage() {
                                             <div className="text-3xl">{workflow.icon}</div>
                                             <div>
                                                 <CardTitle>{workflow.name}</CardTitle>
-                                                <CardDescription>{workflow.steps.length} {t('workflows.steps_count')}</CardDescription>
+                                                <CardDescription>{workflow.steps.length} {'steps'}</CardDescription>
                                             </div>
                                         </div>
                                         <DropdownMenu>
@@ -114,13 +112,13 @@ export default function WorkflowsPage() {
                                             </DropdownMenuTrigger>
                                             <DropdownMenuContent align="end">
                                                 <DropdownMenuItem onSelect={() => router.push(`/workflows/designer?id=${workflow.id}`)}>
-                                                    <Edit className="mr-2 h-4 w-4" /> {t('workflows.edit_button')}
+                                                    <Edit className="mr-2 h-4 w-4" /> {'Edit'}
                                                 </DropdownMenuItem>
                                                 <DropdownMenuItem onSelect={() => handleDuplicateWorkflow(workflow)}>
-                                                    <Copy className="mr-2 h-4 w-4" /> {t('workflows.duplicate_button')}
+                                                    <Copy className="mr-2 h-4 w-4" /> {'Duplicate'}
                                                 </DropdownMenuItem>
                                                 <DropdownMenuItem onSelect={() => handleDeleteWorkflow(workflow.id, workflow.name)} className="text-destructive">
-                                                    <Trash2 className="mr-2 h-4 w-4" /> {t('workflows.delete_button')}
+                                                    <Trash2 className="mr-2 h-4 w-4" /> {'Delete'}
                                                 </DropdownMenuItem>
                                             </DropdownMenuContent>
                                         </DropdownMenu>
@@ -131,7 +129,7 @@ export default function WorkflowsPage() {
                                     <CardFooter>
                                         <Button asChild className="w-full">
                                             <Link href={`/workflows/execute?id=${workflow.id}`}>
-                                                <Play className="mr-2 h-4 w-4" /> {t('workflows.run_button')}
+                                                <Play className="mr-2 h-4 w-4" /> {'Run'}
                                             </Link>
                                         </Button>
                                     </CardFooter>
@@ -140,8 +138,8 @@ export default function WorkflowsPage() {
                         </div>
                     ) : (
                          <div className="text-center py-16">
-                            <h3 className="text-lg font-semibold">{t('workflows.no_workflows_title')}</h3>
-                            <p className="text-muted-foreground mt-2">{t('workflows.no_workflows_description')}</p>
+                            <h3 className="text-lg font-semibold">{'No Workflows Yet'}</h3>
+                            <p className="text-muted-foreground mt-2">{'Get started by creating a new workflow.'}</p>
                         </div>
                     )}
                 </div>
@@ -150,19 +148,19 @@ export default function WorkflowsPage() {
             <Dialog open={showNewWorkflowDialog} onOpenChange={setShowNewWorkflowDialog}>
                 <DialogContent className="max-w-4xl max-h-[80vh] flex flex-col">
                     <DialogHeader>
-                        <DialogTitle>{t('workflows.new_workflow_dialog.title')}</DialogTitle>
+                        <DialogTitle>{'Create New Workflow'}</DialogTitle>
                         <DialogDescription>
-                            {t('workflows.new_workflow_dialog.description')}
+                            {'Start from a blank slate or use a pre-built template to get started quickly.'}
                         </DialogDescription>
                     </DialogHeader>
                     <div className="flex-1 overflow-y-auto p-1 -mx-6 px-6">
                         <div className="space-y-8">
                              <Card className="text-center p-8 cursor-pointer hover:bg-accent hover:border-primary/50 transition-all border-2 border-dashed" onClick={() => handleCreateWorkflow()}>
                                 <FilePlus className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-                                <h3 className="font-semibold">{t('workflows.new_workflow_dialog.start_from_scratch')}</h3>
-                                <p className="text-sm text-muted-foreground">{t('workflows.new_workflow_dialog.start_from_scratch_description')}</p>
+                                <h3 className="font-semibold">{'Start from Scratch'}</h3>
+                                <p className="text-sm text-muted-foreground">{'Build a custom workflow from the ground up.'}</p>
                             </Card>
-                            <WorkflowTemplates onUseTemplate={handleCreateWorkflow} t={t} />
+                            <WorkflowTemplates onUseTemplate={handleCreateWorkflow} />
                         </div>
                     </div>
                 </DialogContent>

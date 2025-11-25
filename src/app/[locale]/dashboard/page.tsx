@@ -6,47 +6,45 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ArrowRight, Camera, FolderCog, PencilRuler } from "lucide-react";
 import Link from "next/link";
-import { useI18n } from '@/i18n/client';
 
 export default function DashboardPage() {
-  const t = useI18n();
 
   const features = [
     {
-      title: t('dashboard.features.ai_data_capture.title'),
-      description: t('dashboard.features.ai_data_capture.description'),
+      title: 'AI Data Capture',
+      description: 'Use your camera to automatically extract and map data from packing slips.',
       href: "/capture",
       icon: <Camera className="size-6 text-primary" />,
-      buttonText: t('dashboard.features.ai_data_capture.button'),
+      buttonText: 'Go to Capture',
     },
     {
-      title: t('dashboard.features.workflows.title'),
-      description: t('dashboard.features.workflows.description'),
+      title: 'Workflows',
+      description: 'Create, manage, and execute custom warehouse workflows.',
       href: "/workflows",
       icon: <FolderCog className="size-6 text-primary" />,
-      buttonText: t('dashboard.features.workflows.button'),
+      buttonText: 'Go to Workflows',
     },
     {
-      title: t('dashboard.features.workflow_designer.title'),
-      description: t('dashboard.features.workflow_designer.description'),
+      title: 'Workflow Designer',
+      description: 'Visually design and build your own custom workflows.',
       href: "/workflows/designer",
       icon: <PencilRuler className="size-6 text-primary" />,
-      buttonText: t('dashboard.features.workflow_designer.button'),
+      buttonText: 'Open Designer',
     },
   ];
 
   return (
     <div className="flex flex-col h-full">
       <Header 
-        title={t('dashboard.title')}
-        description={t('dashboard.description')}
+        title={'Dashboard'}
+        description={"Welcome to LogiFlow. Here's a quick overview of your workspace."}
       >
       </Header>
       <main className="flex-1 p-4 md:p-6 bg-secondary/50">
         <div className="max-w-7xl mx-auto">
           
           <section className="mb-8">
-            <h2 className="text-xl font-semibold mb-4">{t('dashboard.features.heading')}</h2>
+            <h2 className="text-xl font-semibold mb-4">{'Features'}</h2>
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {features.map((feature) => (
                 <Card key={feature.title} className="flex flex-col">

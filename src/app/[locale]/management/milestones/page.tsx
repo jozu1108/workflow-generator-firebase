@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -10,10 +11,8 @@ import { MilestoneDialog } from "./MilestoneDialog";
 import { DataTable } from "./data-table";
 import { columns } from "./columns";
 import type { Milestone } from "@/lib/definitions";
-import { useI18n } from '@/i18n/client';
 
 export default function MilestonesPage() {
-  const t = useI18n();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [selectedMilestone, setSelectedMilestone] = useState<Milestone | null>(null);
   const firestore = useFirestore();
@@ -44,18 +43,18 @@ export default function MilestonesPage() {
   return (
     <div className="flex flex-col h-full">
       <Header
-        title={t('nav.milestones')}
-        description={t('management.milestones.description')}
+        title={'Milestones'}
+        description={'Define global business milestones for your workflows.'}
       >
         <Button onClick={handleAddMilestone} className="ml-auto">
           <Plus className="mr-2 h-4 w-4" />
-          {t('management.milestones.add_button')}
+          {'Add Milestone'}
         </Button>
       </Header>
       <main className="flex-1 p-4 md:p-6">
         <div className="max-w-7xl mx-auto">
           <DataTable 
-            columns={columns(handleEditMilestone, t)} 
+            columns={columns(handleEditMilestone)} 
             data={milestones || []}
             isLoading={isLoading} 
           />
@@ -65,7 +64,6 @@ export default function MilestonesPage() {
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         milestone={selectedMilestone}
-        t={t}
       />
     </div>
   );

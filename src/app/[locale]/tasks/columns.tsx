@@ -9,7 +9,6 @@ import type { Task } from '@/lib/definitions';
 import { UserDisplay } from '@/components/common/UserDisplay';
 import Link from 'next/link';
 import { format } from 'date-fns';
-import type { ScopedI18n } from 'next-international/client';
 
 function getStatusColor(status: Task['status']) {
     switch (status) {
@@ -30,7 +29,7 @@ function getPriorityColor(priority: Task['priority']) {
     }
 }
 
-export const columns = (t: ScopedI18n<any>): ColumnDef<Task>[] => [
+export const columns = (): ColumnDef<Task>[] => [
   {
     accessorKey: 'workflowName',
     header: ({ column }) => (
@@ -38,7 +37,7 @@ export const columns = (t: ScopedI18n<any>): ColumnDef<Task>[] => [
         variant="ghost"
         onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
       >
-        {t('tasks.columns.workflow')}
+        {'Workflow'}
         <ArrowUpDown className="ml-2 h-4 w-4" />
       </Button>
     ),
@@ -51,7 +50,7 @@ export const columns = (t: ScopedI18n<any>): ColumnDef<Task>[] => [
   },
   {
     accessorKey: 'proNumber',
-    header: t('tasks.columns.pro_number'),
+    header: 'PRO #',
     cell: ({ row }) => {
         const proNumber = row.original.data?.steps?.['proNumber'] || row.original.data?.['proNumber'];
         return proNumber ? <span className="font-mono">{String(proNumber)}</span> : <span className="text-muted-foreground">N/A</span>;
@@ -59,7 +58,7 @@ export const columns = (t: ScopedI18n<any>): ColumnDef<Task>[] => [
   },
   {
     accessorKey: 'status',
-    header: t('tasks.columns.status'),
+    header: 'Status',
     cell: ({ row }) => (
         <Badge className={getStatusColor(row.original.status)}>{row.original.status}</Badge>
     ),
@@ -69,16 +68,16 @@ export const columns = (t: ScopedI18n<any>): ColumnDef<Task>[] => [
   },
   {
     accessorKey: 'priority',
-    header: t('tasks.columns.priority'),
+    header: 'Priority',
     cell: ({ row }) => (
         <Badge variant="outline" className={getPriorityColor(row.original.priority)}>{row.original.priority}</Badge>
     ),
   },
   {
     accessorKey: 'assignedTo',
-    header: t('tasks.columns.assigned_to'),
+    header: 'Assigned To',
     cell: ({ row }) => (
-        row.original.assignedTo ? <UserDisplay userId={row.original.assignedTo} /> : <span className="text-muted-foreground">{t('tasks.unassigned')}</span>
+        row.original.assignedTo ? <UserDisplay userId={row.original.assignedTo} /> : <span className="text-muted-foreground">{'Unassigned'}</span>
     ),
   },
   {
@@ -88,7 +87,7 @@ export const columns = (t: ScopedI18n<any>): ColumnDef<Task>[] => [
           variant="ghost"
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
         >
-          {t('tasks.columns.created_at')}
+          {'Created At'}
           <ArrowUpDown className="ml-2 h-4 w-4" />
         </Button>
       ),
@@ -107,7 +106,7 @@ export const columns = (t: ScopedI18n<any>): ColumnDef<Task>[] => [
           <Button asChild variant="outline" size="icon">
              <Link href={`/tasks/${taskPath}`}>
                 <Eye className="h-4 w-4" />
-                <span className="sr-only">{t('tasks.view_task')}</span>
+                <span className="sr-only">{'View Task'}</span>
              </Link>
           </Button>
         );

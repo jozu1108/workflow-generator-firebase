@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -10,11 +11,9 @@ import { UserDialog } from "./UserDialog";
 import { DataTable } from "./data-table";
 import { columns } from "./columns";
 import type { UserProfile } from "@/lib/definitions";
-import { useI18n } from '@/i18n/client';
 
 
 export default function UsersPage() {
-  const t = useI18n();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<UserProfile | null>(null);
   const firestore = useFirestore();
@@ -38,18 +37,18 @@ export default function UsersPage() {
   return (
     <div className="flex flex-col h-full">
       <Header
-        title={t('nav.users')}
-        description={t('management.users.description')}
+        title={'Users'}
+        description={'Manage users and their roles within your organization.'}
       >
         <Button onClick={handleAddUser} className="ml-auto">
           <Plus className="mr-2 h-4 w-4" />
-          {t('management.users.add_button')}
+          {'Add User'}
         </Button>
       </Header>
       <main className="flex-1 p-4 md:p-6">
         <div className="max-w-7xl mx-auto">
           <DataTable 
-            columns={columns(handleEditUser, t)} 
+            columns={columns(handleEditUser)} 
             data={users || []}
             isLoading={isLoading} 
           />
@@ -59,7 +58,6 @@ export default function UsersPage() {
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         user={selectedUser}
-        t={t}
       />
     </div>
   );

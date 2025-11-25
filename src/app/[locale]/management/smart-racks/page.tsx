@@ -10,7 +10,6 @@ import { Plus, Eye, Edit, Trash2 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import type { SmartRack, SmartRackEvent, Warehouse } from "@/lib/definitions";
 import { SmartRackWidget } from '@/components/widgets/SmartRackWidget';
-import { useI18n } from '@/i18n/client';
 import { useRouter } from 'next/navigation';
 import { addDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { v4 as uuidv4 } from 'uuid';
@@ -72,7 +71,6 @@ function EventLog({ rackId }: { rackId: string }) {
 
 
 export default function SmartRacksPage() {
-    const t = useI18n();
     const router = useRouter();
     const { toast } = useToast();
     const firestore = useFirestore();
@@ -106,12 +104,12 @@ export default function SmartRacksPage() {
     return (
         <div className="flex flex-col h-full">
             <Header
-                title={t('nav.smart_racks')}
-                description={t('management.smart_racks.description')}
+                title={'Smart Racks'}
+                description={'Vision-based rack monitoring and management.'}
             >
                 <Button onClick={() => router.push('/management/smart-racks/designer')} className="ml-auto">
                     <Plus className="mr-2 h-4 w-4" />
-                    {t('management.smart_racks.add_button')}
+                    {'Add Smart Rack'}
                 </Button>
             </Header>
             <main className="flex-1 grid grid-cols-1 lg:grid-cols-[1fr_400px] gap-6 p-6">

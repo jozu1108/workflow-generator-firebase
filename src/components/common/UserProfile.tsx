@@ -1,7 +1,7 @@
-
 'use client';
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { SidebarTrigger } from '@/components/ui/sidebar';
 import { ThemeToggle } from '@/components/common/ThemeToggle';
 
 export function UserProfile() {
@@ -19,6 +19,7 @@ export function UserProfile() {
       </div>
       <div className="flex items-center gap-1 group-data-[collapsible=icon]:hidden">
         <ThemeToggle />
+        <SidebarTrigger className="hidden md:flex" />
       </div>
     </div>
   );

@@ -1,9 +1,10 @@
+
 'use client';
 
 import React, { useMemo, type ReactNode } from 'react';
 import { FirebaseProvider } from '@/firebase/provider';
 import { initializeApp, getApps, getApp, type FirebaseApp } from 'firebase/app';
-import { getAuth } from 'firebase/auth';
+import { getAuth, signInAnonymously } from 'firebase/auth';
 import { getFirestore } from 'firebase/firestore';
 import { getStorage } from 'firebase/storage';
 import { firebaseConfig } from '@/firebase/config';
@@ -18,9 +19,18 @@ function getFirebaseServices() {
     initializeApp(firebaseConfig);
   }
   const app = getApp();
+  const auth = getAuth(app);
+  
+  // Ensure we have a user session, even if anonymous
+  if (!auth.currentUser) {
+    signInAnonymously(auth).catch(error => {
+      console.error("Anonymous sign-in failed on initialization:", error);
+    });
+  }
+
   return {
     firebaseApp: app,
-    auth: getAuth(app),
+    auth: auth,
     firestore: getFirestore(app),
     storage: getStorage(app),
   };

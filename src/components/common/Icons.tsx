@@ -1,18 +1,4 @@
+
 export const LogiFlowIcon = (props: React.SVGProps<SVGSVGElement>) => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    {...props}
-  >
-    <path d="M10 2h4" />
-    <path d="M12 14v-8" />
-    <path d="M18.5 7.5 12 14l-6.5-6.5" />
-    <path d="M12 22V12.5" />
-    <rect x="3" y="14" width="18" height="8" rx="2" />
-  </svg>
+  <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACBUlEQVR4nO2WvWtTURiFz/POpBGxCFUWQUFEFAn9AUEUu3ZRFBFFR39A0EFFUBdcVHTsEgdXgoPQVp0s4CjSwcFFRwccFLVpFB38q4pIo1hIk9y55/fMMzObW5Gz94PzPLzn3Pvew8kECoU4w7sF8l4ATgCSMjvL2yUDQGkR4eUyB8Bxtq0A/D1gLpWzQdJ8LdY8wGDAkgGmghl3OQdQy8wHoAvP3hCgo4m0MhFjMQRcM/1A/0PghyZZmQbAOz6V0s9mBvQjYSS9AIcyv0S7ZCBgPJVzgfRe81dJyEwm4fSfgQj8h8HqA/Acp0X6Q8AbAja0m83BDgFBpYy8A/AJZK2zJk1L5s4qTf0lI+hJIAK+Rk/0s4n0iLCRgG/ADpVsAXwA+V6GN3aZzbkZ3zEymYRR4A+AWiYvGfq/gXy/gI2QkXQCv8g+B/B3x3/P2c2y/iI0o753Q4QAGJ9HyrgSgO+Gcyz8gqfPEzDq9QBhCPyC4b5D+w/xO8vMlwA4l4A9yQn2YfAM4L+MflXAMgC+w/bL2A9BfwrYAnjfzF8iG3j27W4bV2Vub5F6k7uTj0k6Aehx15+AmM8N2Lw+8v9w/x/wnpns5qJ1fAC8R8sBfAKYl/a3gXwO2N/Z/jYAjgD2h+S/wGZkDd3iYx5nDAw2do9BvADuFzD1UvJbE5yyrN+w/kGEYdF/AZLDBV/ZgP8AYbCixK5/jN4AAAAASUVORK5CYII=" alt="CargoMessenger.AI Logo" {...props} />
 );

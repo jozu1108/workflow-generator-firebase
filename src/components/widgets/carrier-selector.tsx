@@ -1,4 +1,5 @@
 
+
 "use client"
 
 import { useState, useEffect } from "react"
@@ -34,6 +35,7 @@ interface CarrierSelectorProps {
       requirePlateNumber?: boolean,
       requireTrailerNumber?: boolean,
       enableDeliveryOrderScan?: boolean,
+      showFilters?: boolean,
       inline?: boolean
       autoOpen?: boolean;
       isDesignerPreview?: boolean;
@@ -122,7 +124,7 @@ export function CarrierSelector({ value, onChange, label = "Carrier", required, 
   }
 
   const handleAddNew = () => {
-    if (!searchQuery.trim()) return
+    if (!searchQuery.trim() || !firestore) return
 
     const newCarrier: Omit<Carrier, 'id'> = {
       name: searchQuery.trim(),
@@ -172,45 +174,46 @@ export function CarrierSelector({ value, onChange, label = "Carrier", required, 
                 />
               </div>
 
-              {/* Type Filter */}
-              <div className="flex gap-2 flex-wrap">
-                <span className="text-sm font-medium text-muted-foreground my-auto">Type:</span>
-                <Button
-                  variant={filterType === "all" ? "secondary" : "ghost"}
-                  size="sm"
-                  onClick={() => setFilterType("all")}
-                >
-                  All
-                </Button>
-                <Button
-                  variant={filterType === "ltl" ? "secondary" : "ghost"}
-                  size="sm"
-                  onClick={() => setFilterType("ltl")}
-                >
-                  LTL
-                </Button>
-                <Button
-                  variant={filterType === "ftl" ? "secondary" : "ghost"}
-                  size="sm"
-                  onClick={() => setFilterType("ftl")}
-                >
-                  FTL
-                </Button>
-                <Button
-                  variant={filterType === "parcel" ? "secondary" : "ghost"}
-                  size="sm"
-                  onClick={() => setFilterType("parcel")}
-                >
-                  Parcel
-                </Button>
-                <Button
-                  variant={filterType === "courier" ? "secondary" : "ghost"}
-                  size="sm"
-                  onClick={() => setFilterType("courier")}
-                >
-                  Courier
-                </Button>
-              </div>
+              {settings?.showFilters !== false && (
+                <div className="flex gap-2 flex-wrap">
+                  <span className="text-sm font-medium text-muted-foreground my-auto">Type:</span>
+                  <Button
+                    variant={filterType === "all" ? "secondary" : "ghost"}
+                    size="sm"
+                    onClick={() => setFilterType("all")}
+                  >
+                    All
+                  </Button>
+                  <Button
+                    variant={filterType === "ltl" ? "secondary" : "ghost"}
+                    size="sm"
+                    onClick={() => setFilterType("ltl")}
+                  >
+                    LTL
+                  </Button>
+                  <Button
+                    variant={filterType === "ftl" ? "secondary" : "ghost"}
+                    size="sm"
+                    onClick={() => setFilterType("ftl")}
+                  >
+                    FTL
+                  </Button>
+                  <Button
+                    variant={filterType === "parcel" ? "secondary" : "ghost"}
+                    size="sm"
+                    onClick={() => setFilterType("parcel")}
+                  >
+                    Parcel
+                  </Button>
+                  <Button
+                    variant={filterType === "courier" ? "secondary" : "ghost"}
+                    size="sm"
+                    onClick={() => setFilterType("courier")}
+                  >
+                    Courier
+                  </Button>
+                </div>
+              )}
             </div>
 
             {/* Add New Carrier Button */}

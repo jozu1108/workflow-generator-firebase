@@ -492,6 +492,15 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIcon
               </p>
             </div>
             <div className="space-y-2">
+                <Label>Icon</Label>
+                <IconPicker 
+                    value={settings.icon || ''}
+                    onChange={(value) => setSettings({...settings, icon: value})}
+                    onIconUpload={onIconUpload}
+                    uploadInputId={`widget-icon-upload-${widget.id}`}
+                />
+            </div>
+            <div className="space-y-2">
                 <Label>Icon Size</Label>
                 <Select value={settings.iconSize || "lg"} onValueChange={(value) => setSettings({ ...settings, iconSize: value })}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
@@ -738,242 +747,89 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIcon
           </div>
         )
 
-      case "location":
-        return (
-          <div className="space-y-4">
-            <div className="space-y-2">
-              <Label>Custom Title</Label>
-              <Input
-                value={settings.customTitle || ""}
-                onChange={(e) => setSettings({ ...settings, customTitle: e.target.value })}
-                placeholder="e.g., Door, Zone, Aisle, Shelf"
-              />
-              <p className="text-xs text-muted-foreground">
-                Custom label for the selector. If not provided, will use location type.
-              </p>
-            </div>
-
-            <div className="space-y-2">
-              <Label>Custom Icon (Lucide Icon Name)</Label>
-              <Input
-                value={settings.customIcon || ""}
-                onChange={(e) => setSettings({ ...settings, customIcon: e.target.value })}
-                placeholder="e.g., MapPin, DoorOpen, Box, Grid3x3"
-              />
-              <p className="text-xs text-muted-foreground">Enter a Lucide React icon name. Defaults to MapPin.</p>
-            </div>
-
-            <div className="space-y-2">
-              <Label>Location Type Filter</Label>
-              <div className="space-y-2">
-                <div className="flex flex-wrap gap-2">
-                  {["door", "zone", "aisle", "rack", "shelf", "bin", "region", "area"].map((type) => {
-                    const isSelected = settings.locationTypeFilter?.includes(type)
-                    return (
-                      <Button
-                        key={type}
-                        variant={isSelected ? "default" : "outline"}
-                        size="sm"
-                        onClick={() => {
-                          const current = settings.locationTypeFilter || []
-                          const updated = isSelected ? current.filter((t: string) => t !== type) : [...current, type]
-                          setSettings({
-                            ...settings,
-                            locationTypeFilter: updated.length > 0 ? updated : undefined,
-                          })
-                        }}
-                      >
-                        {type.charAt(0).toUpperCase() + type.slice(1)}
-                      </Button>
-                    )
-                  })}
-                </div>
-                <p className="text-xs text-muted-foreground">
-                  Select location types to show. Leave empty to show all types.
-                </p>
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <Label>Display Mode</Label>
-              <Select
-                value={settings.displayMode || "bottom-sheet"}
-                onValueChange={(value) => setSettings({ ...settings, displayMode: value })}
-              >
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="bottom-sheet">Bottom Sheet (Slides Up)</SelectItem>
-                  <SelectItem value="modal">Modal (Center)</SelectItem>
-                  <SelectItem value="side-sheet">Side Sheet (Slides from Right)</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <Switch
-                id="fullScreen-location"
-                checked={settings.fullScreen || false}
-                onCheckedChange={(checked) => setSettings({ ...settings, fullScreen: checked as boolean })}
-              />
-              <Label htmlFor="fullScreen-location" className="cursor-pointer">
-                Full Screen Mode
-              </Label>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <Switch
-                id="allow-qr-scan-location"
-                checked={settings.allowQRScan !== false}
-                onCheckedChange={(checked) => setSettings({ ...settings, allowQRScan: checked })}
-              />
-              <Label htmlFor="allow-qr-scan-location" className="cursor-pointer">
-                Enable QR/Barcode Scanning
-              </Label>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <Switch
-                id="auto-open"
-                checked={settings.autoOpen || false}
-                onCheckedChange={(checked) => setSettings({ ...settings, autoOpen: checked })}
-              />
-              <Label htmlFor="auto-open" className="text-sm cursor-pointer">
-                Open selector automatically
-              </Label>
-            </div>
-          </div>
-        )
-
       case "carrier-selector":
         return (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="space-y-2 md:col-span-2">
-              <Label>Display Mode</Label>
-              <Select
-                value={settings.displayMode || "bottom-sheet"}
-                onValueChange={(value) =>
-                  setSettings({
-                    ...settings,
-                    displayMode: value as "modal" | "bottom-sheet" | "side-sheet",
-                  })
-                }
-              >
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="bottom-sheet">Bottom Sheet (Slide Up)</SelectItem>
-                  <SelectItem value="modal">Modal (Center)</SelectItem>
-                  <SelectItem value="side-sheet">Side Sheet (Slide from Right)</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="flex items-center gap-2 md:col-span-2">
-              <Switch
-                id="fullScreen-carrier"
-                checked={settings.fullScreen || false}
-                onCheckedChange={(checked) =>
-                  setSettings({
-                    ...settings,
-                    fullScreen: checked as boolean,
-                  })
-                }
-              />
-              <Label htmlFor="fullScreen-carrier" className="cursor-pointer">
-                Full Screen Mode
-              </Label>
-            </div>
-
-            <Separator className="md:col-span-2" />
-            
-            <div className="space-y-2">
-              <Label>Carrier Type Filter</Label>
-              <Select
-                value={settings.carrierTypeFilter || "all"}
-                onValueChange={(value) => setSettings({ ...settings, carrierTypeFilter: value })}
-              >
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Types</SelectItem>
-                  <SelectItem value="ltl">LTL Only</SelectItem>
-                  <SelectItem value="ftl">FTL Only</SelectItem>
-                  <SelectItem value="parcel">Parcel Only</SelectItem>
-                  <SelectItem value="courier">Courier Only</SelectItem>
-                  <SelectItem value="freight">Freight Only</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="flex flex-col gap-2">
-               <div className="flex items-center gap-2">
-                <Switch
-                    id="allow-add-new"
-                    checked={settings.allowAddNew !== false}
-                    onCheckedChange={(checked) => setSettings({ ...settings, allowAddNew: checked })}
-                />
-                <Label htmlFor="allow-add-new" className="text-sm cursor-pointer">
-                    Allow Adding New Carriers
-                </Label>
-               </div>
-               <div className="flex items-center gap-2">
-                <Switch
-                    id="show-contact-info"
-                    checked={settings.showContactInfo !== false}
-                    onCheckedChange={(checked) => setSettings({ ...settings, showContactInfo: checked })}
-                />
-                <Label htmlFor="show-contact-info" className="text-sm cursor-pointer">
-                    Show Contact Information
-                </Label>
+          <div className="space-y-4">
+            <div>
+              <h4 className="font-medium text-sm mb-2">Display</h4>
+              <div className="space-y-3 pl-3 border-l">
+                <div className="space-y-2">
+                  <Label>Display Mode</Label>
+                  <Select
+                    value={settings.displayMode || "bottom-sheet"}
+                    onValueChange={(value) =>
+                      setSettings({ ...settings, displayMode: value })
+                    }
+                  >
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="bottom-sheet">Bottom Sheet</SelectItem>
+                      <SelectItem value="modal">Modal</SelectItem>
+                      <SelectItem value="side-sheet">Side Sheet</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Switch id="fullScreen-carrier" checked={settings.fullScreen || false} onCheckedChange={(checked) => setSettings({ ...settings, fullScreen: checked })}/>
+                  <Label htmlFor="fullScreen-carrier">Full Screen Mode</Label>
+                </div>
               </div>
             </div>
 
-             <Separator className="md:col-span-2" />
-
-             <div className="flex items-center gap-2">
-                <Switch
-                    id="require-plate-number"
-                    checked={settings.requirePlateNumber || false}
-                    onCheckedChange={(checked) => setSettings({ ...settings, requirePlateNumber: checked })}
-                />
-                <Label htmlFor="require-plate-number" className="text-sm cursor-pointer">
-                    Require Plate Number
-                </Label>
-             </div>
-             <div className="flex items-center gap-2">
-                <Switch
-                    id="require-trailer-number"
-                    checked={settings.requireTrailerNumber || false}
-                    onCheckedChange={(checked) => setSettings({ ...settings, requireTrailerNumber: checked })}
-                />
-                <Label htmlFor="require-trailer-number" className="text-sm cursor-pointer">
-                    Require Trailer Number
-                </Label>
-             </div>
-             <div className="flex items-center gap-2">
-                <Switch
-                    id="enable-delivery-order-scan"
-                    checked={settings.enableDeliveryOrderScan || false}
-                    onCheckedChange={(checked) => setSettings({ ...settings, enableDeliveryOrderScan: checked })}
-                />
-                <Label htmlFor="enable-delivery-order-scan" className="text-sm cursor-pointer">
-                    Enable Delivery Order Capture
-                </Label>
-             </div>
-             <div className="flex items-center gap-2">
-              <Switch
-                id="auto-open"
-                checked={settings.autoOpen || false}
-                onCheckedChange={(checked) => setSettings({ ...settings, autoOpen: checked })}
-              />
-              <Label htmlFor="auto-open" className="text-sm cursor-pointer">
-                Open selector automatically
-              </Label>
+            <div>
+              <h4 className="font-medium text-sm mb-2">Behavior</h4>
+              <div className="space-y-3 pl-3 border-l">
+                <div className="flex items-center gap-2">
+                  <Switch id="auto-open" checked={settings.autoOpen || false} onCheckedChange={(checked) => setSettings({ ...settings, autoOpen: checked })}/>
+                  <Label htmlFor="auto-open">Open selector automatically</Label>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Switch id="show-filters" checked={settings.showFilters !== false} onCheckedChange={(checked) => setSettings({ ...settings, showFilters: checked })}/>
+                  <Label htmlFor="show-filters">Show Filters</Label>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Switch id="allow-add-new" checked={settings.allowAddNew !== false} onCheckedChange={(checked) => setSettings({ ...settings, allowAddNew: checked })}/>
+                  <Label htmlFor="allow-add-new">Allow Adding New Carriers</Label>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Switch id="show-contact-info" checked={settings.showContactInfo !== false} onCheckedChange={(checked) => setSettings({ ...settings, showContactInfo: checked })}/>
+                  <Label htmlFor="show-contact-info">Show Contact Information</Label>
+                </div>
+              </div>
             </div>
+
+            <div>
+              <h4 className="font-medium text-sm mb-2">Data & Capture</h4>
+              <div className="space-y-3 pl-3 border-l">
+                 <div className="space-y-2">
+                  <Label>Carrier Type Filter</Label>
+                  <Select value={settings.carrierTypeFilter || "all"} onValueChange={(value) => setSettings({ ...settings, carrierTypeFilter: value })}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Types</SelectItem>
+                      <SelectItem value="ltl">LTL Only</SelectItem>
+                      <SelectItem value="ftl">FTL Only</SelectItem>
+                      <SelectItem value="parcel">Parcel Only</SelectItem>
+                      <SelectItem value="courier">Courier Only</SelectItem>
+                      <SelectItem value="freight">Freight Only</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Switch id="enable-delivery-order-scan" checked={settings.enableDeliveryOrderScan || false} onCheckedChange={(checked) => setSettings({ ...settings, enableDeliveryOrderScan: checked })}/>
+                  <Label htmlFor="enable-delivery-order-scan">Enable Delivery Order Capture</Label>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Switch id="require-plate-number" checked={settings.requirePlateNumber || false} onCheckedChange={(checked) => setSettings({ ...settings, requirePlateNumber: checked })}/>
+                  <Label htmlFor="require-plate-number">Require Plate Number</Label>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Switch id="require-trailer-number" checked={settings.requireTrailerNumber || false} onCheckedChange={(checked) => setSettings({ ...settings, requireTrailerNumber: checked })}/>
+                  <Label htmlFor="require-trailer-number">Require Trailer Number</Label>
+                </div>
+              </div>
+            </div>
+
           </div>
         )
 
@@ -1746,32 +1602,21 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIcon
 
         <div className="space-y-6 py-4">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {widget.type === 'step-header' && (
-              <div className="space-y-2">
-                <Label>Widget Icon</Label>
-                 <IconPicker 
-                    value={settings.icon || ''}
-                    onChange={(value) => handleIconChange(value)}
-                    onIconUpload={onIconUpload}
-                    uploadInputId={`widget-icon-upload-${widget.id}`}
-                />
-              </div>
-            )}
-
-            <div className={widget.type === 'step-header' ? "space-y-2 md:col-span-2" : "space-y-2 md:col-span-3"}>
+            
+            <div className="space-y-2 md:col-span-3">
               <Label>Widget Label</Label>
               <Input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Enter widget label" />
-
-              <div className="flex items-center gap-2 pt-2">
-                <Switch
-                  id="required-widget"
-                  checked={required}
-                  onCheckedChange={(checked) => setRequired(checked as boolean)}
-                />
-                <Label htmlFor="required-widget" className="text-sm cursor-pointer">
-                  Required Field
-                </Label>
-              </div>
+            </div>
+            
+            <div className="flex items-center gap-2 md:col-span-3">
+              <Switch
+                id="required-widget"
+                checked={required}
+                onCheckedChange={(checked) => setRequired(checked as boolean)}
+              />
+              <Label htmlFor="required-widget" className="text-sm cursor-pointer">
+                Required Field
+              </Label>
             </div>
           </div>
 

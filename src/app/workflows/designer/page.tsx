@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
@@ -108,6 +109,7 @@ function WorkflowDesignerContent() {
                 <div className="flex-1 grid grid-cols-[280px_1fr_450px] overflow-hidden">
                     <WorkflowSettingsPanel workflow={workflow} onUpdate={handleUpdateWorkflow} />
                     <StepListPanel
+                        workflow={workflow}
                         steps={workflow.steps}
                         selectedStepIndex={selectedStepIndex}
                         onSelectStep={handleSelectStep}

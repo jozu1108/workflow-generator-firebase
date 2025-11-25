@@ -1,4 +1,5 @@
 
+
 "use client"
 
 import React, { useState, useRef } from "react"
@@ -17,6 +18,7 @@ import { WorkflowExecutor } from "@/components/workflow/workflow-executor"
 import { MobileDeviceFrame } from "@/components/mobile-device-frame"
 
 interface StepListPanelProps {
+    workflow: Workflow;
     steps: WorkflowStep[];
     selectedStepIndex: number | null;
     onSelectStep: (index: number) => void;
@@ -35,7 +37,7 @@ const devicePresets = [
     { name: "Rugged Tablet (Dimensioner)", width: 600, height: 960, type: 'industrial' },
 ];
 
-export function StepListPanel({ steps, selectedStepIndex, onSelectStep, onUpdateWorkflow }: StepListPanelProps) {
+export function StepListPanel({ workflow, steps, selectedStepIndex, onSelectStep, onUpdateWorkflow }: StepListPanelProps) {
     const [viewMode, setViewMode] = useState<"vertical" | "horizontal">("vertical")
     const [selectedDevice, setSelectedDevice] = useState(devicePresets[0]);
     const scrollContainerRef = useRef<HTMLDivElement>(null)

@@ -1,17 +1,34 @@
+
 'use client';
 
-import { Suspense } from 'react';
+import { Suspense, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useFirestore, useDoc, useMemoFirebase } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import type { Workflow, TriggeredMilestone, Task } from '@/lib/definitions';
 import { WorkflowExecutor } from '@/components/workflow/workflow-executor';
-import { Loader2, ServerCrash } from 'lucide-react';
+import { Loader2, ServerCrash, Smartphone, Tablet, HardDrive } from 'lucide-react';
 import { Header } from '@/components/common/Header';
 import { addDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { collection } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { useUser } from '@/firebase';
+import { MobileDeviceFrame } from '@/components/mobile-device-frame';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { Button } from '@/components/ui/button';
+
+const devicePresets = [
+    { name: "Default Mobile", width: 390, height: 844, type: 'phone' },
+    { name: "Google Pixel 8 Pro", width: 412, height: 915, type: 'phone' },
+    { name: "iPhone 15 Pro", width: 393, height: 852, type: 'phone' },
+    { name: "Samsung Galaxy S23 Ultra", width: 412, height: 869, type: 'phone' },
+    { name: "iPad Pro 11-inch", width: 834, height: 1194, type: 'tablet' },
+    { name: "Samsung Galaxy Tab S9", width: 601, height: 962, type: 'tablet' },
+    { name: "Zebra TC22", width: 360, height: 720, type: 'industrial' },
+    { name: "Zebra TC57", width: 360, height: 640, type: 'industrial' },
+    { name: "Rugged Tablet (Dimensioner)", width: 600, height: 960, type: 'industrial' },
+];
+
 
 function ExecuteWorkflowPage() {
     const router = useRouter();
@@ -19,6 +36,7 @@ function ExecuteWorkflowPage() {
     const firestore = useFirestore();
     const { toast } = useToast();
     const { user } = useUser();
+    const [selectedDevice, setSelectedDevice] = useState(devicePresets[0]);
     
     const workflowId = searchParams.get('id');
 
@@ -30,8 +48,8 @@ function ExecuteWorkflowPage() {
     const { data: workflow, isLoading, error } = useDoc<Workflow>(workflowRef);
 
     const handleComplete = async (data: {stepData: Record<string, any>, milestoneHistory: TriggeredMilestone[], finalStatus: Task['status']}) => {
-        if (!workflow || !user || !firestore) {
-            toast({ variant: 'destructive', title: "Error", description: "Cannot save task, workflow, user or firestore not found."});
+        if (!workflow || !user) {
+            toast({ variant: 'destructive', title: "Error", description: "Cannot save task, workflow or user not found."});
             return;
         }
 
@@ -83,10 +101,10 @@ function ExecuteWorkflowPage() {
             });
             router.push(`/tasks/${encodeURIComponent(docRef.path)}`);
         } catch (e) {
-            toast({
+             toast({
                 variant: 'destructive',
                 title: "Failed to Save Task",
-                description: "There was an error saving the completed task.",
+                description: e instanceof Error ? e.message : "There was an error saving the completed task.",
             });
         }
     };
@@ -112,16 +130,59 @@ function ExecuteWorkflowPage() {
     }
 
     return (
-        <div className="flex flex-col h-screen">
-            <Header title={workflow.name} description={workflow.description} />
-            <div className="flex-1 overflow-y-auto">
-                <div className="max-w-4xl mx-auto py-6">
+        <div className="flex flex-col h-screen bg-muted/30">
+            <Header title={workflow.name} description={workflow.description}>
+                <div className="ml-auto">
+                     <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <Button variant="outline" className="w-full">
+                                <Smartphone className="mr-2 h-4 w-4" />
+                                <span>{selectedDevice.name}</span>
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent className="w-64">
+                             <DropdownMenuGroup>
+                                <DropdownMenuLabel>Consumer Phones</DropdownMenuLabel>
+                                {devicePresets.filter(d => d.type === 'phone').map(device => (
+                                    <DropdownMenuItem key={device.name} onClick={() => setSelectedDevice(device)}>
+                                        <Smartphone className="mr-2 h-4 w-4" />
+                                        <span>{device.name}</span>
+                                    </DropdownMenuItem>
+                                ))}
+                            </DropdownMenuGroup>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuGroup>
+                                <DropdownMenuLabel>Tablets</DropdownMenuLabel>
+                                 {devicePresets.filter(d => d.type === 'tablet').map(device => (
+                                    <DropdownMenuItem key={device.name} onClick={() => setSelectedDevice(device)}>
+                                        <Tablet className="mr-2 h-4 w-4" />
+                                        <span>{device.name}</span>
+                                    </DropdownMenuItem>
+                                ))}
+                            </DropdownMenuGroup>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuGroup>
+                                 <DropdownMenuLabel>Industrial Devices</DropdownMenuLabel>
+                                 {devicePresets.filter(d => d.type === 'industrial').map(device => (
+                                    <DropdownMenuItem key={device.name} onClick={() => setSelectedDevice(device)}>
+                                        <HardDrive className="mr-2 h-4 w-4" />
+                                        <span>{device.name}</span>
+                                    </DropdownMenuItem>
+                                ))}
+                            </DropdownMenuGroup>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                </div>
+            </Header>
+            <div className="flex-1 flex items-center justify-center overflow-y-auto p-4">
+                 <MobileDeviceFrame device={selectedDevice}>
                      <WorkflowExecutor
                         workflow={workflow}
                         onComplete={handleComplete}
                         onCancel={() => router.push('/workflows')}
+                        inlineSelectors={true}
                     />
-                </div>
+                </MobileDeviceFrame>
             </div>
         </div>
     )

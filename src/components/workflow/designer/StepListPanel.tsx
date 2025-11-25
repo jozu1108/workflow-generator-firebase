@@ -269,8 +269,8 @@ function SortableStepCard({
 
   const renderIcon = (iconName?: string) => {
     if (!iconName) return <span className="text-2xl">📝</span>;
-    if (iconName.startsWith('data:') || iconName.startsWith('http')) {
-      return <img src={iconName} alt="step icon" className="h-8 w-8 object-contain" />;
+    if (iconName.startsWith("data:") || iconName.startsWith("http")) {
+      return <img src={iconName} alt="step icon" className="h-8 w-8 object-contain rounded-md" />;
     }
     const IconComponent = LucideIcons[iconName as keyof typeof LucideIcons];
     if (IconComponent) {
@@ -297,7 +297,7 @@ function SortableStepCard({
         >
           <GripVertical className="h-5 w-5 text-muted-foreground hover:text-foreground transition-colors" />
         </div>
-        <div className="text-2xl">
+        <div className="text-2xl w-8 h-8 flex items-center justify-center">
           {renderIcon(step.icon)}
         </div>
         <div className="flex-1 min-w-0">

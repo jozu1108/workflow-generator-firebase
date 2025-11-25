@@ -18,7 +18,7 @@ import { UserProfile } from '@/components/common/UserProfile';
 import { ReactNode } from 'react';
 
 export const metadata: Metadata = {
-  title: 'LogiFlow',
+  title: 'CargoMessenger.AI',
   description: 'Visual warehouse workflow designer and executor.',
 };
 
@@ -48,8 +48,8 @@ export default function RootLayout({
                 <SidebarHeader className="items-center justify-center p-4">
                   <div className="flex items-center gap-2">
                     <LogiFlowIcon className="size-8 text-sidebar-primary" />
-                    <span className="text-xl font-semibold text-sidebar-foreground group-data-[collapsible=icon]:hidden">
-                      LogiFlow
+                    <span className="text-lg font-semibold text-sidebar-foreground group-data-[collapsible=icon]:hidden">
+                      CargoMessenger.AI
                     </span>
                   </div>
                 </SidebarHeader>

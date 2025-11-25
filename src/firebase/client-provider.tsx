@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useMemo, type ReactNode, useState, useEffect } from 'react';
@@ -32,33 +33,16 @@ function getFirebaseServices() {
 export function FirebaseClientProvider({ children }: FirebaseClientProviderProps) {
   // Memoize the services so they are initialized only once.
   const firebaseServices = useMemo(() => getFirebaseServices(), []);
-  const [isAuthReady, setIsAuthReady] = useState(false);
 
+  // Attempt to sign in anonymously as soon as the provider mounts on the client.
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(firebaseServices.auth, (user) => {
-      if (user) {
-        // User is authenticated (even if anonymous), it's safe to render the app.
-        setIsAuthReady(true);
-        unsubscribe(); // We only need this for the initial check.
-      } else {
-        // No user, attempt to sign in anonymously. onAuthStateChanged will fire again.
-        signInAnonymously(firebaseServices.auth).catch(error => {
-          console.error("Anonymous sign-in failed during provider setup:", error);
-          // If sign-in fails, we might still want to proceed, but with auth being unready.
-          // Or show a dedicated error UI. For now, we'll let it hang on the loader.
-        });
-      }
-    });
-
-    return () => unsubscribe(); // Cleanup on unmount
+    const auth = firebaseServices.auth;
+    if (!auth.currentUser) {
+      signInAnonymously(auth).catch(error => {
+        console.error("Anonymous sign-in failed during provider setup:", error);
+      });
+    }
   }, [firebaseServices.auth]);
-
-  // Do not render children until authentication state is confirmed.
-  // This prevents any child component from trying to use hooks like useCollection
-  // before a valid user session (even anonymous) is established.
-  if (!isAuthReady) {
-    return null; // Or a full-page loader
-  }
 
   return (
     <FirebaseProvider

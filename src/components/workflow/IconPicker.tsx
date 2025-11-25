@@ -25,24 +25,25 @@ export function IconPicker({ value, onChange, onIconUpload, uploadInputId }: Ico
     }
   }
 
-  const renderIcon = (iconName?: string) => {
-      if (!iconName) return <ImageIcon className="mx-auto h-6 w-6 text-muted-foreground" />;
-      if (iconName.startsWith("data:") || iconName.startsWith("http")) {
-          return <img src={iconName} alt="icon" className="h-12 w-12 object-contain rounded-md" />;
-      }
-      const IconComponent = LucideIcons[iconName as keyof typeof LucideIcons];
-      if (IconComponent) {
-          return <IconComponent className="h-8 w-8" />;
-      }
-      return <span className="text-4xl">{iconName}</span>;
+  const renderIconDisplay = (iconValue?: string) => {
+    if (!iconValue) return <ImageIcon className="mx-auto h-6 w-6 text-muted-foreground" />;
+    if (iconValue.startsWith("data:") || iconValue.startsWith("http")) {
+        return <img src={iconValue} alt="icon" className="h-12 w-12 object-contain rounded-md" />;
+    }
+    const IconComponent = LucideIcons[iconValue as keyof typeof LucideIcons];
+    if (IconComponent) {
+        return <IconComponent className="h-8 w-8" />;
+    }
+    return <span className="text-4xl">{iconValue}</span>;
   };
+
 
   return (
     <div className="flex items-center gap-2">
       <div className="relative flex-1">
         <label htmlFor={uploadInputId} className="cursor-pointer">
           <div className="flex items-center justify-center gap-4 h-20 w-full border-2 border-dashed rounded-lg hover:bg-accent/50 hover:border-primary/50 transition-colors">
-            {renderIcon(value)}
+            {renderIconDisplay(value)}
             {!value && (
               <div className="text-center text-muted-foreground">
                 <span className="text-xs">Click to upload</span>

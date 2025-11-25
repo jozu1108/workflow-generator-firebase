@@ -1,3 +1,4 @@
+
 "use client"
 
 import type React from "react"
@@ -21,6 +22,7 @@ import { getWorkflows } from "@/lib/workflow-storage"
 import { collection } from "firebase/firestore"
 import { Badge } from "@/components/ui/badge"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { IconPicker } from "./IconPicker"
 
 
 interface WidgetSettingsModalProps {
@@ -1734,43 +1736,12 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIcon
             {widget.type === 'step-header' && (
               <div className="space-y-2">
                 <Label>Widget Icon</Label>
-                <div className="flex items-center gap-3">
-                  <div className="flex-1">
-                    <label
-                      htmlFor="widget-icon-upload"
-                      className="flex items-center justify-center gap-2 h-20 border-2 border-dashed border-border rounded-lg cursor-pointer hover:border-primary/50 hover:bg-accent/50 transition-colors"
-                    >
-                      {settings.icon ? (
-                        settings.icon.startsWith("data:") || settings.icon.startsWith("http") ? (
-                          <img
-                            src={settings.icon}
-                            alt="Widget icon"
-                            className="h-12 w-12 object-contain rounded"
-                          />
-                        ) : (
-                          <span className="text-3xl">{settings.icon}</span>
-                        )
-                      ) : (
-                        <div className="text-center">
-                          <ImageIcon className="h-5 w-5 mx-auto mb-1 text-muted-foreground" />
-                          <span className="text-xs text-muted-foreground">Upload Icon</span>
-                        </div>
-                      )}
-                    </label>
-                    <input
-                      id="widget-icon-upload"
-                      type="file"
-                      accept="image/*"
-                      onChange={onIconUpload}
-                      className="hidden"
-                    />
-                  </div>
-                  {settings.icon && (
-                    <Button variant="ghost" size="icon" onClick={() => handleIconChange("")} className="h-8 w-8 text-destructive">
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
-                  )}
-                </div>
+                 <IconPicker 
+                    value={settings.icon || ''}
+                    onChange={(value) => handleIconChange(value)}
+                    onIconUpload={onIconUpload}
+                    uploadInputId={`widget-icon-upload-${widget.id}`}
+                />
               </div>
             )}
 

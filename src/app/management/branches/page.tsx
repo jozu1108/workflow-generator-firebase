@@ -10,14 +10,16 @@ import { BranchDialog } from "./BranchDialog";
 import { DataTable } from "./data-table";
 import { columns } from "./columns";
 import type { Branch } from "@/lib/definitions";
+import { useI18n } from '@/i18n/client';
 
 export default function BranchesPage() {
+  const t = useI18n();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [selectedBranch, setSelectedBranch] = useState<Branch | null>(null);
   const firestore = useFirestore();
 
   const branchesQuery = useMemoFirebase(
-    () => firestore ? query(collection(firestore, 'branches'), orderBy('name')) : null,
+    () => (firestore ? query(collection(firestore, 'branches'), orderBy('name')) : null),
     [firestore]
   );
   const { data: branches, isLoading } = useCollection<Branch>(branchesQuery);
@@ -42,18 +44,18 @@ export default function BranchesPage() {
   return (
     <div className="flex flex-col h-full">
       <Header
-        title='Branches'
-        description='Manage regional branches for all organizations.'
+        title={t('nav.branches')}
+        description={t('management.branches.description')}
       >
         <Button onClick={handleAddBranch} className="ml-auto">
           <Plus className="mr-2 h-4 w-4" />
-          Add Branch
+          {t('management.branches.add_button')}
         </Button>
       </Header>
       <main className="flex-1 p-4 md:p-6">
         <div className="max-w-7xl mx-auto">
           <DataTable 
-            columns={columns(handleEditBranch)} 
+            columns={columns(handleEditBranch, t)} 
             data={branches || []}
             isLoading={isLoading} 
           />
@@ -63,6 +65,7 @@ export default function BranchesPage() {
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         branch={selectedBranch}
+        t={t}
       />
     </div>
   );

@@ -10,14 +10,16 @@ import { MilestoneDialog } from "./MilestoneDialog";
 import { DataTable } from "./data-table";
 import { columns } from "./columns";
 import type { Milestone } from "@/lib/definitions";
+import { useI18n } from '@/i18n/client';
 
 export default function MilestonesPage() {
+  const t = useI18n();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [selectedMilestone, setSelectedMilestone] = useState<Milestone | null>(null);
   const firestore = useFirestore();
 
   const milestonesQuery = useMemoFirebase(
-    () => firestore ? query(collection(firestore, 'milestones'), orderBy('name')) : null,
+    () => (firestore ? query(collection(firestore, 'milestones'), orderBy('name')) : null),
     [firestore]
   );
   const { data: milestones, isLoading } = useCollection<Milestone>(milestonesQuery);
@@ -42,18 +44,18 @@ export default function MilestonesPage() {
   return (
     <div className="flex flex-col h-full">
       <Header
-        title='Milestones'
-        description='Manage global business milestones for workflows.'
+        title={t('nav.milestones')}
+        description={t('management.milestones.description')}
       >
         <Button onClick={handleAddMilestone} className="ml-auto">
           <Plus className="mr-2 h-4 w-4" />
-          Add Milestone
+          {t('management.milestones.add_button')}
         </Button>
       </Header>
       <main className="flex-1 p-4 md:p-6">
         <div className="max-w-7xl mx-auto">
           <DataTable 
-            columns={columns(handleEditMilestone)} 
+            columns={columns(handleEditMilestone, t)} 
             data={milestones || []}
             isLoading={isLoading} 
           />
@@ -63,6 +65,7 @@ export default function MilestonesPage() {
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         milestone={selectedMilestone}
+        t={t}
       />
     </div>
   );

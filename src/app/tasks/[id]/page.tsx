@@ -15,6 +15,7 @@ import Image from 'next/image';
 import { UserDisplay } from '@/components/common/UserDisplay';
 import * as LucideIcons from 'lucide-react';
 import { Checklist } from '@/components/widgets/Checklist';
+import { useI18n } from '@/i18n/client';
 
 
 function getStatusColor(status: Task["status"] | undefined) {
@@ -177,6 +178,7 @@ const renderIcon = (iconName?: string) => {
 
 
 export default function TaskDetailPage() {
+  const t = useI18n();
   const params = useParams();
   const firestore = useFirestore();
   
@@ -271,39 +273,39 @@ export default function TaskDetailPage() {
         <div className="max-w-4xl mx-auto space-y-6">
             <Card>
                 <CardHeader>
-                    <CardTitle>Summary</CardTitle>
+                    <CardTitle>{t('task_details.summary.title')}</CardTitle>
                 </CardHeader>
                 <CardContent className="grid grid-cols-2 md:grid-cols-3 gap-4 text-sm">
                     <div>
-                        <p className="text-muted-foreground">Workflow</p>
+                        <p className="text-muted-foreground">{t('task_details.summary.workflow')}</p>
                         <p className="font-medium">{task.workflowName}</p>
                     </div>
                     <div>
-                        <p className="text-muted-foreground">PRO Number</p>
+                        <p className="text-muted-foreground">{t('task_details.summary.pro_number')}</p>
                         <p className="font-medium font-mono">{mainReferences.proNumber || 'N/A'}</p>
                     </div>
                     <div>
-                        <p className="text-muted-foreground">BOL Number</p>
+                        <p className="text-muted-foreground">{t('task_details.summary.bol_number')}</p>
                         <p className="font-medium font-mono">{mainReferences.bolNumber || 'N/A'}</p>
                     </div>
                      <div>
-                        <p className="text-muted-foreground">Type</p>
+                        <p className="text-muted-foreground">{t('task_details.summary.type')}</p>
                         <p className="font-medium capitalize">{task.workflowType}</p>
                     </div>
                      <div>
-                        <p className="text-muted-foreground">Assigned To</p>
+                        <p className="text-muted-foreground">{t('task_details.summary.assigned_to')}</p>
                         {task.assignedTo ? <UserDisplay userId={task.assignedTo} /> : <p className="font-medium">N/A</p>}
                     </div>
                     <div>
-                        <p className="text-muted-foreground">Created At</p>
+                        <p className="text-muted-foreground">{t('task_details.summary.created_at')}</p>
                         <p className="font-medium">{formatTaskDate(task.createdAt)}</p>
                     </div>
                     <div>
-                        <p className="text-muted-foreground">Last Updated</p>
+                        <p className="text-muted-foreground">{t('task_details.summary.last_updated')}</p>
                         <p className="font-medium">{formatTaskDate(task.updatedAt)}</p>
                     </div>
                      <div>
-                        <p className="text-muted-foreground">Warehouse ID</p>
+                        <p className="text-muted-foreground">{t('task_details.summary.warehouse_id')}</p>
                         <p className="font-medium text-xs">{task.warehouseId}</p>
                     </div>
                 </CardContent>
@@ -312,7 +314,7 @@ export default function TaskDetailPage() {
             {task.sourceImageUrl && (
                 <Card>
                     <CardHeader>
-                        <CardTitle>Source Document</CardTitle>
+                        <CardTitle>{t('task_details.source_document.title')}</CardTitle>
                     </CardHeader>
                     <CardContent>
                         <Dialog>
@@ -323,7 +325,7 @@ export default function TaskDetailPage() {
                            </DialogTrigger>
                            <DialogContent className="max-w-4xl max-h-[90vh]">
                             <DialogHeader>
-                                <DialogTitle>Source Document</DialogTitle>
+                                <DialogTitle>{t('task_details.source_document.title')}</DialogTitle>
                             </DialogHeader>
                              <div className="relative w-full h-[80vh]">
                                 <Image src={task.sourceImageUrl} alt="Source document" layout="fill" objectFit="contain" />
@@ -336,15 +338,15 @@ export default function TaskDetailPage() {
 
             <Tabs defaultValue="details">
               <TabsList>
-                <TabsTrigger value="details"><List className="mr-2"/>Details</TabsTrigger>
-                <TabsTrigger value="timeline"><TimelineIcon className="mr-2"/>Timeline</TabsTrigger>
+                <TabsTrigger value="details"><List className="mr-2"/>{t('task_details.tabs.details')}</TabsTrigger>
+                <TabsTrigger value="timeline"><TimelineIcon className="mr-2"/>{t('task_details.tabs.timeline')}</TabsTrigger>
               </TabsList>
               <TabsContent value="details">
                  <Card>
                     <CardHeader>
-                        <CardTitle>Captured Data</CardTitle>
+                        <CardTitle>{t('task_details.captured_data.title')}</CardTitle>
                         <CardDescription>
-                            All data collected during the execution of this task.
+                            {t('task_details.captured_data.description')}
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">
@@ -373,16 +375,16 @@ export default function TaskDetailPage() {
                                 </div>
                             )
                         })}
-                        {!workflow && <p className="text-muted-foreground text-center">Could not load the workflow definition for this task.</p>}
-                        {workflow && (!task.data?.steps || Object.keys(task.data.steps).length === 0) && <p className="text-muted-foreground text-center">No data has been captured for this task yet.</p>}
+                        {!workflow && <p className="text-muted-foreground text-center">{t('task_details.errors.no_workflow_definition')}</p>}
+                        {workflow && (!task.data?.steps || Object.keys(task.data.steps).length === 0) && <p className="text-muted-foreground text-center">{t('task_details.no_data_captured')}</p>}
                     </CardContent>
                   </Card>
               </TabsContent>
               <TabsContent value="timeline">
                  <Card>
                   <CardHeader>
-                      <CardTitle>Timeline</CardTitle>
-                      <CardDescription>A chronological history of all events for this task.</CardDescription>
+                      <CardTitle>{t('task_details.timeline.title')}</CardTitle>
+                      <CardDescription>{t('task_details.timeline.description')}</CardDescription>
                   </CardHeader>
                   <CardContent>
                       {sortedMilestones.length > 0 ? (
@@ -414,7 +416,7 @@ export default function TaskDetailPage() {
                       ) : (
                         <div className="text-center text-muted-foreground py-8">
                           <Milestone className="mx-auto h-8 w-8 mb-2" />
-                          <p>No milestones have been recorded for this task yet.</p>
+                          <p>{t('task_details.timeline.no_milestones')}</p>
                         </div>
                       )}
                   </CardContent>

@@ -1,81 +1,92 @@
+'use client';
 
-"use client"
-
-import { useState, useEffect } from "react"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { Badge } from "@/components/ui/badge"
-import { Search, User, Check } from "lucide-react"
-import { cn } from "@/lib/utils"
-import type { UserProfile } from "@/lib/definitions"
-import { useCollection } from "@/firebase/firestore/use-collection"
-import { useFirestore, useMemoFirebase } from "@/firebase"
-import { collection, query, where } from "firebase/firestore"
+import { useState, useEffect } from 'react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Badge } from '@/components/ui/badge';
+import { Search, User, Check } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import type { UserProfile } from '@/lib/definitions';
+import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
+import { collection, query, where } from 'firebase/firestore';
 
 interface UserSelectorProps {
   value?: {
-    userId: string
-    userName: string
-    userAvatar?: string
-  }
-  onChange: (value: {
-    userId: string
-    userName: string
-    userAvatar?: string
-  } | undefined) => void
-  label?: string
+    userId: string;
+    userName: string;
+    userAvatar?: string;
+  };
+  onChange: (
+    value:
+      | {
+          userId: string;
+          userName: string;
+          userAvatar?: string;
+        }
+      | undefined
+  ) => void;
+  label?: string;
   settings?: {
-    roleFilter?: string
-    departmentFilter?: string
-    allowMultiple?: boolean
-    autoOpen?: boolean
+    roleFilter?: string;
+    departmentFilter?: string;
+    allowMultiple?: boolean;
+    autoOpen?: boolean;
     isDesignerPreview?: boolean;
-  }
+  };
 }
 
-export function UserSelector({ value, onChange, settings, label = "User" }: UserSelectorProps) {
-  const [searchQuery, setSearchQuery] = useState("")
-  const [isOpen, setIsOpen] = useState(false)
-  
+export function UserSelector({
+  value,
+  onChange,
+  settings,
+  label = 'User',
+}: UserSelectorProps) {
+  const [searchQuery, setSearchQuery] = useState('');
+  const [isOpen, setIsOpen] = useState(false);
+
   const firestore = useFirestore();
 
   useEffect(() => {
     if (settings?.autoOpen && !settings?.isDesignerPreview) {
-      setIsOpen(true)
+      setIsOpen(true);
     }
-  }, [settings?.autoOpen, settings?.isDesignerPreview])
+  }, [settings?.autoOpen, settings?.isDesignerPreview]);
 
-  const usersQuery = useMemoFirebase(() => {
-    const q = collection(firestore, 'users');
-    // We will filter client-side for this example, but in a real app, you'd use where clauses.
-    return q;
-  }, [firestore]);
-
+  const usersQuery = useMemoFirebase(
+    () => (firestore ? collection(firestore, 'users') : null),
+    [firestore]
+  );
   const { data: users, isLoading: loading } = useCollection<UserProfile>(usersQuery);
 
   const filteredUsers = (users || []).filter((user) => {
-      let filtered = true;
-      // Apply search filter
-      if (searchQuery) {
-        filtered =
-          user.full_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          user.email?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          user.department?.toLowerCase().includes(searchQuery.toLowerCase())
-      }
+    let filtered = true;
+    // Apply search filter
+    if (searchQuery) {
+      filtered =
+        user.full_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        user.email?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        user.department?.toLowerCase().includes(searchQuery.toLowerCase());
+    }
 
-      // Apply role filter
-      if (settings?.roleFilter) {
-        filtered = filtered && user.roles?.some((role) => role.name === settings.roleFilter)
-      }
+    // Apply role filter
+    if (settings?.roleFilter) {
+      filtered =
+        filtered && user.roles?.some((role) => role.name === settings.roleFilter);
+    }
 
-      // Apply department filter
-      if (settings?.departmentFilter) {
-        filtered = filtered && user.department === settings.departmentFilter
-      }
-      return filtered;
+    // Apply department filter
+    if (settings?.departmentFilter) {
+      filtered = filtered && user.department === settings.departmentFilter;
+    }
+    return filtered;
   });
 
   function handleSelectUser(user: UserProfile) {
@@ -83,30 +94,32 @@ export function UserSelector({ value, onChange, settings, label = "User" }: User
       userId: user.id,
       userName: user.full_name,
       userAvatar: user.avatar_url || undefined,
-    })
-    setIsOpen(false)
+    });
+    setIsOpen(false);
   }
-  
+
   const getInitials = (name: string) => {
     return name
-      .split(" ")
+      .split(' ')
       .map((n) => n[0])
-      .join("")
+      .join('')
       .toUpperCase()
-      .slice(0, 2)
-  }
+      .slice(0, 2);
+  };
 
   return (
     <div className="space-y-2">
       <Label>{label}</Label>
-      <Button variant="outline" className="w-full justify-start bg-transparent" onClick={() => setIsOpen(true)}>
+      <Button
+        variant="outline"
+        className="w-full justify-start bg-transparent"
+        onClick={() => setIsOpen(true)}
+      >
         {value ? (
           <div className="flex items-center gap-2">
             <Avatar className="h-6 w-6">
               <AvatarImage src={value.userAvatar} />
-              <AvatarFallback>
-                {getInitials(value.userName)}
-              </AvatarFallback>
+              <AvatarFallback>{getInitials(value.userName)}</AvatarFallback>
             </Avatar>
             <span>{value.userName}</span>
           </div>
@@ -137,17 +150,21 @@ export function UserSelector({ value, onChange, settings, label = "User" }: User
 
             <div className="space-y-2 max-h-[400px] overflow-y-auto">
               {loading ? (
-                <div className="text-center py-8 text-muted-foreground">Loading users...</div>
+                <div className="text-center py-8 text-muted-foreground">
+                  Loading users...
+                </div>
               ) : filteredUsers.length === 0 ? (
-                <div className="text-center py-8 text-muted-foreground">No users found</div>
+                <div className="text-center py-8 text-muted-foreground">
+                  No users found
+                </div>
               ) : (
                 filteredUsers.map((user) => (
                   <button
                     key={user.id}
                     onClick={() => handleSelectUser(user)}
                     className={cn(
-                      "w-full flex items-center gap-3 p-3 rounded-lg border hover:bg-accent transition-colors",
-                      value?.userId === user.id && "bg-accent",
+                      'w-full flex items-center gap-3 p-3 rounded-lg border hover:bg-accent transition-colors',
+                      value?.userId === user.id && 'bg-accent'
                     )}
                   >
                     <Avatar>
@@ -163,13 +180,19 @@ export function UserSelector({ value, onChange, settings, label = "User" }: User
                       </div>
                       <div className="flex gap-1 mt-1">
                         {user.roles?.map((role, idx) => (
-                          <Badge key={idx} variant="secondary" className="text-xs">
+                          <Badge
+                            key={idx}
+                            variant="secondary"
+                            className="text-xs"
+                          >
                             {role.name}
                           </Badge>
                         ))}
                       </div>
                     </div>
-                    {value?.userId === user.id && <Check className="h-5 w-5 text-primary" />}
+                    {value?.userId === user.id && (
+                      <Check className="h-5 w-5 text-primary" />
+                    )}
                   </button>
                 ))
               )}
@@ -178,5 +201,5 @@ export function UserSelector({ value, onChange, settings, label = "User" }: User
         </DialogContent>
       </Dialog>
     </div>
-  )
+  );
 }

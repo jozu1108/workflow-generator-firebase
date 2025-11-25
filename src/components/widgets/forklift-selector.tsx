@@ -1,179 +1,196 @@
+'use client';
 
-
-"use client"
-
-import { useState, useEffect } from "react"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Badge } from "@/components/ui/badge"
-import type { Device, ForkliftDevice } from "@/lib/definitions"
-import { Forklift as ForkliftIcon, QrCode, Search } from "lucide-react"
-import { BarcodeScanner } from "./barcode-scanner"
-import { SelectorWrapper } from "./selector-wrapper"
-import { useCollection } from "@/firebase/firestore/use-collection"
-import { useFirestore, useMemoFirebase } from "@/firebase"
-import { collection, query, where } from "firebase/firestore"
+import { useState, useEffect } from 'react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Badge } from '@/components/ui/badge';
+import type { Device, ForkliftDevice } from '@/lib/definitions';
+import { Forklift as ForkliftIcon, QrCode, Search } from 'lucide-react';
+import { BarcodeScanner } from './barcode-scanner';
+import { SelectorWrapper } from './selector-wrapper';
+import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
+import { collection, query, where } from 'firebase/firestore';
 
 interface ForkliftSelectorProps {
-  value?: ForkliftDevice
-  onChange: (forklift: ForkliftDevice | undefined) => void
-  label?: string
+  value?: ForkliftDevice;
+  onChange: (forklift: ForkliftDevice | undefined) => void;
+  label?: string;
   required?: boolean;
   settings?: {
-    showAvailable?: boolean
-    showInUse?: boolean
-    allowQRScan?: boolean
-    displayMode?: "bottom-sheet" | "modal" | "side-sheet"
-    fullScreen?: boolean
-    inline?: boolean
-    autoOpen?: boolean
+    showAvailable?: boolean;
+    showInUse?: boolean;
+    allowQRScan?: boolean;
+    displayMode?: 'bottom-sheet' | 'modal' | 'side-sheet';
+    fullScreen?: boolean;
+    inline?: boolean;
+    autoOpen?: boolean;
     isDesignerPreview?: boolean;
     showLabel?: boolean;
   };
-  forceOpen?: boolean;
-  onOpenChange?: (open: boolean) => void;
 }
 
-export function ForkliftSelector({ value, onChange, label = "Forklift", required, settings, forceOpen, onOpenChange }: ForkliftSelectorProps) {
-  const [open, setOpen] = useState(false)
-  const [qrScannerOpen, setQrScannerOpen] = useState(false)
-  const [searchQuery, setSearchQuery] = useState("")
-  const [filterStatus, setFilterStatus] = useState<string>("all")
+export function ForkliftSelector({
+  value,
+  onChange,
+  label = 'Forklift',
+  required,
+  settings,
+}: ForkliftSelectorProps) {
+  const [open, setOpen] = useState(false);
+  const [qrScannerOpen, setQrScannerOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [filterStatus, setFilterStatus] = useState<string>('all');
   const { allowQRScan = true, showLabel = true } = settings || {};
 
   const firestore = useFirestore();
 
   useEffect(() => {
     if (settings?.autoOpen && !settings?.isDesignerPreview) {
-      setOpen(true)
+      setOpen(true);
     }
-  }, [settings?.autoOpen, settings?.isDesignerPreview])
-  
-  const devicesQuery = useMemoFirebase(() => query(collection(firestore, 'devices'), where('type', '==', 'forklift')), [firestore]);
+  }, [settings?.autoOpen, settings?.isDesignerPreview]);
+
+  const devicesQuery = useMemoFirebase(
+    () =>
+      firestore
+        ? query(collection(firestore, 'devices'), where('type', '==', 'forklift'))
+        : null,
+    [firestore]
+  );
   const { data: forklifts } = useCollection<Device>(devicesQuery);
 
   const filteredForklifts = (forklifts || []).filter((forklift) => {
     const matchesSearch =
       forklift.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       forklift.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (forklift.model && forklift.model.toLowerCase().includes(searchQuery.toLowerCase()))
-    const matchesStatus = filterStatus === "all" || forklift.status === filterStatus
-    return matchesSearch && matchesStatus
-  })
+      (forklift.model &&
+        forklift.model.toLowerCase().includes(searchQuery.toLowerCase()));
+    const matchesStatus =
+      filterStatus === 'all' || forklift.status === filterStatus;
+    return matchesSearch && matchesStatus;
+  });
 
   const handleQrCodeScan = (code: string) => {
-    const forklift = (forklifts || []).find((f) => f.qrCode === code || f.id === code) as ForkliftDevice | undefined;
+    const forklift = (forklifts || []).find(
+      (f) => f.qrCode === code || f.id === code
+    ) as ForkliftDevice | undefined;
     if (forklift) {
-      onChange(forklift)
-      setQrScannerOpen(false)
+      onChange(forklift);
+      setQrScannerOpen(false);
     } else {
-        alert(`No forklift found with QR code: ${code}`)
+      alert(`No forklift found with QR code: ${code}`);
     }
-  }
+  };
 
   const handleSelect = (forklift: Device) => {
-    onChange(forklift as ForkliftDevice)
-    setOpen(false)
-  }
+    onChange(forklift as ForkliftDevice);
+    setOpen(false);
+  };
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case "available":
-        return "bg-emerald-500/10 text-emerald-500 border-emerald-500/20"
-      case "in-use":
-        return "bg-amber-500/10 text-amber-500 border-amber-500/20"
-      case "maintenance":
-        return "bg-red-500/10 text-red-500 border-red-500/20"
+      case 'available':
+        return 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20';
+      case 'in-use':
+        return 'bg-amber-500/10 text-amber-500 border-amber-500/20';
+      case 'maintenance':
+        return 'bg-red-500/10 text-red-500 border-red-500/20';
       default:
-        return "bg-muted text-muted-foreground"
+        return 'bg-muted text-muted-foreground';
     }
-  }
+  };
 
   const dialogContent = (
-      <>
-        <div className="space-y-4 flex-1 overflow-auto p-1">
-            {/* Search and Filter */}
-            <div className="space-y-3 sticky top-0 bg-background py-2">
-            <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input
-                placeholder="Search forklifts..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-9"
-                />
-            </div>
+    <>
+      <div className="space-y-4 flex-1 overflow-auto p-1">
+        {/* Search and Filter */}
+        <div className="space-y-3 sticky top-0 bg-background py-2">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              placeholder="Search forklifts..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-9"
+            />
+          </div>
 
-            <div className="flex gap-2">
-                <Button
-                variant={filterStatus === "all" ? "secondary" : "ghost"}
-                size="sm"
-                onClick={() => setFilterStatus("all")}
-                >
-                All
-                </Button>
-                <Button
-                variant={filterStatus === "available" ? "secondary" : "ghost"}
-                size="sm"
-                onClick={() => setFilterStatus("available")}
-                >
-                Available
-                </Button>
-                <Button
-                variant={filterStatus === "in-use" ? "secondary" : "ghost"}
-                size="sm"
-                onClick={() => setFilterStatus("in-use")}
-                >
-                In Use
-                </Button>
-            </div>
-            </div>
-
-            {/* Forklift List */}
-            <div className="space-y-2">
-            {filteredForklifts.map((forklift) => (
-                <button
-                key={forklift.id}
-                onClick={() => handleSelect(forklift)}
-                disabled={forklift.status === "maintenance"}
-                className="w-full p-4 rounded-lg border-2 hover:border-primary/50 hover:bg-primary/5 transition-all text-left disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                <div className="flex items-start justify-between">
-                    <div className="space-y-2 flex-1">
-                    <div className="flex items-center gap-2">
-                        <ForkliftIcon className="h-5 w-5 text-primary" />
-                        <span className="font-semibold">{forklift.name}</span>
-                        <Badge className={getStatusColor(forklift.status)}>{forklift.status}</Badge>
-                    </div>
-                    <div className="grid grid-cols-2 gap-2 text-sm text-muted-foreground">
-                        <div>
-                        <span className="font-medium">ID:</span> {forklift.id}
-                        </div>
-                        <div>
-                        <span className="font-medium">Type:</span> {forklift.properties?.fuelType}
-                        </div>
-                        <div>
-                        <span className="font-medium">Capacity:</span> {forklift.properties?.capacity} {forklift.properties?.capacityUnit}
-                        </div>
-                        <div>
-                        <span className="font-medium">Location:</span> {forklift.warehouseId}
-                        </div>
-                    </div>
-                    </div>
-                </div>
-                </button>
-            ))}
-            </div>
+          <div className="flex gap-2">
+            <Button
+              variant={filterStatus === 'all' ? 'secondary' : 'ghost'}
+              size="sm"
+              onClick={() => setFilterStatus('all')}
+            >
+              All
+            </Button>
+            <Button
+              variant={filterStatus === 'available' ? 'secondary' : 'ghost'}
+              size="sm"
+              onClick={() => setFilterStatus('available')}
+            >
+              Available
+            </Button>
+            <Button
+              variant={filterStatus === 'in-use' ? 'secondary' : 'ghost'}
+              size="sm"
+              onClick={() => setFilterStatus('in-use')}
+            >
+              In Use
+            </Button>
+          </div>
         </div>
-      </>
-  )
+
+        {/* Forklift List */}
+        <div className="space-y-2">
+          {filteredForklifts.map((forklift) => (
+            <button
+              key={forklift.id}
+              onClick={() => handleSelect(forklift)}
+              disabled={forklift.status === 'maintenance'}
+              className="w-full p-4 rounded-lg border-2 hover:border-primary/50 hover:bg-primary/5 transition-all text-left disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <div className="flex items-start justify-between">
+                <div className="space-y-2 flex-1">
+                  <div className="flex items-center gap-2">
+                    <ForkliftIcon className="h-5 w-5 text-primary" />
+                    <span className="font-semibold">{forklift.name}</span>
+                    <Badge className={getStatusColor(forklift.status)}>
+                      {forklift.status}
+                    </Badge>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 text-sm text-muted-foreground">
+                    <div>
+                      <span className="font-medium">ID:</span> {forklift.id}
+                    </div>
+                    <div>
+                      <span className="font-medium">Type:</span>{' '}
+                      {forklift.properties?.fuelType}
+                    </div>
+                    <div>
+                      <span className="font-medium">Capacity:</span>{' '}
+                      {forklift.properties?.capacity}{' '}
+                      {forklift.properties?.capacityUnit}
+                    </div>
+                    <div>
+                      <span className="font-medium">Location:</span>{' '}
+                      {forklift.warehouseId}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </button>
+          ))}
+        </div>
+      </div>
+    </>
+  );
 
   const qrDialogContent = (
-      <div className="py-4">
-        <BarcodeScanner onScan={handleQrCodeScan} />
-      </div>
-  )
+    <div className="py-4">
+      <BarcodeScanner onScan={handleQrCodeScan} />
+    </div>
+  );
 
   return (
     <div className="space-y-2">
@@ -181,72 +198,77 @@ export function ForkliftSelector({ value, onChange, label = "Forklift", required
         <Label className="text-sm font-medium flex items-center gap-2">
           <ForkliftIcon className="h-4 w-4 text-primary" />
           {label}
-          {required && <span className="text-destructive">*</span>}
+          {required && <span className="text-destructive ml-1">*</span>}
         </Label>
       )}
 
       <div className="flex items-center gap-2">
         {value ? (
-            <button
+          <button
             className="w-full flex items-center gap-3 p-3 rounded-lg border-2 border-primary/20 bg-card hover:border-primary/40 transition-colors text-left"
             onClick={() => setOpen(true)}
-            >
+          >
             <ForkliftIcon className="h-5 w-5 text-primary flex-shrink-0" />
             <div className="flex-1 min-w-0">
-                <div className="font-semibold text-base">{value.name}</div>
-                <div className="text-xs text-muted-foreground">ID: {value.id}</div>
+              <div className="font-semibold text-base">{value.name}</div>
+              <div className="text-xs text-muted-foreground">
+                ID: {value.id}
+              </div>
             </div>
-            <Badge className={`${getStatusColor(value.status)} flex-shrink-0`} variant="outline">
-                {value.status}
+            <Badge
+              className={`${getStatusColor(value.status)} flex-shrink-0`}
+              variant="outline"
+            >
+              {value.status}
             </Badge>
-            </button>
+          </button>
         ) : (
-            <Button
-                variant="outline"
-                className="w-full justify-start h-12 border-2 border-dashed hover:border-primary/50 hover:bg-primary/5 transition-all bg-transparent"
-                onClick={() => setOpen(true)}
-            >
-                <ForkliftIcon className="h-5 w-5 mr-2 text-muted-foreground" />
-                <span className="text-sm">Select Forklift</span>
-            </Button>
+          <Button
+            variant="outline"
+            className="w-full justify-start h-12 border-2 border-dashed hover:border-primary/50 hover:bg-primary/5 transition-all bg-transparent"
+            onClick={() => setOpen(true)}
+          >
+            <ForkliftIcon className="h-5 w-5 mr-2 text-muted-foreground" />
+            <span className="text-sm">Select Forklift</span>
+          </Button>
         )}
-        
+
         {allowQRScan && (
-             <Button
-                variant="outline"
-                size="icon"
-                className="h-12 w-12 flex-shrink-0 bg-transparent"
-                onClick={() => setQrScannerOpen(true)}
-            >
-                <QrCode className="h-5 w-5" />
-            </Button>
+          <Button
+            variant="outline"
+            size="icon"
+            className="h-12 w-12 flex-shrink-0 bg-transparent"
+            onClick={() => setQrScannerOpen(true)}
+          >
+            <QrCode className="h-5 w-5" />
+          </Button>
         )}
       </div>
 
-       <SelectorWrapper
-            open={open}
-            onOpenChange={setOpen}
-            title="Select Forklift"
-            description="Select from the available forklifts"
-            icon={<ForkliftIcon className="h-5 w-5 text-primary" />}
-            displayMode={settings?.displayMode || "bottom-sheet"}
-            fullScreen={settings?.fullScreen}
-            inline={settings?.inline}
-        >
-            {dialogContent}
-        </SelectorWrapper>
-        
-        <SelectorWrapper
-            open={qrScannerOpen}
-            onOpenChange={setQrScannerOpen}
-            title="Scan Forklift QR Code"
-            description="Scan the QR code on the forklift to select it"
-            icon={<QrCode className="h-5 w-5 text-primary" />}
-            displayMode="modal"
-            inline={settings?.inline}
-        >
-            {qrDialogContent}
-        </SelectorWrapper>
+      <SelectorWrapper
+        open={open}
+        onOpenChange={setOpen}
+        title="Select Forklift"
+        description="Select from the available forklifts"
+        icon={<ForkliftIcon className="h-5 w-5 text-primary" />}
+        displayMode={settings?.displayMode || 'bottom-sheet'}
+        fullScreen={settings?.fullScreen}
+        inline={settings?.inline}
+      >
+        {dialogContent}
+      </SelectorWrapper>
+
+      <SelectorWrapper
+        open={qrScannerOpen}
+        onOpenChange={setQrScannerOpen}
+        title="Scan Forklift QR Code"
+        description="Scan the QR code on the forklift to select it"
+        icon={<QrCode className="h-5 w-5 text-primary" />}
+        displayMode="modal"
+        inline={settings?.inline}
+      >
+        {qrDialogContent}
+      </SelectorWrapper>
     </div>
-  )
+  );
 }

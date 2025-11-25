@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -44,21 +43,10 @@ export function ChecklistItemDialog({ open, onOpenChange, item, onSave, t }: Che
 
   useEffect(() => {
     if (open) {
-      // Set the item being edited when the dialog opens
       setEditedItem(item ? { ...item } : { id: uuidv4(), label: '', required: false, action: undefined });
-      
-      // Fetch workflows only when the dialog is open and firestore is available
       if (firestore) {
-        getWorkflows(firestore).then(wfs => 
-          setWorkflows(wfs.map(wf => ({ id: wf.id, name: wf.name })))
-        ).catch(error => {
-            console.error("Failed to fetch workflows:", error);
-            setWorkflows([]); // Ensure workflows is an empty array on error
-        });
+        getWorkflows(firestore).then(wfs => setWorkflows(wfs.map(wf => ({ id: wf.id, name: wf.name }))));
       }
-    } else {
-        // Clear workflows when dialog closes to prevent stale data
-        setWorkflows([]);
     }
   }, [open, item, firestore]);
 

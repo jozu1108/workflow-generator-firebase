@@ -13,11 +13,11 @@ interface StepHeaderProps {
 
 export function StepHeader({ title, description, icon }: StepHeaderProps) {
   return (
-    <div className="flex items-start gap-4">
+    <div className={`flex gap-4 ${description ? 'items-start' : 'items-center'}`}>
       {icon && (
-        <div className="p-3 bg-primary/10 rounded-lg text-primary mt-1 flex items-center justify-center h-12 w-12">
+        <div className="p-3 bg-primary/10 rounded-lg text-primary flex items-center justify-center h-16 w-16 flex-shrink-0">
           {typeof icon === 'string' && icon.startsWith('data:') ? (
-            <img src={icon} alt="icon" className="h-6 w-6 object-contain" />
+            <img src={icon} alt="icon" className="h-8 w-8 object-contain" />
           ) : (
             icon
           )}

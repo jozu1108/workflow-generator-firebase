@@ -74,7 +74,6 @@ import { AudioRecorder } from '@/components/widgets/AudioRecorder';
 import { SmartRackWidget } from '@/components/widgets/SmartRackWidget';
 import { SealVerificationWidget } from '@/components/widgets/SealVerificationWidget';
 import { RouteMapWidget } from '@/components/widgets/RouteMapWidget';
-import { useI18n } from '@/i18n/client';
 
 const DeliveryOrderCaptureWidget = lazy(() => import('@/components/widgets/DeliveryOrderCaptureWidget').then(m => ({ default: m.DeliveryOrderCaptureWidget })));
 
@@ -107,7 +106,6 @@ export function StepEditorPanel({ workflow, selectedStepIndex, onUpdateWorkflow 
     const [editingChecklistItem, setEditingChecklistItem] = useState<{ widgetId: string, item: ChecklistItem } | null>(null);
     const firestore = useFirestore();
     const { toast } = useToast();
-    const t = useI18n();
 
     const selectedStep = selectedStepIndex !== null ? workflow.steps[selectedStepIndex] : null;
 
@@ -546,7 +544,6 @@ export function StepEditorPanel({ workflow, selectedStepIndex, onUpdateWorkflow 
                     onOpenChange={() => setEditingChecklistItem(null)}
                     item={editingChecklistItem?.item || null}
                     onSave={handleSaveChecklistItem}
-                    t={t}
                 />
             </div>
         </DndContext>
@@ -625,7 +622,7 @@ function SortableWidgetCard({
         case "smart-rack":
           return <SmartRackWidget jetsonData={null} />;
         case "seal-verification":
-          return <SealVerificationWidget value={null} onChange={dummyOnChange} />;
+          return <SealVerificationWidget value={null} onChange={dummyOnChange} label={widget.label} />;
         case "switch-panel":
           return <SwitchPanel onAction={() => {}} settings={widget.settings} />;
         case "step-header":
@@ -652,7 +649,7 @@ function SortableWidgetCard({
           return <CameraCapture value={[]} onChange={dummyOnChange} settings={{label: widget.label || "Take Photo"}} />
   
         case "barcodeScanner":
-          return <BarcodeScanner onScan={dummyOnChange} />
+          return <BarcodeScanner onScan={dummyOnChange} label={widget.label} />
   
         case "ocr":
           return <LabelOCR value={null} onChange={dummyOnChange} settings={{}} />
@@ -891,7 +888,6 @@ function MilestoneSettings({ selectedStep, selectedStepIndex, workflowSteps, han
     const firestore = useFirestore();
     const [milestoneDialogOpen, setMilestoneDialogOpen] = useState(false);
     const [pendingMilestoneData, setPendingMilestoneData] = useState<{ stepIndex: number; milestoneIndex: number } | null>(null);
-    const t = useI18n();
 
     const milestonesQuery = useMemoFirebase(() =>
         firestore ? collection(firestore, 'milestones') : null,
@@ -1043,7 +1039,6 @@ function MilestoneSettings({ selectedStep, selectedStepIndex, workflowSteps, han
             onOpenChange={setMilestoneDialogOpen}
             milestone={null}
             onSuccess={handleNewMilestoneSaved}
-            t={t}
          />
       </>
     )

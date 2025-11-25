@@ -44,7 +44,6 @@ interface MilestoneDialogProps {
   onOpenChange: (open: boolean) => void;
   milestone: Milestone | null;
   onSuccess?: (milestoneId: string) => void;
-  t: (key: string) => string;
 }
 
 const formSchema = z.object({
@@ -64,7 +63,6 @@ export function MilestoneDialog({
   onOpenChange,
   milestone,
   onSuccess,
-  t
 }: MilestoneDialogProps) {
   const { toast } = useToast();
   const firestore = useFirestore();

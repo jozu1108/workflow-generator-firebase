@@ -26,7 +26,6 @@ interface ChecklistItemDialogProps {
   onOpenChange: (open: boolean) => void;
   item: ChecklistItem | null;
   onSave: (item: ChecklistItem) => void;
-  t: (key: string) => string;
 }
 
 const widgetActionTypes: {type: WidgetType, name: string}[] = [
@@ -37,7 +36,7 @@ const widgetActionTypes: {type: WidgetType, name: string}[] = [
     {type: 'audioRecorder', name: 'Audio Recorder'},
 ];
 
-export function ChecklistItemDialog({ open, onOpenChange, item, onSave, t }: ChecklistItemDialogProps) {
+export function ChecklistItemDialog({ open, onOpenChange, item, onSave }: ChecklistItemDialogProps) {
   const [editedItem, setEditedItem] = useState<ChecklistItem | null>(null);
   const [workflows, setWorkflows] = useState<{ id: string; name: string }[]>([]);
   const firestore = useFirestore();
@@ -92,7 +91,7 @@ export function ChecklistItemDialog({ open, onOpenChange, item, onSave, t }: Che
           </div>
           <div className="space-y-2">
             <Label htmlFor="item-description">Description (Optional)</Label>
-            <Textarea id="item-description" value={editedItem.description} onChange={e => updateItem('description', e.target.value)} />
+            <Textarea id="item-description" value={editedItem.description || ''} onChange={e => updateItem('description', e.target.value)} />
           </div>
           <div className="flex items-center space-x-2">
             <Switch id="item-required" checked={editedItem.required} onCheckedChange={checked => updateItem('required', checked)} />

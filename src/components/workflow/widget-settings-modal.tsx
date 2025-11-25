@@ -1,4 +1,5 @@
 
+
 "use client"
 
 import type React from "react"
@@ -489,6 +490,18 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIcon
                <p className="text-xs text-muted-foreground">
                 Override the step description displayed in the header.
               </p>
+            </div>
+            <div className="space-y-2">
+                <Label>Icon Size</Label>
+                <Select value={settings.iconSize || "lg"} onValueChange={(value) => setSettings({ ...settings, iconSize: value })}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="sm">Small</SelectItem>
+                        <SelectItem value="md">Medium</SelectItem>
+                        <SelectItem value="lg">Large</SelectItem>
+                        <SelectItem value="xl">Extra Large</SelectItem>
+                    </SelectContent>
+                </Select>
             </div>
           </div>
         )

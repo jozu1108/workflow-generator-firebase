@@ -87,7 +87,7 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, onStepChange,
   const currentStep = workflow.steps[currentStepIndex]
   const isLastStep = currentStepIndex === workflow.steps.length - 1
   const isFirstStep = currentStepIndex === 0
-
+  
   const triggerMilestones = useCallback((milestonesToTrigger: any[]) => {
       if (milestonesToTrigger.length === 0 || !user || !currentStep) return;
 
@@ -327,11 +327,11 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, onStepChange,
       const iconName = widget.settings?.icon || step.icon;
       if (!iconName) return null;
       if (iconName.startsWith("data:") || iconName.startsWith("http")) {
-          return <img src={iconName} alt="icon" className="h-6 w-6 object-contain" />;
+          return <img src={iconName} alt="icon" className="object-contain" />;
       }
       const IconComponent = LucideIcons[iconName as keyof typeof LucideIcons];
       if (IconComponent) {
-          return <IconComponent className="h-6 w-6" />;
+          return <IconComponent />;
       }
       return <span className="text-2xl">{iconName}</span>;
     };
@@ -362,6 +362,7 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, onStepChange,
           title={widget.settings?.title || step.name} 
           description={widget.settings?.description || step.description} 
           icon={getStepHeaderIcon()} 
+          iconSize={widget.settings?.iconSize}
         />
       case "progress-bar":
         return (
@@ -637,5 +638,3 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, onStepChange,
     </div>
   )
 }
-
-    

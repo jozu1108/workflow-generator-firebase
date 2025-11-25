@@ -263,10 +263,10 @@ export function StepEditorPanel({ workflow, selectedStepIndex, onUpdateWorkflow 
         if (!editingChecklistItem || selectedStepIndex === null) return;
 
         const { widgetId } = editingChecklistItem;
-        const widgetIndex = selectedStep.widgets.findIndex(w => w.id === widgetId);
+        const widgetIndex = selectedStep!.widgets.findIndex(w => w.id === widgetId);
         if (widgetIndex === -1) return;
 
-        const widget = selectedStep.widgets[widgetIndex];
+        const widget = selectedStep!.widgets[widgetIndex];
         const updatedItems = (widget.settings?.items || []).map((i: ChecklistItem) =>
             i.id === updatedItem.id ? updatedItem : i
         );
@@ -630,7 +630,8 @@ function SortableWidgetCard({
           return <StepHeader 
             title={widget.settings?.title || step.name || "Step Title"} 
             description={widget.settings?.description || step.description || "Step description"} 
-            icon={getStepHeaderIcon()} 
+            icon={getStepHeaderIcon()}
+            iconSize={widget.settings?.iconSize}
           />
           
         case "progress-bar":
@@ -1041,7 +1042,7 @@ function MilestoneSettings({ selectedStep, selectedStepIndex, workflowSteps, han
             onOpenChange={setMilestoneDialogOpen}
             milestone={null}
             onSuccess={handleNewMilestoneSaved}
-            t={() => ''}
+            t={(key) => key}
          />
       </>
     )

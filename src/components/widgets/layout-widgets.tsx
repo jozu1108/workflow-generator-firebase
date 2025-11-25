@@ -1,23 +1,44 @@
 
+
 "use client"
 
 import type React from "react"
 import { Button } from "@/components/ui/button"
 import { ChevronLeft, ChevronRight } from "lucide-react"
+import { cn } from "@/lib/utils"
 
 interface StepHeaderProps {
   title: string
   description?: string
   icon?: React.ReactNode
+  iconSize?: 'sm' | 'md' | 'lg' | 'xl'
 }
 
-export function StepHeader({ title, description, icon }: StepHeaderProps) {
+export function StepHeader({ title, description, icon, iconSize = 'lg' }: StepHeaderProps) {
+  const sizeClasses = {
+    sm: 'h-12 w-12',
+    md: 'h-14 w-14',
+    lg: 'h-16 w-16',
+    xl: 'h-20 w-20'
+  };
+  const iconSizeClasses = {
+    sm: '[&>svg]:h-6 [&>svg]:w-6 [&>img]:h-8 [&>img]:w-8',
+    md: '[&>svg]:h-7 [&>svg]:w-7 [&>img]:h-10 [&>img]:w-10',
+    lg: '[&>svg]:h-8 [&>svg]:w-8 [&>img]:h-12 [&>img]:w-12',
+    xl: '[&>svg]:h-10 [&>svg]:w-10 [&>img]:h-16 [&>img]:w-16'
+  };
+
+
   return (
-    <div className={`flex gap-4 ${description ? 'items-start' : 'items-center'}`}>
+    <div className={cn("flex gap-4", !description ? 'items-center' : 'items-start')}>
       {icon && (
-        <div className="p-3 bg-primary/10 rounded-lg text-primary flex items-center justify-center h-16 w-16 flex-shrink-0 [&>svg]:h-8 [&>svg]:w-8">
+        <div className={cn(
+          "p-3 bg-primary/10 rounded-lg text-primary flex items-center justify-center flex-shrink-0",
+          sizeClasses[iconSize],
+          iconSizeClasses[iconSize]
+        )}>
           {typeof icon === 'string' && icon.startsWith('data:') ? (
-            <img src={icon} alt="icon" className="h-8 w-8 object-contain" />
+            <img src={icon} alt="icon" className="object-contain rounded-md" />
           ) : (
             icon
           )}

@@ -29,8 +29,8 @@ import { WorkflowExecutor } from "@/components/workflow/workflow-executor";
 import { MobileDeviceFrame } from "@/components/mobile-device-frame";
 import { WidgetSelectorModal } from "@/components/workflow/widget-selector-modal";
 import { WidgetSettingsModal } from "@/components/workflow/widget-settings-modal";
-import { MilestoneDialog } from "@/app/management/milestones/MilestoneDialog";
-import { ChecklistItemDialog } from '@/app/management/checklists/ChecklistItemDialog';
+import { MilestoneDialog } from "@/app/[locale]/management/milestones/MilestoneDialog";
+import { ChecklistItemDialog } from '@/app/[locale]/management/checklists/ChecklistItemDialog';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 
 
@@ -74,6 +74,7 @@ import { AudioRecorder } from '@/components/widgets/AudioRecorder';
 import { SmartRackWidget } from '@/components/widgets/SmartRackWidget';
 import { SealVerificationWidget } from '@/components/widgets/SealVerificationWidget';
 import { RouteMapWidget } from '@/components/widgets/RouteMapWidget';
+import { useI18n } from '@/i18n/client';
 
 const DeliveryOrderCaptureWidget = lazy(() => import('@/components/widgets/DeliveryOrderCaptureWidget').then(m => ({ default: m.DeliveryOrderCaptureWidget })));
 
@@ -106,6 +107,7 @@ export function StepEditorPanel({ workflow, selectedStepIndex, onUpdateWorkflow 
     const [editingChecklistItem, setEditingChecklistItem] = useState<{ widgetId: string, item: ChecklistItem } | null>(null);
     const firestore = useFirestore();
     const { toast } = useToast();
+    const t = useI18n();
 
     const selectedStep = selectedStepIndex !== null ? workflow.steps[selectedStepIndex] : null;
 
@@ -544,7 +546,7 @@ export function StepEditorPanel({ workflow, selectedStepIndex, onUpdateWorkflow 
                     onOpenChange={() => setEditingChecklistItem(null)}
                     item={editingChecklistItem?.item || null}
                     onSave={handleSaveChecklistItem}
-                    t={(key: string) => key}
+                    t={t}
                 />
             </div>
         </DndContext>
@@ -588,11 +590,11 @@ function SortableWidgetCard({
           const iconName = widget.settings?.icon || step.icon;
           if (!iconName) return null;
           if (iconName.startsWith("data:") || iconName.startsWith("http")) {
-              return <img src={iconName} alt="icon" className="h-6 w-6 object-contain" />;
+              return <img src={iconName} alt="icon" className="object-contain" />;
           }
           const IconComponent = LucideIcons[iconName as keyof typeof LucideIcons];
           if (IconComponent) {
-              return <IconComponent className="h-6 w-6" />;
+              return <IconComponent />;
           }
           return <span className="text-2xl">{iconName}</span>;
       };
@@ -766,7 +768,7 @@ function SortableWidgetCard({
             />
           )
         case 'package-counter':
-          return <PackageCounter value={0} onChange={() => {}} label={widget.label} settings={widget.settings} />;
+          return <PackageCounter value={{count: 0, stcCount: 0}} onChange={() => {}} label={widget.label} settings={widget.settings} />;
         case 'checklist':
           return <Checklist 
                     value={{}} 
@@ -889,7 +891,7 @@ function MilestoneSettings({ selectedStep, selectedStepIndex, workflowSteps, han
     const firestore = useFirestore();
     const [milestoneDialogOpen, setMilestoneDialogOpen] = useState(false);
     const [pendingMilestoneData, setPendingMilestoneData] = useState<{ stepIndex: number; milestoneIndex: number } | null>(null);
-    const [milestoneComboboxOpen, setMilestoneComboboxOpen] = useState(false);
+    const t = useI18n();
 
     const milestonesQuery = useMemoFirebase(() =>
         firestore ? collection(firestore, 'milestones') : null,
@@ -907,10 +909,10 @@ function MilestoneSettings({ selectedStep, selectedStepIndex, workflowSteps, han
     
     const groupedMilestones = React.useMemo(() => {
         if (!globalMilestones) return {};
-        const seen = new Set();
+        const seen = new Set<string>();
         return globalMilestones.reduce((acc, milestone) => {
-            if (seen.has(milestone.id)) return acc;
-            seen.add(milestone.id);
+            if (seen.has(milestone.code)) return acc;
+            seen.add(milestone.code);
             const group = milestone.event || 'Uncategorized';
             if (!acc[group]) {
                 acc[group] = [];
@@ -939,7 +941,6 @@ function MilestoneSettings({ selectedStep, selectedStepIndex, workflowSteps, han
     };
 
     const handleSelectGlobalMilestone = (index: number, milestoneId: string) => {
-        setMilestoneComboboxOpen(false);
         if (milestoneId === 'new-milestone') {
             setPendingMilestoneData({ stepIndex: selectedStepIndex, milestoneIndex: index });
             setMilestoneDialogOpen(true);
@@ -1042,7 +1043,7 @@ function MilestoneSettings({ selectedStep, selectedStepIndex, workflowSteps, han
             onOpenChange={setMilestoneDialogOpen}
             milestone={null}
             onSuccess={handleNewMilestoneSaved}
-            t={(key) => key}
+            t={t}
          />
       </>
     )
@@ -1141,7 +1142,10 @@ function SortableMilestoneCard({
                                             <CommandItem
                                                 key={m.id}
                                                 value={`${m.name} ${m.code}`}
-                                                onSelect={() => onSelectGlobalMilestone(m.id)}
+                                                onSelect={() => {
+                                                    onSelectGlobalMilestone(m.id)
+                                                    setMilestoneComboboxOpen(false)
+                                                }}
                                             >
                                                 <Check className={cn("mr-2 h-4 w-4", milestone.code === m.code ? "opacity-100" : "opacity-0")} />
                                                 {m.name} ({m.code})

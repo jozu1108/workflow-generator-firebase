@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useEffect, useCallback, useTransition } from 'react';
@@ -190,7 +191,7 @@ export default function ChecklistsPage() {
         </div>
     );
     
-    const TemplateEditor = (
+    const TemplateEditor = selectedTemplate && (
         <Card className="flex-1 flex flex-col max-h-full">
             <CardHeader>
                 <div className="flex justify-between items-start">
@@ -225,11 +226,11 @@ export default function ChecklistsPage() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="space-y-2">
                         <Label htmlFor="template-name">{t('management.checklists.template_name_label')}</Label>
-                        <Input id="template-name" value={selectedTemplate!.name} onChange={(e) => handleUpdateTemplate('name', e.target.value)} />
+                        <Input id="template-name" value={selectedTemplate.name} onChange={(e) => handleUpdateTemplate('name', e.target.value)} />
                     </div>
                     <div className="space-y-2">
                         <Label htmlFor="template-category">{t('management.checklists.category_label')}</Label>
-                        <Select value={selectedTemplate!.category} onValueChange={(value) => handleUpdateTemplate('category', value)}>
+                        <Select value={selectedTemplate.category} onValueChange={(value) => handleUpdateTemplate('category', value)}>
                             <SelectTrigger id="template-category"><SelectValue /></SelectTrigger>
                             <SelectContent>
                                 {['Safety', 'Quality', 'Receiving', 'Shipping', 'Maintenance', 'Custom'].map(cat => <SelectItem key={cat} value={cat}>{cat}</SelectItem>)}
@@ -238,7 +239,7 @@ export default function ChecklistsPage() {
                     </div>
                     <div className="md:col-span-2 space-y-2">
                         <Label htmlFor="template-description">{t('management.checklists.description_label')}</Label>
-                        <Textarea id="template-description" value={selectedTemplate!.description} onChange={(e) => handleUpdateTemplate('description', e.target.value)} />
+                        <Textarea id="template-description" value={selectedTemplate.description} onChange={(e) => handleUpdateTemplate('description', e.target.value)} />
                     </div>
                 </div>
                 <div className="space-y-4">

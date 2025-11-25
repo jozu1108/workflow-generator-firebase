@@ -29,8 +29,8 @@ import { WorkflowExecutor } from "@/components/workflow/workflow-executor";
 import { MobileDeviceFrame } from "@/components/mobile-device-frame";
 import { WidgetSelectorModal } from "@/components/workflow/widget-selector-modal";
 import { WidgetSettingsModal } from "@/components/workflow/widget-settings-modal";
-import { MilestoneDialog } from "@/app/[locale]/management/milestones/MilestoneDialog";
-import { ChecklistItemDialog } from '@/app/[locale]/management/checklists/ChecklistItemDialog';
+import { MilestoneDialog } from "@/app/management/milestones/MilestoneDialog";
+import { ChecklistItemDialog } from '@/app/management/checklists/ChecklistItemDialog';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 
 
@@ -175,6 +175,15 @@ export function StepEditorPanel({ workflow, selectedStepIndex, onUpdateWorkflow 
         if (selectedWidgetIndex === null || selectedStepIndex === null) return;
         const file = e.target.files?.[0];
         if (file) {
+            const reader = new FileReader();
+            reader.onloadend = () => {
+                const localUrl = reader.result as string;
+                const currentWidget = workflow.steps[selectedStepIndex].widgets[selectedWidgetIndex];
+                const updatedSettings = { ...currentWidget.settings, icon: localUrl };
+                handleUpdateWidget(selectedWidgetIndex, { settings: updatedSettings });
+            };
+            reader.readAsDataURL(file);
+
           try {
             const downloadURL = await uploadImage(file, 'widget-icons');
             const currentWidget = workflow.steps[selectedStepIndex].widgets[selectedWidgetIndex];
@@ -535,7 +544,7 @@ export function StepEditorPanel({ workflow, selectedStepIndex, onUpdateWorkflow 
                     onOpenChange={() => setEditingChecklistItem(null)}
                     item={editingChecklistItem?.item || null}
                     onSave={handleSaveChecklistItem}
-                    t={() => ''}
+                    t={(key: string) => key}
                 />
             </div>
         </DndContext>

@@ -1,10 +1,9 @@
-
 'use server';
 
 import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
 import { collection, doc, setDoc, deleteDoc } from 'firebase/firestore';
-import { initializeFirebase } from '@/firebase';
+import { getFirebase } from '@/firebase/client-provider';
 import type { Warehouse } from '@/lib/definitions';
 
 const formSchema = z.object({
@@ -22,7 +21,7 @@ type FormState = {
 export async function saveWarehouse(
   values: z.infer<typeof formSchema>
 ): Promise<FormState> {
-  const { firestore } = initializeFirebase();
+  const { firestore } = getFirebase();
   const warehousesCollection = collection(firestore, 'warehouses');
   
   try {
@@ -54,7 +53,7 @@ export async function deleteWarehouse(id: string): Promise<FormState> {
     if (!id) {
         return { error: 'Invalid warehouse ID' };
     }
-    const { firestore } = initializeFirebase();
+    const { firestore } = getFirebase();
     try {
         await deleteDoc(doc(firestore, 'warehouses', id));
         revalidatePath('/management/warehouses');

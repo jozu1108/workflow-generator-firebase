@@ -10,10 +10,8 @@ import { Input } from "@/components/ui/input";
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Search } from 'lucide-react';
 import type { Task } from '@/lib/definitions';
-import { useI18n } from '@/i18n/client';
 
 export default function TasksPage() {
-    const t = useI18n();
     const firestore = useFirestore();
     const [statusFilter, setStatusFilter] = useState('in-progress');
     const [searchTerm, setSearchTerm] = useState('');
@@ -44,15 +42,15 @@ export default function TasksPage() {
     return (
         <div className="flex flex-col h-full">
             <Header
-                title={t('nav.tasks')}
-                description={t('tasks.description')}
+                title="Tasks"
+                description="View and manage all ongoing and completed tasks."
             />
             <main className="flex-1 p-4 md:p-6 space-y-4">
                  <div className="flex items-center justify-between gap-4">
                     <div className="relative flex-1">
                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                         <Input
-                            placeholder={t('tasks.search_placeholder')}
+                            placeholder="Search by workflow, ID, assignee, or PRO..."
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
                             className="pl-9"
@@ -60,16 +58,16 @@ export default function TasksPage() {
                     </div>
                     <Tabs value={statusFilter} onValueChange={setStatusFilter} className="w-auto">
                         <TabsList>
-                            <TabsTrigger value="all">{t('tasks.tabs.all')}</TabsTrigger>
-                            <TabsTrigger value="pending">{t('tasks.tabs.pending')}</TabsTrigger>
-                            <TabsTrigger value="in-progress">{t('tasks.tabs.in_progress')}</TabsTrigger>
-                            <TabsTrigger value="completed">{t('tasks.tabs.completed')}</TabsTrigger>
-                            <TabsTrigger value="denied">{t('tasks.tabs.denied')}</TabsTrigger>
+                            <TabsTrigger value="all">All</TabsTrigger>
+                            <TabsTrigger value="pending">Pending</TabsTrigger>
+                            <TabsTrigger value="in-progress">In Progress</TabsTrigger>
+                            <TabsTrigger value="completed">Completed</TabsTrigger>
+                            <TabsTrigger value="denied">Denied</TabsTrigger>
                         </TabsList>
                     </Tabs>
                 </div>
                 <DataTable 
-                    columns={columns(t)} 
+                    columns={columns()} 
                     data={filteredTasks}
                     isLoading={isLoading} 
                 />

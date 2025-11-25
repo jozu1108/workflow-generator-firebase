@@ -2,17 +2,34 @@
 
 import React, { useMemo, type ReactNode } from 'react';
 import { FirebaseProvider } from '@/firebase/provider';
-import { initializeFirebase } from '@/firebase';
+import { initializeApp, getApps, getApp, type FirebaseApp } from 'firebase/app';
+import { getAuth } from 'firebase/auth';
+import { getFirestore } from 'firebase/firestore';
+import { getStorage } from 'firebase/storage';
+import { firebaseConfig } from '@/firebase/config';
 
 interface FirebaseClientProviderProps {
   children: ReactNode;
 }
 
+// This function will now be the single source of truth for getting Firebase SDKs
+function getFirebaseServices() {
+  if (getApps().length === 0) {
+    initializeApp(firebaseConfig);
+  }
+  const app = getApp();
+  return {
+    firebaseApp: app,
+    auth: getAuth(app),
+    firestore: getFirestore(app),
+    storage: getStorage(app),
+  };
+}
+
 export function FirebaseClientProvider({ children }: FirebaseClientProviderProps) {
-  const firebaseServices = useMemo(() => {
-    // Initialize Firebase on the client side, once per component mount.
-    return initializeFirebase();
-  }, []); // Empty dependency array ensures this runs only once on mount
+  // Initialize Firebase on the client side, once per component mount.
+  // This is now the ONLY place where initialization logic resides for the client.
+  const firebaseServices = useMemo(() => getFirebaseServices(), []);
 
   return (
     <FirebaseProvider
@@ -26,5 +43,6 @@ export function FirebaseClientProvider({ children }: FirebaseClientProviderProps
   );
 }
 
-// Export a getter for client components that don't need the provider
-export const getFirebase = () => initializeFirebase();
+// Export a getter for client components that might need services outside the provider tree,
+// although using hooks within the provider is preferred.
+export const getFirebase = () => getFirebaseServices();

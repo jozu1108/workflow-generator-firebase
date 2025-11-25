@@ -1,10 +1,9 @@
-
 'use server';
 
 import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
 import { collection, doc, setDoc, deleteDoc } from 'firebase/firestore';
-import { initializeFirebase } from '@/firebase';
+import { getFirebase } from '@/firebase/client-provider';
 import type { UserProfile } from '@/lib/definitions';
 
 const formSchema = z.object({
@@ -24,7 +23,7 @@ type FormState = {
 export async function saveUser(
   values: z.infer<typeof formSchema>
 ): Promise<FormState> {
-  const { firestore } = initializeFirebase();
+  const { firestore } = getFirebase();
   const usersCollection = collection(firestore, 'users');
   
   try {
@@ -56,7 +55,7 @@ export async function deleteUser(id: string): Promise<FormState> {
     if (!id) {
         return { error: 'Invalid user ID' };
     }
-    const { firestore } = initializeFirebase();
+    const { firestore } = getFirebase();
     try {
         await deleteDoc(doc(firestore, 'users', id));
         revalidatePath('/management/users');

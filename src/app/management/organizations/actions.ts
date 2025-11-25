@@ -3,7 +3,7 @@
 import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
 import { collection, doc, setDoc, deleteDoc } from 'firebase/firestore';
-import { initializeFirebase } from '@/firebase';
+import { getFirebase } from '@/firebase/client-provider';
 import type { Organization } from '@/lib/definitions';
 
 
@@ -24,7 +24,7 @@ type FormState = {
 export async function saveOrganization(
   values: z.infer<typeof formSchema>
 ): Promise<FormState> {
-  const { firestore } = initializeFirebase();
+  const { firestore } = getFirebase();
   const orgsCollection = collection(firestore, 'organizations');
   
   try {
@@ -56,7 +56,7 @@ export async function deleteOrganization(id: string): Promise<FormState> {
     return { error: 'Invalid organization ID' };
   }
   
-  const { firestore } = initializeFirebase();
+  const { firestore } = getFirebase();
   try {
     await deleteDoc(doc(firestore, 'organizations', id));
     revalidatePath('/management/organizations');

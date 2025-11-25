@@ -1,10 +1,9 @@
-
 'use server';
 
 import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
 import { collection, doc, setDoc, deleteDoc } from 'firebase/firestore';
-import { initializeFirebase } from '@/firebase';
+import { getFirebase } from '@/firebase/client-provider';
 import type { Device } from '@/lib/definitions';
 
 const formSchema = z.object({
@@ -26,7 +25,7 @@ type FormState = {
 export async function saveDevice(
   values: z.infer<typeof formSchema>
 ): Promise<FormState> {
-  const { firestore } = initializeFirebase();
+  const { firestore } = getFirebase();
   const devicesCollection = collection(firestore, 'devices');
   
   try {
@@ -55,7 +54,7 @@ export async function deleteDevice(id: string): Promise<FormState> {
     if (!id) {
         return { error: 'Invalid device ID' };
     }
-    const { firestore } = initializeFirebase();
+    const { firestore } = getFirebase();
     try {
         await deleteDoc(doc(firestore, 'devices', id));
         revalidatePath('/management/devices');

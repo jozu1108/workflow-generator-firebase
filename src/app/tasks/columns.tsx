@@ -28,7 +28,7 @@ function getPriorityColor(priority: Task['priority']) {
     }
 }
 
-export const columns: ColumnDef<Task>[] = [
+export const columns = (): ColumnDef<Task>[] => [
   {
     accessorKey: 'workflowName',
     header: ({ column }) => (

@@ -596,7 +596,7 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, onStepChange,
   
   return (
     <div className="h-full flex flex-col bg-background">
-      <div className="flex-1 overflow-y-auto p-4">
+      <div className="flex-1 overflow-y-auto p-6">
         {renderStepContent(currentStep)}
       </div>
       {footerWidget ? (

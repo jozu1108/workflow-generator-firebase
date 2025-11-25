@@ -28,7 +28,7 @@ export function IconPicker({ value, onChange, onIconUpload, uploadInputId }: Ico
   const renderIcon = (iconName?: string) => {
       if (!iconName) return <ImageIcon className="mx-auto h-6 w-6 text-muted-foreground" />;
       if (iconName.startsWith("data:") || iconName.startsWith("http")) {
-          return <img src={iconName} alt="icon" className="h-16 w-16 object-contain rounded-md p-1" />;
+          return <img src={iconName} alt="icon" className="h-12 w-12 object-contain rounded-md" />;
       }
       const IconComponent = LucideIcons[iconName as keyof typeof LucideIcons];
       if (IconComponent) {

@@ -3,23 +3,23 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { deleteWorkflow } from '@/lib/workflow-storage';
 import { Header } from '@/components/common/Header';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { MoreVertical, Edit, Trash2, Copy, FilePlus, Play, Loader2 } from 'lucide-react';
+import * as LucideIcons from 'lucide-react';
 import type { Workflow } from '@/lib/definitions';
-import { v4 as uuidv4 } from 'uuid';
 import { WorkflowTemplates } from '@/components/workflow/workflow-templates';
 import { addDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { useToast } from '@/hooks/use-toast';
-import { collection } from 'firebase/firestore';
+import { collection, query, orderBy } from 'firebase/firestore';
 
 
 export default function WorkflowsPage() {
@@ -29,7 +29,7 @@ export default function WorkflowsPage() {
     const [showNewWorkflowDialog, setShowNewWorkflowDialog] = useState(false);
     const [workflowToDelete, setWorkflowToDelete] = useState<Workflow | null>(null);
     
-    const workflowsQuery = useMemoFirebase(() => firestore ? collection(firestore, 'workflows') : null, [firestore]);
+    const workflowsQuery = useMemoFirebase(() => firestore ? query(collection(firestore, 'workflows'), orderBy('name')) : null, [firestore]);
     const { data: workflows, isLoading } = useCollection<Workflow>(workflowsQuery);
 
     const handleCreateWorkflow = async (template?: Workflow) => {
@@ -80,6 +80,19 @@ export default function WorkflowsPage() {
         toast({ title: "Workflow Duplicated" });
     }
 
+    const renderIcon = (iconName?: string) => {
+        if (!iconName) return <span className="text-3xl">📝</span>;
+        if (iconName.startsWith("data:") || iconName.startsWith("http")) {
+            return <Image src={iconName} alt="workflow icon" width={32} height={32} className="h-8 w-8 object-contain" />;
+        }
+        const IconComponent = LucideIcons[iconName as keyof typeof LucideIcons];
+        if (IconComponent) {
+            return <IconComponent className="h-8 w-8" />;
+        }
+        return <span className="text-3xl">{iconName}</span>;
+    };
+
+
     return (
         <div className="flex flex-col h-full">
             <Header title={'Workflows'} description={'Execute workflows, or create and design new ones.'}>
@@ -101,7 +114,9 @@ export default function WorkflowsPage() {
                                 <Card key={workflow.id}>
                                     <CardHeader className="flex flex-row items-start justify-between gap-4">
                                         <div className="flex items-center gap-4">
-                                            <div className="text-3xl">{workflow.icon}</div>
+                                            <div className="text-3xl h-8 w-8 flex items-center justify-center">
+                                                {renderIcon(workflow.icon)}
+                                            </div>
                                             <div>
                                                 <CardTitle>{workflow.name}</CardTitle>
                                                 <CardDescription>{workflow.steps.length} {'steps'}</CardDescription>

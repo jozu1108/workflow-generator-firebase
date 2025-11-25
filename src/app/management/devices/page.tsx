@@ -10,10 +10,8 @@ import { DataTable } from "./data-table";
 import { columns } from "./columns";
 import type { Device } from "@/lib/definitions";
 import { DeviceDialog } from './DeviceDialog';
-import { useI18n } from '@/i18n/client';
 
 export default function DevicesPage() {
-  const t = useI18n();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [selectedDevice, setSelectedDevice] = useState<Device | null>(null);
   const firestore = useFirestore();
@@ -37,18 +35,18 @@ export default function DevicesPage() {
   return (
     <div className="flex flex-col h-full">
       <Header
-        title={t('nav.devices')}
-        description={t('management.devices.description')}
+        title={'Devices'}
+        description={'Manage all physical and logical devices in your warehouses.'}
       >
         <Button onClick={handleAddDevice} className="ml-auto">
           <Plus className="mr-2 h-4 w-4" />
-          {t('management.devices.add_button')}
+          {'Add Device'}
         </Button>
       </Header>
       <main className="flex-1 p-4 md:p-6">
         <div className="max-w-7xl mx-auto">
           <DataTable 
-            columns={columns(handleEditDevice, t)} 
+            columns={columns(handleEditDevice)} 
             data={devices || []}
             isLoading={isLoading} 
           />
@@ -58,7 +56,7 @@ export default function DevicesPage() {
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         device={selectedDevice}
-        t={t}
+        t={(key: string) => key}
       />
     </div>
   );

@@ -10,10 +10,9 @@ import { BranchDialog } from "./BranchDialog";
 import { DataTable } from "./data-table";
 import { columns } from "./columns";
 import type { Branch } from "@/lib/definitions";
-import { useI18n } from '@/i18n/client';
+
 
 export default function BranchesPage() {
-  const t = useI18n();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [selectedBranch, setSelectedBranch] = useState<Branch | null>(null);
   const firestore = useFirestore();
@@ -44,18 +43,18 @@ export default function BranchesPage() {
   return (
     <div className="flex flex-col h-full">
       <Header
-        title={t('nav.branches')}
-        description={t('management.branches.description')}
+        title={'Branches'}
+        description={'Manage your organization\'s regional branches.'}
       >
         <Button onClick={handleAddBranch} className="ml-auto">
           <Plus className="mr-2 h-4 w-4" />
-          {t('management.branches.add_button')}
+          {'Add Branch'}
         </Button>
       </Header>
       <main className="flex-1 p-4 md:p-6">
         <div className="max-w-7xl mx-auto">
           <DataTable 
-            columns={columns(handleEditBranch, t)} 
+            columns={columns(handleEditBranch)} 
             data={branches || []}
             isLoading={isLoading} 
           />
@@ -65,7 +64,6 @@ export default function BranchesPage() {
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         branch={selectedBranch}
-        t={t}
       />
     </div>
   );

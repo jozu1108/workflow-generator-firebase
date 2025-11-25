@@ -10,10 +10,9 @@ import { WarehouseDialog } from "./WarehouseDialog";
 import { DataTable } from "./data-table";
 import { columns } from "./columns";
 import type { Warehouse } from "@/lib/definitions";
-import { useI18n } from '@/i18n/client';
+
 
 export default function WarehousesPage() {
-  const t = useI18n();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [selectedWarehouse, setSelectedWarehouse] = useState<Warehouse | null>(null);
   const firestore = useFirestore();
@@ -44,18 +43,18 @@ export default function WarehousesPage() {
   return (
     <div className="flex flex-col h-full">
       <Header
-        title={t('nav.warehouses')}
-        description={t('management.warehouses.description')}
+        title={'Warehouses'}
+        description={'Manage your warehouse sites.'}
       >
         <Button onClick={handleAddWarehouse} className="ml-auto">
           <Plus className="mr-2 h-4 w-4" />
-          {t('management.warehouses.add_button')}
+          {'Add Warehouse'}
         </Button>
       </Header>
       <main className="flex-1 p-4 md:p-6">
         <div className="max-w-7xl mx-auto">
           <DataTable 
-            columns={columns(handleEditWarehouse, t)} 
+            columns={columns(handleEditWarehouse)} 
             data={warehouses || []}
             isLoading={isLoading} 
           />
@@ -65,7 +64,7 @@ export default function WarehousesPage() {
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         warehouse={selectedWarehouse}
-        t={t}
+        t={(key: string) => key}
       />
     </div>
   );

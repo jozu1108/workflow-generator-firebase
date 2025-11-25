@@ -1,4 +1,3 @@
-
 'use client';
 
 import { Header } from "@/components/common/Header";
@@ -24,12 +23,12 @@ export default function DashboardPage() {
       icon: <FolderCog className="size-6 text-primary" />,
       buttonText: 'Go to Workflows',
     },
-    {
-      title: 'Workflow Designer',
-      description: 'Create custom warehouse workflows with a drag-and-drop interface.',
-      href: "/workflows/designer",
+     {
+      title: 'Management',
+      description: 'Configure organizations, users, devices, and other core entities.',
+      href: "/management/organizations",
       icon: <PencilRuler className="size-6 text-primary" />,
-      buttonText: 'Go to Designer',
+      buttonText: 'Go to Management',
     },
   ];
 

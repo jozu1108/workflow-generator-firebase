@@ -1,10 +1,9 @@
-
 'use client';
 
-import React, { useMemo, type ReactNode } from 'react';
+import React, { useMemo, type ReactNode, useState, useEffect } from 'react';
 import { FirebaseProvider } from '@/firebase/provider';
 import { initializeApp, getApps, getApp, type FirebaseApp } from 'firebase/app';
-import { getAuth, signInAnonymously } from 'firebase/auth';
+import { getAuth, onAuthStateChanged, signInAnonymously } from 'firebase/auth';
 import { getFirestore } from 'firebase/firestore';
 import { getStorage } from 'firebase/storage';
 import { firebaseConfig } from '@/firebase/config';
@@ -20,13 +19,6 @@ function getFirebaseServices() {
   }
   const app = getApp();
   const auth = getAuth(app);
-  
-  // Ensure we have a user session, even if anonymous
-  if (!auth.currentUser) {
-    signInAnonymously(auth).catch(error => {
-      console.error("Anonymous sign-in failed on initialization:", error);
-    });
-  }
 
   return {
     firebaseApp: app,
@@ -36,10 +28,37 @@ function getFirebaseServices() {
   };
 }
 
+
 export function FirebaseClientProvider({ children }: FirebaseClientProviderProps) {
-  // Initialize Firebase on the client side, once per component mount.
-  // This is now the ONLY place where initialization logic resides for the client.
+  // Memoize the services so they are initialized only once.
   const firebaseServices = useMemo(() => getFirebaseServices(), []);
+  const [isAuthReady, setIsAuthReady] = useState(false);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(firebaseServices.auth, (user) => {
+      if (user) {
+        // User is authenticated (even if anonymous), it's safe to render the app.
+        setIsAuthReady(true);
+        unsubscribe(); // We only need this for the initial check.
+      } else {
+        // No user, attempt to sign in anonymously. onAuthStateChanged will fire again.
+        signInAnonymously(firebaseServices.auth).catch(error => {
+          console.error("Anonymous sign-in failed during provider setup:", error);
+          // If sign-in fails, we might still want to proceed, but with auth being unready.
+          // Or show a dedicated error UI. For now, we'll let it hang on the loader.
+        });
+      }
+    });
+
+    return () => unsubscribe(); // Cleanup on unmount
+  }, [firebaseServices.auth]);
+
+  // Do not render children until authentication state is confirmed.
+  // This prevents any child component from trying to use hooks like useCollection
+  // before a valid user session (even anonymous) is established.
+  if (!isAuthReady) {
+    return null; // Or a full-page loader
+  }
 
   return (
     <FirebaseProvider

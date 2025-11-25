@@ -22,8 +22,19 @@ export function WorkflowSettingsPanel({ workflow, onUpdate }: WorkflowSettingsPa
   const handleWorkflowIconUpload = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
+      // Create a local preview URL
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const localUrl = reader.result as string;
+        // Immediately update the UI with the local preview
+        onUpdate({ icon: localUrl });
+      };
+      reader.readAsDataURL(file);
+
+      // Then, upload the image in the background
       try {
         const downloadURL = await uploadImage(file, 'workflow-icons');
+        // Once uploaded, update with the permanent URL
         onUpdate({ icon: downloadURL });
          toast({
           title: "Icon Uploaded",
@@ -36,9 +47,11 @@ export function WorkflowSettingsPanel({ workflow, onUpdate }: WorkflowSettingsPa
           title: 'Icon Upload Failed',
           description: error instanceof Error ? error.message : 'Could not upload the icon.',
         });
+        // Optional: revert to the old icon if upload fails
+        onUpdate({ icon: workflow.icon });
       }
     }
-  }, [onUpdate, toast]);
+  }, [onUpdate, toast, workflow.icon]);
 
   return (
     <div className="border-r border-border/40 bg-card/20 backdrop-blur-sm overflow-y-auto">

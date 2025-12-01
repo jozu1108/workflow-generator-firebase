@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -11,14 +12,13 @@ import { DataTable } from "./data-table";
 import { columns } from "./columns";
 import type { Warehouse } from "@/lib/definitions";
 
-
 export default function WarehousesPage() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [selectedWarehouse, setSelectedWarehouse] = useState<Warehouse | null>(null);
   const firestore = useFirestore();
 
   const warehousesQuery = useMemoFirebase(
-    () => (firestore ? query(collection(firestore, 'warehouses'), orderBy('name')) : null),
+    () => query(collection(firestore!, 'warehouses'), orderBy('name')),
     [firestore]
   );
   const { data: warehouses, isLoading } = useCollection<Warehouse>(warehousesQuery);
@@ -64,7 +64,6 @@ export default function WarehousesPage() {
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         warehouse={selectedWarehouse}
-        t={(key: string) => key}
       />
     </div>
   );

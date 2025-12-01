@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect } from 'react';
@@ -23,7 +24,6 @@ interface OrganizationDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   organization: Organization | null;
-  t: (key: string) => string;
 }
 
 const formSchema = z.object({
@@ -35,7 +35,7 @@ const formSchema = z.object({
   billingEmail: z.string().email({ message: 'Invalid email address.' }).optional().or(z.literal('')),
 });
 
-export function OrganizationDialog({ open, onOpenChange, organization, t }: OrganizationDialogProps) {
+export function OrganizationDialog({ open, onOpenChange, organization }: OrganizationDialogProps) {
   const { toast } = useToast();
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -77,15 +77,15 @@ export function OrganizationDialog({ open, onOpenChange, organization, t }: Orga
     const result = await saveOrganization(values);
     if (result.success) {
       toast({
-        title: organization ? t('management.organizations.toast_update_success_title') : t('management.organizations.toast_create_success_title'),
-        description: t('management.organizations.toast_success_description', { name: values.name }),
+        title: organization ? 'Organization Updated' : 'Organization Created',
+        description: `Organization "${values.name}" has been saved.`,
       });
       onOpenChange(false);
     } else {
       toast({
         variant: 'destructive',
         title: 'Error',
-        description: result.error || t('management.organizations.toast_error_description'),
+        description: result.error || 'Failed to save organization.',
       });
     }
   };
@@ -94,9 +94,9 @@ export function OrganizationDialog({ open, onOpenChange, organization, t }: Orga
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{organization ? t('management.organizations.edit_dialog_title') : t('management.organizations.add_dialog_title')}</DialogTitle>
+          <DialogTitle>{organization ? 'Edit Organization' : 'Add New Organization'}</DialogTitle>
           <DialogDescription>
-            {organization ? t('management.organizations.edit_dialog_description') : t('management.organizations.add_dialog_description')}
+            {organization ? 'Update the details for this organization.' : 'Add a new customer organization.'}
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -106,7 +106,7 @@ export function OrganizationDialog({ open, onOpenChange, organization, t }: Orga
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{t('management.organizations.name_label')}</FormLabel>
+                  <FormLabel>Organization Name</FormLabel>
                   <FormControl>
                     <Input placeholder="e.g., LogiCore Dynamics" {...field} />
                   </FormControl>
@@ -119,7 +119,7 @@ export function OrganizationDialog({ open, onOpenChange, organization, t }: Orga
               name="taxId"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{t('management.organizations.tax_id_label')}</FormLabel>
+                  <FormLabel>Tax ID</FormLabel>
                   <FormControl>
                     <Input placeholder="Enter Tax ID" {...field} value={field.value || ''} />
                   </FormControl>
@@ -129,9 +129,9 @@ export function OrganizationDialog({ open, onOpenChange, organization, t }: Orga
             />
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-                {t('common.cancel')}
+                Cancel
               </Button>
-              <Button type="submit">{t('common.save')}</Button>
+              <Button type="submit">Save</Button>
             </DialogFooter>
           </form>
         </Form>

@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -64,7 +65,6 @@ export default function MilestonesPage() {
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         milestone={selectedMilestone}
-        t={(key: string) => key}
       />
     </div>
   );

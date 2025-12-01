@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -57,7 +58,6 @@ export default function UsersPage() {
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         user={selectedUser}
-        t={(key: string) => key}
       />
     </div>
   );

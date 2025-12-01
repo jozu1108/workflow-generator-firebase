@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -56,7 +57,6 @@ export default function DevicesPage() {
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         device={selectedDevice}
-        t={(key: string) => key}
       />
     </div>
   );

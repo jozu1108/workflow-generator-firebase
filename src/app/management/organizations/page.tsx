@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -64,7 +65,6 @@ export default function OrganizationsPage() {
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         organization={selectedOrg}
-        t={(key: string) => key}
       />
     </div>
   );

@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useMemo } from 'react';
@@ -21,26 +22,33 @@ export default function TasksPage() {
     const [searchTerm, setSearchTerm] = useState('');
 
     const tasksQuery = useMemoFirebase(() => {
-        // Guard against running query before services are ready
-        if (!firestore || isUserLoading) return null;
-        
+        if (!firestore || isUserLoading) {
+            return null;
+        }
+
         let q: Query = collectionGroup(firestore, 'tasks');
 
-        // This is the critical filter for security rules.
-        // It should only apply if we have a user and the filter is 'mine'.
+        // Security Rule Filter: Always apply this filter unless 'all' is explicitly selected.
+        // This is the key to satisfying the Firestore security rules for collection group queries.
         if (assigneeFilter === 'mine' && user) {
-             q = query(q, where('assignedTo', '==', user.uid));
+            q = query(q, where('assignedTo', '==', user.uid));
+        } else if (assigneeFilter === 'mine' && !user) {
+            // If the filter is 'mine' but the user is not yet available, we must not proceed.
+            return null;
         }
+        // If assigneeFilter is 'all', we proceed without the user-specific 'where' clause,
+        // which assumes your security rules allow such a query (e.g., for admins).
+        // If they don't, this part of the UI would need to be restricted to admin users.
 
         if (statusFilter !== 'all') {
             q = query(q, where('status', '==', statusFilter));
         }
-
-        // We can still order by createdAt after the where clauses
+        
         q = query(q, orderBy('createdAt', 'desc'));
         
         return q;
     }, [firestore, statusFilter, assigneeFilter, user, isUserLoading]);
+
 
     const { data: tasks, isLoading } = useCollection<Task>(tasksQuery);
     

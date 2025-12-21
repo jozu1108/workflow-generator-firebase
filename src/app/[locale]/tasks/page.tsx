@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useMemo } from 'react';
@@ -16,17 +15,19 @@ import { User, Users } from 'lucide-react';
 
 export default function TasksPage() {
     const firestore = useFirestore();
-    const { user } = useUser();
+    const { user, isUserLoading } = useUser();
     const [statusFilter, setStatusFilter] = useState('in-progress');
     const [assigneeFilter, setAssigneeFilter] = useState<'mine' | 'all'>('mine');
     const [searchTerm, setSearchTerm] = useState('');
 
     const tasksQuery = useMemoFirebase(() => {
-        if (!firestore) return null;
+        // Guard against running query before services are ready
+        if (!firestore || isUserLoading) return null;
         
         let q: Query = collectionGroup(firestore, 'tasks');
 
-        // This is the critical filter for security rules
+        // This is the critical filter for security rules.
+        // It should only apply if we have a user and the filter is 'mine'.
         if (assigneeFilter === 'mine' && user) {
              q = query(q, where('assignedTo', '==', user.uid));
         }
@@ -39,7 +40,7 @@ export default function TasksPage() {
         q = query(q, orderBy('createdAt', 'desc'));
         
         return q;
-    }, [firestore, statusFilter, assigneeFilter, user]);
+    }, [firestore, statusFilter, assigneeFilter, user, isUserLoading]);
 
     const { data: tasks, isLoading } = useCollection<Task>(tasksQuery);
     
@@ -53,6 +54,8 @@ export default function TasksPage() {
         );
     }, [tasks, searchTerm]);
     
+    // Combine local loading state with user loading state
+    const combinedIsLoading = isLoading || isUserLoading;
 
     return (
         <div className="flex flex-col h-full">
@@ -101,7 +104,7 @@ export default function TasksPage() {
                 <DataTable 
                     columns={columns()} 
                     data={filteredTasks}
-                    isLoading={isLoading} 
+                    isLoading={combinedIsLoading} 
                 />
             </main>
         </div>

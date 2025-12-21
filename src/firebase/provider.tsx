@@ -195,7 +195,10 @@ export function useMemoFirebase<T>(factory: () => T, deps: DependencyList): T {
 }
 
 /** Hook specifically for accessing the authenticated user's state. */
-export const useUser = () => {
-  const { user, isUserLoading } = useContext(FirebaseContext)!;
-  return { user, isUserLoading };
+export const useUser = (): { user: User | null; isUserLoading: boolean } => {
+  const context = useContext(FirebaseContext);
+  if (context === undefined) {
+    throw new Error('useUser must be used within a FirebaseProvider.');
+  }
+  return { user: context.user, isUserLoading: context.isUserLoading };
 };

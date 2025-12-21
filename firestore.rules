@@ -7,6 +7,10 @@ service cloud.firestore {
     function isSignedIn() {
       return request.auth != null;
     }
+    
+    function isOwner(userId) {
+      return request.auth.uid == userId;
+    }
 
     // Workflows: Global read for authenticated users, write is restricted (for now).
     match /workflows/{workflowId} {
@@ -111,7 +115,9 @@ service cloud.firestore {
     
     // === Collection Group Rules ===
     match /{path=**}/tasks/{taskId} {
-        allow read, write: if isSignedIn();
+        // Only allow a user to query for tasks that are assigned to them.
+        allow read: if isSignedIn() && resource.data.assignedTo == request.auth.uid;
+        allow write: if isSignedIn();
     }
   }
 }

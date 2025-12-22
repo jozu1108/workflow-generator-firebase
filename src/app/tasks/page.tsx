@@ -16,30 +16,33 @@ import { User, Users } from 'lucide-react';
 
 export default function TasksPage() {
     const firestore = useFirestore();
-    const { user } = useUser();
+    const { user, isUserLoading } = useUser();
     const [statusFilter, setStatusFilter] = useState('in-progress');
     const [assigneeFilter, setAssigneeFilter] = useState<'mine' | 'all'>('mine');
     const [searchTerm, setSearchTerm] = useState('');
 
     const tasksQuery = useMemoFirebase(() => {
-        if (!firestore) return null;
-        
-        let q: Query = collectionGroup(firestore, 'tasks');
-
-        // This is the critical filter for security rules
-        if (assigneeFilter === 'mine' && user) {
-             q = query(q, where('assignedTo', '==', user.uid));
+        if (!firestore || isUserLoading) {
+            return null;
         }
 
+        let q: Query = collectionGroup(firestore, 'tasks');
+
+        if (assigneeFilter === 'mine' && user) {
+            q = query(q, where('assignedTo', '==', user.uid));
+        } else if (assigneeFilter === 'mine' && !user) {
+            return null;
+        }
+       
         if (statusFilter !== 'all') {
             q = query(q, where('status', '==', statusFilter));
         }
-
-        // We can still order by createdAt after the where clauses
+        
         q = query(q, orderBy('createdAt', 'desc'));
         
         return q;
-    }, [firestore, statusFilter, assigneeFilter, user]);
+    }, [firestore, statusFilter, assigneeFilter, user, isUserLoading]);
+
 
     const { data: tasks, isLoading } = useCollection<Task>(tasksQuery);
     
@@ -53,6 +56,7 @@ export default function TasksPage() {
         );
     }, [tasks, searchTerm]);
     
+    const combinedIsLoading = isLoading || isUserLoading;
 
     return (
         <div className="flex flex-col h-full">
@@ -101,7 +105,7 @@ export default function TasksPage() {
                 <DataTable 
                     columns={columns()} 
                     data={filteredTasks}
-                    isLoading={isLoading} 
+                    isLoading={combinedIsLoading} 
                 />
             </main>
         </div>

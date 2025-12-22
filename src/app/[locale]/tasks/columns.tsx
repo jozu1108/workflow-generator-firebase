@@ -1,115 +1,112 @@
-
 'use client';
 
-import { ColumnDef } from '@tanstack/react-table';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { ArrowUpDown, Eye } from 'lucide-react';
+import { useState, useMemo } from 'react';
+import { useCollection, useFirestore, useMemoFirebase, useUser } from '@/firebase';
+import { collectionGroup, query, orderBy, where, Query } from 'firebase/firestore';
+import { Header } from "@/components/common/Header";
+import { DataTable } from "./data-table";
+import { columns } from "./columns";
+import { Input } from "@/components/ui/input";
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Search } from 'lucide-react';
 import type { Task } from '@/lib/definitions';
-import { UserDisplay } from '@/components/common/UserDisplay';
-import Link from 'next/link';
-import { format } from 'date-fns';
+import { Button } from '@/components/ui/button';
+import { User, Users } from 'lucide-react';
 
-function getStatusColor(status: Task['status']) {
-    switch (status) {
-        case 'completed': return 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400';
-        case 'in-progress': return 'bg-blue-500/10 text-blue-700 dark:text-blue-400';
-        case 'denied':
-        case 'cancelled': return 'bg-red-500/10 text-red-700 dark:text-red-400';
-        default: return 'bg-amber-500/10 text-amber-700 dark:text-amber-400';
-    }
-}
+export default function TasksPage() {
+    const firestore = useFirestore();
+    const { user, isUserLoading } = useUser();
+    const [statusFilter, setStatusFilter] = useState('in-progress');
+    const [assigneeFilter, setAssigneeFilter] = useState<'mine' | 'all'>('mine');
+    const [searchTerm, setSearchTerm] = useState('');
 
-function getPriorityColor(priority: Task['priority']) {
-    switch (priority) {
-        case 'urgent': return 'bg-red-500/10 text-red-700 dark:text-red-400 border-red-500/20';
-        case 'high': return 'bg-orange-500/10 text-orange-700 dark:text-orange-400 border-orange-500/20';
-        case 'medium': return 'bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-500/20';
-        default: return 'bg-slate-500/10 text-slate-700 dark:text-slate-400 border-slate-500/20';
-    }
-}
+    const tasksQuery = useMemoFirebase(() => {
+        if (!firestore || isUserLoading) {
+            return null;
+        }
 
-export const columns = (): ColumnDef<Task>[] => [
-  {
-    accessorKey: 'workflowName',
-    header: ({ column }) => (
-      <Button
-        variant="ghost"
-        onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-      >
-        {'Workflow'}
-        <ArrowUpDown className="ml-2 h-4 w-4" />
-      </Button>
-    ),
-    cell: ({ row }) => (
-        <div>
-            <div className="font-medium">{row.original.workflowName}</div>
-            <div className="text-xs text-muted-foreground font-mono">{row.original.id}</div>
-        </div>
-    )
-  },
-  {
-    accessorKey: 'proNumber',
-    header: 'PRO #',
-    cell: ({ row }) => {
-        const proNumber = row.original.data?.steps?.['proNumber'] || row.original.data?.['proNumber'];
-        return proNumber ? <span className="font-mono">{String(proNumber)}</span> : <span className="text-muted-foreground">N/A</span>;
-    },
-  },
-  {
-    accessorKey: 'status',
-    header: 'Status',
-    cell: ({ row }) => (
-        <Badge className={getStatusColor(row.original.status)}>{row.original.status}</Badge>
-    ),
-    filterFn: (row, id, value) => {
-        return value.includes(row.getValue(id));
-    }
-  },
-  {
-    accessorKey: 'priority',
-    header: 'Priority',
-    cell: ({ row }) => (
-        <Badge variant="outline" className={getPriorityColor(row.original.priority)}>{row.original.priority}</Badge>
-    ),
-  },
-  {
-    accessorKey: 'assignedTo',
-    header: 'Assigned To',
-    cell: ({ row }) => (
-        row.original.assignedTo ? <UserDisplay userId={row.original.assignedTo} /> : <span className="text-muted-foreground">{'Unassigned'}</span>
-    ),
-  },
-  {
-    accessorKey: 'createdAt',
-    header: ({ column }) => (
-        <Button
-          variant="ghost"
-          onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-        >
-          {'Created At'}
-          <ArrowUpDown className="ml-2 h-4 w-4" />
-        </Button>
-      ),
-    cell: ({ row }) => {
-        const date = new Date(row.original.createdAt);
-        return <div>{format(date, "PPP p")}</div>;
-    },
-  },
-  {
-    id: 'actions',
-    cell: ({ row }) => {
-        const task = row.original;
-        const taskPath = encodeURIComponent(`organizations/${task.orgId}/branches/${task.branchId}/warehouses/${task.warehouseId}/tasks/${task.id}`);
+        let q: Query = collectionGroup(firestore, 'tasks');
+
+        if (assigneeFilter === 'mine' && user) {
+            q = query(q, where('assignedTo', '==', user.uid));
+        } else if (assigneeFilter === 'mine' && !user) {
+            return null;
+        }
+       
+        if (statusFilter !== 'all') {
+            q = query(q, where('status', '==', statusFilter));
+        }
         
-        return (
-          <Button asChild variant="outline" size="icon">
-             <Link href={`/tasks/${taskPath}`}>
-                <Eye className="h-4 w-4" />
-                <span className="sr-only">{'View Task'}</span>
-             </Link>
-          </Button>
+        q = query(q, orderBy('createdAt', 'desc'));
+        
+        return q;
+    }, [firestore, statusFilter, assigneeFilter, user, isUserLoading]);
+
+
+    const { data: tasks, isLoading } = useCollection<Task>(tasksQuery);
+    
+    const filteredTasks = useMemo(() => {
+        if (!tasks) return [];
+        if (!searchTerm) return tasks;
+        return tasks.filter(task => 
+            task.workflowName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            task.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            (task.assignedTo && typeof task.assignedTo === 'string' && task.assignedTo.toLowerCase().includes(searchTerm.toLowerCase()))
         );
-    },
-  },
-];
+    }, [tasks, searchTerm]);
+    
+    const combinedIsLoading = isLoading || isUserLoading;
+
+    return (
+        <div className="flex flex-col h-full">
+            <Header
+                title={'Tasks'}
+                description={'View and manage all ongoing and completed tasks.'}
+            >
+                <div className="ml-auto flex items-center gap-2">
+                    <Button 
+                        variant={assigneeFilter === 'mine' ? 'default' : 'outline'}
+                        onClick={() => setAssigneeFilter('mine')}
+                    >
+                        <User className="mr-2 h-4 w-4"/>
+                        My Tasks
+                    </Button>
+                    <Button 
+                        variant={assigneeFilter === 'all' ? 'default' : 'outline'}
+                        onClick={() => setAssigneeFilter('all')}
+                    >
+                        <Users className="mr-2 h-4 w-4"/>
+                        All Tasks
+                    </Button>
+                </div>
+            </Header>
+            <main className="flex-1 p-4 md:p-6 space-y-4">
+                 <div className="flex items-center justify-between gap-4">
+                    <div className="relative flex-1">
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                        <Input
+                            placeholder={'Search by workflow, ID, or assignee...'}
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                            className="pl-9"
+                        />
+                    </div>
+                    <Tabs value={statusFilter} onValueChange={setStatusFilter} className="w-auto">
+                        <TabsList>
+                            <TabsTrigger value="all">{'All'}</TabsTrigger>
+                            <TabsTrigger value="pending">{'Pending'}</TabsTrigger>
+                            <TabsTrigger value="in-progress">{'In Progress'}</TabsTrigger>
+                            <TabsTrigger value="completed">{'Completed'}</TabsTrigger>
+                            <TabsTrigger value="denied">{'Denied'}</TabsTrigger>
+                        </TabsList>
+                    </Tabs>
+                </div>
+                <DataTable 
+                    columns={columns()} 
+                    data={filteredTasks}
+                    isLoading={combinedIsLoading} 
+                />
+            </main>
+        </div>
+    );
+}

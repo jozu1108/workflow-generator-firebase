@@ -1,0 +1,66 @@
+
+
+'use client';
+
+import { useState } from 'react';
+import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
+import { collection, query, orderBy } from 'firebase/firestore';
+import { Header } from "@/components/common/Header";
+import { Button } from "@/components/ui/button";
+import { Plus } from "lucide-react";
+import { UserDialog } from "./UserDialog";
+import { DataTable } from "./data-table";
+import { columns } from "./columns";
+import type { UserProfile } from "@/lib/definitions";
+
+
+export default function UsersPage() {
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [selectedUser, setSelectedUser] = useState<UserProfile | null>(null);
+  const firestore = useFirestore();
+
+  const usersQuery = useMemoFirebase(
+    () => query(collection(firestore!, 'users'), orderBy('full_name')),
+    [firestore]
+  );
+  const { data: users, isLoading } = useCollection<UserProfile>(usersQuery);
+
+  const handleAddUser = () => {
+    setSelectedUser(null);
+    setDialogOpen(true);
+  };
+
+  const handleEditUser = (user: UserProfile) => {
+    setSelectedUser(user);
+    setDialogOpen(true);
+  };
+
+  return (
+    <div className="flex flex-col h-full">
+      <Header
+        title={'Users'}
+        description={'Manage users and their roles within your organization.'}
+      >
+        <Button onClick={handleAddUser} className="ml-auto">
+          <Plus className="mr-2 h-4 w-4" />
+          {'Add User'}
+        </Button>
+      </Header>
+      <main className="flex-1 p-4 md:p-6">
+        <div className="max-w-7xl mx-auto">
+          <DataTable 
+            columns={columns(handleEditUser)} 
+            data={users || []}
+            isLoading={isLoading} 
+          />
+        </div>
+      </main>
+       <UserDialog
+        open={dialogOpen}
+        onOpenChange={setDialogOpen}
+        user={selectedUser}
+      />
+    </div>
+  );
+}
+

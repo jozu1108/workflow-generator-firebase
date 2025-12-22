@@ -1,4 +1,3 @@
-'use client';
 
 import { Header } from "@/components/common/Header";
 import { DeliveryOrderCaptureWidget } from "@/components/widgets/DeliveryOrderCaptureWidget";

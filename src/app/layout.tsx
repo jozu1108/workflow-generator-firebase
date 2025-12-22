@@ -1,3 +1,4 @@
+
 import type { Metadata } from 'next';
 import { ThemeProvider } from '@/components/theme-provider';
 import { Toaster } from '@/components/ui/toaster';
@@ -5,17 +6,10 @@ import { cn } from '@/lib/utils';
 import './globals.css';
 import {
   SidebarProvider,
-  Sidebar,
-  SidebarHeader,
-  SidebarContent,
-  SidebarInset,
-  SidebarFooter,
 } from '@/components/ui/sidebar';
-import { LogiFlowIcon } from '@/components/common/Icons';
-import { Nav } from '@/components/nav';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
-import { UserProfile } from '@/components/common/UserProfile';
 import { ReactNode } from 'react';
+import AppLayout from './[locale]/layout';
 
 export const metadata: Metadata = {
   title: 'CargoMessenger.AI',
@@ -44,23 +38,9 @@ export default function RootLayout({
         >
           <FirebaseClientProvider>
             <SidebarProvider>
-              <Sidebar collapsible="icon" side="left" variant="sidebar">
-                <SidebarHeader className="items-center justify-center p-4">
-                  <div className="flex items-center gap-2">
-                    <LogiFlowIcon className="size-8 text-sidebar-primary" />
-                    <span className="text-lg font-semibold text-sidebar-foreground group-data-[collapsible=icon]:hidden">
-                      CargoMessenger.AI
-                    </span>
-                  </div>
-                </SidebarHeader>
-                <SidebarContent>
-                  <Nav />
-                </SidebarContent>
-                <SidebarFooter>
-                  <UserProfile />
-                </SidebarFooter>
-              </Sidebar>
-              <SidebarInset>{children}</SidebarInset>
+              <AppLayout>
+                {children}
+              </AppLayout>
             </SidebarProvider>
           </FirebaseClientProvider>
           <Toaster />

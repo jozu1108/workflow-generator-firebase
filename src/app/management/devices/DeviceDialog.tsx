@@ -176,3 +176,4 @@ export function DeviceDialog({ open, onOpenChange, device }: DeviceDialogProps) 
     </Dialog>
   );
 }
+

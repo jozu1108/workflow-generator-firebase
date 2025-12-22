@@ -11,8 +11,6 @@ import { Input } from "@/components/ui/input";
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Search } from 'lucide-react';
 import type { Task } from '@/lib/definitions';
-import { Button } from '@/components/ui/button';
-import { User } from 'lucide-react';
 
 export default function TasksPage() {
     const firestore = useFirestore();
@@ -21,13 +19,12 @@ export default function TasksPage() {
     const [searchTerm, setSearchTerm] = useState('');
 
     const tasksQuery = useMemoFirebase(() => {
-        if (!firestore || !user) {
+        if (!firestore || isUserLoading || !user) {
             return null;
         }
 
         let q: Query = collectionGroup(firestore, 'tasks');
 
-        // Always filter by the current user's ID to comply with security rules.
         q = query(q, where('assignedTo', '==', user.uid));
        
         if (statusFilter !== 'all') {
@@ -37,7 +34,7 @@ export default function TasksPage() {
         q = query(q, orderBy('createdAt', 'desc'));
         
         return q;
-    }, [firestore, statusFilter, user]);
+    }, [firestore, statusFilter, user, isUserLoading]);
 
 
     const { data: tasks, isLoading } = useCollection<Task>(tasksQuery);
@@ -52,7 +49,6 @@ export default function TasksPage() {
         );
     }, [tasks, searchTerm]);
     
-    // Combine local loading state with user loading state
     const combinedIsLoading = isLoading || isUserLoading;
 
     return (

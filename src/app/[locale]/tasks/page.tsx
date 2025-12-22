@@ -12,34 +12,24 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Search } from 'lucide-react';
 import type { Task } from '@/lib/definitions';
 import { Button } from '@/components/ui/button';
-import { User, Users } from 'lucide-react';
+import { User } from 'lucide-react';
 
 export default function TasksPage() {
     const firestore = useFirestore();
     const { user, isUserLoading } = useUser();
     const [statusFilter, setStatusFilter] = useState('in-progress');
-    const [assigneeFilter, setAssigneeFilter] = useState<'mine' | 'all'>('mine');
     const [searchTerm, setSearchTerm] = useState('');
 
     const tasksQuery = useMemoFirebase(() => {
-        if (!firestore || isUserLoading) {
+        if (!firestore || !user) {
             return null;
         }
 
         let q: Query = collectionGroup(firestore, 'tasks');
 
-        // Security Rule Filter: Always apply this filter unless 'all' is explicitly selected.
-        // This is the key to satisfying the Firestore security rules for collection group queries.
-        if (assigneeFilter === 'mine' && user) {
-            q = query(q, where('assignedTo', '==', user.uid));
-        } else if (assigneeFilter === 'mine' && !user) {
-            // If the filter is 'mine' but the user is not yet available, we must not proceed.
-            return null;
-        }
-        // If assigneeFilter is 'all', we proceed without the user-specific 'where' clause,
-        // which assumes your security rules allow such a query (e.g., for admins).
-        // If they don't, this part of the UI would need to be restricted to admin users.
-
+        // Always filter by the current user's ID to comply with security rules.
+        q = query(q, where('assignedTo', '==', user.uid));
+       
         if (statusFilter !== 'all') {
             q = query(q, where('status', '==', statusFilter));
         }
@@ -47,7 +37,7 @@ export default function TasksPage() {
         q = query(q, orderBy('createdAt', 'desc'));
         
         return q;
-    }, [firestore, statusFilter, assigneeFilter, user, isUserLoading]);
+    }, [firestore, statusFilter, user]);
 
 
     const { data: tasks, isLoading } = useCollection<Task>(tasksQuery);
@@ -68,25 +58,9 @@ export default function TasksPage() {
     return (
         <div className="flex flex-col h-full">
             <Header
-                title={'Tasks'}
-                description={'View and manage all ongoing and completed tasks.'}
+                title={'My Tasks'}
+                description={'View and manage all tasks assigned to you.'}
             >
-                <div className="ml-auto flex items-center gap-2">
-                    <Button 
-                        variant={assigneeFilter === 'mine' ? 'default' : 'outline'}
-                        onClick={() => setAssigneeFilter('mine')}
-                    >
-                        <User className="mr-2 h-4 w-4"/>
-                        My Tasks
-                    </Button>
-                    <Button 
-                        variant={assigneeFilter === 'all' ? 'default' : 'outline'}
-                        onClick={() => setAssigneeFilter('all')}
-                    >
-                        <Users className="mr-2 h-4 w-4"/>
-                        All Tasks
-                    </Button>
-                </div>
             </Header>
             <main className="flex-1 p-4 md:p-6 space-y-4">
                  <div className="flex items-center justify-between gap-4">

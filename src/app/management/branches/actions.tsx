@@ -1,13 +1,10 @@
-
-'use server';
+'use client';
 
 import { z } from 'zod';
-import { revalidatePath } from 'next/cache';
-import { collection, doc, setDoc, deleteDoc } from 'firebase/firestore';
-import { getFirebase } from '@/firebase/client-provider';
+import { collection, doc, setDoc, deleteDoc, Firestore } from 'firebase/firestore';
 import type { Branch } from '@/lib/definitions';
 
-const formSchema = z.object({
+export const formSchema = z.object({
   id: z.string().optional(),
   name: z.string().min(2),
   orgId: z.string().min(1),
@@ -25,9 +22,9 @@ type FormState = {
 }
 
 export async function saveBranch(
+  firestore: Firestore,
   values: z.infer<typeof formSchema>
 ): Promise<FormState> {
-  const { firestore } = getFirebase();
   const branchesCollection = collection(firestore, 'branches');
 
   try {
@@ -46,25 +43,22 @@ export async function saveBranch(
         country: values.country || '',
       }
     };
-    
+
     await setDoc(branchRef, { ...branchData, id: branchId }, { merge: true });
-    revalidatePath('/management/branches');
     return { success: true };
   } catch (e: any) {
     return { error: e.message };
   }
 }
 
-export async function deleteBranch(id: string): Promise<FormState> {
-    if (!id) {
-        return { error: 'Invalid branch ID' };
-    }
-    const { firestore } = getFirebase();
-    try {
-        await deleteDoc(doc(firestore, 'branches', id));
-        revalidatePath('/management/branches');
-        return { success: true };
-    } catch (e: any) {
-        return { error: e.message };
-    }
+export async function deleteBranch(firestore: Firestore, id: string): Promise<FormState> {
+  if (!id) {
+    return { error: 'Invalid branch ID' };
+  }
+  try {
+    await deleteDoc(doc(firestore, 'branches', id));
+    return { success: true };
+  } catch (e: any) {
+    return { error: e.message };
+  }
 }

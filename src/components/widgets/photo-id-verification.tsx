@@ -126,138 +126,116 @@ export function PhotoIDVerification({
     [...govIdTypes, ...nonGovIdTypes].find(t => t.id === value?.idType)?.label || 'Unknown ID';
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <ShieldCheck className="h-6 w-6 text-primary" />
-          <span>Photo ID Verification</span>
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-6">
-        {!value?.idType ? (
-          <Sheet open={isSelectorOpen} onOpenChange={setIsSelectorOpen}>
-            <SheetTrigger asChild>
-              <Button variant="outline" className="w-full h-12">
-                Select ID Type to Begin
-              </Button>
-            </SheetTrigger>
-            <SheetContent side="bottom" className="rounded-t-lg">
-              <SheetHeader>
-                <SheetTitle>Select ID Type</SheetTitle>
-              </SheetHeader>
-              <div className="p-4 space-y-6">
-                <div>
-                  <h3 className="mb-2 text-sm font-medium text-muted-foreground">Government ID Types</h3>
-                  <div className="grid grid-cols-1 gap-2">
-                    {govIdTypes.map((type) => (
-                      <Button
-                        key={type.id}
-                        variant="outline"
-                        className="justify-start h-12 text-base"
-                        onClick={() => handleSelectIdType(type.id)}
-                      >
-                        {type.label}
-                      </Button>
-                    ))}
-                  </div>
-                </div>
-                <Separator />
-                <div>
-                  <h3 className="mb-2 text-sm font-medium text-muted-foreground">Non-Government IDs</h3>
-                  <div className="grid grid-cols-1 gap-2">
-                    {nonGovIdTypes.map((type) => (
-                      <Button
-                        key={type.id}
-                        variant="outline"
-                        className="justify-start h-12 text-base"
-                        onClick={() => handleSelectIdType(type.id)}
-                      >
-                        {type.label}
-                      </Button>
-                    ))}
-                  </div>
-                </div>
+    <div className="space-y-3">
+      <div className="flex items-center gap-2 mb-2">
+        <ShieldCheck className="h-5 w-5 text-primary" />
+        <span className="font-semibold">Photo ID Verification</span>
+        {value?.idType && renderStatusBadge()}
+      </div>
+
+      {!value?.idType ? (
+        <Sheet open={isSelectorOpen} onOpenChange={setIsSelectorOpen}>
+          <SheetTrigger asChild>
+            <Button variant="outline" className="w-full h-11">
+              Select ID Type to Begin
+            </Button>
+          </SheetTrigger>
+          <SheetContent side="bottom" className="rounded-t-lg">
+            <SheetHeader>
+              <SheetTitle>Select ID Type</SheetTitle>
+            </SheetHeader>
+            <div className="p-4 space-y-4">
+              <div className="grid grid-cols-2 gap-2">
+                {govIdTypes.map((type) => (
+                  <Button
+                    key={type.id}
+                    variant="outline"
+                    className="justify-start h-10 text-sm"
+                    onClick={() => handleSelectIdType(type.id)}
+                  >
+                    {type.label}
+                  </Button>
+                ))}
+                {nonGovIdTypes.map((type) => (
+                  <Button
+                    key={type.id}
+                    variant="ghost"
+                    className="justify-start h-10 text-sm"
+                    onClick={() => handleSelectIdType(type.id)}
+                  >
+                    {type.label}
+                  </Button>
+                ))}
               </div>
-            </SheetContent>
-          </Sheet>
-        ) : (
-          <div className="space-y-4">
-            <div className="flex justify-between items-center">
-              <div>
-                <Label>Selected ID Type</Label>
-                <p className="font-semibold">{selectedIdLabel}</p>
-              </div>
-              <Button variant="outline" size="sm" onClick={() => onChange(null)} disabled={isFinalized}>Change</Button>
             </div>
-            
-            <Separator/>
-            
-            {isGovId ? (
-              <div className="flex items-center justify-between p-4 border rounded-lg">
-                <Label htmlFor="gov-id-match" className="text-base flex-1">
-                  Photo on ID matches driver's face?
+          </SheetContent>
+        </Sheet>
+      ) : (
+        <div className="space-y-3">
+          <div className="flex justify-between items-center text-sm">
+            <span className="text-muted-foreground">ID Type: <span className="font-medium text-foreground">{selectedIdLabel}</span></span>
+            {!isFinalized && (
+              <Button variant="ghost" size="sm" className="h-7 px-2 text-xs" onClick={() => onChange(null)}>
+                Change
+              </Button>
+            )}
+          </div>
+
+          {isGovId ? (
+            <div className="flex items-center justify-between p-3 border rounded-lg bg-muted/30">
+              <Label htmlFor="gov-id-match" className="text-sm flex-1">
+                Photo matches driver's face?
+              </Label>
+              <Switch
+                id="gov-id-match"
+                checked={value.matches.id1 === true}
+                onCheckedChange={(checked) => handleMatchChange('id1', checked)}
+                disabled={isFinalized}
+              />
+            </div>
+          ) : (
+            <div className="space-y-2">
+              <div className="flex items-center justify-between p-3 border rounded-lg bg-muted/30">
+                <Label htmlFor="non-gov-id-1-match" className="text-sm flex-1">
+                  First ID matches face?
                 </Label>
                 <Switch
-                  id="gov-id-match"
+                  id="non-gov-id-1-match"
                   checked={value.matches.id1 === true}
                   onCheckedChange={(checked) => handleMatchChange('id1', checked)}
                   disabled={isFinalized}
                 />
               </div>
-            ) : (
-              <div className="space-y-4">
-                <div className="flex items-center justify-between p-4 border rounded-lg">
-                  <Label htmlFor="non-gov-id-1-match" className="text-base flex-1">
-                    First Non-Gov ID matches driver's face?
-                  </Label>
-                  <Switch
-                    id="non-gov-id-1-match"
-                    checked={value.matches.id1 === true}
-                    onCheckedChange={(checked) => handleMatchChange('id1', checked)}
-                    disabled={isFinalized}
-                  />
-                </div>
-                <div className="flex items-center justify-between p-4 border rounded-lg">
-                  <Label htmlFor="non-gov-id-2-match" className="text-base flex-1">
-                    Second Non-Gov ID matches driver's face?
-                  </Label>
-                  <Switch
-                    id="non-gov-id-2-match"
-                    checked={value.matches.id2 === true}
-                    onCheckedChange={(checked) => handleMatchChange('id2', checked)}
-                    disabled={isFinalized}
-                  />
-                </div>
+              <div className="flex items-center justify-between p-3 border rounded-lg bg-muted/30">
+                <Label htmlFor="non-gov-id-2-match" className="text-sm flex-1">
+                  Second ID matches face?
+                </Label>
+                <Switch
+                  id="non-gov-id-2-match"
+                  checked={value.matches.id2 === true}
+                  onCheckedChange={(checked) => handleMatchChange('id2', checked)}
+                  disabled={isFinalized}
+                />
               </div>
-            )}
-            
-            <Separator />
+            </div>
+          )}
 
-            <div className="flex justify-between items-center p-3 bg-secondary/50 rounded-lg">
-              <p className="font-semibold">Verification Status</p>
-              {renderStatusBadge()}
-            </div>
-            
-            <div className="flex flex-col gap-2 pt-4">
-              <Button
-                variant="destructive"
-                className="w-full"
-                disabled={isFinalized || value.status !== 'denied'}
-                onClick={handleDeny}
-              >
-                <X className="mr-2 h-4 w-4"/> Deny Access
-              </Button>
-              <Button
-                className="w-full"
-                disabled={isFinalized || value.status !== 'verified'}
-                onClick={handleComplete}
-              >
-                <Check className="mr-2 h-4 w-4"/> Confirm Verification
-              </Button>
-            </div>
-          </div>
-        )}
-      </CardContent>
-    </Card>
+          {/* Single action button based on status */}
+          {!isFinalized && value.status !== 'pending' && (
+            <Button
+              variant={value.status === 'denied' ? 'destructive' : 'default'}
+              className="w-full"
+              onClick={value.status === 'denied' ? handleDeny : handleComplete}
+            >
+              {value.status === 'denied' ? (
+                <><X className="mr-2 h-4 w-4" /> Deny Access</>
+              ) : (
+                <><Check className="mr-2 h-4 w-4" /> Confirm Verification</>
+              )}
+            </Button>
+          )}
+        </div>
+      )}
+    </div>
   );
 }

@@ -18,6 +18,7 @@ import { Input } from '@/components/ui/input';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import type { Organization } from '@/lib/definitions';
 import { useToast } from '@/hooks/use-toast';
+import { useFirestore } from '@/firebase';
 import { saveOrganization } from './actions';
 
 interface OrganizationDialogProps {
@@ -37,6 +38,7 @@ const formSchema = z.object({
 
 export function OrganizationDialog({ open, onOpenChange, organization }: OrganizationDialogProps) {
   const { toast } = useToast();
+  const firestore = useFirestore();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -74,7 +76,7 @@ export function OrganizationDialog({ open, onOpenChange, organization }: Organiz
   }, [open, organization, form]);
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
-    const result = await saveOrganization(values);
+    const result = await saveOrganization(firestore, values);
     if (result.success) {
       toast({
         title: organization ? 'Organization Updated' : 'Organization Created',
@@ -114,7 +116,7 @@ export function OrganizationDialog({ open, onOpenChange, organization }: Organiz
                 </FormItem>
               )}
             />
-             <FormField
+            <FormField
               control={form.control}
               name="taxId"
               render={({ field }) => (

@@ -2,7 +2,7 @@
 
 import type { LucideIcon } from 'lucide-react';
 
-export type WidgetType = 
+export type WidgetType =
   | 'barcodeScanner'
   | 'camera'
   | 'notes'
@@ -57,11 +57,11 @@ export interface WorkflowField {
 }
 
 export interface MilestoneTrigger {
-    type: 'onStepEntry' | 'onStepValid' | 'onStepExit' | 'onWidgetValid' | 'onGeoEnter' | 'custom';
-    widgetIds?: string[]; // Only if type is 'onWidgetValid'
-    customEventName?: string; // Only if type is 'custom'
-    targetLocationWidgetId?: string;
-    radius?: number;
+  type: 'onStepEntry' | 'onStepValid' | 'onStepExit' | 'onWidgetValid' | 'onGeoEnter' | 'custom';
+  widgetIds?: string[]; // Only if type is 'onWidgetValid'
+  customEventName?: string; // Only if type is 'custom'
+  targetLocationWidgetId?: string;
+  radius?: number;
 }
 
 export interface MilestoneDefinition {
@@ -88,14 +88,14 @@ export interface WorkflowStep {
 }
 
 export interface Workflow {
-  id:string;
+  id: string;
   name: string;
   description: string;
   icon: string;
   category: string;
   steps: WorkflowStep[];
 }
-export type ChecklistAction = 
+export type ChecklistAction =
   | { type: 'workflow'; workflowId: string; label: string; trigger?: 'button' | 'onCheck'; }
   | { type: 'widget'; widgetType: WidgetType; label: string; trigger?: 'button' | 'onCheck'; };
 
@@ -166,13 +166,13 @@ export type Driver = {
 };
 
 export type Forklift = {
-    id: string;
-    name: string;
-    type: 'Electric' | 'Propane' | 'Diesel';
-    capacity: string;
-    status: 'available' | 'in-use' | 'maintenance';
-    location: string;
-    qrCode: string;
+  id: string;
+  name: string;
+  type: 'Electric' | 'Propane' | 'Diesel';
+  capacity: string;
+  status: 'available' | 'in-use' | 'maintenance';
+  location: string;
+  qrCode: string;
 };
 
 export type HandlingCodeCategory =
@@ -248,13 +248,15 @@ export type Task = {
 };
 
 export interface TaskPayload {
-  version: string;
-  completedAt: string; // ISO 8601 format
-  steps: {
+  version?: string;
+  completedAt?: string; // ISO 8601 format
+  steps?: {
     [stepId: string]: {
       [widgetId: string]: any;
     };
   };
+  // Allow arbitrary properties for flexible task data
+  [key: string]: any;
 }
 
 export interface NoteAttachment {
@@ -363,70 +365,70 @@ export interface UserProfile {
   job_title: string | null;
   department: string | null;
   email?: string;
-  roles?: {name: 'admin' | 'manager' | 'supervisor' | 'agent' | 'driver'}[];
+  roles?: { name: 'admin' | 'manager' | 'supervisor' | 'agent' | 'driver' }[];
 }
 
 // New Device Entities
 export type DeviceType = 'dimensioner' | 'forklift' | 'mobile' | 'etd' | 'xray' | 'k9' | 'printer';
 
 export interface BaseDevice {
-    id: string;
-    name: string;
-    warehouseId?: string;
-    branchId?: string;
-    type: DeviceType;
-    manufacturer: string;
-    model: string;
-    qrCode?: string;
-    status: 'active' | 'inactive' | 'maintenance';
-    properties?: any;
+  id: string;
+  name: string;
+  warehouseId?: string;
+  branchId?: string;
+  type: DeviceType;
+  manufacturer: string;
+  model: string;
+  qrCode?: string;
+  status: 'active' | 'inactive' | 'maintenance';
+  properties?: any;
 }
 
 export interface Dimensioner extends BaseDevice {
-    type: 'dimensioner';
+  type: 'dimensioner';
 }
 
 export interface ForkliftDevice extends BaseDevice {
-    type: 'forklift';
-    properties: {
-        capacity: number;
-        capacityUnit: 'lbs' | 'kg';
-        fuelType: 'electric' | 'propane' | 'diesel';
-        lastServiceDate?: Date;
-    }
+  type: 'forklift';
+  properties: {
+    capacity: number;
+    capacityUnit: 'lbs' | 'kg';
+    fuelType: 'electric' | 'propane' | 'diesel';
+    lastServiceDate?: Date;
+  }
 }
 
 export interface MobileDevice extends BaseDevice {
-    type: 'mobile';
-    properties: {
-        os: 'Android' | 'iOS';
-        hasDimensioning: boolean;
-    }
+  type: 'mobile';
+  properties: {
+    os: 'Android' | 'iOS';
+    hasDimensioning: boolean;
+  }
 }
 
 export interface ETDDevice extends BaseDevice {
-    type: 'etd';
-    properties: {
-      lastCalibration: Date;
-    }
+  type: 'etd';
+  properties: {
+    lastCalibration: Date;
+  }
 }
 
 export interface XRayDevice extends BaseDevice {
-    type: 'xray';
-    properties: {
-        tunnelSize: string; // e.g., '60x40cm'
-        lastCertification: Date;
-    }
+  type: 'xray';
+  properties: {
+    tunnelSize: string; // e.g., '60x40cm'
+    lastCertification: Date;
+  }
 }
 
 export interface K9Unit extends BaseDevice {
-    type: 'k9';
-    properties: {
-        handlerName: string;
-        dogName: string;
-        dogBreed: string;
-        lastCertification: Date;
-    }
+  type: 'k9';
+  properties: {
+    handlerName: string;
+    dogName: string;
+    dogBreed: string;
+    lastCertification: Date;
+  }
 }
 
 export interface PrinterDevice extends BaseDevice {
@@ -443,38 +445,38 @@ export type Device = BaseDevice;
 
 // Dimensioning Devices
 export interface DimensioningDevice {
-    id: string;
-    warehouse_id: string;
-    device_name: string;
-    vendor: string;
-    model: string;
-    serial_number: string;
-    device_type: string;
-    status: 'active' | 'inactive' | 'maintenance' | 'calibration';
-    max_length_inches: number;
-    max_width_inches: number;
-    max_height_inches: number;
-    min_length_inches: number;
-    min_width_inches: number;
-    min_height_inches: number;
-    accuracy_inches: number;
-    max_weight_lbs: number;
-    features: string[];
-    certifications: string[];
-    installation_date: string;
-    installation_location: string;
-    api_enabled: boolean;
-    api_type: string;
-    api_endpoint: string;
-    iot_device_id: string;
-    iot_connection_type: string;
-    iot_ip_address: string;
-    notes: string;
-    next_calibration_due?: string;
-    next_maintenance_due?: string;
-    last_calibration_date?: string;
-    last_maintenance_date?: string;
-    warehouses?: { name: string }; // For joins
+  id: string;
+  warehouse_id: string;
+  device_name: string;
+  vendor: string;
+  model: string;
+  serial_number: string;
+  device_type: string;
+  status: 'active' | 'inactive' | 'maintenance' | 'calibration';
+  max_length_inches: number;
+  max_width_inches: number;
+  max_height_inches: number;
+  min_length_inches: number;
+  min_width_inches: number;
+  min_height_inches: number;
+  accuracy_inches: number;
+  max_weight_lbs: number;
+  features: string[];
+  certifications: string[];
+  installation_date: string;
+  installation_location: string;
+  api_enabled: boolean;
+  api_type: string;
+  api_endpoint: string;
+  iot_device_id: string;
+  iot_connection_type: string;
+  iot_ip_address: string;
+  notes: string;
+  next_calibration_due?: string;
+  next_maintenance_due?: string;
+  last_calibration_date?: string;
+  last_maintenance_date?: string;
+  warehouses?: { name: string }; // For joins
 }
 
 export interface DeviceCalibrationLog {
@@ -571,16 +573,16 @@ export interface ScreeningDeviceScan {
 
 // Document Templates for AI Extraction
 export interface DocumentTemplateField {
-    id: string;
-    name: string; // e.g. "trackingNumber"
-    label: string; // e.g. "Tracking Number"
+  id: string;
+  name: string; // e.g. "trackingNumber"
+  label: string; // e.g. "Tracking Number"
 }
 
 export interface DocumentTemplate {
-    id: string;
-    name: string;
-    description?: string;
-    fields: DocumentTemplateField[];
+  id: string;
+  name: string;
+  description?: string;
+  fields: DocumentTemplateField[];
 }
 
 export interface Milestone {
@@ -615,7 +617,7 @@ export interface RouteMap {
 export interface Manifest {
   id: string;
   type: 'inbound' | 'outbound';
-  source: 'Incoming Flight' | 'Unload Task' | 'Manual Upload';
+  source: 'Incoming Flight' | 'Unload Task' | 'Manual Upload' | 'Pick Complete';
   status: 'Arrived' | 'Processing' | 'Departed' | 'Completed';
   flightNumber?: string;
   origin?: string;

@@ -22,11 +22,13 @@ function WorkflowDesignerContent() {
     const searchParams = useSearchParams();
     const router = useRouter();
     const { toast } = useToast();
-    
+
     const [workflow, setWorkflow] = useState<Workflow | null>(null);
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [selectedStepIndex, setSelectedStepIndex] = useState<number | null>(null);
+    const [viewMode, setViewMode] = useState<"vertical" | "horizontal">("vertical");
+    const [previewScale, setPreviewScale] = useState(0.7);
 
     useEffect(() => {
         const workflowId = searchParams.get('id');
@@ -46,7 +48,7 @@ function WorkflowDesignerContent() {
             setLoading(false);
         }
     }, [searchParams, firestore, toast]);
-    
+
     const handleUpdateWorkflow = useCallback((updates: Partial<Workflow>) => {
         setWorkflow(prev => (prev ? { ...prev, ...updates } : null));
     }, []);
@@ -75,16 +77,16 @@ function WorkflowDesignerContent() {
             }
         }
     };
-    
+
     const handleSave = async () => {
         if (workflow && firestore) {
             setSaving(true);
             const success = await saveWorkflow(firestore, workflow);
             setSaving(false);
-            if(success) {
+            if (success) {
                 toast({ title: "Workflow Saved", description: `"${workflow.name}" has been successfully saved.` });
             } else {
-                 toast({ variant: 'destructive', title: "Save Failed", description: "Could not save the workflow. Check console for details." });
+                toast({ variant: 'destructive', title: "Save Failed", description: "Could not save the workflow. Check console for details." });
             }
         }
     };
@@ -97,6 +99,8 @@ function WorkflowDesignerContent() {
         return <div className="text-center py-10">Workflow not found or failed to load.</div>;
     }
 
+    const isHorizontalMode = viewMode === "horizontal";
+
     return (
         <DndContext onDragEnd={handleDragEnd} collisionDetection={closestCenter}>
             <div className="h-screen flex flex-col bg-background">
@@ -106,19 +110,27 @@ function WorkflowDesignerContent() {
                     onSave={handleSave}
                     saving={saving}
                 />
-                <div className="flex-1 grid grid-cols-[280px_1fr_450px] overflow-hidden">
+                <div className={`flex-1 grid overflow-hidden ${isHorizontalMode ? 'grid-cols-[280px_1fr]' : 'grid-cols-[280px_1fr_450px]'}`}>
                     <WorkflowSettingsPanel workflow={workflow} onUpdate={handleUpdateWorkflow} />
                     <StepListPanel
+                        workflow={workflow}
                         steps={workflow.steps}
                         selectedStepIndex={selectedStepIndex}
                         onSelectStep={handleSelectStep}
                         onUpdateWorkflow={handleUpdateWorkflow}
+                        viewMode={viewMode}
+                        onViewModeChange={setViewMode}
+                        previewScale={previewScale}
+                        onPreviewScaleChange={setPreviewScale}
                     />
-                    <StepEditorPanel
-                        workflow={workflow}
-                        selectedStepIndex={selectedStepIndex}
-                        onUpdateWorkflow={handleUpdateWorkflow}
-                    />
+                    {!isHorizontalMode && (
+                        <StepEditorPanel
+                            workflow={workflow}
+                            selectedStepIndex={selectedStepIndex}
+                            onUpdateWorkflow={handleUpdateWorkflow}
+                            previewScale={previewScale}
+                        />
+                    )}
                 </div>
             </div>
         </DndContext>

@@ -57,6 +57,11 @@ export function Notes({ value = [], onChange, label, required, settings }: Notes
   const videoRef = useRef<HTMLVideoElement>(null)
   const { toast } = useToast();
 
+  // Sync local state when value prop changes from parent
+  useEffect(() => {
+    setNotes(value);
+  }, [value]);
+
   const currentUser = {
     id: "current-user",
     name: "Current User",
@@ -184,12 +189,12 @@ export function Notes({ value = [], onChange, label, required, settings }: Notes
       reader.readAsDataURL(file)
     })
   }
-  
+
   useEffect(() => {
     if (showCamera) {
       const getCameraPermission = async () => {
         try {
-          const stream = await navigator.mediaDevices.getUserMedia({video: true});
+          const stream = await navigator.mediaDevices.getUserMedia({ video: true });
           setHasCameraPermission(true);
 
           if (videoRef.current) {
@@ -208,11 +213,11 @@ export function Notes({ value = [], onChange, label, required, settings }: Notes
       };
       getCameraPermission();
     } else {
-        if (videoRef.current && videoRef.current.srcObject) {
-            const stream = videoRef.current.srcObject as MediaStream;
-            stream.getTracks().forEach(track => track.stop());
-            videoRef.current.srcObject = null;
-        }
+      if (videoRef.current && videoRef.current.srcObject) {
+        const stream = videoRef.current.srcObject as MediaStream;
+        stream.getTracks().forEach(track => track.stop());
+        videoRef.current.srcObject = null;
+      }
     }
   }, [showCamera, toast]);
 
@@ -508,8 +513,8 @@ export function Notes({ value = [], onChange, label, required, settings }: Notes
           <Textarea
             value={newNoteContent}
             onChange={(e) => {
-                setNewNoteContent(e.target.value);
-                setReplyingTo(null);
+              setNewNoteContent(e.target.value);
+              setReplyingTo(null);
             }}
             placeholder="Add a note..."
             className="min-h-[100px] resize-none"
@@ -563,8 +568,8 @@ export function Notes({ value = [], onChange, label, required, settings }: Notes
                   className="hidden"
                 />
                 <Button variant="outline" onClick={() => {
-                    setReplyingTo(null);
-                    fileInputRef.current?.click();
+                  setReplyingTo(null);
+                  fileInputRef.current?.click();
                 }}>
                   <Paperclip className="h-4 w-4 mr-2" />
                   Attach
@@ -611,16 +616,16 @@ export function Notes({ value = [], onChange, label, required, settings }: Notes
             <DialogTitle>Capture Photo</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
-             <div className="relative aspect-video bg-black rounded-lg overflow-hidden">
-                <video ref={videoRef} className="w-full aspect-video rounded-md" autoPlay muted />
-                { hasCameraPermission === false && (
-                    <Alert variant="destructive" className="absolute bottom-4 left-4 right-4">
-                        <AlertTitle>Camera Access Required</AlertTitle>
-                        <AlertDescription>
-                        Please allow camera access to use this feature.
-                        </AlertDescription>
-                    </Alert>
-                )}
+            <div className="relative aspect-video bg-black rounded-lg overflow-hidden">
+              <video ref={videoRef} className="w-full aspect-video rounded-md" autoPlay muted />
+              {hasCameraPermission === false && (
+                <Alert variant="destructive" className="absolute bottom-4 left-4 right-4">
+                  <AlertTitle>Camera Access Required</AlertTitle>
+                  <AlertDescription>
+                    Please allow camera access to use this feature.
+                  </AlertDescription>
+                </Alert>
+              )}
             </div>
             <div className="flex gap-2 justify-center">
               <Button onClick={capturePhoto} disabled={!hasCameraPermission}>

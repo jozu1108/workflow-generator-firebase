@@ -91,7 +91,7 @@ export function BranchDialog({ open, onOpenChange, branch }: BranchDialogProps) 
   }, [open, branch, form]);
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
-    const result = await saveBranch(values);
+    const result = await saveBranch(firestore, values);
     if (result.success) {
       toast({
         title: branch ? 'Branch Updated' : 'Branch Created',
@@ -137,7 +137,7 @@ export function BranchDialog({ open, onOpenChange, branch }: BranchDialogProps) 
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Organization</FormLabel>
-                   <Select onValueChange={field.onChange} defaultValue={field.value}>
+                  <Select onValueChange={field.onChange} defaultValue={field.value}>
                     <FormControl>
                       <SelectTrigger>
                         <SelectValue placeholder="Select an organization" />
@@ -153,7 +153,7 @@ export function BranchDialog({ open, onOpenChange, branch }: BranchDialogProps) 
                 </FormItem>
               )}
             />
-             <FormField
+            <FormField
               control={form.control}
               name="region"
               render={({ field }) => (

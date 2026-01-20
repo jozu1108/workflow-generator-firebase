@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { ColumnDef } from '@tanstack/react-table';
@@ -14,21 +13,27 @@ import { ArrowUpDown, MoreHorizontal, Edit, Trash2 } from 'lucide-react';
 import type { Warehouse } from '@/lib/definitions';
 import { deleteWarehouse } from './actions';
 import { useToast } from '@/hooks/use-toast';
+import type { Firestore } from 'firebase/firestore';
 
 export const columns = (
   onEdit: (warehouse: Warehouse) => void,
+  firestore: Firestore | null,
+  toast: ReturnType<typeof useToast>['toast'],
 ): ColumnDef<Warehouse>[] => {
-  const { toast } = useToast();
-  
+
   const handleDelete = async (id: string, name: string) => {
-      if (confirm(`Are you sure you want to delete "${name}"?`)) {
-        const result = await deleteWarehouse(id);
-        if (result.success) {
-            toast({ title: 'Warehouse Deleted' });
-        } else {
-            toast({ variant: 'destructive', title: 'Error', description: result.error });
-        }
+    if (!firestore) {
+      toast({ variant: 'destructive', title: 'Error', description: 'Database not available' });
+      return;
+    }
+    if (confirm(`Are you sure you want to delete "${name}"?`)) {
+      const result = await deleteWarehouse(firestore, id);
+      if (result.success) {
+        toast({ title: 'Warehouse Deleted' });
+      } else {
+        toast({ variant: 'destructive', title: 'Error', description: result.error });
       }
+    }
   }
 
   return [
@@ -46,8 +51,8 @@ export const columns = (
       cell: ({ row }) => <div className="font-medium">{row.original.name}</div>,
     },
     {
-        accessorKey: 'code',
-        header: 'Code',
+      accessorKey: 'code',
+      header: 'Code',
     },
     {
       accessorKey: 'branchId',

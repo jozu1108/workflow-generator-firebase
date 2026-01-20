@@ -1,13 +1,10 @@
-
-'use server';
+'use client';
 
 import { z } from 'zod';
-import { revalidatePath } from 'next/cache';
-import { collection, doc, setDoc, deleteDoc } from 'firebase/firestore';
-import { getFirebase } from '@/firebase/client-provider';
+import { collection, doc, setDoc, deleteDoc, Firestore } from 'firebase/firestore';
 import type { Warehouse } from '@/lib/definitions';
 
-const formSchema = z.object({
+export const formSchema = z.object({
   id: z.string().optional(),
   name: z.string().min(2, 'Name must be at least 2 characters.'),
   branchId: z.string().min(1, 'Branch is required.'),
@@ -20,11 +17,11 @@ type FormState = {
 }
 
 export async function saveWarehouse(
+  firestore: Firestore,
   values: z.infer<typeof formSchema>
 ): Promise<FormState> {
-  const { firestore } = getFirebase();
   const warehousesCollection = collection(firestore, 'warehouses');
-  
+
   try {
     const warehouseId = values.id || doc(warehousesCollection).id;
     const warehouseRef = doc(warehousesCollection, warehouseId);
@@ -34,32 +31,29 @@ export async function saveWarehouse(
       branchId: values.branchId,
       code: values.code,
     };
-    
+
     // Add empty capabilities array for new warehouses
     const finalData = {
-        ...warehouseData,
-        id: warehouseId,
-        capabilities: values.id ? undefined : []
+      ...warehouseData,
+      id: warehouseId,
+      capabilities: values.id ? undefined : []
     };
 
     await setDoc(warehouseRef, finalData, { merge: true });
-    revalidatePath('/management/warehouses');
     return { success: true };
   } catch (e: any) {
     return { error: e.message };
   }
 }
 
-export async function deleteWarehouse(id: string): Promise<FormState> {
-    if (!id) {
-        return { error: 'Invalid warehouse ID' };
-    }
-    const { firestore } = getFirebase();
-    try {
-        await deleteDoc(doc(firestore, 'warehouses', id));
-        revalidatePath('/management/warehouses');
-        return { success: true };
-    } catch (e: any) {
-        return { error: e.message };
-    }
+export async function deleteWarehouse(firestore: Firestore, id: string): Promise<FormState> {
+  if (!id) {
+    return { error: 'Invalid warehouse ID' };
+  }
+  try {
+    await deleteDoc(doc(firestore, 'warehouses', id));
+    return { success: true };
+  } catch (e: any) {
+    return { error: e.message };
+  }
 }

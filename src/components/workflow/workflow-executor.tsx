@@ -65,16 +65,17 @@ import { SmartRackWidget } from "../widgets/SmartRackWidget"
 
 interface WorkflowExecutorProps {
   workflow: Workflow
-  onComplete: (data: {stepData: Record<string, any>, milestoneHistory: TriggeredMilestone[], finalStatus: Task['status']}) => void
+  onComplete: (data: { stepData: Record<string, any>, milestoneHistory: TriggeredMilestone[], finalStatus: Task['status'] }) => void
   onCancel: () => void
   onStepChange?: (stepIndex: number) => void;
   inlineSelectors?: boolean;
   isPreview?: boolean;
   onEditStep?: (stepIndex: number) => void;
+  initialStepIndex?: number;
 }
 
-export function WorkflowExecutor({ workflow, onComplete, onCancel, onStepChange, inlineSelectors = false, isPreview = false, onEditStep }: WorkflowExecutorProps) {
-  const [currentStepIndex, setCurrentStepIndex] = useState(0)
+export function WorkflowExecutor({ workflow, onComplete, onCancel, onStepChange, inlineSelectors = false, isPreview = false, onEditStep, initialStepIndex = 0 }: WorkflowExecutorProps) {
+  const [currentStepIndex, setCurrentStepIndex] = useState(initialStepIndex)
   const [stepData, setStepData] = useState<Record<string, any>>({})
   const [dialogWidget, setDialogWidget] = useState<StepWidget | null>(null);
   const [milestoneHistory, setMilestoneHistory] = useState<TriggeredMilestone[]>([]);
@@ -83,54 +84,60 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, onStepChange,
   const { toast } = useToast();
   const router = useRouter();
 
+  // Sync currentStepIndex with initialStepIndex prop for preview mode
+  useEffect(() => {
+    if (isPreview) {
+      setCurrentStepIndex(initialStepIndex);
+    }
+  }, [initialStepIndex, isPreview]);
 
   const currentStep = workflow.steps[currentStepIndex]
   const isLastStep = currentStepIndex === workflow.steps.length - 1
   const isFirstStep = currentStepIndex === 0
-  
+
   const triggerMilestones = useCallback((milestonesToTrigger: any[]) => {
-      if (milestonesToTrigger.length === 0 || !user || !currentStep) return;
+    if (milestonesToTrigger.length === 0 || !user || !currentStep) return;
 
-      const newMilestonesWithLocation = (milestones: any[], position?: GeolocationPosition) => {
-        const newTriggeredMilestones: TriggeredMilestone[] = milestones
-          .filter(m => !milestoneHistory.some(existing => existing.id === m.id)) // Prevent duplicates
-          .map(m => {
-              if (m.updatesTaskStatus) {
-                  setFinalStatus(m.updatesTaskStatus);
-              }
-              const newMilestone: TriggeredMilestone = {
-                  ...m,
-                  id: m.id, // Use the definition ID to prevent duplicates
-                  timestamp: new Date().toISOString(),
-                  stepId: currentStep.id,
-                  userId: user.uid,
-                  location: position ? {
-                      latitude: position.coords.latitude,
-                      longitude: position.coords.longitude,
-                      accuracy: position.coords.accuracy,
-                  } : undefined
-              };
+    const newMilestonesWithLocation = (milestones: any[], position?: GeolocationPosition) => {
+      const newTriggeredMilestones: TriggeredMilestone[] = milestones
+        .filter(m => !milestoneHistory.some(existing => existing.id === m.id)) // Prevent duplicates
+        .map(m => {
+          if (m.updatesTaskStatus) {
+            setFinalStatus(m.updatesTaskStatus);
+          }
+          const newMilestone: TriggeredMilestone = {
+            ...m,
+            id: m.id, // Use the definition ID to prevent duplicates
+            timestamp: new Date().toISOString(),
+            stepId: currentStep.id,
+            userId: user.uid,
+            location: position ? {
+              latitude: position.coords.latitude,
+              longitude: position.coords.longitude,
+              accuracy: position.coords.accuracy,
+            } : undefined
+          };
 
-              toast({
-                  title: `Milestone: ${newMilestone.name}`,
-                  description: newMilestone.description,
-              })
+          toast({
+            title: `Milestone: ${newMilestone.name}`,
+            description: newMilestone.description,
+          })
 
-              return newMilestone;
-          });
+          return newMilestone;
+        });
 
-        if (newTriggeredMilestones.length > 0) {
-            setMilestoneHistory(prev => [...prev, ...newTriggeredMilestones]);
-        }
-      };
+      if (newTriggeredMilestones.length > 0) {
+        setMilestoneHistory(prev => [...prev, ...newTriggeredMilestones]);
+      }
+    };
 
-      navigator.geolocation.getCurrentPosition(
-        (position) => newMilestonesWithLocation(milestonesToTrigger, position),
-        (error) => {
-            console.warn("Could not get location for milestone:", error);
-            newMilestonesWithLocation(milestonesToTrigger); // Trigger without location
-        },
-        { enableHighAccuracy: true, timeout: 5000, maximumAge: 0 }
+    navigator.geolocation.getCurrentPosition(
+      (position) => newMilestonesWithLocation(milestonesToTrigger, position),
+      (error) => {
+        console.warn("Could not get location for milestone:", error);
+        newMilestonesWithLocation(milestonesToTrigger); // Trigger without location
+      },
+      { enableHighAccuracy: true, timeout: 5000, maximumAge: 0 }
     );
   }, [currentStep, user, milestoneHistory, toast]);
 
@@ -138,8 +145,8 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, onStepChange,
   useEffect(() => {
     // Trigger 'onStepEntry' milestones
     if (currentStep) {
-        const entryMilestones = currentStep.milestones?.filter(m => m.trigger?.type === 'onStepEntry') || [];
-        triggerMilestones(entryMilestones);
+      const entryMilestones = currentStep.milestones?.filter(m => m.trigger?.type === 'onStepEntry') || [];
+      triggerMilestones(entryMilestones);
     }
   }, [currentStepIndex, currentStep, triggerMilestones]);
 
@@ -175,46 +182,46 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, onStepChange,
     const NON_INPUT_WIDGETS = ["step-header", "step-footer", "progress-bar", "toolbar", "geoLocationTracker"];
 
     if (step.widgets) {
-        for (const widget of step.widgets) {
-            if (!widget.required || NON_INPUT_WIDGETS.includes(widget.type)) {
-                continue;
-            }
-
-            const value = stepData[step.id]?.[widget.id];
-            
-            if (widget.type === 'carrier-selector') {
-                const carrierValue = value as Carrier;
-                if (!carrierValue?.id) return false;
-                if (widget.settings?.requirePlateNumber && !carrierValue.plateNumber?.trim()) return false;
-                if (widget.settings?.requireTrailerNumber && !carrierValue.trailerNumber?.trim()) return false;
-                continue;
-            }
-            
-             if (widget.type === 'photo-id-verification') {
-                const verificationValue = value as { isFinalized?: boolean };
-                if (!verificationValue?.isFinalized) return false;
-                continue;
-            }
-
-            if (!isValueFilled(value)) {
-                return false;
-            }
+      for (const widget of step.widgets) {
+        if (!widget.required || NON_INPUT_WIDGETS.includes(widget.type)) {
+          continue;
         }
+
+        const value = stepData[step.id]?.[widget.id];
+
+        if (widget.type === 'carrier-selector') {
+          const carrierValue = value as Carrier;
+          if (!carrierValue?.id) return false;
+          if (widget.settings?.requirePlateNumber && !carrierValue.plateNumber?.trim()) return false;
+          if (widget.settings?.requireTrailerNumber && !carrierValue.trailerNumber?.trim()) return false;
+          continue;
+        }
+
+        if (widget.type === 'photo-id-verification') {
+          const verificationValue = value as { isFinalized?: boolean };
+          if (!verificationValue?.isFinalized) return false;
+          continue;
+        }
+
+        if (!isValueFilled(value)) {
+          return false;
+        }
+      }
     }
 
     if (step.fields) {
-        for (const field of step.fields) {
-            if (field.required) {
-                const value = stepData[step.id]?.[field.id];
-                if (!isValueFilled(value)) {
-                    return false;
-                }
-            }
+      for (const field of step.fields) {
+        if (field.required) {
+          const value = stepData[step.id]?.[field.id];
+          if (!isValueFilled(value)) {
+            return false;
+          }
         }
+      }
     }
 
     return true;
-};
+  };
 
   const handleNext = () => {
     if (!canProceed()) {
@@ -228,7 +235,7 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, onStepChange,
 
 
     if (isLastStep) {
-      onComplete({stepData, milestoneHistory, finalStatus})
+      onComplete({ stepData, milestoneHistory, finalStatus })
     } else {
       setCurrentStepIndex(currentStepIndex + 1)
     }
@@ -251,31 +258,31 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, onStepChange,
       },
     }
     setStepData(newStepData);
-    
+
     // Check for 'onWidgetValid' milestones
-    const widgetValidMilestones = currentStep.milestones?.filter(m => 
+    const widgetValidMilestones = currentStep.milestones?.filter(m =>
       m.trigger?.type === 'onWidgetValid'
     ) || [];
 
     if (widgetValidMilestones.length > 0) {
-        widgetValidMilestones.forEach(milestone => {
-            const requiredWidgetIds = milestone.trigger.widgetIds || [];
-            if (requiredWidgetIds.includes(fieldId)) {
-                // One of the required widgets for this milestone was just updated.
-                // Check if ALL required widgets for this milestone are now valid.
-                const allRequiredWidgetsAreValid = requiredWidgetIds.every(id => 
-                    isValueFilled(newStepData[currentStep.id]?.[id])
-                );
+      widgetValidMilestones.forEach(milestone => {
+        const requiredWidgetIds = milestone.trigger.widgetIds || [];
+        if (requiredWidgetIds.includes(fieldId)) {
+          // One of the required widgets for this milestone was just updated.
+          // Check if ALL required widgets for this milestone are now valid.
+          const allRequiredWidgetsAreValid = requiredWidgetIds.every(id =>
+            isValueFilled(newStepData[currentStep.id]?.[id])
+          );
 
-                if (allRequiredWidgetsAreValid) {
-                    triggerMilestones([milestone]);
-                }
-            }
-        });
+          if (allRequiredWidgetsAreValid) {
+            triggerMilestones([milestone]);
+          }
+        }
+      });
     }
   }
 
-   useEffect(() => {
+  useEffect(() => {
     if (currentStep?.autoAdvance && canProceed() && !isLastStep) {
       // Use a timeout to allow the UI to update with the final valid value before advancing.
       const timer = setTimeout(() => {
@@ -295,13 +302,13 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, onStepChange,
     };
     setDialogWidget(widget);
   };
-  
+
   const handleDialogWidgetChange = (value: any) => {
     if (dialogWidget) {
       // Find the associated main widget in the step to store the data
       const mainWidget = currentStep.widgets.find(w => w.type === dialogWidget.type);
       const fieldId = mainWidget ? mainWidget.id : dialogWidget.id;
-      
+
       handleFieldChange(fieldId, value);
       setDialogWidget(null);
     }
@@ -327,59 +334,59 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, onStepChange,
       const iconName = widget.settings?.icon || step.icon;
       if (!iconName) return null;
       if (iconName.startsWith("data:") || iconName.startsWith("http")) {
-          return <img src={iconName} alt="icon" className="object-contain" />;
+        return <img src={iconName} alt="icon" className="object-contain" />;
       }
       const IconComponent = LucideIcons[iconName as keyof typeof LucideIcons];
       if (IconComponent) {
-          return <IconComponent />;
+        return <IconComponent />;
       }
       return <span className="text-2xl">{iconName}</span>;
     };
-    
+
     const widgetValue = stepData[step.id]?.[widget.id];
     const onChangeHandler = isDialog ? handleDialogWidgetChange : (value: any) => handleFieldChange(widget.id, value);
 
     switch (widget.type) {
       case "workflow":
         return (
-            <Button
-                onClick={() => handleSwitchPanelAction({ type: 'jumpToWorkflow', workflowId: widget.settings?.workflowId })}
-                disabled={!widget.settings?.workflowId}
-                className="w-full"
-            >
-                <PlayCircle className="mr-2 h-4 w-4" />
-                {widget.settings?.buttonText || "Start Workflow"}
-            </Button>
+          <Button
+            onClick={() => handleSwitchPanelAction({ type: 'jumpToWorkflow', workflowId: widget.settings?.workflowId })}
+            disabled={!widget.settings?.workflowId}
+            className="w-full"
+          >
+            <PlayCircle className="mr-2 h-4 w-4" />
+            {widget.settings?.buttonText || "Start Workflow"}
+          </Button>
         );
       case "smart-rack":
-        return <SmartRackWidget jetsonData={widgetValue}/>;
+        return <SmartRackWidget jetsonData={widgetValue} />;
       case "seal-verification":
         return <SealVerificationWidget value={widgetValue} onChange={onChangeHandler} label={widget.label} />;
       case "switch-panel":
         return <SwitchPanel onAction={handleSwitchPanelAction} settings={widget.settings} />;
       case "step-header":
-        return <StepHeader 
-          title={widget.settings?.title || step.name} 
-          description={widget.settings?.description || step.description} 
-          icon={getStepHeaderIcon()} 
+        return <StepHeader
+          title={widget.settings?.title || step.name}
+          description={widget.settings?.description || step.description}
+          icon={getStepHeaderIcon()}
           iconSize={widget.settings?.iconSize}
         />
       case "progress-bar":
         return (
-          <ProgressBar 
-              currentStep={currentStepIndex + 1} 
-              totalSteps={workflow.steps.length}
-              stepName={step.name}
+          <ProgressBar
+            currentStep={currentStepIndex + 1}
+            totalSteps={workflow.steps.length}
+            stepName={step.name}
           />
         )
       case "step-footer":
         return (
           <StepFooter
-              onNext={handleNext}
-              onBack={handlePrevious}
-              isFirstStep={isFirstStep}
-              isLastStep={isLastStep}
-              isNextDisabled={!canProceed()}
+            onNext={handleNext}
+            onBack={handlePrevious}
+            isFirstStep={isFirstStep}
+            isLastStep={isLastStep}
+            isNextDisabled={!canProceed()}
           />
         )
       case "toolbar":
@@ -391,13 +398,13 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, onStepChange,
           <CameraCapture
             value={widgetValue || []}
             onChange={onChangeHandler}
-            settings={{...widget.settings, label: widget.label}}
+            settings={{ ...widget.settings, label: widget.label }}
           />
         )
       case "barcodeScanner":
         return <BarcodeScanner onScan={onChangeHandler} label={widget.label} />
       case "ocr":
-        return <LabelOCR value={widgetValue} onChange={onChangeHandler} settings={{...widget.settings, label: widget.label }} />
+        return <LabelOCR value={widgetValue} onChange={onChangeHandler} settings={{ ...widget.settings, label: widget.label }} />
       case "forklift-selector":
         return (
           <ForkliftSelector
@@ -405,7 +412,7 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, onStepChange,
             onChange={(forklift: Forklift | undefined) => onChangeHandler(forklift)}
             label={widget.label}
             required={widget.required}
-            settings={{...widget.settings, inline: inlineSelectors || isDialog}}
+            settings={{ ...widget.settings, inline: inlineSelectors || isDialog }}
           />
         )
       case "door-selector":
@@ -415,7 +422,7 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, onStepChange,
             onChange={(door: WarehouseDoor | undefined) => onChangeHandler(door)}
             label={widget.label}
             required={widget.required}
-            settings={{...widget.settings, inline: inlineSelectors || isDialog}}
+            settings={{ ...widget.settings, inline: inlineSelectors || isDialog }}
           />
         )
       case "carrier-selector":
@@ -425,7 +432,7 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, onStepChange,
             onChange={(carrier: Carrier | undefined) => onChangeHandler(carrier)}
             label={widget.label}
             required={widget.required}
-            settings={{...widget.settings, inline: inlineSelectors || isDialog}}
+            settings={{ ...widget.settings, inline: inlineSelectors || isDialog }}
           />
         )
       case "driver-selector":
@@ -438,7 +445,7 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, onStepChange,
             label={widget.label}
             required={widget.required}
             selectedCarrier={selectedCarrier}
-            settings={{...widget.settings, inline: inlineSelectors || isDialog}}
+            settings={{ ...widget.settings, inline: inlineSelectors || isDialog }}
           />
         )
       case "assignee-selector":
@@ -449,7 +456,7 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, onStepChange,
             label={widget.label}
             required={widget.required}
             maxAssignees={widget.settings?.maxAssignees}
-            settings={{...widget.settings, inline: inlineSelectors || isDialog}}
+            settings={{ ...widget.settings, inline: inlineSelectors || isDialog }}
           />
         )
       case "photo-id-verification":
@@ -457,7 +464,7 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, onStepChange,
           <PhotoIDVerification
             value={widgetValue}
             onChange={(data: any) => onChangeHandler(data)}
-            settings={{...widget.settings, label: widget.label }}
+            settings={{ ...widget.settings, label: widget.label }}
           />
         )
       case "tasks-list":
@@ -471,7 +478,7 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, onStepChange,
             onChange={(codes: SelectedHandlingCode[]) => onChangeHandler(codes)}
             label={widget.label}
             required={widget.required}
-            settings={{...widget.settings, inline: inlineSelectors || isDialog}}
+            settings={{ ...widget.settings, inline: inlineSelectors || isDialog }}
           />
         )
       case "location":
@@ -481,7 +488,7 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, onStepChange,
             onChange={(location: any) => onChangeHandler(location)}
             label={widget.label}
             required={widget.required}
-            settings={{...widget.settings, inline: inlineSelectors || isDialog}}
+            settings={{ ...widget.settings, inline: inlineSelectors || isDialog }}
           />
         )
       case "notes":
@@ -516,14 +523,14 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, onStepChange,
 
   if (!currentStep) {
     return (
-        <div className="flex h-full w-full items-center justify-center p-8 text-center">
-            <div className="space-y-3">
-                <FolderX className="mx-auto h-12 w-12 text-muted-foreground" />
-                <h2 className="text-xl font-semibold">Workflow Has No Steps</h2>
-                <p className="text-muted-foreground">This workflow cannot be executed because it has not been configured with any steps.</p>
-                <Button onClick={onCancel}>Go Back</Button>
-            </div>
+      <div className="flex h-full w-full items-center justify-center p-8 text-center">
+        <div className="space-y-3">
+          <FolderX className="mx-auto h-12 w-12 text-muted-foreground" />
+          <h2 className="text-xl font-semibold">Workflow Has No Steps</h2>
+          <p className="text-muted-foreground">This workflow cannot be executed because it has not been configured with any steps.</p>
+          <Button onClick={onCancel}>Go Back</Button>
         </div>
+      </div>
     );
   }
 
@@ -531,19 +538,19 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, onStepChange,
   const renderStepContent = (step: WorkflowStep) => {
     const hasWidgets = step.widgets && step.widgets.length > 0;
     const hasFields = step.fields && step.fields.length > 0;
-    
+
     // Filter out the footer widget to render it separately
     const contentWidgets = step.widgets?.filter(w => w.type !== 'step-footer') || [];
 
     return (
       <div className="space-y-6">
         {isPreview && onEditStep && (
-            <div className="flex items-center gap-2">
-                <Button variant="secondary" size="sm" onClick={() => onEditStep(currentStepIndex)} className="gap-2">
-                    <Edit3 className="h-4 w-4" />
-                    Edit this step
-                </Button>
-            </div>
+          <div className="flex items-center gap-2">
+            <Button variant="secondary" size="sm" onClick={() => onEditStep(currentStepIndex)} className="gap-2">
+              <Edit3 className="h-4 w-4" />
+              Edit this step
+            </Button>
+          </div>
         )}
         {hasWidgets && (
           <div className="space-y-6">
@@ -584,7 +591,7 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, onStepChange,
             ))}
           </div>
         )}
-        
+
         {!hasWidgets && !hasFields && step.widgetType && (
           <div>{renderWidget({ id: "legacy", type: step.widgetType, label: "" }, step)}</div>
         )}
@@ -593,7 +600,7 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, onStepChange,
   }
 
   const footerWidget = currentStep.widgets?.find(w => w.type === 'step-footer');
-  
+
   return (
     <div className="h-full flex flex-col bg-background">
       <div className="flex-1 overflow-y-auto p-6">
@@ -605,34 +612,34 @@ export function WorkflowExecutor({ workflow, onComplete, onCancel, onStepChange,
         </div>
       ) : (
         <div className="p-4 border-t bg-background">
-            <div className="flex items-center gap-4">
+          <div className="flex items-center gap-4">
             <Button variant="outline" onClick={handlePrevious} disabled={isFirstStep} className="flex-1">
-                <ChevronLeft className="h-4 w-4 mr-1" />
-                Previous
+              <ChevronLeft className="h-4 w-4 mr-1" />
+              Previous
             </Button>
             <Button onClick={handleNext} className="flex-1" disabled={!canProceed()}>
-                {isLastStep ? (<><Check className="h-4 w-4 mr-1" /> Complete</>) : (<>Next <ChevronRight className="h-4 w-4 ml-1" /></>)}
+              {isLastStep ? (<><Check className="h-4 w-4 mr-1" /> Complete</>) : (<>Next <ChevronRight className="h-4 w-4 ml-1" /></>)}
             </Button>
-            </div>
-            <Button variant="ghost" onClick={onCancel} className="w-full mt-2 text-muted-foreground">
-                Cancel Workflow
-            </Button>
+          </div>
+          <Button variant="ghost" onClick={onCancel} className="w-full mt-2 text-muted-foreground">
+            Cancel Workflow
+          </Button>
         </div>
       )}
 
       <Dialog open={!!dialogWidget} onOpenChange={(open) => !open && setDialogWidget(null)}>
         <DialogContent className="max-w-4xl max-h-[90vh] flex flex-col">
-            {dialogWidget && (
-                <>
-                <DialogHeader>
-                    <DialogTitle>{dialogWidget.label}</DialogTitle>
-                    <DialogDescription>Complete the action below.</DialogDescription>
-                </DialogHeader>
-                <div className="flex-1 overflow-auto -mx-6 px-6">
-                    {renderWidget(dialogWidget, currentStep, true)}
-                </div>
-                </>
-            )}
+          {dialogWidget && (
+            <>
+              <DialogHeader>
+                <DialogTitle>{dialogWidget.label}</DialogTitle>
+                <DialogDescription>Complete the action below.</DialogDescription>
+              </DialogHeader>
+              <div className="flex-1 overflow-auto -mx-6 px-6">
+                {renderWidget(dialogWidget, currentStep, true)}
+              </div>
+            </>
+          )}
         </DialogContent>
       </Dialog>
     </div>

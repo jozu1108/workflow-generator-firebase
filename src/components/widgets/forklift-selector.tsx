@@ -66,9 +66,25 @@ export function ForkliftSelector({
       forklift.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
       (forklift.model &&
         forklift.model.toLowerCase().includes(searchQuery.toLowerCase()));
+
+    // Respect showAvailable and showInUse settings
+    // active = available, inactive = in-use
+    const { showAvailable = true, showInUse = true } = settings || {};
+    let matchesSettingsFilter = true;
+    if (forklift.status === 'active' && !showAvailable) {
+      matchesSettingsFilter = false;
+    }
+    if (forklift.status === 'inactive' && !showInUse) {
+      matchesSettingsFilter = false;
+    }
+    // Always hide maintenance forklifts unless explicitly showing all
+    if (forklift.status === 'maintenance') {
+      matchesSettingsFilter = false;
+    }
+
     const matchesStatus =
       filterStatus === 'all' || forklift.status === filterStatus;
-    return matchesSearch && matchesStatus;
+    return matchesSearch && matchesStatus && matchesSettingsFilter;
   });
 
   const handleQrCodeScan = (code: string) => {
@@ -142,43 +158,24 @@ export function ForkliftSelector({
         </div>
 
         {/* Forklift List */}
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           {filteredForklifts.map((forklift) => (
             <button
               key={forklift.id}
               onClick={() => handleSelect(forklift)}
               disabled={forklift.status === 'maintenance'}
-              className="w-full p-4 rounded-lg border-2 hover:border-primary/50 hover:bg-primary/5 transition-all text-left disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full px-3 py-2.5 rounded-lg border hover:border-primary/50 hover:bg-primary/5 transition-all text-left disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-3"
             >
-              <div className="flex items-start justify-between">
-                <div className="space-y-2 flex-1">
-                  <div className="flex items-center gap-2">
-                    <ForkliftIcon className="h-5 w-5 text-primary" />
-                    <span className="font-semibold">{forklift.name}</span>
-                    <Badge className={getStatusColor(forklift.status)}>
-                      {forklift.status}
-                    </Badge>
-                  </div>
-                  <div className="grid grid-cols-2 gap-2 text-sm text-muted-foreground">
-                    <div>
-                      <span className="font-medium">ID:</span> {forklift.id}
-                    </div>
-                    <div>
-                      <span className="font-medium">Type:</span>{' '}
-                      {forklift.properties?.fuelType}
-                    </div>
-                    <div>
-                      <span className="font-medium">Capacity:</span>{' '}
-                      {forklift.properties?.capacity}{' '}
-                      {forklift.properties?.capacityUnit}
-                    </div>
-                    <div>
-                      <span className="font-medium">Location:</span>{' '}
-                      {forklift.warehouseId}
-                    </div>
-                  </div>
-                </div>
+              <ForkliftIcon className="h-4 w-4 text-primary flex-shrink-0" />
+              <div className="flex-1 min-w-0">
+                <span className="font-medium">{forklift.name}</span>
+                {forklift.model && (
+                  <span className="text-muted-foreground ml-1.5 text-sm">• {forklift.model}</span>
+                )}
               </div>
+              <Badge className={`${getStatusColor(forklift.status)} text-xs flex-shrink-0`}>
+                {forklift.status}
+              </Badge>
             </button>
           ))}
         </div>
@@ -210,10 +207,10 @@ export function ForkliftSelector({
           >
             <ForkliftIcon className="h-5 w-5 text-primary flex-shrink-0" />
             <div className="flex-1 min-w-0">
-              <div className="font-semibold text-base">{value.name}</div>
-              <div className="text-xs text-muted-foreground">
-                ID: {value.id}
-              </div>
+              <div className="font-semibold text-base truncate">{value.name}</div>
+              {value.model && (
+                <div className="text-xs text-muted-foreground truncate">{value.model}</div>
+              )}
             </div>
             <Badge
               className={`${getStatusColor(value.status)} flex-shrink-0`}

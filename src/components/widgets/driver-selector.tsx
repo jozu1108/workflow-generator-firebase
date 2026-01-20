@@ -245,46 +245,23 @@ export function DriverSelector({
       )}
 
       {/* Driver List */}
-      <div className="space-y-2">
+      <div className="space-y-1.5">
         {filteredDrivers.map((driver) => (
           <button
             key={driver.id}
             onClick={() => handleSelect(driver)}
-            className="w-full p-4 rounded-lg border-2 hover:border-primary/50 hover:bg-primary/5 transition-all text-left"
+            className="w-full px-3 py-2.5 rounded-lg border hover:border-primary/50 hover:bg-primary/5 transition-all text-left flex items-center gap-3"
           >
-            <div className="flex items-start justify-between">
-              <div className="space-y-2 flex-1">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <User className="h-5 w-5 text-primary" />
-                  <span className="font-semibold">{driver.name}</span>
-                  <Badge className={getEmploymentTypeColor(driver.employmentType)}>
-                    {driver.employmentType}
-                  </Badge>
-                  <Badge className={getStatusColor(driver.status)}>
-                    {driver.status}
-                  </Badge>
-                  {driver.cdlClass && (
-                    <Badge variant="outline" className="bg-muted">
-                      CDL Class {driver.cdlClass}
-                    </Badge>
-                  )}
-                </div>
-                <div className="grid grid-cols-2 gap-2 text-sm text-muted-foreground">
-                  <div>
-                    <span className="font-medium">License:</span>{' '}
-                    {driver.licenseNumber}
-                  </div>
-                  <div>
-                    <span className="font-medium">Phone:</span> {driver.phone}
-                  </div>
-                  {driver.email && (
-                    <div>
-                      <span className="font-medium">Email:</span> {driver.email}
-                    </div>
-                  )}
-                </div>
-              </div>
+            <User className="h-4 w-4 text-primary flex-shrink-0" />
+            <div className="flex-1 min-w-0">
+              <span className="font-medium">{driver.name}</span>
+              {driver.licenseNumber && (
+                <span className="text-muted-foreground ml-1.5 text-sm">• {driver.licenseNumber}</span>
+              )}
             </div>
+            <Badge className={`${getStatusColor(driver.status)} text-xs flex-shrink-0`}>
+              {driver.status}
+            </Badge>
           </button>
         ))}
       </div>
@@ -319,25 +296,14 @@ export function DriverSelector({
             <div className="flex items-center gap-3 p-3 rounded-lg border-2 border-primary/20 bg-card hover:border-primary/40 transition-colors cursor-pointer">
               <User className="h-5 w-5 text-primary flex-shrink-0" />
               <div className="flex-1 min-w-0">
-                <div className="font-semibold text-base">{value.name}</div>
-                <div className="text-xs text-muted-foreground">
-                  License: {value.licenseNumber}
-                </div>
+                <div className="font-semibold text-base truncate">{value.name}</div>
               </div>
-              <div className="flex gap-2 flex-shrink-0">
-                <Badge
-                  className={getEmploymentTypeColor(value.employmentType)}
-                  variant="outline"
-                >
-                  {value.employmentType}
-                </Badge>
-                <Badge
-                  className={getStatusColor(value.status)}
-                  variant="outline"
-                >
-                  {value.status}
-                </Badge>
-              </div>
+              <Badge
+                className={`${getStatusColor(value.status)} flex-shrink-0`}
+                variant="outline"
+              >
+                {value.status}
+              </Badge>
             </div>
           </button>
         ) : (

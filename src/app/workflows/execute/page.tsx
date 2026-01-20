@@ -37,7 +37,7 @@ function ExecuteWorkflowPage() {
     const { toast } = useToast();
     const { user } = useUser();
     const [selectedDevice, setSelectedDevice] = useState(devicePresets[0]);
-    
+
     const workflowId = searchParams.get('id');
 
     const workflowRef = useMemoFirebase(() => {
@@ -47,9 +47,24 @@ function ExecuteWorkflowPage() {
 
     const { data: workflow, isLoading, error } = useDoc<Workflow>(workflowRef);
 
-    const handleComplete = async (data: {stepData: Record<string, any>, milestoneHistory: TriggeredMilestone[], finalStatus: Task['status']}) => {
-        if (!workflow || !user) {
-            toast({ variant: 'destructive', title: "Error", description: "Cannot save task, workflow or user not found."});
+    const handleComplete = async (data: { stepData: Record<string, any>, milestoneHistory: TriggeredMilestone[], finalStatus: Task['status'] }) => {
+        console.log("Workflow complete called with data:", data);
+
+        if (!workflow) {
+            toast({ variant: 'destructive', title: "Error", description: "Workflow not found." });
+            router.push('/workflows');
+            return;
+        }
+
+        if (!user) {
+            toast({ title: "Workflow Complete", description: "Navigating back to workflows..." });
+            router.push('/workflows');
+            return;
+        }
+
+        if (!firestore) {
+            toast({ variant: 'destructive', title: "Error", description: "Database connection not available." });
+            router.push('/workflows');
             return;
         }
 
@@ -66,7 +81,7 @@ function ExecuteWorkflowPage() {
                 }
             }
         }
-        
+
         const taskNameReference = proNumber || bolNumber || carrierName || `Task from ${workflow.name}`;
 
 
@@ -94,21 +109,23 @@ function ExecuteWorkflowPage() {
         const tasksCollection = collection(firestore, `organizations/${newTask.orgId}/branches/${newTask.branchId}/warehouses/${newTask.warehouseId}/tasks`);
 
         try {
-            const docRef = await addDocumentNonBlocking(tasksCollection, newTask);
+            await addDocumentNonBlocking(tasksCollection, newTask);
             toast({
                 title: "Workflow Complete",
                 description: `Task "${taskNameReference}" has been created.`,
             });
-            router.push(`/tasks/${encodeURIComponent(docRef.path)}`);
+            router.push('/workflows');
         } catch (e) {
-             toast({
+            console.error("Failed to save task:", e);
+            toast({
                 variant: 'destructive',
                 title: "Failed to Save Task",
-                description: e instanceof Error ? e.message : "There was an error saving the completed task.",
+                description: "Navigating back to workflows...",
             });
+            router.push('/workflows');
         }
     };
-    
+
     if (isLoading) {
         return (
             <div className="flex h-screen w-full items-center justify-center">
@@ -133,7 +150,7 @@ function ExecuteWorkflowPage() {
         <div className="flex flex-col h-screen bg-muted/30">
             <Header title={workflow.name} description={workflow.description}>
                 <div className="ml-auto">
-                     <DropdownMenu>
+                    <DropdownMenu>
                         <DropdownMenuTrigger asChild>
                             <Button variant="outline" className="w-full">
                                 <Smartphone className="mr-2 h-4 w-4" />
@@ -141,7 +158,7 @@ function ExecuteWorkflowPage() {
                             </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent className="w-64">
-                             <DropdownMenuGroup>
+                            <DropdownMenuGroup>
                                 <DropdownMenuLabel>Consumer Phones</DropdownMenuLabel>
                                 {devicePresets.filter(d => d.type === 'phone').map(device => (
                                     <DropdownMenuItem key={device.name} onClick={() => setSelectedDevice(device)}>
@@ -153,7 +170,7 @@ function ExecuteWorkflowPage() {
                             <DropdownMenuSeparator />
                             <DropdownMenuGroup>
                                 <DropdownMenuLabel>Tablets</DropdownMenuLabel>
-                                 {devicePresets.filter(d => d.type === 'tablet').map(device => (
+                                {devicePresets.filter(d => d.type === 'tablet').map(device => (
                                     <DropdownMenuItem key={device.name} onClick={() => setSelectedDevice(device)}>
                                         <Tablet className="mr-2 h-4 w-4" />
                                         <span>{device.name}</span>
@@ -162,8 +179,8 @@ function ExecuteWorkflowPage() {
                             </DropdownMenuGroup>
                             <DropdownMenuSeparator />
                             <DropdownMenuGroup>
-                                 <DropdownMenuLabel>Industrial Devices</DropdownMenuLabel>
-                                 {devicePresets.filter(d => d.type === 'industrial').map(device => (
+                                <DropdownMenuLabel>Industrial Devices</DropdownMenuLabel>
+                                {devicePresets.filter(d => d.type === 'industrial').map(device => (
                                     <DropdownMenuItem key={device.name} onClick={() => setSelectedDevice(device)}>
                                         <HardDrive className="mr-2 h-4 w-4" />
                                         <span>{device.name}</span>
@@ -175,8 +192,8 @@ function ExecuteWorkflowPage() {
                 </div>
             </Header>
             <div className="flex-1 flex items-center justify-center overflow-y-auto p-4">
-                 <MobileDeviceFrame device={selectedDevice}>
-                     <WorkflowExecutor
+                <MobileDeviceFrame device={selectedDevice}>
+                    <WorkflowExecutor
                         workflow={workflow}
                         onComplete={handleComplete}
                         onCancel={() => router.push('/workflows')}

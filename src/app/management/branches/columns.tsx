@@ -14,21 +14,27 @@ import { ArrowUpDown, MoreHorizontal, Edit, Trash2 } from 'lucide-react';
 import type { Branch } from '@/lib/definitions';
 import { deleteBranch } from './actions';
 import { useToast } from '@/hooks/use-toast';
+import type { Firestore } from 'firebase/firestore';
 
 export const columns = (
-  onEdit: (branch: Branch) => void
+  onEdit: (branch: Branch) => void,
+  firestore: Firestore | null,
+  toast: ReturnType<typeof useToast>['toast'],
 ): ColumnDef<Branch>[] => {
-  const { toast } = useToast();
-  
+
   const handleDelete = async (id: string, name: string) => {
-      if (confirm(`Are you sure you want to delete "${name}"?`)) {
-        const result = await deleteBranch(id);
-        if (result.success) {
-            toast({ title: 'Branch Deleted' });
-        } else {
-            toast({ variant: 'destructive', title: 'Error', description: result.error });
-        }
+    if (!firestore) {
+      toast({ variant: 'destructive', title: 'Error', description: 'Database not available' });
+      return;
+    }
+    if (confirm(`Are you sure you want to delete "${name}"?`)) {
+      const result = await deleteBranch(firestore, id);
+      if (result.success) {
+        toast({ title: 'Branch Deleted' });
+      } else {
+        toast({ variant: 'destructive', title: 'Error', description: result.error });
       }
+    }
   }
 
   return [
@@ -46,21 +52,21 @@ export const columns = (
       cell: ({ row }) => <div className="font-medium">{row.original.name}</div>,
     },
     {
-        accessorKey: 'orgId',
-        header: 'Organization ID',
+      accessorKey: 'orgId',
+      header: 'Organization ID',
     },
     {
       accessorKey: 'region',
       header: 'Region',
     },
     {
-        accessorKey: 'address',
-        header: 'Address',
-        cell: ({ row }) => {
-            const address = row.original.address;
-            if (!address || (!address.street && !address.city)) return 'N/A';
-            return `${address.street || ''}, ${address.city || ''}, ${address.state || ''}`;
-        }
+      accessorKey: 'address',
+      header: 'Address',
+      cell: ({ row }) => {
+        const address = row.original.address;
+        if (!address || (!address.street && !address.city)) return 'N/A';
+        return `${address.street || ''}, ${address.city || ''}, ${address.state || ''}`;
+      }
     },
     {
       id: 'actions',

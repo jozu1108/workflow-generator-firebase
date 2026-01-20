@@ -12,12 +12,14 @@ import { OrganizationDialog } from "./OrganizationDialog";
 import { DataTable } from "./data-table";
 import { columns } from "./columns";
 import type { Organization } from "@/lib/definitions";
+import { useToast } from '@/hooks/use-toast';
 
 
 export default function OrganizationsPage() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [selectedOrg, setSelectedOrg] = useState<Organization | null>(null);
   const firestore = useFirestore();
+  const { toast } = useToast();
 
   const orgsQuery = useMemoFirebase(
     () => query(collection(firestore!, 'organizations'), orderBy('name')),
@@ -34,7 +36,7 @@ export default function OrganizationsPage() {
     setSelectedOrg(org);
     setDialogOpen(true);
   };
-  
+
   useEffect(() => {
     if (!dialogOpen) {
       setSelectedOrg(null);
@@ -55,10 +57,10 @@ export default function OrganizationsPage() {
       </Header>
       <main className="flex-1 p-4 md:p-6">
         <div className="max-w-7xl mx-auto">
-          <DataTable 
-            columns={columns(handleEditOrg)} 
+          <DataTable
+            columns={columns(handleEditOrg, firestore, toast)}
             data={organizations || []}
-            isLoading={isLoading} 
+            isLoading={isLoading}
           />
         </div>
       </main>

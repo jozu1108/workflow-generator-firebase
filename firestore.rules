@@ -115,8 +115,13 @@ service cloud.firestore {
     
     // === Collection Group Rules ===
     match /{path=**}/tasks/{taskId} {
-        // Only allow a user to query for tasks that are assigned to them.
-        allow read: if isSignedIn() && resource.data.assignedTo == request.auth.uid;
+        // Allow reading tasks that are:
+        // 1. Assigned to the current user, OR
+        // 2. Completed/denied/cancelled (for the Activities log)
+        allow read: if isSignedIn() && (
+          resource.data.assignedTo == request.auth.uid ||
+          resource.data.status in ['completed', 'denied', 'cancelled']
+        );
         allow write: if isSignedIn();
     }
   }

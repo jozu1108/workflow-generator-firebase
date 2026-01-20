@@ -1,12 +1,9 @@
 
-'use server';
+'use client';
 
 import { z } from 'zod';
-import { revalidatePath } from 'next/cache';
-import { collection, doc, setDoc, deleteDoc } from 'firebase/firestore';
-import { getFirebase } from '@/firebase/client-provider';
+import { collection, doc, setDoc, deleteDoc, Firestore } from 'firebase/firestore';
 import type { Organization } from '@/lib/definitions';
-
 
 const formSchema = z.object({
   id: z.string().optional(),
@@ -23,11 +20,11 @@ type FormState = {
 }
 
 export async function saveOrganization(
+  firestore: Firestore,
   values: z.infer<typeof formSchema>
 ): Promise<FormState> {
-  const { firestore } = getFirebase();
   const orgsCollection = collection(firestore, 'organizations');
-  
+
   try {
     const orgId = values.id || doc(orgsCollection).id;
     const orgRef = doc(orgsCollection, orgId);
@@ -45,22 +42,19 @@ export async function saveOrganization(
     };
 
     await setDoc(orgRef, { ...orgData, id: orgId }, { merge: true });
-    revalidatePath('/management/organizations');
     return { success: true };
   } catch (e: any) {
     return { error: e.message };
   }
 }
 
-export async function deleteOrganization(id: string): Promise<FormState> {
+export async function deleteOrganization(firestore: Firestore, id: string): Promise<FormState> {
   if (!id) {
     return { error: 'Invalid organization ID' };
   }
-  
-  const { firestore } = getFirebase();
+
   try {
     await deleteDoc(doc(firestore, 'organizations', id));
-    revalidatePath('/management/organizations');
     return { success: true };
   } catch (e: any) {
     return { error: e.message };

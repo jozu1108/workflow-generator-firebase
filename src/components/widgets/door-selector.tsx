@@ -133,7 +133,7 @@ export function DoorSelector({
   const dialogContent = (
     <>
       <div className="space-y-4 flex-1 overflow-auto p-1">
-        <div className="space-y-3 sticky top-0 bg-background py-2">
+        <div className="sticky top-0 bg-background py-2">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
@@ -143,109 +143,26 @@ export function DoorSelector({
               className="pl-9"
             />
           </div>
-
-          <div className="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-2">
-            <Label className="text-sm font-medium text-muted-foreground">
-              Type:
-            </Label>
-            <div className="flex gap-2 flex-wrap">
-              <Button
-                variant={filterType === 'all' ? 'secondary' : 'ghost'}
-                size="sm"
-                onClick={() => setFilterType('all')}
-              >
-                All
-              </Button>
-              <Button
-                variant={filterType === 'loading' ? 'secondary' : 'ghost'}
-                size="sm"
-                onClick={() => setFilterType('loading')}
-              >
-                Loading
-              </Button>
-              <Button
-                variant={filterType === 'unloading' ? 'secondary' : 'ghost'}
-                size="sm"
-                onClick={() => setFilterType('unloading')}
-              >
-                Unloading
-              </Button>
-              <Button
-                variant={filterType === 'shipping' ? 'secondary' : 'ghost'}
-                size="sm"
-                onClick={() => setFilterType('shipping')}
-              >
-                Shipping
-              </Button>
-              <Button
-                variant={filterType === 'receiving' ? 'secondary' : 'ghost'}
-                size="sm"
-                onClick={() => setFilterType('receiving')}
-              >
-                Receiving
-              </Button>
-            </div>
-
-            <Label className="text-sm font-medium text-muted-foreground">
-              Status:
-            </Label>
-            <div className="flex gap-2 flex-wrap">
-              <Button
-                variant={filterStatus === 'all' ? 'secondary' : 'ghost'}
-                size="sm"
-                onClick={() => setFilterStatus('all')}
-              >
-                All
-              </Button>
-              <Button
-                variant={filterStatus === 'available' ? 'secondary' : 'ghost'}
-                size="sm"
-                onClick={() => setFilterStatus('available')}
-              >
-                Available
-              </Button>
-              <Button
-                variant={filterStatus === 'occupied' ? 'secondary' : 'ghost'}
-                size="sm"
-                onClick={() => setFilterStatus('occupied')}
-              >
-                Occupied
-              </Button>
-            </div>
-          </div>
         </div>
 
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           {(filteredDoors || []).map((door) => (
             <button
               key={door.id}
               onClick={() => handleSelect(door)}
               disabled={door.status === 'maintenance'}
-              className="w-full p-4 rounded-lg border-2 hover:border-primary/50 hover:bg-primary/5 transition-all text-left disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full px-3 py-2.5 rounded-lg border hover:border-primary/50 hover:bg-primary/5 transition-all text-left disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-3"
             >
-              <div className="flex items-start justify-between">
-                <div className="space-y-2 flex-1">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <DoorOpen className="h-5 w-5 text-primary" />
-                    <span className="font-semibold">{door.name}</span>
-                    <Badge className={getTypeColor(door.type)}>
-                      {door.type}
-                    </Badge>
-                    <Badge className={getStatusColor(door.status)}>
-                      {door.status}
-                    </Badge>
-                  </div>
-                  <div className="grid grid-cols-2 gap-2 text-sm text-muted-foreground">
-                    <div>
-                      <span className="font-medium">ID:</span> {door.id}
-                    </div>
-                    <div>
-                      <span className="font-medium">Location:</span>{' '}
-                      {door.location}
-                    </div>
-                  </div>
-                </div>
+              <DoorOpen className="h-4 w-4 text-primary flex-shrink-0" />
+              <div className="flex-1 min-w-0">
+                <span className="font-medium">{door.name}</span>
+                {door.location && (
+                  <span className="text-muted-foreground ml-1.5 text-sm">- {door.location}</span>
+                )}
               </div>
+              <Badge className={`${getStatusColor(door.status)} text-xs flex-shrink-0`}>
+                {door.status}
+              </Badge>
             </button>
           ))}
           {(filteredDoors || []).length === 0 && (
@@ -323,10 +240,10 @@ export function DoorSelector({
           >
             <DoorOpen className="h-5 w-5 text-primary flex-shrink-0" />
             <div className="flex-1 min-w-0">
-              <div className="font-medium truncate">{value.name}</div>
-              <div className="text-xs text-muted-foreground truncate">
-                ID: {value.id}
-              </div>
+              <span className="font-medium truncate">{value.name}</span>
+              {value.location && (
+                <span className="text-muted-foreground ml-1.5 text-sm">- {value.location}</span>
+              )}
             </div>
             <Badge
               className={`${getStatusColor(value.status)} flex-shrink-0`}

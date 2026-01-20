@@ -28,10 +28,12 @@ interface ManifestsWidgetProps {
     apiUrl?: string;
     allowAddNew?: boolean;
     tabVisibility?: 'both' | 'inbound' | 'outbound';
+    manifestType?: 'pick' | 'build';
   };
 }
 
-const mockManifests: Manifest[] = [
+// Mock data for Pick Manifests
+const mockPickManifests: Manifest[] = [
   {
     id: 'MNF-001',
     type: 'inbound',
@@ -41,7 +43,7 @@ const mockManifests: Manifest[] = [
     destination: 'LAX',
     status: 'Arrived',
     itemCount: 150,
-    eta: new Date(Date.now() + 3600 * 1000 * 2), // 2 hours from now
+    eta: new Date(Date.now() + 3600 * 1000 * 2),
     timestamp: new Date(),
   },
   {
@@ -53,7 +55,7 @@ const mockManifests: Manifest[] = [
     destination: 'LAX',
     status: 'Processing',
     itemCount: 88,
-    timestamp: new Date(Date.now() - 3600 * 1000), // 1 hour ago
+    timestamp: new Date(Date.now() - 3600 * 1000),
   },
   {
     id: 'MNF-003',
@@ -64,7 +66,44 @@ const mockManifests: Manifest[] = [
     destination: 'ORD',
     status: 'Departed',
     itemCount: 210,
-    timestamp: new Date(Date.now() - 3600 * 1000 * 4), // 4 hours ago
+    timestamp: new Date(Date.now() - 3600 * 1000 * 4),
+  },
+];
+
+// Mock data for Build Manifests (ULD/Container consolidation)
+const mockBuildManifests: Manifest[] = [
+  {
+    id: 'BUILD-001',
+    type: 'outbound',
+    source: 'Pick Complete',
+    flightNumber: 'UA567',
+    origin: 'LAX',
+    destination: 'NRT',
+    status: 'Processing',
+    itemCount: 45,
+    timestamp: new Date(),
+  },
+  {
+    id: 'BUILD-002',
+    type: 'outbound',
+    source: 'Pick Complete',
+    flightNumber: 'DL890',
+    origin: 'LAX',
+    destination: 'CDG',
+    status: 'Processing',
+    itemCount: 72,
+    timestamp: new Date(Date.now() - 1800 * 1000),
+  },
+  {
+    id: 'BUILD-003',
+    type: 'outbound',
+    source: 'Pick Complete',
+    flightNumber: 'AA123',
+    origin: 'LAX',
+    destination: 'LHR',
+    status: 'Completed',
+    itemCount: 120,
+    timestamp: new Date(Date.now() - 7200 * 1000),
   },
 ];
 
@@ -73,11 +112,12 @@ export function ManifestsWidget({
   onChange,
   settings = {},
 }: ManifestsWidgetProps) {
-  const { 
+  const {
     sourceType = 'mock',
     apiUrl,
     allowAddNew = true,
-    tabVisibility = 'both'
+    tabVisibility = 'both',
+    manifestType = 'pick'
   } = settings;
 
   const [manifests, setManifests] = useState<Manifest[]>([]);
@@ -100,8 +140,8 @@ export function ManifestsWidget({
           const data = await response.json();
           setManifests(data);
         } else {
-          // Use mock data
-          setManifests(mockManifests);
+          // Use mock data based on manifestType
+          setManifests(manifestType === 'build' ? mockBuildManifests : mockPickManifests);
         }
       } catch (err: any) {
         setError(err.message || 'An unexpected error occurred');
@@ -111,7 +151,7 @@ export function ManifestsWidget({
     };
 
     fetchManifests();
-  }, [sourceType, apiUrl]);
+  }, [sourceType, apiUrl, manifestType]);
 
   const filteredManifests = manifests
     .filter((m) => tabVisibility === 'both' ? m.type === activeTab : m.type === tabVisibility)
@@ -137,12 +177,15 @@ export function ManifestsWidget({
     }
   };
 
+  const title = manifestType === 'build' ? 'Build Manifest' : 'Pick Manifest';
+  const addButtonText = manifestType === 'build' ? 'Build ULD' : 'Add';
+
   return (
     <div className="space-y-4 bg-background rounded-lg">
       <div className="flex justify-between items-center px-4 pt-4">
-        <h2 className="text-xl font-bold">Manifests</h2>
+        <h2 className="text-xl font-bold">{title}</h2>
         {allowAddNew && <Button size="sm">
-          <Plus className="h-4 w-4 mr-2" /> Add
+          <Plus className="h-4 w-4 mr-2" /> {addButtonText}
         </Button>}
       </div>
 
@@ -172,7 +215,7 @@ export function ManifestsWidget({
           onChange={(e) => setSearchTerm(e.target.value)}
         />
         <Button variant="ghost" size="icon" className="absolute right-5 top-1/2 -translate-y-1/2 h-8 w-8">
-            <Filter className="h-4 w-4" />
+          <Filter className="h-4 w-4" />
         </Button>
       </div>
 
@@ -192,15 +235,15 @@ export function ManifestsWidget({
 
       {loading && <p className="px-4">Loading manifests...</p>}
       {error && <p className="text-destructive px-4">{error}</p>}
-      
+
       {!loading && !error && filteredManifests.length === 0 && (
         <div className="text-center py-16 px-4">
-            <Plane className="mx-auto h-12 w-12 text-muted-foreground" />
-            <h3 className="mt-4 text-lg font-medium">No {activeTab === 'inbound' ? 'Inbound' : 'Outbound'} Manifests</h3>
-            <p className="mt-1 text-sm text-muted-foreground">No manifests are arriving at LAX</p>
-            <Button className="mt-4">
-              <Upload className="mr-2 h-4 w-4" /> Upload Manifest
-            </Button>
+          <Plane className="mx-auto h-12 w-12 text-muted-foreground" />
+          <h3 className="mt-4 text-lg font-medium">No {activeTab === 'inbound' ? 'Inbound' : 'Outbound'} Manifests</h3>
+          <p className="mt-1 text-sm text-muted-foreground">No manifests are arriving at LAX</p>
+          <Button className="mt-4">
+            <Upload className="mr-2 h-4 w-4" /> Upload Manifest
+          </Button>
         </div>
       )}
 
@@ -221,8 +264,8 @@ export function ManifestsWidget({
               </div>
             </div>
             <div className="flex justify-between items-center text-xs text-muted-foreground mt-2 gap-1">
-                <div>{manifest.source}</div>
-                <div>{manifest.eta ? `ETA: ${manifest.eta.toLocaleTimeString()}` : new Date(manifest.timestamp).toLocaleString()}</div>
+              <div>{manifest.source}</div>
+              <div>{manifest.eta ? `ETA: ${manifest.eta.toLocaleTimeString()}` : new Date(manifest.timestamp).toLocaleString()}</div>
             </div>
           </Card>
         ))}

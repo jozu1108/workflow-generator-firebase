@@ -20,10 +20,17 @@ export const sampleWarehouses: Omit<Warehouse, 'id' | 'branchId'>[] = [
 ];
 
 
+// Generate Door-1 through Door-50
+const doors: Omit<WarehouseLocation, 'id'>[] = Array.from({ length: 50 }, (_, i) => ({
+    name: `Door-${i + 1}`,
+    code: `DOOR-${String(i + 1).padStart(2, '0')}`,
+    type: 'door' as const,
+    status: 'active' as const,
+    qrCode: `QR-DOOR-${String(i + 1).padStart(2, '0')}`,
+}));
+
 export const sampleLocations: Omit<WarehouseLocation, 'id'>[] = [
-    { name: 'Receiving Door 1', code: 'REC-01', type: 'door', status: 'active', qrCode: 'QR-REC-01', location: 'North Wall' },
-    { name: 'Receiving Door 2', code: 'REC-02', type: 'door', status: 'active', qrCode: 'QR-REC-02', location: 'North Wall' },
-    { name: 'Shipping Door 1', code: 'SHP-01', type: 'door', status: 'active', qrCode: 'QR-SHP-01', location: 'South Wall' },
+    ...doors,
     { name: 'Zone A', code: 'Z-A', type: 'zone', status: 'active' },
     { name: 'Zone B', code: 'Z-B', type: 'zone', status: 'active' },
     { name: 'Aisle A1', code: 'A1', type: 'aisle', status: 'active', parentLocationId: 'zone-a' },
@@ -70,9 +77,9 @@ export const sampleDrivers: Omit<Driver, 'id'>[] = [
 ];
 
 export const sampleUsers: Omit<UserProfile, 'id' | 'orgId' | 'branchId' | 'warehouseId'>[] = [
-    { full_name: "Alice Johnson", avatar_url: "https://picsum.photos/seed/alice/40/40", job_title: "Warehouse Manager", department: "Operations", email: "alice.j@example.com", roles: [{name: 'manager'}] },
-    { full_name: "Bob Williams", avatar_url: "https://picsum.photos/seed/bob/40/40", job_title: "Forklift Operator", department: "Operations", email: "bob.w@example.com", roles: [{name: 'agent'}] },
-    { full_name: "Charlie Brown", avatar_url: "https://picsum.photos/seed/charlie/40/40", job_title: "Dock Worker", department: "Receiving", email: "charlie.b@example.com", roles: [{name: 'agent'}] },
+    { full_name: "Alice Johnson", avatar_url: "https://picsum.photos/seed/alice/40/40", job_title: "Warehouse Manager", department: "Operations", email: "alice.j@example.com", roles: [{ name: 'manager' }] },
+    { full_name: "Bob Williams", avatar_url: "https://picsum.photos/seed/bob/40/40", job_title: "Forklift Operator", department: "Operations", email: "bob.w@example.com", roles: [{ name: 'agent' }] },
+    { full_name: "Charlie Brown", avatar_url: "https://picsum.photos/seed/charlie/40/40", job_title: "Dock Worker", department: "Receiving", email: "charlie.b@example.com", roles: [{ name: 'agent' }] },
 ];
 
 export const sampleDimensioningDevices: Omit<DimensioningDevice, 'id' | 'warehouse_id'>[] = [
@@ -178,8 +185,8 @@ export const sampleDevices: Omit<Device, 'id'>[] = [
         name: "FL01 - Crown",
         type: "forklift",
         status: 'active',
-        manufacturer: 'Crown', 
-        model: 'SC Series', 
+        manufacturer: 'Crown',
+        model: 'SC Series',
         qrCode: 'FL-001',
         properties: {
             capacity: 4000,
@@ -187,12 +194,12 @@ export const sampleDevices: Omit<Device, 'id'>[] = [
             fuelType: 'electric',
         }
     },
-     {
+    {
         name: "FL02 - Hyster",
         type: "forklift",
         status: 'active',
-        manufacturer: 'Hyster', 
-        model: 'H50XT', 
+        manufacturer: 'Hyster',
+        model: 'H50XT',
         qrCode: 'FL-002',
         properties: {
             capacity: 5000,
@@ -200,12 +207,12 @@ export const sampleDevices: Omit<Device, 'id'>[] = [
             fuelType: 'propane',
         }
     },
-     {
+    {
         name: "FL03 - Toyota",
         type: "forklift",
         status: 'maintenance',
-        manufacturer: 'Toyota', 
-        model: '8-Series', 
+        manufacturer: 'Toyota',
+        model: '8-Series',
         qrCode: 'FL-003',
         properties: {
             capacity: 8000,
@@ -248,7 +255,7 @@ export const sampleDevices: Omit<Device, 'id'>[] = [
             hasDimensioning: true,
         }
     },
-     {
+    {
         name: "Honeywell CT40 - Handheld 2",
         type: "mobile",
         manufacturer: "Honeywell",
@@ -338,7 +345,7 @@ export const sampleChecklistTemplates: Omit<ChecklistTemplate, 'id'>[] = [
         description: "Pre-shift inspection checklist for electric forklifts based on OSHA requirements.",
         category: "Safety",
         items: [
-            { id: "1", label: "Check for any fluid leaks (oil, battery acid)", required: true, description: "Look under and around the forklift."},
+            { id: "1", label: "Check for any fluid leaks (oil, battery acid)", required: true, description: "Look under and around the forklift." },
             { id: "2", label: "Tires are in good condition (no large cuts, adequate pressure)", required: true },
             { id: "3", label: "Forks, mast, and overhead guard are not bent or damaged", required: true },
             { id: "4", label: "Battery is charged and connectors are not frayed", required: true },
@@ -359,7 +366,7 @@ export const sampleChecklistTemplates: Omit<ChecklistTemplate, 'id'>[] = [
         items: [
             { id: "1", label: "Verify temperature range on shipping documents", required: true },
             { id: "2", label: "Check temperature recorder data for deviations", required: true },
-            { id: "3", label: "Probe at least two boxes for internal temperature", required: true, description: "Use a calibrated thermometer."},
+            { id: "3", label: "Probe at least two boxes for internal temperature", required: true, description: "Use a calibrated thermometer." },
             { id: "4", label: "Inspect packaging for signs of thawing or damage", required: true },
             { id: "5", label: "Record ambient temperature of the truck/container", required: true },
             { id: "6", label: "Photograph temperature readings and product condition", required: false }
@@ -373,7 +380,7 @@ export const sampleChecklistTemplates: Omit<ChecklistTemplate, 'id'>[] = [
             { id: "1", label: "Shipper's Declaration for Dangerous Goods is present and correct", required: true },
             { id: "2", label: "Labels and markings on packages match the declaration", required: true },
             { id: "3", label: "Packages are free from leaks, punctures, or damage", required: true },
-            { id: "4", label: "Segregation requirements for incompatible materials are met", required: true, description: "Check IATA/IMDG segregation table if necessary."},
+            { id: "4", label: "Segregation requirements for incompatible materials are met", required: true, description: "Check IATA/IMDG segregation table if necessary." },
             { id: "5", label: "Emergency contact information is clearly visible", required: true },
             { id: "6", label: "Appropriate PPE is being used by handling staff", required: true }
         ]
@@ -384,7 +391,7 @@ export const sampleChecklistTemplates: Omit<ChecklistTemplate, 'id'>[] = [
         category: "Shipping",
         items: [
             { id: "1", label: "Seal number on the container matches the shipping documents", required: true },
-            { id: "2", label: "Inspect seal for any signs of tampering or damage", required: true, description: "Look for cut marks, glue, or scratches."},
+            { id: "2", label: "Inspect seal for any signs of tampering or damage", required: true, description: "Look for cut marks, glue, or scratches." },
             { id: "3", label: "Photograph the intact seal before breaking", required: true },
             { id: "4", label: "Record the seal number in the system", required: true },
             { id: "5", label: "(For Departure) A new high-security seal has been correctly applied", required: false },
@@ -397,6 +404,6 @@ export const sampleChecklistTemplates: Omit<ChecklistTemplate, 'id'>[] = [
 // Note: Forklifts are part of the 'devices' collection now
 export const sampleForklifts: Omit<Forklift, 'id'>[] = [];
 
-    
 
-    
+
+

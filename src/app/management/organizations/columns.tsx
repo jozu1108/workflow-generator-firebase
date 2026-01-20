@@ -14,21 +14,27 @@ import { ArrowUpDown, MoreHorizontal, Edit, Trash2 } from 'lucide-react';
 import type { Organization } from '@/lib/definitions';
 import { deleteOrganization } from './actions';
 import { useToast } from '@/hooks/use-toast';
+import type { Firestore } from 'firebase/firestore';
 
 export const columns = (
-  onEdit: (org: Organization) => void
+  onEdit: (org: Organization) => void,
+  firestore: Firestore | null,
+  toast: ReturnType<typeof useToast>['toast'],
 ): ColumnDef<Organization>[] => {
-  const { toast } = useToast();
-  
+
   const handleDelete = async (id: string, name: string) => {
-      if (confirm(`Are you sure you want to delete "${name}"?`)) {
-        const result = await deleteOrganization(id);
-        if (result.success) {
-            toast({ title: "Organization Deleted" });
-        } else {
-            toast({ variant: 'destructive', title: "Error", description: result.error });
-        }
+    if (!firestore) {
+      toast({ variant: 'destructive', title: 'Error', description: 'Database not available' });
+      return;
+    }
+    if (confirm(`Are you sure you want to delete "${name}"?`)) {
+      const result = await deleteOrganization(firestore, id);
+      if (result.success) {
+        toast({ title: "Organization Deleted" });
+      } else {
+        toast({ variant: 'destructive', title: "Error", description: result.error });
       }
+    }
   }
 
   return [

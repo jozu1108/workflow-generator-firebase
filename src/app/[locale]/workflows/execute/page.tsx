@@ -19,7 +19,7 @@ function ExecuteWorkflowPage() {
     const firestore = useFirestore();
     const { toast } = useToast();
     const { user } = useUser();
-    
+
     const workflowId = searchParams.get('id');
 
     const workflowRef = useMemoFirebase(() => {
@@ -29,9 +29,24 @@ function ExecuteWorkflowPage() {
 
     const { data: workflow, isLoading, error } = useDoc<Workflow>(workflowRef);
 
-    const handleComplete = async (data: {stepData: Record<string, any>, milestoneHistory: TriggeredMilestone[], finalStatus: Task['status']}) => {
-        if (!workflow || !user) {
-            toast({ variant: 'destructive', title: "Error", description: "Cannot save task, workflow or user not found."});
+    const handleComplete = async (data: { stepData: Record<string, any>, milestoneHistory: TriggeredMilestone[], finalStatus: Task['status'] }) => {
+        console.log("Workflow complete called with data:", data);
+
+        if (!workflow) {
+            toast({ variant: 'destructive', title: "Error", description: "Workflow not found." });
+            router.push('/workflows');
+            return;
+        }
+
+        if (!user) {
+            toast({ title: "Workflow Complete", description: "Navigating back to workflows..." });
+            router.push('/workflows');
+            return;
+        }
+
+        if (!firestore) {
+            toast({ variant: 'destructive', title: "Error", description: "Database connection not available." });
+            router.push('/workflows');
             return;
         }
 
@@ -48,7 +63,7 @@ function ExecuteWorkflowPage() {
                 }
             }
         }
-        
+
         const taskNameReference = proNumber || bolNumber || carrierName || `Task from ${workflow.name}`;
 
 
@@ -73,24 +88,27 @@ function ExecuteWorkflowPage() {
             milestoneHistory: data.milestoneHistory,
         };
 
-        const tasksCollection = collection(db, `organizations/${newTask.orgId}/branches/${newTask.branchId}/warehouses/${newTask.warehouseId}/tasks`);
+        const tasksCollection = collection(firestore, `organizations/${newTask.orgId}/branches/${newTask.branchId}/warehouses/${newTask.warehouseId}/tasks`);
 
         try {
-            const docRef = await addDocumentNonBlocking(tasksCollection, newTask);
+            await addDocumentNonBlocking(tasksCollection, newTask);
             toast({
                 title: "Workflow Complete",
                 description: `Task "${taskNameReference}" has been created.`,
             });
-            router.push(`/tasks/${encodeURIComponent(docRef.path)}`);
+            router.push('/workflows');
         } catch (e) {
+            console.error("Failed to save task:", e);
             toast({
                 variant: 'destructive',
                 title: "Failed to Save Task",
-                description: "There was an error saving the completed task.",
+                description: "Navigating back to workflows...",
             });
+            // Still navigate away even on failure
+            router.push('/workflows');
         }
     };
-    
+
     if (isLoading) {
         return (
             <div className="flex h-screen w-full items-center justify-center">
@@ -116,7 +134,7 @@ function ExecuteWorkflowPage() {
             <Header title={workflow.name} description={workflow.description} />
             <div className="flex-1 overflow-y-auto">
                 <div className="max-w-4xl mx-auto py-6">
-                     <WorkflowExecutor
+                    <WorkflowExecutor
                         workflow={workflow}
                         onComplete={handleComplete}
                         onCancel={() => router.push('/workflows')}

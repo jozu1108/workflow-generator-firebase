@@ -37,9 +37,9 @@ interface WidgetSettingsModalProps {
 }
 
 const availableToolbarWidgets: { type: WidgetType, name: string }[] = [
-    { type: 'camera', name: 'Camera' },
-    { type: 'notes', name: 'Notes' },
-    { type: 'handling-codes-selector', name: 'Handling Codes' },
+  { type: 'camera', name: 'Camera' },
+  { type: 'notes', name: 'Notes' },
+  { type: 'handling-codes-selector', name: 'Handling Codes' },
 ];
 
 export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIconUpload, workflowSteps = [] }: WidgetSettingsModalProps) {
@@ -48,8 +48,8 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIcon
   const [settings, setSettings] = useState(widget.settings || {})
   const [availableWorkflows, setAvailableWorkflows] = useState<Workflow[]>([]);
   const firestore = useFirestore();
-  
-  const checklistTemplatesQuery = useMemoFirebase(() => 
+
+  const checklistTemplatesQuery = useMemoFirebase(() =>
     firestore ? collection(firestore, 'checklist_templates') : null,
     [firestore]
   );
@@ -63,8 +63,8 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIcon
       setSettings(widget.settings || {})
     }
   }, [widget])
-  
-   useEffect(() => {
+
+  useEffect(() => {
     if (open && firestore && (widget.type === 'switch-panel' || widget.type === 'workflow')) {
       getWorkflows(firestore).then(workflows => {
         setAvailableWorkflows(workflows);
@@ -80,13 +80,13 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIcon
     })
     onOpenChange(false)
   }
-  
+
   const handleIconChange = (value: string) => {
-    setSettings(prev => ({...prev, icon: value}));
+    setSettings(prev => ({ ...prev, icon: value }));
   }
 
   // Get all location widgets from all steps
-  const locationWidgets = workflowSteps.flatMap(step => 
+  const locationWidgets = workflowSteps.flatMap(step =>
     step.widgets.filter(w => w.type === 'location').map(w => ({
       ...w,
       stepName: step.name
@@ -100,198 +100,211 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIcon
         return (
           <div className="space-y-4">
             <div className="space-y-2">
-                <Label>Workflow to Start</Label>
-                <Select value={settings.workflowId || ''} onValueChange={(value) => setSettings({ ...settings, workflowId: value })}>
-                    <SelectTrigger><SelectValue placeholder="Select workflow..." /></SelectTrigger>
-                    <SelectContent>
-                        {availableWorkflows.map(w => <SelectItem key={w.id} value={w.id}>{w.name}</SelectItem>)}
-                    </SelectContent>
-                </Select>
+              <Label>Workflow to Start</Label>
+              <Select value={settings.workflowId || ''} onValueChange={(value) => setSettings({ ...settings, workflowId: value })}>
+                <SelectTrigger><SelectValue placeholder="Select workflow..." /></SelectTrigger>
+                <SelectContent>
+                  {availableWorkflows.map(w => <SelectItem key={w.id} value={w.id}>{w.name}</SelectItem>)}
+                </SelectContent>
+              </Select>
             </div>
             <div className="space-y-2">
-                <Label>Button Text</Label>
-                <Input
-                    value={settings.buttonText || "Start Workflow"}
-                    onChange={(e) => setSettings({ ...settings, buttonText: e.target.value })}
-                    placeholder="e.g., Start Inspection"
-                />
+              <Label>Button Text</Label>
+              <Input
+                value={settings.buttonText || "Start Workflow"}
+                onChange={(e) => setSettings({ ...settings, buttonText: e.target.value })}
+                placeholder="e.g., Start Inspection"
+              />
             </div>
           </div>
         )
       case "smart-rack":
         return (
-            <div className="space-y-4">
-                <div className="space-y-2">
-                    <Label>Rack ID</Label>
-                    <Input
-                        value={settings.rackId || ""}
-                        onChange={(e) => setSettings({ ...settings, rackId: e.target.value })}
-                        placeholder="e.g., HV-RACK-01"
-                    />
-                    <p className="text-xs text-muted-foreground">The unique identifier for the Smart Rack system.</p>
-                </div>
-                <Separator/>
-                <div>
-                  <Label>Alerts</Label>
-                   <div className="space-y-3 pt-2">
-                        <div className="flex items-center justify-between"><Label className="font-normal">Unusual Movement</Label><Switch checked={settings.alertOnUnusualMovement !== false} onCheckedChange={(checked) => setSettings({...settings, alertOnUnusualMovement: checked})} /></div>
-                        <div className="flex items-center justify-between"><Label className="font-normal">Device Offline</Label><Switch checked={settings.alertOnDeviceOffline !== false} onCheckedChange={(checked) => setSettings({...settings, alertOnDeviceOffline: checked})} /></div>
-                     </div>
-                </div>
-                 <Separator/>
-                 <div className="space-y-2">
-                    <Label>Display Mode</Label>
-                    <Select value={settings.displayMode || 'full'} onValueChange={(value) => setSettings({ ...settings, displayMode: value })}>
-                        <SelectTrigger><SelectValue /></SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="full">Full Detailed View</SelectItem>
-                            <SelectItem value="compact">Compact Status Badge</SelectItem>
-                        </SelectContent>
-                    </Select>
-                </div>
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label>Rack ID</Label>
+              <Input
+                value={settings.rackId || ""}
+                onChange={(e) => setSettings({ ...settings, rackId: e.target.value })}
+                placeholder="e.g., HV-RACK-01"
+              />
+              <p className="text-xs text-muted-foreground">The unique identifier for the Smart Rack system.</p>
             </div>
+            <Separator />
+            <div>
+              <Label>Alerts</Label>
+              <div className="space-y-3 pt-2">
+                <div className="flex items-center justify-between"><Label className="font-normal">Unusual Movement</Label><Switch checked={settings.alertOnUnusualMovement !== false} onCheckedChange={(checked) => setSettings({ ...settings, alertOnUnusualMovement: checked })} /></div>
+                <div className="flex items-center justify-between"><Label className="font-normal">Device Offline</Label><Switch checked={settings.alertOnDeviceOffline !== false} onCheckedChange={(checked) => setSettings({ ...settings, alertOnDeviceOffline: checked })} /></div>
+              </div>
+            </div>
+            <Separator />
+            <div className="space-y-2">
+              <Label>Display Mode</Label>
+              <Select value={settings.displayMode || 'full'} onValueChange={(value) => setSettings({ ...settings, displayMode: value })}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="full">Full Detailed View</SelectItem>
+                  <SelectItem value="compact">Compact Status Badge</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
         );
-        case "manifests":
-            return (
-                <div className="space-y-4">
-                    <div className="space-y-2">
-                        <Label>Data Source</Label>
-                        <Select value={settings.sourceType || "mock"} onValueChange={(value) => setSettings({ ...settings, sourceType: value })}>
-                            <SelectTrigger><SelectValue /></SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="mock">Mock Data</SelectItem>
-                                <SelectItem value="api">REST API</SelectItem>
-                            </SelectContent>
-                        </Select>
-                    </div>
-                    {settings.sourceType === 'api' && (
-                        <div className="space-y-2">
-                            <Label>API Endpoint URL</Label>
-                            <Input
-                                value={settings.apiUrl || ""}
-                                onChange={(e) => setSettings({ ...settings, apiUrl: e.target.value })}
-                                placeholder="https://api.example.com/manifests"
-                            />
-                        </div>
-                    )}
-                    <Separator/>
-                     <div className="space-y-2">
-                        <Label>Visible Tabs</Label>
-                        <Select value={settings.tabVisibility || "both"} onValueChange={(value) => setSettings({ ...settings, tabVisibility: value })}>
-                            <SelectTrigger><SelectValue /></SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="both">Inbound & Outbound</SelectItem>
-                                <SelectItem value="inbound">Inbound Only</SelectItem>
-                                <SelectItem value="outbound">Outbound Only</SelectItem>
-                            </SelectContent>
-                        </Select>
-                    </div>
-                    <div className="flex items-center gap-2">
-                        <Switch
-                        id="allowAddNew"
-                        checked={settings.allowAddNew !== false}
-                        onCheckedChange={(checked) => setSettings({ ...settings, allowAddNew: checked })}
-                        />
-                        <Label htmlFor="allowAddNew" className="text-sm cursor-pointer">
-                            Allow Adding New Manifests
-                        </Label>
-                    </div>
-                </div>
-            );
-        case "routeMap":
-            return (
-                 <div className="space-y-2">
-                    <Label>Custom Title</Label>
-                    <Input
-                        value={settings.title || ""}
-                        onChange={(e) => setSettings({ ...settings, title: e.target.value })}
-                        placeholder="e.g. Shipment Journey"
-                    />
-                    <p className="text-xs text-muted-foreground">
-                        Overrides the default widget label.
-                    </p>
-                </div>
-            );
-        case "geoLocationTracker":
-             return (
-                <div className="space-y-4">
-                     <div className="space-y-2">
-                        <Label>Target Location Widget</Label>
-                        <Select value={settings.targetLocationWidgetId || ''} onValueChange={(value) => setSettings({ ...settings, targetLocationWidgetId: value })}>
-                            <SelectTrigger><SelectValue placeholder="Select location widget from a step..."/></SelectTrigger>
-                            <SelectContent>
-                                {locationWidgets.map(w => (
-                                    <SelectItem key={w.id} value={w.id}>
-                                        {w.label} (from step: {w.stepName})
-                                    </SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
-                        <p className="text-xs text-muted-foreground">Select a 'Location Selector' widget from a previous step to define the target geofence.</p>
-                    </div>
-                     <div className="space-y-2">
-                        <Label>Radius (meters)</Label>
-                        <Input type="number" value={settings.radius || 100} onChange={e => setSettings({ ...settings, radius: parseInt(e.target.value, 10) || 0 })} placeholder="e.g. 100"/>
-                        <p className="text-xs text-muted-foreground">The distance from the target location to trigger the event.</p>
-                    </div>
-                </div>
-            );
-        case "signature":
-            return (
-                <div className="space-y-4">
-                    <div className="space-y-2">
-                        <Label>Placeholder Text</Label>
-                        <Input
-                        value={settings.placeholderText || "Sign Here"}
-                        onChange={(e) => setSettings({ ...settings, placeholderText: e.target.value })}
-                        placeholder="e.g., Sign Here, Authorize"
-                        />
-                    </div>
-                    <div className="space-y-2">
-                        <Label>Aspect Ratio</Label>
-                        <Select value={settings.aspectRatio || "2/1"} onValueChange={(value) => setSettings({ ...settings, aspectRatio: value })}>
-                            <SelectTrigger><SelectValue /></SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="2/1">2:1 (Standard)</SelectItem>
-                                <SelectItem value="3/1">3:1 (Wide)</SelectItem>
-                                <SelectItem value="4/1">4:1 (Extra Wide)</SelectItem>
-                                <SelectItem value="16/9">16:9 (HD)</SelectItem>
-                            </SelectContent>
-                        </Select>
-                    </div>
-                    <div className="flex items-center gap-2">
-                        <Switch
-                        id="showDisclaimer"
-                        checked={settings.showDisclaimer || false}
-                        onCheckedChange={(checked) => setSettings({ ...settings, showDisclaimer: checked })}
-                        />
-                        <Label htmlFor="showDisclaimer" className="text-sm cursor-pointer">
-                            Show Disclaimer Text
-                        </Label>
-                    </div>
-                    {settings.showDisclaimer && (
-                        <div className="space-y-2">
-                            <Label>Disclaimer Text</Label>
-                            <Textarea
-                            value={settings.disclaimerText || ""}
-                            onChange={(e) => setSettings({ ...settings, disclaimerText: e.target.value })}
-                            placeholder="By signing, you agree to..."
-                            rows={4}
-                            />
-                        </div>
-                    )}
-                    <div className="flex items-center gap-2">
-                        <Switch
-                        id="showNameInput"
-                        checked={settings.showNameInput !== false}
-                        onCheckedChange={(checked) => setSettings({ ...settings, showNameInput: checked })}
-                        />
-                        <Label htmlFor="showNameInput" className="text-sm cursor-pointer">
-                            Show Printed Name Input
-                        </Label>
-                    </div>
-                </div>
-            );
+      case "manifests":
+        return (
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label>Data Source</Label>
+              <Select value={settings.sourceType || "mock"} onValueChange={(value) => setSettings({ ...settings, sourceType: value })}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="mock">Mock Data</SelectItem>
+                  <SelectItem value="api">REST API</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            {settings.sourceType === 'api' && (
+              <div className="space-y-2">
+                <Label>API Endpoint URL</Label>
+                <Input
+                  value={settings.apiUrl || ""}
+                  onChange={(e) => setSettings({ ...settings, apiUrl: e.target.value })}
+                  placeholder="https://api.example.com/manifests"
+                />
+              </div>
+            )}
+            <div className="space-y-2">
+              <Label>Manifest Type</Label>
+              <Select value={settings.manifestType || "pick"} onValueChange={(value) => setSettings({ ...settings, manifestType: value })}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="pick">Pick Manifest</SelectItem>
+                  <SelectItem value="build">Build Manifest (ULD/Container)</SelectItem>
+                </SelectContent>
+              </Select>
+              <p className="text-xs text-muted-foreground">
+                Pick Manifest: Select pieces for outbound shipments. Build Manifest: Consolidate picked pieces into ULDs/Containers.
+              </p>
+            </div>
+            <Separator />
+            <div className="space-y-2">
+              <Label>Visible Tabs</Label>
+              <Select value={settings.tabVisibility || "both"} onValueChange={(value) => setSettings({ ...settings, tabVisibility: value })}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="both">Inbound & Outbound</SelectItem>
+                  <SelectItem value="inbound">Inbound Only</SelectItem>
+                  <SelectItem value="outbound">Outbound Only</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex items-center gap-2">
+              <Switch
+                id="allowAddNew"
+                checked={settings.allowAddNew !== false}
+                onCheckedChange={(checked) => setSettings({ ...settings, allowAddNew: checked })}
+              />
+              <Label htmlFor="allowAddNew" className="text-sm cursor-pointer">
+                Allow Adding New Manifests
+              </Label>
+            </div>
+          </div>
+        );
+      case "routeMap":
+        return (
+          <div className="space-y-2">
+            <Label>Custom Title</Label>
+            <Input
+              value={settings.title || ""}
+              onChange={(e) => setSettings({ ...settings, title: e.target.value })}
+              placeholder="e.g. Shipment Journey"
+            />
+            <p className="text-xs text-muted-foreground">
+              Overrides the default widget label.
+            </p>
+          </div>
+        );
+      case "geoLocationTracker":
+        return (
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label>Target Location Widget</Label>
+              <Select value={settings.targetLocationWidgetId || ''} onValueChange={(value) => setSettings({ ...settings, targetLocationWidgetId: value })}>
+                <SelectTrigger><SelectValue placeholder="Select location widget from a step..." /></SelectTrigger>
+                <SelectContent>
+                  {locationWidgets.map(w => (
+                    <SelectItem key={w.id} value={w.id}>
+                      {w.label} (from step: {w.stepName})
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <p className="text-xs text-muted-foreground">Select a 'Location Selector' widget from a previous step to define the target geofence.</p>
+            </div>
+            <div className="space-y-2">
+              <Label>Radius (meters)</Label>
+              <Input type="number" value={settings.radius || 100} onChange={e => setSettings({ ...settings, radius: parseInt(e.target.value, 10) || 0 })} placeholder="e.g. 100" />
+              <p className="text-xs text-muted-foreground">The distance from the target location to trigger the event.</p>
+            </div>
+          </div>
+        );
+      case "signature":
+        return (
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label>Placeholder Text</Label>
+              <Input
+                value={settings.placeholderText || "Sign Here"}
+                onChange={(e) => setSettings({ ...settings, placeholderText: e.target.value })}
+                placeholder="e.g., Sign Here, Authorize"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Aspect Ratio</Label>
+              <Select value={settings.aspectRatio || "2/1"} onValueChange={(value) => setSettings({ ...settings, aspectRatio: value })}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="2/1">2:1 (Standard)</SelectItem>
+                  <SelectItem value="3/1">3:1 (Wide)</SelectItem>
+                  <SelectItem value="4/1">4:1 (Extra Wide)</SelectItem>
+                  <SelectItem value="16/9">16:9 (HD)</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex items-center gap-2">
+              <Switch
+                id="showDisclaimer"
+                checked={settings.showDisclaimer || false}
+                onCheckedChange={(checked) => setSettings({ ...settings, showDisclaimer: checked })}
+              />
+              <Label htmlFor="showDisclaimer" className="text-sm cursor-pointer">
+                Show Disclaimer Text
+              </Label>
+            </div>
+            {settings.showDisclaimer && (
+              <div className="space-y-2">
+                <Label>Disclaimer Text</Label>
+                <Textarea
+                  value={settings.disclaimerText || ""}
+                  onChange={(e) => setSettings({ ...settings, disclaimerText: e.target.value })}
+                  placeholder="By signing, you agree to..."
+                  rows={4}
+                />
+              </div>
+            )}
+            <div className="flex items-center gap-2">
+              <Switch
+                id="showNameInput"
+                checked={settings.showNameInput !== false}
+                onCheckedChange={(checked) => setSettings({ ...settings, showNameInput: checked })}
+              />
+              <Label htmlFor="showNameInput" className="text-sm cursor-pointer">
+                Show Printed Name Input
+              </Label>
+            </div>
+          </div>
+        );
       case "delivery-order-capture":
         return (
           <div className="flex items-center gap-2">
@@ -307,164 +320,164 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIcon
         );
       case "switch-panel": {
         const buttons = settings.buttons || [];
-        
+
         const updateButton = (index: number, updates: any) => {
-            const newButtons = [...buttons];
-            newButtons[index] = { ...newButtons[index], ...updates };
-            setSettings({ ...settings, buttons: newButtons });
+          const newButtons = [...buttons];
+          newButtons[index] = { ...newButtons[index], ...updates };
+          setSettings({ ...settings, buttons: newButtons });
         };
 
         const addButton = () => {
-            const newButton = { id: `btn-${Date.now()}`, label: 'New Action', action: { type: 'jumpToStep' } };
-            setSettings({ ...settings, buttons: [...buttons, newButton] });
+          const newButton = { id: `btn-${Date.now()}`, label: 'New Action', action: { type: 'jumpToStep' } };
+          setSettings({ ...settings, buttons: [...buttons, newButton] });
         };
-        
+
         const removeButton = (index: number) => {
-            const newButtons = buttons.filter((_: any, i: number) => i !== index);
-            setSettings({ ...settings, buttons: newButtons });
+          const newButtons = buttons.filter((_: any, i: number) => i !== index);
+          setSettings({ ...settings, buttons: newButtons });
         }
 
         return (
-             <div className="space-y-4">
-                <Separator />
-                <div className="space-y-2">
-                    <Label>Buttons</Label>
+          <div className="space-y-4">
+            <Separator />
+            <div className="space-y-2">
+              <Label>Buttons</Label>
+              <div className="space-y-3">
+                {buttons.map((button: any, index: number) => (
+                  <Card key={button.id || index} className="p-3 bg-secondary/50">
                     <div className="space-y-3">
-                        {buttons.map((button: any, index: number) => (
-                             <Card key={button.id || index} className="p-3 bg-secondary/50">
-                                <div className="space-y-3">
-                                    <div className="grid grid-cols-2 gap-3">
-                                        <Input placeholder="Label" value={button.label || ''} onChange={(e) => updateButton(index, { label: e.target.value })} />
-                                        <Input placeholder="Lucide Icon Name" value={button.icon || ''} onChange={(e) => updateButton(index, { icon: e.target.value })} />
-                                    </div>
-                                    <div className="space-y-2">
-                                        <Label className="text-xs">Action</Label>
-                                        <Select value={button.action?.type || 'jumpToStep'} onValueChange={(value) => updateButton(index, { action: { type: value } })}>
-                                            <SelectTrigger><SelectValue /></SelectTrigger>
-                                            <SelectContent>
-                                                <SelectItem value="jumpToStep">Jump to Step</SelectItem>
-                                                <SelectItem value="jumpToWorkflow">Jump to Workflow</SelectItem>
-                                            </SelectContent>
-                                        </Select>
-                                    </div>
-                                    {button.action?.type === 'jumpToStep' && (
-                                        <div className="space-y-2">
-                                            <Label className="text-xs">Target Step</Label>
-                                            <Select value={button.action.stepId || ''} onValueChange={(value) => updateButton(index, { action: { ...button.action, stepId: value } })}>
-                                                <SelectTrigger><SelectValue placeholder="Select step..." /></SelectTrigger>
-                                                <SelectContent>
-                                                    {workflowSteps.map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}
-                                                </SelectContent>
-                                            </Select>
-                                        </div>
-                                    )}
-                                     {button.action?.type === 'jumpToWorkflow' && (
-                                        <div className="space-y-2">
-                                            <Label className="text-xs">Target Workflow</Label>
-                                            <Select value={button.action.workflowId || ''} onValueChange={(value) => updateButton(index, { action: { ...button.action, workflowId: value } })}>
-                                                <SelectTrigger><SelectValue placeholder="Select workflow..." /></SelectTrigger>
-                                                <SelectContent>
-                                                    {availableWorkflows.map(w => <SelectItem key={w.id} value={w.id}>{w.name}</SelectItem>)}
-                                                </SelectContent>
-                                            </Select>
-                                        </div>
-                                    )}
-                                </div>
-                                <Button variant="ghost" size="icon" className="mt-2" onClick={() => removeButton(index)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
-                            </Card>
-                        ))}
-                         <Button variant="outline" size="sm" onClick={addButton}><PlusCircle className="h-4 w-4 mr-2" /> Add Button</Button>
+                      <div className="grid grid-cols-2 gap-3">
+                        <Input placeholder="Label" value={button.label || ''} onChange={(e) => updateButton(index, { label: e.target.value })} />
+                        <Input placeholder="Lucide Icon Name" value={button.icon || ''} onChange={(e) => updateButton(index, { icon: e.target.value })} />
+                      </div>
+                      <div className="space-y-2">
+                        <Label className="text-xs">Action</Label>
+                        <Select value={button.action?.type || 'jumpToStep'} onValueChange={(value) => updateButton(index, { action: { type: value } })}>
+                          <SelectTrigger><SelectValue /></SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="jumpToStep">Jump to Step</SelectItem>
+                            <SelectItem value="jumpToWorkflow">Jump to Workflow</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      {button.action?.type === 'jumpToStep' && (
+                        <div className="space-y-2">
+                          <Label className="text-xs">Target Step</Label>
+                          <Select value={button.action.stepId || ''} onValueChange={(value) => updateButton(index, { action: { ...button.action, stepId: value } })}>
+                            <SelectTrigger><SelectValue placeholder="Select step..." /></SelectTrigger>
+                            <SelectContent>
+                              {workflowSteps.map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      )}
+                      {button.action?.type === 'jumpToWorkflow' && (
+                        <div className="space-y-2">
+                          <Label className="text-xs">Target Workflow</Label>
+                          <Select value={button.action.workflowId || ''} onValueChange={(value) => updateButton(index, { action: { ...button.action, workflowId: value } })}>
+                            <SelectTrigger><SelectValue placeholder="Select workflow..." /></SelectTrigger>
+                            <SelectContent>
+                              {availableWorkflows.map(w => <SelectItem key={w.id} value={w.id}>{w.name}</SelectItem>)}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      )}
                     </div>
-                </div>
+                    <Button variant="ghost" size="icon" className="mt-2" onClick={() => removeButton(index)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
+                  </Card>
+                ))}
+                <Button variant="outline" size="sm" onClick={addButton}><PlusCircle className="h-4 w-4 mr-2" /> Add Button</Button>
+              </div>
             </div>
+          </div>
         )
       }
       case "toolbar": {
         const buttons = settings.buttons || [];
-        
+
         const updateButton = (index: number, updates: any) => {
-            const newButtons = [...buttons];
-            newButtons[index] = { ...newButtons[index], ...updates };
-            setSettings({ ...settings, buttons: newButtons });
+          const newButtons = [...buttons];
+          newButtons[index] = { ...newButtons[index], ...updates };
+          setSettings({ ...settings, buttons: newButtons });
         };
 
         const addButton = () => {
-            const newButton = { id: `tbtn-${Date.now()}`, label: 'Action', widgetType: 'camera' };
-            setSettings({ ...settings, buttons: [...buttons, newButton] });
+          const newButton = { id: `tbtn-${Date.now()}`, label: 'Action', widgetType: 'camera' };
+          setSettings({ ...settings, buttons: [...buttons, newButton] });
         };
-        
+
         const removeButton = (index: number) => {
-            const newButtons = buttons.filter((_: any, i: number) => i !== index);
-            setSettings({ ...settings, buttons: newButtons });
+          const newButtons = buttons.filter((_: any, i: number) => i !== index);
+          setSettings({ ...settings, buttons: newButtons });
         }
 
         return (
-            <div className="space-y-4">
-                <div className="space-y-2">
-                    <Label>Position</Label>
-                    <Select value={settings.position || "floating-bottom"} onValueChange={(value) => setSettings({ ...settings, position: value })}>
-                        <SelectTrigger><SelectValue /></SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="floating-bottom">Floating Bottom</SelectItem>
-                            <SelectItem value="floating-top">Floating Top</SelectItem>
-                            <SelectItem value="bottom">Bottom</SelectItem>
-                            <SelectItem value="top">Top</SelectItem>
-                            <SelectItem value="inline">Inline</SelectItem>
-                        </SelectContent>
-                    </Select>
-                </div>
-                <div className="space-y-2">
-                    <Label>Alignment</Label>
-                    <Select value={settings.alignment || "center"} onValueChange={(value) => setSettings({ ...settings, alignment: value })}>
-                        <SelectTrigger><SelectValue /></SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="start">Start</SelectItem>
-                            <SelectItem value="center">Center</SelectItem>
-                            <SelectItem value="end">End</SelectItem>
-                        </SelectContent>
-                    </Select>
-                </div>
-                <Separator />
-                <div className="space-y-2">
-                    <Label>Buttons</Label>
-                    <div className="space-y-3">
-                        {buttons.map((button: any, index: number) => (
-                             <Card key={button.id || index} className="p-3 bg-secondary/50">
-                                <div className="space-y-3">
-                                    <div className="grid grid-cols-2 gap-3">
-                                        <Input placeholder="Label" value={button.label || ''} onChange={(e) => updateButton(index, { label: e.target.value })} />
-                                        <Input placeholder="Lucide Icon Name" value={button.icon || ''} onChange={(e) => updateButton(index, { icon: e.target.value })} />
-                                    </div>
-                                    <div className="space-y-2">
-                                        <Label className="text-xs">Display Mode</Label>
-                                        <Select value={button.displayMode || 'icon-and-text'} onValueChange={(value) => updateButton(index, { displayMode: value })}>
-                                            <SelectTrigger><SelectValue /></SelectTrigger>
-                                            <SelectContent>
-                                                <SelectItem value="icon-and-text">Icon & Text</SelectItem>
-                                                <SelectItem value="icon-only">Icon Only</SelectItem>
-                                                <SelectItem value="text-only">Text Only</SelectItem>
-                                            </SelectContent>
-                                        </Select>
-                                    </div>
-                                    <div className="space-y-2">
-                                        <Label className="text-xs">Action Widget</Label>
-                                        <Select value={button.widgetType || 'camera'} onValueChange={(value) => updateButton(index, { widgetType: value })}>
-                                            <SelectTrigger><SelectValue /></SelectTrigger>
-                                            <SelectContent>
-                                                {availableToolbarWidgets.map(w => <SelectItem key={w.type} value={w.type}>{w.name}</SelectItem>)}
-                                            </SelectContent>
-                                        </Select>
-                                    </div>
-                                </div>
-                                <Button variant="ghost" size="icon" className="mt-2" onClick={() => removeButton(index)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
-                            </Card>
-                        ))}
-                         <Button variant="outline" size="sm" onClick={addButton}><PlusCircle className="h-4 w-4 mr-2" /> Add Button</Button>
-                    </div>
-                </div>
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label>Position</Label>
+              <Select value={settings.position || "floating-bottom"} onValueChange={(value) => setSettings({ ...settings, position: value })}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="floating-bottom">Floating Bottom</SelectItem>
+                  <SelectItem value="floating-top">Floating Top</SelectItem>
+                  <SelectItem value="bottom">Bottom</SelectItem>
+                  <SelectItem value="top">Top</SelectItem>
+                  <SelectItem value="inline">Inline</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
+            <div className="space-y-2">
+              <Label>Alignment</Label>
+              <Select value={settings.alignment || "center"} onValueChange={(value) => setSettings({ ...settings, alignment: value })}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="start">Start</SelectItem>
+                  <SelectItem value="center">Center</SelectItem>
+                  <SelectItem value="end">End</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <Separator />
+            <div className="space-y-2">
+              <Label>Buttons</Label>
+              <div className="space-y-3">
+                {buttons.map((button: any, index: number) => (
+                  <Card key={button.id || index} className="p-3 bg-secondary/50">
+                    <div className="space-y-3">
+                      <div className="grid grid-cols-2 gap-3">
+                        <Input placeholder="Label" value={button.label || ''} onChange={(e) => updateButton(index, { label: e.target.value })} />
+                        <Input placeholder="Lucide Icon Name" value={button.icon || ''} onChange={(e) => updateButton(index, { icon: e.target.value })} />
+                      </div>
+                      <div className="space-y-2">
+                        <Label className="text-xs">Display Mode</Label>
+                        <Select value={button.displayMode || 'icon-and-text'} onValueChange={(value) => updateButton(index, { displayMode: value })}>
+                          <SelectTrigger><SelectValue /></SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="icon-and-text">Icon & Text</SelectItem>
+                            <SelectItem value="icon-only">Icon Only</SelectItem>
+                            <SelectItem value="text-only">Text Only</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div className="space-y-2">
+                        <Label className="text-xs">Action Widget</Label>
+                        <Select value={button.widgetType || 'camera'} onValueChange={(value) => updateButton(index, { widgetType: value })}>
+                          <SelectTrigger><SelectValue /></SelectTrigger>
+                          <SelectContent>
+                            {availableToolbarWidgets.map(w => <SelectItem key={w.type} value={w.type}>{w.name}</SelectItem>)}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </div>
+                    <Button variant="ghost" size="icon" className="mt-2" onClick={() => removeButton(index)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
+                  </Card>
+                ))}
+                <Button variant="outline" size="sm" onClick={addButton}><PlusCircle className="h-4 w-4 mr-2" /> Add Button</Button>
+              </div>
+            </div>
+          </div>
         )
-    }
+      }
       case "step-header":
         return (
           <div className="space-y-4">
@@ -487,30 +500,30 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIcon
                 placeholder="Defaults to step description"
                 rows={3}
               />
-               <p className="text-xs text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 Override the step description displayed in the header.
               </p>
             </div>
             <div className="space-y-2">
-                <Label>Icon</Label>
-                <IconPicker 
-                    value={settings.icon || ''}
-                    onChange={(value) => setSettings({...settings, icon: value})}
-                    onIconUpload={onIconUpload}
-                    uploadInputId={`widget-icon-upload-${widget.id}`}
-                />
+              <Label>Icon</Label>
+              <IconPicker
+                value={settings.icon || ''}
+                onChange={(value) => setSettings({ ...settings, icon: value })}
+                onIconUpload={onIconUpload}
+                uploadInputId={`widget-icon-upload-${widget.id}`}
+              />
             </div>
             <div className="space-y-2">
-                <Label>Icon Size</Label>
-                <Select value={settings.iconSize || "lg"} onValueChange={(value) => setSettings({ ...settings, iconSize: value })}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="sm">Small</SelectItem>
-                        <SelectItem value="md">Medium</SelectItem>
-                        <SelectItem value="lg">Large</SelectItem>
-                        <SelectItem value="xl">Extra Large</SelectItem>
-                    </SelectContent>
-                </Select>
+              <Label>Icon Size</Label>
+              <Select value={settings.iconSize || "lg"} onValueChange={(value) => setSettings({ ...settings, iconSize: value })}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="sm">Small</SelectItem>
+                  <SelectItem value="md">Medium</SelectItem>
+                  <SelectItem value="lg">Large</SelectItem>
+                  <SelectItem value="xl">Extra Large</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
           </div>
         )
@@ -770,7 +783,7 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIcon
                   </Select>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Switch id="fullScreen-carrier" checked={settings.fullScreen || false} onCheckedChange={(checked) => setSettings({ ...settings, fullScreen: checked })}/>
+                  <Switch id="fullScreen-carrier" checked={settings.fullScreen || false} onCheckedChange={(checked) => setSettings({ ...settings, fullScreen: checked })} />
                   <Label htmlFor="fullScreen-carrier">Full Screen Mode</Label>
                 </div>
               </div>
@@ -780,19 +793,19 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIcon
               <h4 className="font-medium text-sm mb-2">Behavior</h4>
               <div className="space-y-3 pl-3 border-l">
                 <div className="flex items-center gap-2">
-                  <Switch id="auto-open" checked={settings.autoOpen || false} onCheckedChange={(checked) => setSettings({ ...settings, autoOpen: checked })}/>
+                  <Switch id="auto-open" checked={settings.autoOpen || false} onCheckedChange={(checked) => setSettings({ ...settings, autoOpen: checked })} />
                   <Label htmlFor="auto-open">Open selector automatically</Label>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Switch id="show-filters" checked={settings.showFilters !== false} onCheckedChange={(checked) => setSettings({ ...settings, showFilters: checked })}/>
+                  <Switch id="show-filters" checked={settings.showFilters !== false} onCheckedChange={(checked) => setSettings({ ...settings, showFilters: checked })} />
                   <Label htmlFor="show-filters">Show Filters</Label>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Switch id="allow-add-new" checked={settings.allowAddNew !== false} onCheckedChange={(checked) => setSettings({ ...settings, allowAddNew: checked })}/>
+                  <Switch id="allow-add-new" checked={settings.allowAddNew !== false} onCheckedChange={(checked) => setSettings({ ...settings, allowAddNew: checked })} />
                   <Label htmlFor="allow-add-new">Allow Adding New Carriers</Label>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Switch id="show-contact-info" checked={settings.showContactInfo !== false} onCheckedChange={(checked) => setSettings({ ...settings, showContactInfo: checked })}/>
+                  <Switch id="show-contact-info" checked={settings.showContactInfo !== false} onCheckedChange={(checked) => setSettings({ ...settings, showContactInfo: checked })} />
                   <Label htmlFor="show-contact-info">Show Contact Information</Label>
                 </div>
               </div>
@@ -801,7 +814,7 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIcon
             <div>
               <h4 className="font-medium text-sm mb-2">Data & Capture</h4>
               <div className="space-y-3 pl-3 border-l">
-                 <div className="space-y-2">
+                <div className="space-y-2">
                   <Label>Carrier Type Filter</Label>
                   <Select value={settings.carrierTypeFilter || "all"} onValueChange={(value) => setSettings({ ...settings, carrierTypeFilter: value })}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
@@ -816,15 +829,15 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIcon
                   </Select>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Switch id="enable-delivery-order-scan" checked={settings.enableDeliveryOrderScan || false} onCheckedChange={(checked) => setSettings({ ...settings, enableDeliveryOrderScan: checked })}/>
+                  <Switch id="enable-delivery-order-scan" checked={settings.enableDeliveryOrderScan || false} onCheckedChange={(checked) => setSettings({ ...settings, enableDeliveryOrderScan: checked })} />
                   <Label htmlFor="enable-delivery-order-scan">Enable Delivery Order Capture</Label>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Switch id="require-plate-number" checked={settings.requirePlateNumber || false} onCheckedChange={(checked) => setSettings({ ...settings, requirePlateNumber: checked })}/>
+                  <Switch id="require-plate-number" checked={settings.requirePlateNumber || false} onCheckedChange={(checked) => setSettings({ ...settings, requirePlateNumber: checked })} />
                   <Label htmlFor="require-plate-number">Require Plate Number</Label>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Switch id="require-trailer-number" checked={settings.requireTrailerNumber || false} onCheckedChange={(checked) => setSettings({ ...settings, requireTrailerNumber: checked })}/>
+                  <Switch id="require-trailer-number" checked={settings.requireTrailerNumber || false} onCheckedChange={(checked) => setSettings({ ...settings, requireTrailerNumber: checked })} />
                   <Label htmlFor="require-trailer-number">Require Trailer Number</Label>
                 </div>
               </div>
@@ -935,14 +948,14 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIcon
               </Label>
             </div>
             <div className="flex items-center gap-2">
-                <Switch
-                    id="enable-license-scan"
-                    checked={settings.enableLicenseScan || false}
-                    onCheckedChange={(checked) => setSettings({ ...settings, enableLicenseScan: checked })}
-                />
-                <Label htmlFor="enable-license-scan" className="text-sm cursor-pointer">
-                    Enable License Scanning
-                </Label>
+              <Switch
+                id="enable-license-scan"
+                checked={settings.enableLicenseScan || false}
+                onCheckedChange={(checked) => setSettings({ ...settings, enableLicenseScan: checked })}
+              />
+              <Label htmlFor="enable-license-scan" className="text-sm cursor-pointer">
+                Enable License Scanning
+              </Label>
             </div>
           </div>
         )
@@ -1033,89 +1046,89 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIcon
         )
 
       case "checklist":
-          const selectedTemplate = checklistTemplates?.find(t => t.id === settings.templateId);
-          return (
-              <div className="space-y-4">
-                  <div className="space-y-2">
-                      <Label>Checklist Template</Label>
-                      <Select
-                          value={settings.templateId || ''}
-                          onValueChange={(value) => {
-                              const newSelectedTemplate = checklistTemplates?.find(t => t.id === value);
-                              setSettings({
-                                  ...settings,
-                                  templateId: value,
-                                  items: newSelectedTemplate?.items,
-                              });
-                          }}
-                      >
-                          <SelectTrigger>
-                              <SelectValue placeholder="Select a checklist template..." />
-                          </SelectTrigger>
-                          <SelectContent>
-                              {checklistTemplates?.map(template => (
-                                  <SelectItem key={template.id} value={template.id}>
-                                      <div className="flex items-center gap-2">
-                                          <span>{template.name}</span>
-                                          <Badge variant="outline">{template.category}</Badge>
-                                      </div>
-                                  </SelectItem>
-                              ))}
-                          </SelectContent>
-                      </Select>
-                  </div>
-                  {selectedTemplate && (
-                      <Accordion type="single" collapsible className="w-full">
-                          <AccordionItem value="items">
-                              <AccordionTrigger>
-                                  View Template Items ({selectedTemplate.items.length})
-                              </AccordionTrigger>
-                              <AccordionContent>
-                                  <div className="p-4 bg-muted/50 rounded-lg max-h-60 overflow-y-auto">
-                                      <ul className="space-y-2 text-sm">
-                                          {selectedTemplate.items.map(item => (
-                                              <li key={item.id} className="flex items-start gap-2">
-                                                  <Check className="h-4 w-4 mt-1 text-primary flex-shrink-0" />
-                                                  <div>
-                                                      <span>{item.label}</span>
-                                                      {item.required && <Badge variant="destructive" className="ml-2 text-xs">Required</Badge>}
-                                                      {item.description && <p className="text-xs text-muted-foreground">{item.description}</p>}
-                                                  </div>
-                                              </li>
-                                          ))}
-                                      </ul>
-                                  </div>
-                              </AccordionContent>
-                          </AccordionItem>
-                      </Accordion>
-                  )}
-                  <div className="space-y-2">
-                      <Label>Display Mode</Label>
-                      <Select value={settings.displayMode || 'inline'} onValueChange={(value) => setSettings({ ...settings, displayMode: value })}>
-                          <SelectTrigger><SelectValue /></SelectTrigger>
-                          <SelectContent>
-                              <SelectItem value="inline">Inline</SelectItem>
-                              <SelectItem value="modal">Modal (Center)</SelectItem>
-                              <SelectItem value="sheet">Sheet (Slide-in Panel)</SelectItem>
-                          </SelectContent>
-                      </Select>
-                  </div>
-                  {settings.displayMode === 'sheet' && (
-                      <div className="space-y-2">
-                          <Label>Sheet Side</Label>
-                          <Select value={settings.sheetSide || 'bottom'} onValueChange={(value) => setSettings({ ...settings, sheetSide: value })}>
-                              <SelectTrigger><SelectValue /></SelectTrigger>
-                              <SelectContent>
-                                  <SelectItem value="top">Top</SelectItem>
-                                  <SelectItem value="bottom">Bottom</SelectItem>
-                                  <SelectItem value="left">Left</SelectItem>
-                                  <SelectItem value="right">Right</SelectItem>
-                              </SelectContent>
-                          </Select>
+        const selectedTemplate = checklistTemplates?.find(t => t.id === settings.templateId);
+        return (
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label>Checklist Template</Label>
+              <Select
+                value={settings.templateId || ''}
+                onValueChange={(value) => {
+                  const newSelectedTemplate = checklistTemplates?.find(t => t.id === value);
+                  setSettings({
+                    ...settings,
+                    templateId: value,
+                    items: newSelectedTemplate?.items,
+                  });
+                }}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Select a checklist template..." />
+                </SelectTrigger>
+                <SelectContent>
+                  {checklistTemplates?.map(template => (
+                    <SelectItem key={template.id} value={template.id}>
+                      <div className="flex items-center gap-2">
+                        <span>{template.name}</span>
+                        <Badge variant="outline">{template.category}</Badge>
                       </div>
-                  )}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            {selectedTemplate && (
+              <Accordion type="single" collapsible className="w-full">
+                <AccordionItem value="items">
+                  <AccordionTrigger>
+                    View Template Items ({selectedTemplate.items.length})
+                  </AccordionTrigger>
+                  <AccordionContent>
+                    <div className="p-4 bg-muted/50 rounded-lg max-h-60 overflow-y-auto">
+                      <ul className="space-y-2 text-sm">
+                        {selectedTemplate.items.map(item => (
+                          <li key={item.id} className="flex items-start gap-2">
+                            <Check className="h-4 w-4 mt-1 text-primary flex-shrink-0" />
+                            <div>
+                              <span>{item.label}</span>
+                              {item.required && <Badge variant="destructive" className="ml-2 text-xs">Required</Badge>}
+                              {item.description && <p className="text-xs text-muted-foreground">{item.description}</p>}
+                            </div>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </AccordionContent>
+                </AccordionItem>
+              </Accordion>
+            )}
+            <div className="space-y-2">
+              <Label>Display Mode</Label>
+              <Select value={settings.displayMode || 'inline'} onValueChange={(value) => setSettings({ ...settings, displayMode: value })}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="inline">Inline</SelectItem>
+                  <SelectItem value="modal">Modal (Center)</SelectItem>
+                  <SelectItem value="sheet">Sheet (Slide-in Panel)</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            {settings.displayMode === 'sheet' && (
+              <div className="space-y-2">
+                <Label>Sheet Side</Label>
+                <Select value={settings.sheetSide || 'bottom'} onValueChange={(value) => setSettings({ ...settings, sheetSide: value })}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="top">Top</SelectItem>
+                    <SelectItem value="bottom">Bottom</SelectItem>
+                    <SelectItem value="left">Left</SelectItem>
+                    <SelectItem value="right">Right</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
-          );
+            )}
+          </div>
+        );
 
       case "photo-id-verification":
         return (
@@ -1590,12 +1603,12 @@ export function WidgetSettingsModal({ open, onOpenChange, widget, onSave, onIcon
 
         <div className="space-y-6 py-4">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            
+
             <div className="space-y-2 md:col-span-3">
               <Label>Widget Label</Label>
               <Input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Enter widget label" />
             </div>
-            
+
             <div className="flex items-center gap-2 md:col-span-3">
               <Switch
                 id="required-widget"
